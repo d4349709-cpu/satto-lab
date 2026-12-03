@@ -151,10 +151,14 @@ textarea.inp{min-height:120px;resize:vertical}
 .ok{background:#E9F6EC;color:#1E6B34;border-radius:var(--r-md);padding:12px 14px;font-size:var(--f14)}
 
 /* 사또샘 */
-.award{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.award{display:flex;gap:12px;padding:12px 0;align-items:flex-start;border-bottom:1px solid var(--line);font-size:15px}
 .award:last-child{border-bottom:0}
 .award .yr{flex:none;width:42px;font-weight:900;color:var(--mute)}
-.award .tg{display:inline-block;background:var(--yellow);font-weight:900;font-size:var(--f12);padding:1px 7px;border-radius:6px;margin-left:4px}
+.award .tg{align-self:flex-start;background:var(--yellow);font-weight:900;font-size:var(--f12);padding:2px 8px;border-radius:6px}
+.award .aw-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.award .aw-t{word-break:keep-all;line-height:1.45}
+.award .aw-r{font-size:var(--f14);color:var(--ink2);word-break:keep-all}
+.award .yr{line-height:1.45}
 .book{display:flex;gap:14px;align-items:center}
 .book img{width:84px;border-radius:6px;box-shadow:0 4px 12px rgba(0,0,0,.15)}
 .ch{display:flex;align-items:center;gap:12px;padding:12px 0;min-height:56px;text-decoration:none;color:var(--ink);border-bottom:1px solid var(--line)}

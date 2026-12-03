@@ -630,10 +630,10 @@
         <a class="btn" href="#/request">연수·강의 요청하기</a>
       </section>
       <section class="sec"><h2>연구대회</h2><div class="card">
-        ${[['2026', '수업혁신사례연구대회 경기 2등급 · <b>전국 1등급</b>'], ['2025', '수업혁신사례연구대회 경기 1등급'], ['2024', '수업혁신사례연구대회 경기 1등급 · 전국 3등급'], ['2023', '인성교육실천사례연구발표대회 경기 2등급']].map(a => `<div class="award"><span class="yr">${a[0]}</span><span>${a[1]}</span></div>`).join('')}</div></section>
+        ${[['2026', '수업혁신사례연구대회', '경기 2등급 · <b>전국 1등급</b>'], ['2025', '수업혁신사례연구대회', '경기 1등급'], ['2024', '수업혁신사례연구대회', '경기 1등급 · 전국 3등급'], ['2023', '인성교육실천사례연구발표대회', '경기 2등급']].map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="aw-r">${a[2]}</span></span></div>`).join('')}</div></section>
       <section class="sec"><h2>주요 수상</h2><div class="card">
         ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상']]
-        .map(a => `<div class="award"><span class="yr">${a[0]}</span><span>${a[1]} <span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
+        .map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
       ${foot()}`;
   }
   function notifySheet(type) {
