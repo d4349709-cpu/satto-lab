@@ -78,7 +78,7 @@
     return S.me;
   }
   function logout() {
-    S.cred = null; S.me = null; store.del('cred');
+    S.cred = null; S.me = null; S.liveFull = null; store.del('cred');
     try { google.accounts.id.disableAutoSelect(); } catch (_) { }
     topRight(); route(); toast('로그아웃했어요.');
   }
@@ -161,8 +161,12 @@
     view.innerHTML = loading(4);
     let b;
     try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
-    const lv = S.level, live = (b.live && b.live[lv]) || [];
-    const liveHtml = live.length ? live.map((x, i) => `<div class="live-item ${i >= 3 && !S.me ? 'blur' : ''}" ${i >= 3 && !S.me ? 'aria-hidden="true"' : ''}><span class="rk">${i + 1}</span><span class="w">${esc(x.key)}</span><span class="p">${fmt(x.people)}명</span></div>`).join('')
+    const lv = S.level;
+    if (validCred() && !S.liveFull) { try { S.liveFull = (await api('live', {}, true)).live; } catch (_) { } }
+    const live = ((S.liveFull && validCred()) ? S.liveFull[lv] : (b.live && b.live[lv])) || [];
+    const locked = live.some(x => !x.key);
+    const liveHtml = live.length ? live.map((x, i) => x.key ? `<div class="live-item"><span class="rk">${i + 1}</span><span class="w">${esc(x.key)}</span><span class="p">${fmt(x.people)}명</span></div>`
+      : `<div class="live-item blur" aria-label="${i + 1}위는 로그인하면 보여요"><span class="rk">${i + 1}</span><span class="w" aria-hidden="true">●●●●</span><span class="p">${fmt(x.people)}명</span></div>`).join('')
       : `<div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 찾은 말부터 여기에 보여요.</span></div>`;
     const s = b.settings || {};
     view.innerHTML = `
@@ -181,8 +185,7 @@
           ${levelSeg(lv, 'home-level')}
         </div>
         <div class="stack" style="gap:8px">${liveHtml}</div>
-        ${live.length > 3 && !S.me ? '<div class="tiny mute" style="padding:0 4px">4~5위는 로그인하면 보여요.</div>' : ''}
-        <a class="btn" href="#/search">내 주제로 분석하기</a>
+        ${locked ? '<button class="btn" type="button" data-act="login">구글로 로그인하고 1·2위 보기</button>' : '<a class="btn" href="#/search">내 주제로 분석하기</a>'}
       </div></section>
       <section class="sec"><div class="card stack">
         <div class="between"><h3>제목 하나로 보는 네 가지</h3><a class="link small" href="#/example">예시 결과 보기 ›</a></div>
@@ -575,7 +578,7 @@
     if (!el) return;
     const a = el.dataset.act, v = el.dataset.v;
     if (a === 'close') return closeSheet();
-    if (a === 'login') return openLogin('로그인하면 무료로 3번 제목을 분석할 수 있어요.');
+    if (a === 'login') return openLogin('로그인하면 지금 선생님들이 찾는 말 1·2위를 보고, 무료로 3번 제목을 분석할 수 있어요.');
     if (a === 'inapp') return openInApp();
     if (a === 'copy-url') return copy(location.href);
     if (a === 'logout') return logout();

@@ -86,7 +86,7 @@ h3{margin:0;font-size:var(--f18);font-weight:900;letter-spacing:-.4px}
 .live-item .rk{width:22px;font-weight:900;font-size:var(--f18)}
 .live-item .w{flex:1;font-weight:900;font-size:17px}
 .live-item .p{font-size:13px;color:var(--mute);font-weight:700}
-.live-item.blur .w,.live-item.blur .p{filter:blur(6px);user-select:none}
+.live-item.blur .w{filter:blur(5px);user-select:none;color:var(--mute)}
 .slot{display:flex;gap:12px;align-items:flex-start}
 .slot .tag{flex:none;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:var(--f14)}
 
