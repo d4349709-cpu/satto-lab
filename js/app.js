@@ -518,41 +518,56 @@
         : '<div class="card soft small">이번 달 검색이 더 쌓이면 보여 드려요.</div>'}
       </section>${foot()}`;
   }
-  // 이번 달 관심 키워드 비중 (도넛 그래프)
-  const SHARE_COLORS = ['#0B5A9C', '#C3121B', '#FFCF00', '#2E8B57', '#7A4FB5', '#E07B39', '#CFCBC2'];
+  // 이번 달 관심 키워드 비중 (도넛 그래프) — 브랜드 색만 쓰고, 5위까지 + 기타
+  const SHARE_COLORS = ['#0B5A9C', '#C3121B', '#FFCF00', '#100D0D', '#7FA7D1'], ETC = '#E4E0D6';
+  function top5(items) {
+    const main = items.filter(x => x.key !== '기타'), rest = items.filter(x => x.key === '기타');
+    const head = main.slice(0, 5), tail = main.slice(5).concat(rest);
+    if (tail.length) head.push({ key: '기타', people: tail.reduce((s, x) => s + (x.people || 0), 0), pct: Math.round(tail.reduce((s, x) => s + x.pct, 0) * 10) / 10 });
+    return head;
+  }
   function donut(items, size) {
-    const r = 70, c = 2 * Math.PI * r; let off = 0;
+    const r = 74, c = 2 * Math.PI * r, gap = items.length > 1 ? 2.5 : 0; let off = 0;
     const arcs = items.map((x, i) => {
-      const len = c * x.pct / 100;
-      const s = `<circle r="${r}" cx="100" cy="100" fill="none" stroke="${x.key === '기타' ? '#CFCBC2' : SHARE_COLORS[i % SHARE_COLORS.length]}" stroke-width="34" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"><title>${esc(x.key)} ${x.pct}%</title></circle>`;
-      off += len; return s;
+      const len = Math.max(0, c * x.pct / 100 - gap);
+      const s = `<circle r="${r}" cx="100" cy="100" fill="none" stroke="${x.key === '기타' ? ETC : SHARE_COLORS[i % SHARE_COLORS.length]}" stroke-width="26" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"><title>${esc(x.key)} ${x.pct}%</title></circle>`;
+      off += c * x.pct / 100; return s;
     }).join('');
-    return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="관심 키워드 비중">${arcs}<text x="100" y="96" text-anchor="middle" font-size="15" font-weight="900" fill="#100D0D">1위</text><text x="100" y="120" text-anchor="middle" font-size="19" font-weight="900" fill="#0B5A9C">${esc(items[0].key)}</text></svg>`;
+    const t = items[0] || { key: '', pct: '' };
+    return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="관심 키워드 비중">${arcs}
+      <text x="100" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#6B6B6B">이번 달 1위</text>
+      <text x="100" y="108" text-anchor="middle" font-size="${String(t.key).length > 4 ? 20 : 26}" font-weight="900" fill="#100D0D">${esc(t.key)}</text>
+      <text x="100" y="134" text-anchor="middle" font-size="18" font-weight="900" fill="#0B5A9C">${t.pct === '' ? '' : Number(t.pct).toFixed(1) + '%'}</text></svg>`;
   }
   function shareBlock(d) {
     const s = d.share;
     if (!s || !s.items || !s.items.length) return '';
-    const legend = s.items.map((x, i) => `<div class="kv small"><span class="row" style="gap:8px"><i style="width:12px;height:12px;border-radius:3px;background:${x.key === '기타' ? '#CFCBC2' : SHARE_COLORS[i % SHARE_COLORS.length]};display:inline-block"></i><b>${esc(x.key)}</b></span><span><b>${x.pct}%</b></span></div>`).join('');
-    return `<section class="sec"><h2>이번 달 관심 키워드 비중</h2><p class="small mute" style="margin:0 0 10px">${esc(d.month)} · 선생님들이 찾은 말 전체 중 몫</p>
-      <div class="card share-card"><div class="share-chart">${donut(s.items, 180)}</div><div class="share-legend">${legend}</div></div></section>`;
+    const items = top5(s.items), max = Math.max.apply(null, items.filter(x => x.key !== '기타').map(x => x.pct).concat([1]));
+    const rows = items.map((x, i) => {
+      const etc = x.key === '기타', col = etc ? ETC : SHARE_COLORS[i % SHARE_COLORS.length];
+      return `<div class="sh-row${etc ? ' etc' : ''}"><span class="sh-n">${etc ? '' : i + 1}</span><span class="sh-k"><i style="background:${col}"></i>${esc(x.key)}</span>
+        <span class="sh-bar">${etc ? '' : `<b style="width:${Math.max(6, x.pct / max * 100)}%;background:${col}"></b>`}</span><span class="sh-p">${Number(x.pct).toFixed(1)}%</span></div>`;
+    }).join('');
+    return `<section class="sec"><h2>이번 달 관심 키워드 비중</h2><p class="small mute" style="margin:0 0 10px">${esc(d.month)} · 선생님들이 찾은 말 ${fmt(s.total)}번 중 차지한 비율</p>
+      <div class="card share-card"><div class="share-chart">${donut(items, 196)}</div><div class="share-legend">${rows}</div></div></section>`;
   }
-  // 주제·방법·역량을 한 화면에 (워드클라우드)
-  const CLOUD = { C: ['주제·화두', '#0B5A9C'], A: ['수업 방법', '#B8860B'], B: ['기를 역량·모습', '#C3121B'] };
+  // 주제·방법·역량을 한 화면에 (워드클라우드) — 노랑은 글자색으로 쓰지 않음
+  const CLOUD = { C: ['주제·화두', '#0B5A9C'], A: ['수업 방법', '#100D0D'], B: ['기를 역량·모습', '#C3121B'] };
   function cloudBlock(d) {
     const c = d.cloud;
     if (!c) return '';
     const all = [];
     ['C', 'A', 'B'].forEach(p => (c[p] || []).forEach(x => all.push({ key: x.key, people: x.people, p: p })));
     if (!all.length) return '';
-    const max = Math.max.apply(null, all.map(x => x.people)), min = Math.min.apply(null, all.map(x => x.people));
-    const size = n => Math.round(15 + (max === min ? 1 : (Math.sqrt(n) - Math.sqrt(min)) / (Math.sqrt(max) - Math.sqrt(min))) * 23);
-    // 큰 말이 가운데 오도록: 크기순으로 정렬한 뒤 양쪽으로 번갈아 놓음
-    const sorted = all.slice().sort((a, b) => b.people - a.people), arr = [];
-    sorted.forEach((x, i) => i % 2 ? arr.push(x) : arr.unshift(x));
-    const words = arr.map(x => `<span class="cw" style="font-size:${size(x.people)}px;color:${CLOUD[x.p][1]}" title="${esc(x.key)} · ${fmt(x.people)}명">${esc(x.key)}</span>`).join('');
-    const legend = ['C', 'A', 'B'].map(p => `<span class="row" style="gap:6px"><i style="width:10px;height:10px;border-radius:5px;background:${CLOUD[p][1]};display:inline-block"></i>${CLOUD[p][0]}</span>`).join('');
+    const sorted = all.slice().sort((a, b) => b.people - a.people);
+    // 순위로 크기를 정해 차이가 분명하게: 1위 46px → 끝 16px
+    const n = sorted.length, size = i => Math.round(46 - (n > 1 ? i / (n - 1) : 0) * 30);
+    sorted.forEach((x, i) => { x.s = size(i); x.w = i < Math.ceil(n / 3) ? 900 : 700; });
+    const arr = []; sorted.forEach((x, i) => i % 2 ? arr.push(x) : arr.unshift(x));
+    const words = arr.map(x => `<span class="cw" style="font-size:${x.s}px;font-weight:${x.w};color:${CLOUD[x.p][1]}" title="${esc(x.key)} · ${fmt(x.people)}명">${esc(x.key)}</span>`).join('');
+    const legend = ['C', 'A', 'B'].map(p => `<span class="cl-chip"><i style="background:${CLOUD[p][1]}"></i>${CLOUD[p][0]}</span>`).join('');
     return `<section class="sec"><h2>주제 · 방법 · 역량 한눈에</h2><p class="small mute" style="margin:0 0 10px">글자가 클수록 이번 달 많이 찾은 말이에요.</p>
-      <div class="card cloud">${words}</div><div class="row small" style="gap:14px;margin-top:8px;flex-wrap:wrap">${legend}</div></section>`;
+      <div class="cloud-wrap"><div class="cloud">${words}</div><div class="cl-legend">${legend}</div></div></section>`;
   }
   // 로그인 전: 진짜 순위 대신 자리만 채운 글자를 흐리게 보여 줌
   function trendLocked(d) {
@@ -561,7 +576,7 @@
     const rows = Array.from({ length: n }, (_, i) => `<div class="rank-row"><span class="n">${i + 1}</span><span class="w">${fake[i % fake.length]}</span><span class="small mute">${9 - i}명</span><span class="c ${i % 3 ? 'down' : 'up'}">${i % 3 ? '▼ 1' : '▲ 2'}</span></div>`).join('');
     $('#tbody').innerHTML = `
       <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month || '')} · 1인 1회 기준</p>
-        <div class="veil"><div class="veil-in" aria-hidden="true"><div class="card share-card" style="margin-bottom:12px">${donut([{ key: '키워드', pct: 28 }, { key: '', pct: 22 }, { key: '', pct: 17 }, { key: '', pct: 13 }, { key: '', pct: 10 }, { key: '', pct: 10 }], 150)}</div>${rows}
+        <div class="veil"><div class="veil-in" aria-hidden="true"><div class="card share-card" style="margin-bottom:12px">${donut([{ key: '키워드', pct: 28 }, { key: '', pct: 22 }, { key: '', pct: 17 }, { key: '', pct: 13 }, { key: '', pct: 10 }, { key: '기타', pct: 10 }], 150)}</div>${rows}
           <div class="card" style="margin-top:20px"><b>덜 붐비는 주제</b><br><span class="small">1등급에는 많은데 찾는 사람은 적은 말</span></div></div>
           <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
             <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
