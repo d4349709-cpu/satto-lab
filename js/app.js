@@ -230,11 +230,11 @@
     try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
     const f = store.get('form', { level: S.level, area: '', region: '', C: '', A: '', B: '', title: '' });
     const chips = (b.chips && b.chips[f.level]) || { C: [], A: [], B: [] };
-    const slot = (k, name, ph) => `<div class="field">
+    const slot = (k, name, ph) => `<div class="field slot-card">
         <label class="lb" for="f${k}"><span class="step" style="margin-right:6px">${{ C: 'A', A: 'B', B: 'C' }[k]}</span>${name}</label>
         <input class="inp" id="f${k}" name="${k}" maxlength="40" placeholder="${ph}" value="${esc(f[k])}" autocomplete="off">
         <div class="tiny mute">1등급에 많이 쓰인 말</div>
-        <div class="chips scroll">${(chips[k] || []).map(w => `<button type="button" class="chip s" data-act="fill" data-k="${k}" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+        <div class="chips">${(chips[k] || []).map(w => `<button type="button" class="chip s" data-act="fill" data-k="${k}" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
       </div>`;
     const me = S.me;
     view.innerHTML = `

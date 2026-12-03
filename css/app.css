@@ -204,3 +204,9 @@ footer.foot a{color:var(--mute)}
 /* 사또샘 얼굴: 검정 테두리 */
 img[src*="satto.png"]{border:2px solid var(--ink);border-radius:50%;background:var(--yellow);box-sizing:border-box}
 .nav-face{border-width:1.5px !important}
+
+/* 제목 분석: 칸마다 카드로 나눠 보기 */
+.slot-card{background:var(--soft);border:1.5px solid #E7E5DF;border-radius:16px;padding:16px 16px 14px;box-shadow:0 1px 0 rgba(0,0,0,.03)}
+.slot-card label.lb{display:flex;align-items:center;margin-bottom:2px}
+.slot-card .chips{gap:6px}
+.slot-card .chip.s{min-height:34px;padding:0 11px;font-size:13px}
