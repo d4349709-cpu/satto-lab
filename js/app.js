@@ -483,12 +483,14 @@
     const tf = store.get('trendF', { level: S.level }); tf.includeWC = true;
     view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level')}</div></section><div id="tbody">${loading(4)}</div>`;
     let d;
-    try { d = await api('trend', tf); } catch (e) { $('#tbody').innerHTML = errBox(e.msg, 'reload'); return; }
+    try { d = await api('trend', Object.assign({}, tf, validCred() ? { token: S.cred.token } : {})); } catch (e) { $('#tbody').innerHTML = errBox(e.msg, 'reload'); return; }
+    if (!validCred()) { d.list = d.list.map(x => x.rank <= 2 ? Object.assign({}, x, { key: null }) : x); d.masked = true; }
     const total = d.list.reduce((s, x) => s + x.people, 0);
     const ch = x => x.change === 'new' ? '<span class="c up">NEW</span>' : x.change > 0 ? `<span class="c up">▲ ${x.change}</span>` : x.change < 0 ? `<span class="c down">▼ ${-x.change}</span>` : '<span class="c mute">–</span>';
     $('#tbody').innerHTML = `
       <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} · 1인 1회 기준</p>
-        ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
+        ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span>${x.key ? `<span class="w">${esc(x.key)}</span>` : '<span class="w" style="filter:blur(5px);color:var(--mute);user-select:none" aria-label="로그인하면 보여요">●●●●</span>'}<span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>
+        ${d.masked && d.list.length ? '<button class="btn" style="margin-top:14px" type="button" data-act="login">구글로 로그인하고 1·2위 보기</button>' : ''}` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
       </section>
       <section class="sec"><h2>덜 붐비는 주제</h2>
         ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 이번 달 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
