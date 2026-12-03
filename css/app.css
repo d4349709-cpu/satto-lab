@@ -90,6 +90,13 @@ h3{margin:0;font-size:var(--f18);font-weight:900;letter-spacing:-.4px}
 .slot{display:flex;gap:12px;align-items:flex-start}
 .slot .tag{flex:none;width:28px;height:28px;border-radius:8px;background:var(--ink);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:var(--f14)}
 
+/* 메뉴 한눈에 */
+.menu-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.menu-card{display:flex;flex-direction:column;gap:4px;padding:16px 14px;border:1px solid var(--line);border-radius:var(--r-lg);text-decoration:none;color:var(--ink);min-height:120px}
+.menu-card .mi{width:36px;height:36px;border-radius:10px;background:var(--yellow-soft);display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.menu-card .mi svg{width:20px;height:20px}
+@media (min-width:820px){.menu-grid{grid-template-columns:repeat(4,1fr)}}
+
 /* 입력 */
 label.lb{display:block;font-weight:900;font-size:var(--f16);margin-bottom:6px}
 .inp{width:100%;min-height:52px;border:1px solid #D6D6D6;border-radius:var(--r-md);padding:12px 14px;font-size:var(--f16);background:#fff}

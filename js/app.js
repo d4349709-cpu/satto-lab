@@ -114,11 +114,12 @@
     search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
     stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
     trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
     shield: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#0B5A9C" stroke-width="2.2" stroke-linejoin="round"/></svg>'
   };
   function nav(cur) {
-    const items = [['search', '제목 분석', ICON.search], ['stats', '수상작 통계', ICON.stats], ['trend', '관심 키워드', ICON.trend], ['about', '사또샘', ICON.me]];
+    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수상작 통계', ICON.stats], ['trend', '관심 키워드', ICON.trend], ['about', '사또샘', ICON.me]];
     $('#nav').innerHTML = items.map(i => `<a href="#/${i[0]}" class="${cur === i[0] ? 'on' : ''}" ${cur === i[0] ? 'aria-current="page"' : ''}>${i[2]}<span>${i[1]}</span></a>`).join('');
   }
   function levelSeg(cur, act) {
@@ -158,6 +159,7 @@
   }
   async function home() {
     nav('');
+    if (validCred() && !S.me) await loadMe();
     view.innerHTML = loading(4);
     let b;
     try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
@@ -187,15 +189,35 @@
         <div class="stack" style="gap:8px">${liveHtml}</div>
         ${locked ? '<button class="btn" type="button" data-act="login">구글로 로그인하고 1·2위 보기</button>' : '<a class="btn" href="#/search">내 주제로 분석하기</a>'}
       </div></section>
-      <section class="sec"><div class="card stack">
-        <div class="between"><h3>제목 하나로 보는 네 가지</h3><a class="link small" href="#/example">예시 결과 보기 ›</a></div>
-        <div class="small" style="color:var(--ink2)">① 내 말이 1등급에 얼마나 쓰였나 ② 지금 같은 말을 찾는 선생님 수 ③ 제목 길이·끝맺음 진단 ④ 비슷한 수상작</div>
+      ${S.me ? `<section class="sec"><div class="card between">
+        <div><div class="tiny mute b">${esc(S.cred.email)}</div><b>${S.me.unlimited ? '무제한으로 쓰고 있어요' : S.me.remaining ? `무료 분석 ${S.me.remaining}회 남았어요` : '무료 분석 3회를 다 쓰셨어요'}</b></div>
+        ${!S.me.unlimited && !S.me.remaining ? '<a class="btn" style="width:auto;padding:0 16px;min-height:44px;font-size:14px" href="#/unlock">코드 넣기</a>' : '<a class="link small" href="#/records">내 기록 ›</a>'}
+      </div></section>` : ''}
+      <section class="sec stack">
+        <div class="between"><h2 style="margin:0">이렇게 써요</h2><a class="link small" href="#/example">예시 결과 보기 ›</a></div>
+        ${[['내 연구의 말 적기', '주제·화두(C), 수업 방법(A), 기를 역량·모습(B) 중 한 칸만 적어도 돼요. 제목 초안이 있으면 함께 적어요.'],
+           ['1등급 속 비중 보기', '내 말이 2023~2026 1등급 제목에 얼마나 쓰였는지, 해마다 늘었는지 줄었는지 보여 드려요.'],
+           ['지금 찾는 선생님 수 보기', '최근 30일 동안 같은 말을 찾은 선생님 수로 올해 얼마나 붐비는 주제인지 가늠해요.'],
+           ['제목 진단·비슷한 수상작', '초안의 길이와 끝맺음을 1등급과 견주고, 비슷한 수상작 제목을 보여 드려요.']]
+          .map((x, i) => `<div class="slot"><span class="step" style="width:28px;height:28px;border-radius:14px;font-size:14px">${i + 1}</span><div><b>${x[0]}</b><div class="small mute">${x[1]}</div></div></div>`).join('')}
+        <a class="btn" href="#/search">제목 분석 시작하기</a>
+      </section>
+      <section class="sec"><h2>메뉴 한눈에</h2><div class="menu-grid">
+        ${[['search', '제목 분석', '내 말로 1등급 비중·진단·비슷한 수상작', ICON.search], ['stats', '수상작 통계', '1등급에 많이 쓰인 말, 끝맺음, 지역', ICON.stats], ['trend', '관심 키워드', '이번 달 선생님들이 찾는 말 순위', ICON.trend], ['about', '사또샘', '책·연수 소식, 연수·강의 요청', ICON.me]]
+          .map(x => `<a class="menu-card" href="#/${x[0]}"><span class="mi">${x[3]}</span><b>${x[1]}</b><span class="tiny mute">${x[2]}</span></a>`).join('')}
       </div></section>
       <section class="sec stack">
-        <h2>제목은 세 자리로 읽어요</h2>
+        <h2 style="margin:0">제목은 세 자리로 읽어요</h2>
+        <div class="card soft small">예) 「<b>질문</b>으로 여는 <b>프로젝트</b>로 <b>주도성</b> 기르기」 — C·A·B가 한 제목에 다 들어 있어요.</div>
         ${[['C', '주제·화두', '질문, 미래, AI·디지털처럼 연구가 붙드는 말'], ['A', '수업 방법', '프로젝트, 탐구, 수업 모형처럼 어떻게 가르치는지'], ['B', '기를 역량·모습', '주도성, 시민, 사고력처럼 학생이 어떻게 자라는지']]
         .map(x => `<div class="slot"><span class="tag">${x[0]}</span><div><b>${x[1]}</b><div class="small mute">${x[2]}</div></div></div>`).join('')}
       </section>
+      <section class="sec"><div class="card blue stack" style="gap:8px">
+        <h3>무료 3회 · 무제한</h3>
+        <div class="small">구글로 로그인하면 제목 분석을 <b>무료로 3번</b> 할 수 있어요. 같은 검색을 다시 하거나 결과가 0편이면 세지 않아요.</div>
+        <div class="small">인스타그램 팔로우 후 DM, 또는 블로그 이웃 추가 후 비밀 댓글로 <b>코드</b>를 받으면 계속 무제한이에요.</div>
+        <a class="link small" href="#/unlock">코드 받는 방법 ›</a>
+      </div></section>
       ${foot()}`;
   }
 
@@ -220,6 +242,9 @@
         <div class="between"><h2 style="margin:0">제목 분석</h2>${levelSeg(f.level, 'form-level')}</div>
         <p class="lead small">세 칸 중 한 칸만 적어도 돼요. 쉼표로 여러 말을 적을 수 있어요.</p>
       </section>
+      ${me && !me.unlimited && !me.remaining ? `<section class="sec"><div class="card yellow stack" style="gap:8px"><b>무료 분석 3회를 다 쓰셨어요</b>
+        <div class="small">전에 했던 검색은 횟수 없이 다시 볼 수 있어요. 새로 분석하려면 코드를 넣어 주세요.</div>
+        <div class="row"><a class="btn" style="flex:1;min-height:46px;font-size:15px" href="#/unlock">코드 넣기</a><a class="btn line" style="flex:1;min-height:46px;font-size:15px" href="#/records">내 기록</a></div></div></section>` : ''}
       <form class="sec stack" id="sform" style="gap:22px" novalidate>
         <div class="field"><span class="lb">영역</span><div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${f.area === a ? 'on' : ''}" data-act="area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></div>
         ${slot('C', '주제·화두', '예: 질문, AI')}
@@ -527,7 +552,7 @@
 
   // ---------- 운영자 ----------
   async function admin() {
-    nav('');
+    nav('admin');
     if (!S.admin) {
       view.innerHTML = `<section class="sec stack"><h2>운영자</h2><form id="aform" class="stack"><input class="inp" type="password" id="apw" autocomplete="current-password" placeholder="운영자 비밀번호"><div id="aerr"></div><button class="btn" type="submit">들어가기</button></form></section>`;
       $('#aform').addEventListener('submit', async e => {
@@ -607,7 +632,7 @@
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.id === 'code') redeem(); });
 
   // ---------- 길 찾기 ----------
-  const ROUTES = { '': home, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
+  const ROUTES = { '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
   function route() {
     closeSheet();
     const k = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
