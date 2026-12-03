@@ -480,9 +480,8 @@
   // ---------- 관심 키워드 ----------
   async function trend() {
     nav('trend');
-    const tf = store.get('trendF', { level: S.level, includeWC: false });
-    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level')}</div>
-      <label class="between small" style="min-height:44px"><span><b>연수 참여 선생님도 더하기</b><br><span class="tiny mute">사또샘 연수에서 모은 키워드</span></span><span class="switch"><input type="checkbox" data-act="trend-wc" ${tf.includeWC ? 'checked' : ''} aria-label="연수 참여 선생님도 더하기"><i></i></span></label></section><div id="tbody">${loading(4)}</div>`;
+    const tf = store.get('trendF', { level: S.level }); tf.includeWC = true;
+    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level')}</div></section><div id="tbody">${loading(4)}</div>`;
     let d;
     try { d = await api('trend', tf); } catch (e) { $('#tbody').innerHTML = errBox(e.msg, 'reload'); return; }
     const total = d.list.reduce((s, x) => s + x.people, 0);
@@ -652,7 +651,6 @@
   });
   document.addEventListener('change', async e => {
     const el = e.target;
-    if (el.dataset.act === 'trend-wc') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.includeWC = el.checked; store.set('trendF', tf); return trend(); }
     if (el.dataset.act === 'block') {
       try { await api('admin', { password: S.admin, op: 'block', email: el.dataset.email, blocked: el.checked }); toast(el.checked ? '막았어요.' : '풀었어요.'); }
       catch (x) { el.checked = !el.checked; toast(x.msg); }
