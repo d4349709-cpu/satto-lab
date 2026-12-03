@@ -1,0 +1,621 @@
+/* 사또샘의 수업연구소 · 화면 */
+(function () {
+  'use strict';
+  const C = window.SATTO;
+  const $ = (s, el) => (el || document).querySelector(s);
+  const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
+  const view = $('#view');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = n => Number(n || 0).toLocaleString('ko-KR');
+  const store = {
+    get(k, d) { try { const v = localStorage.getItem('satto_' + k); return v ? JSON.parse(v) : d; } catch (_) { return d; } },
+    set(k, v) { try { localStorage.setItem('satto_' + k, JSON.stringify(v)); } catch (_) { } },
+    del(k) { try { localStorage.removeItem('satto_' + k); } catch (_) { } }
+  };
+
+  const S = { boot: null, me: null, cred: store.get('cred', null), level: store.get('level', '중등'), result: null, admin: '' };
+
+  // ---------- 서버 ----------
+  async function api(action, data, needAuth) {
+    const body = Object.assign({ action: action }, data || {});
+    if (needAuth) {
+      if (!validCred()) { openLogin(); throw { quiet: true }; }
+      body.token = S.cred.token;
+    }
+    let res;
+    try {
+      res = await fetch(C.API, { method: 'POST', body: JSON.stringify(body) }).then(r => r.json());
+    } catch (_) {
+      throw { msg: '인터넷 연결을 확인해 주세요. 잠시 뒤 다시 해 주세요.' };
+    }
+    if (!res.ok) {
+      if (res.code === 'LOGIN') { S.cred = null; store.del('cred'); S.me = null; topRight(); openLogin(); throw { quiet: true }; }
+      throw { msg: res.error || '잠시 뒤 다시 해 주세요.', code: res.code };
+    }
+    return res;
+  }
+  function validCred() { return S.cred && S.cred.exp * 1000 > Date.now() + 60000; }
+
+  // ---------- 로그인 ----------
+  let gisReady = false;
+  function initGis() {
+    if (gisReady || !window.google || !google.accounts || !google.accounts.id) return false;
+    google.accounts.id.initialize({ client_id: C.CLIENT_ID, callback: onCred, auto_select: true, cancel_on_tap_outside: true, ux_mode: 'popup' });
+    gisReady = true;
+    return true;
+  }
+  function onCred(r) {
+    try {
+      const p = JSON.parse(decodeURIComponent(escape(atob(r.credential.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')))));
+      S.cred = { token: r.credential, exp: p.exp, email: p.email, name: p.name || '' };
+      store.set('cred', S.cred);
+    } catch (_) { toast('로그인을 다시 해 주세요.'); return; }
+    closeSheet();
+    loadMe().then(() => { route(); if (S.afterLogin) { const f = S.afterLogin; S.afterLogin = null; f(); } });
+  }
+  function gButton(el) {
+    if (!el) return;
+    if (inApp()) { el.innerHTML = '<button class="btn" type="button" data-act="inapp">구글로 로그인</button>'; return; }
+    const draw = () => {
+      if (!initGis()) return setTimeout(draw, 300);
+      el.innerHTML = '';
+      google.accounts.id.renderButton(el, { theme: 'filled_black', size: 'large', shape: 'pill', text: 'continue_with', locale: 'ko', width: Math.min(320, el.clientWidth || 320) });
+    };
+    draw();
+  }
+  function openLogin(why) {
+    if (inApp()) return openInApp();
+    sheet(`<h2>구글 계정으로 시작해요</h2>
+      <p class="lead small">${esc(why || '제목 분석은 로그인한 선생님께 무료로 3회 열려 있어요.')}</p>
+      <div class="gbtn" id="gsiSheet" style="margin:18px 0 10px"></div>
+      <p class="tiny mute">이름과 메일 주소만 받아요. 검색한 말은 이름 없이 통계에만 쓰여요. <a href="privacy.html">개인정보 처리방침</a></p>`);
+    gButton($('#gsiSheet'));
+  }
+  async function loadMe() {
+    if (!validCred()) { S.me = null; topRight(); return null; }
+    try { S.me = await api('me', {}, true); } catch (_) { S.me = null; }
+    topRight();
+    return S.me;
+  }
+  function logout() {
+    S.cred = null; S.me = null; store.del('cred');
+    try { google.accounts.id.disableAutoSelect(); } catch (_) { }
+    topRight(); route(); toast('로그아웃했어요.');
+  }
+
+  // ---------- 인앱 브라우저 ----------
+  function inApp() { return /KAKAOTALK|Instagram|NAVER\(inapp|FBAN|FBAV|Line\/|DaumApps|everytimeApp|BAND\/|; wv\)/i.test(navigator.userAgent); }
+  function openInApp() {
+    const url = location.href;
+    const android = /Android/i.test(navigator.userAgent);
+    const kakao = /KAKAOTALK/i.test(navigator.userAgent);
+    let btn = '';
+    if (kakao) btn = `<a class="btn" href="kakaotalk://web/openExternal?url=${encodeURIComponent(url)}">다른 브라우저로 열기</a>`;
+    else if (android) btn = `<a class="btn" href="intent://${url.replace(/^https?:\/\//, '')}#Intent;scheme=https;package=com.android.chrome;end">크롬으로 열기</a>`;
+    sheet(`<h2>사파리·크롬에서 열어 주세요</h2>
+      <p class="lead small">인스타그램·카카오톡 안의 브라우저에서는 구글 로그인이 막혀 있어요.</p>
+      <div class="card soft small stack" style="margin:14px 0">
+        <div><b>아이폰</b> · 오른쪽 아래 또는 위의 <b>⋯</b> → <b>외부 브라우저로 열기</b>(Safari)</div>
+        <div><b>안드로이드</b> · 오른쪽 위 <b>⋮</b> → <b>다른 브라우저로 열기</b>(Chrome)</div>
+      </div>
+      <div class="stack">${btn}<button class="btn line" type="button" data-act="copy-url">주소 복사하기</button></div>`);
+  }
+
+  // ---------- 공통 조각 ----------
+  function topRight() {
+    const el = $('#topRight');
+    if (!el) return;
+    if (S.me) {
+      const tag = S.me.unlimited ? '<span class="left-badge inf">무제한</span>' : `<span class="left-badge">남은 ${S.me.remaining}회</span>`;
+      el.innerHTML = tag + '<a href="#/records">내 기록</a>';
+    } else el.innerHTML = '<button type="button" data-act="login">로그인</button>';
+  }
+  const ICON = {
+    search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    stats: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>',
+    trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
+    me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    shield: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#0B5A9C" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+  };
+  function nav(cur) {
+    const items = [['search', '제목 분석', ICON.search], ['stats', '수상작 통계', ICON.stats], ['trend', '관심 키워드', ICON.trend], ['about', '사또샘', ICON.me]];
+    $('#nav').innerHTML = items.map(i => `<a href="#/${i[0]}" class="${cur === i[0] ? 'on' : ''}" ${cur === i[0] ? 'aria-current="page"' : ''}>${i[2]}<span>${i[1]}</span></a>`).join('');
+  }
+  function levelSeg(cur, act) {
+    return `<div class="seg" role="tablist">${['중등', '초등'].map(l => `<button type="button" role="tab" aria-selected="${l === cur}" class="${l === cur ? 'on' : ''}" data-act="${act}" data-v="${l}">${l}</button>`).join('')}</div>`;
+  }
+  function loading(n) { return '<div class="sec stack">' + Array.from({ length: n || 3 }, (_, i) => `<div class="skel" style="height:${i ? 90 : 46}px"></div>`).join('') + '</div>'; }
+  function errBox(m, retry) { return `<div class="sec"><div class="err">${esc(m)}</div>${retry ? `<button class="btn line" style="margin-top:12px" type="button" data-act="${retry}">다시 불러오기</button>` : ''}</div>`; }
+  function foot() {
+    const s = (S.boot && S.boot.settings) || {};
+    return `<footer class="foot">데이터: ${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} · 에듀넷에 공개된 전국 수상작 명단을 정리했어요. 이름과 학교는 담지 않았어요.<br>
+      <a href="privacy.html">개인정보 처리방침</a> · © 사또샘</footer>`;
+  }
+  let toastT;
+  function toast(m) {
+    let t = $('.toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
+    t.textContent = m; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 2600);
+  }
+  function sheet(html) {
+    closeSheet();
+    const bg = document.createElement('div');
+    bg.className = 'sheet-bg';
+    bg.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="x" type="button" data-act="close" aria-label="닫기">×</button>${html}</div>`;
+    bg.addEventListener('click', e => { if (e.target === bg) closeSheet(); });
+    document.body.appendChild(bg);
+    const f = $('input,button:not(.x),a', bg); f && f.focus({ preventScroll: true });
+  }
+  function closeSheet() { const b = $('.sheet-bg'); b && b.remove(); }
+
+  // ---------- 첫 화면 ----------
+  async function ensureBoot() {
+    if (S.boot) return S.boot;
+    const cached = store.get('boot', null);
+    if (cached && Date.now() - cached.at < 6e5) { S.boot = cached.data; return S.boot; }
+    S.boot = await api('boot');
+    store.set('boot', { at: Date.now(), data: S.boot });
+    return S.boot;
+  }
+  async function home() {
+    nav('');
+    view.innerHTML = loading(4);
+    let b;
+    try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
+    const lv = S.level, live = (b.live && b.live[lv]) || [];
+    const liveHtml = live.length ? live.map((x, i) => `<div class="live-item ${i >= 3 && !S.me ? 'blur' : ''}" ${i >= 3 && !S.me ? 'aria-hidden="true"' : ''}><span class="rk">${i + 1}</span><span class="w">${esc(x.key)}</span><span class="p">${fmt(x.people)}명</span></div>`).join('')
+      : `<div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 찾은 말부터 여기에 보여요.</span></div>`;
+    const s = b.settings || {};
+    view.innerHTML = `
+      <section class="sec stack" style="gap:14px">
+        <div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>
+        <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
+        <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
+        <div class="big-stats">
+          <div><div class="num">${fmt(b.counts.teachers)}<small>명</small></div><div class="small b" style="color:var(--ink2)">함께 쓰는 선생님</div></div>
+          <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="small b" style="color:var(--ink2)">분석한 전국 수상작 <span class="mute" style="font-weight:500">2023~26</span></div></div>
+        </div>
+      </section>
+      <section class="sec"><div class="live stack" style="gap:14px">
+        <div class="between" style="padding:0 4px;align-items:flex-start">
+          <div><h3>지금 선생님들이 찾는 말</h3><div class="tiny mute">최근 30일 · 1인 1회 기준</div></div>
+          ${levelSeg(lv, 'home-level')}
+        </div>
+        <div class="stack" style="gap:8px">${liveHtml}</div>
+        ${live.length > 3 && !S.me ? '<div class="tiny mute" style="padding:0 4px">4~5위는 로그인하면 보여요.</div>' : ''}
+        <a class="btn" href="#/search">내 주제로 분석하기</a>
+      </div></section>
+      <section class="sec"><div class="card stack">
+        <div class="between"><h3>제목 하나로 보는 네 가지</h3><a class="link small" href="#/example">예시 결과 보기 ›</a></div>
+        <div class="small" style="color:var(--ink2)">① 내 말이 1등급에 얼마나 쓰였나 ② 지금 같은 말을 찾는 선생님 수 ③ 제목 길이·끝맺음 진단 ④ 비슷한 수상작</div>
+      </div></section>
+      <section class="sec stack">
+        <h2>제목은 세 자리로 읽어요</h2>
+        ${[['C', '주제·화두', '질문, 미래, AI·디지털처럼 연구가 붙드는 말'], ['A', '수업 방법', '프로젝트, 탐구, 수업 모형처럼 어떻게 가르치는지'], ['B', '기를 역량·모습', '주도성, 시민, 사고력처럼 학생이 어떻게 자라는지']]
+        .map(x => `<div class="slot"><span class="tag">${x[0]}</span><div><b>${x[1]}</b><div class="small mute">${x[2]}</div></div></div>`).join('')}
+      </section>
+      ${foot()}`;
+  }
+
+  // ---------- 제목 분석 입력 ----------
+  const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
+  async function search() {
+    nav('search');
+    view.innerHTML = loading(5);
+    let b;
+    try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
+    const f = store.get('form', { level: S.level, area: '', region: '', C: '', A: '', B: '', title: '' });
+    const chips = (b.chips && b.chips[f.level]) || { C: [], A: [], B: [] };
+    const slot = (k, name, ph) => `<div class="field">
+        <label class="lb" for="f${k}"><span class="step" style="margin-right:6px">${k}</span>${name}</label>
+        <input class="inp" id="f${k}" name="${k}" maxlength="40" placeholder="${ph}" value="${esc(f[k])}" autocomplete="off">
+        <div class="tiny mute">1등급에 많이 쓰인 말</div>
+        <div class="chips scroll">${(chips[k] || []).map(w => `<button type="button" class="chip s" data-act="fill" data-k="${k}" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
+      </div>`;
+    const me = S.me;
+    view.innerHTML = `
+      <section class="sec stack">
+        <div class="between"><h2 style="margin:0">제목 분석</h2>${levelSeg(f.level, 'form-level')}</div>
+        <p class="lead small">세 칸 중 한 칸만 적어도 돼요. 쉼표로 여러 말을 적을 수 있어요.</p>
+      </section>
+      <form class="sec stack" id="sform" style="gap:22px" novalidate>
+        <div class="field"><span class="lb">영역</span><div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${f.area === a ? 'on' : ''}" data-act="area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></div>
+        ${slot('C', '주제·화두', '예: 질문, AI')}
+        ${slot('A', '수업 방법', '예: 프로젝트')}
+        ${slot('B', '기를 역량·모습', '예: 주도성')}
+        <div class="field">
+          <label class="lb" for="ftitle">내 제목 초안 <span class="mute small" style="font-weight:500">선택</span></label>
+          <input class="inp" id="ftitle" name="title" maxlength="120" placeholder="적으면 길이·끝맺음을 진단해요" value="${esc(f.title)}" autocomplete="off">
+          <div class="tiny mute" id="tcount">${f.title ? f.title.length + '자' : '제목 초안은 서버에 저장하지 않아요.'}</div>
+        </div>
+        <div class="field">
+          <label class="lb" for="fregion">우리 지역 <span class="mute small" style="font-weight:500">선택 · 비슷한 수상작 찾기에만 써요</span></label>
+          <select class="inp" id="fregion" name="region"><option value="">고르지 않음</option>${REGIONS.map(r => `<option ${f.region === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
+        </div>
+        <div id="ferr"></div>
+        <button class="btn" type="submit">${me ? (me.unlimited ? '분석하기' : `분석하기 · 남은 ${me.remaining}회`) : '구글로 로그인하고 분석하기'}</button>
+        <p class="tiny mute" style="margin:-8px 0 0">같은 검색을 다시 하거나 결과가 0편이면 횟수를 세지 않아요. 적은 말은 이름 없이 '선생님들이 찾는 말' 통계에만 쓰여요.</p>
+        ${me ? '<a class="link small" href="#/records">내 기록 보기 ›</a>' : ''}
+      </form>
+      ${foot()}`;
+    const form = $('#sform');
+    form.addEventListener('input', () => { saveForm(); const t = $('#ftitle').value; $('#tcount').textContent = t ? t.length + '자' : '제목 초안은 서버에 저장하지 않아요.'; });
+    form.addEventListener('submit', e => { e.preventDefault(); runSearch(); });
+  }
+  function readForm() {
+    const f = store.get('form', {});
+    return { level: f.level || S.level, area: f.area || '', region: $('#fregion') ? $('#fregion').value : (f.region || ''), C: $('#fC').value.trim(), A: $('#fA').value.trim(), B: $('#fB').value.trim(), title: $('#ftitle').value.trim() };
+  }
+  function saveForm() { if ($('#fC')) store.set('form', readForm()); }
+  async function runSearch(p) {
+    p = p || readForm();
+    if (!(p.C + p.A + p.B)) { $('#ferr') && ($('#ferr').innerHTML = '<div class="err">주제·수업 방법·기를 모습 중 하나는 적어 주세요.</div>'); return; }
+    if (!validCred()) { S.afterLogin = () => runSearch(p); return openLogin(); }
+    view.innerHTML = `<div class="sec stack"><div class="card yellow row"><img src="img/satto.png" width="44" height="44" style="border-radius:22px" alt=""><div><b>수상작 1,757편에서 찾는 중이에요</b><div class="tiny mute">보통 3~5초 걸려요</div></div></div></div>` + loading(4);
+    window.scrollTo(0, 0);
+    try {
+      const r = await api('analyze', p, true);
+      if (r.locked) { if (S.me) { S.me.remaining = 0; topRight(); } return locked(); }
+      r.params = p;
+      if (p.title) { const d = store.get('drafts', []); if (!d.length || d[0].title !== p.title) { d.unshift({ title: p.title, at: Date.now() }); store.set('drafts', d.slice(0, 20)); } }
+      S.result = r; store.set('lastResult', r);
+      if (S.me && !r.unlimited) S.me.remaining = r.remaining;
+      if (S.me && r.counted) S.me.history = [{ when: new Date(), params: p }].concat(S.me.history || []).slice(0, 3);
+      topRight();
+      S.boot = null; store.del('boot');
+      location.hash = '#/result';
+      if (location.hash === '#/result') result();
+    } catch (e) {
+      if (e.quiet) return;
+      view.innerHTML = errBox(e.msg) + '<div class="sec"><a class="btn line" href="#/search">입력으로 돌아가기</a></div>';
+    }
+  }
+
+  // ---------- 결과 ----------
+  function result(example) {
+    nav('search');
+    const r = example || S.result || store.get('lastResult', null);
+    if (!r) { location.hash = '#/search'; return; }
+    const p = r.params || {};
+    const q = [p.C, p.A, p.B].filter(Boolean).join(' · ');
+    if (!r.total) {
+      view.innerHTML = `<div class="empty"><img src="img/satto.png" alt=""><h2>아직 이 말로 상을 받은 제목이 없어요</h2>
+        <p class="small">'${esc(q)}'는 ${esc(r.level)} 수상작에서 찾지 못했어요. 횟수는 세지 않았어요.<br>비슷한 뜻의 다른 말로 다시 찾아보세요.</p></div>
+        <div class="sec"><a class="btn" href="#/search">다른 말로 찾기</a></div>${foot()}`;
+      return;
+    }
+    const keyCards = r.keys.map(k => {
+      const last = k.trend[k.trend.length - 1].pct, first = k.trend.find(t => t.pct > 0) || k.trend[0];
+      const max = Math.max.apply(null, k.trend.map(t => t.pct).concat([1]));
+      const dir = last > first.pct ? `<span class="up b">▲ ${first.year}년 ${first.pct}%에서 늘었어요</span>` : last < first.pct ? `<span class="down b">▼ ${first.year}년 ${first.pct}%에서 줄었어요</span>` : '';
+      return `<div class="card stack">
+        <div class="between"><h3>${esc(k.key)}</h3><span class="tiny mute">${esc(r.level)} 1등급 기준</span></div>
+        <div><span class="num">${last}<small>%</small></span> <span class="small mute">${r.year}년 1등급 제목 중</span></div>
+        ${dir ? `<div class="small">${dir}</div>` : ''}
+        <div class="trend" aria-label="연도별 비중">${k.trend.map((t, i) => `<div class="${i === k.trend.length - 1 ? 'last' : ''}"><span class="v">${t.pct}</span><span class="col" style="height:${Math.max(4, t.pct / max * 70)}px"></span><span class="y">${String(t.year).slice(2)}년</span></div>`).join('')}</div>
+        <div class="stack" style="gap:6px">${k.grades.map(g => `<div class="row small"><span style="width:44px" class="b">${g.grade}등급</span><div class="bar ${g.grade === 1 ? '' : 'y'}" style="flex:1"><i style="width:${Math.min(100, g.pct)}%"></i></div><span style="width:44px;text-align:right">${g.pct}%</span></div>`).join('')}</div>
+      </div>`;
+    }).join('');
+    const peers = r.keys.map(k => `<div class="kv"><span class="b">${esc(k.key)}</span><span>${k.peers == null ? '<span class="mute">로그인하면 보여요</span>' : k.peers ? `<b>${fmt(k.peers)}명</b>이 최근 30일에 찾았어요` : '<span class="mute">아직 찾은 분이 적어요</span>'}</span></div>`).join('');
+    const d = r.diag;
+    const diag = d ? `<div class="kv"><span>글자 수</span><span><b>${d.length}자</b> · ${r.year} 1등급 평균 ${d.avgLength}자${d.length < d.avgLength - 10 ? ' <span class="blue b">짧은 편</span>' : d.length > d.avgLength + 10 ? ' <span class="up b">긴 편</span>' : ''}</span></div>
+        <div class="kv"><span>끝맺음</span><span><b>'${esc(d.ending)}'</b> · 1등급 ${d.g1Count}편 중 ${d.endingCount}편</span></div>
+        ${d.combo != null ? `<div class="kv"><span>같은 조합</span><span>${esc(q)} 모두 들어간 수상작 <b>${d.combo}편</b>${d.combo >= 10 ? ' <span class="up b">흔한 조합</span>' : d.combo <= 2 ? ' <span class="blue b">드문 조합</span>' : ''}</span></div>` : ''}`
+      : `<p class="small mute" style="margin:0">제목 초안을 적으면 길이와 끝맺음을 1등급과 견줘 드려요.</p><a class="link small" href="#/search">초안 적으러 가기 ›</a>`;
+    const EDU = 'https://www.edunet.net/rsrchCnfrncRprt/list/120';
+    const sim = r.similar.map(t => `<a class="title-item" href="${EDU}" target="_blank" rel="noopener" data-act="edunet" data-v="${esc(t.title)}"><b>${t.grade === 1 ? '<span class="g1">1등급</span>' : ''}${esc(t.title)}</b><span>${t.year} · ${esc(t.region)} · ${t.grade}등급 · ${esc(t.area)} ›</span></a>`).join('');
+    const s = (S.boot && S.boot.settings) || {};
+    view.innerHTML = `
+      ${example ? '<div class="sec" style="padding-top:16px"><div class="notice">' + ICON.shield + '<span>예시 결과예요. 내 주제로 보려면 로그인 후 분석해 주세요.</span></div></div>' : ''}
+      <section class="sec stack" style="gap:6px">
+        <div class="tiny mute b">${esc(r.level)}${r.area ? ' · ' + esc(r.area) : ''} · 2023~${r.year} 수상작</div>
+        <h2 style="margin:0">'${esc(q)}' 관련 수상작 <span class="blue">${fmt(r.total)}편</span></h2>
+        ${r.counted ? `<div class="tiny mute">무료 ${r.remaining}회 남았어요</div>` : r.repeat ? '<div class="tiny mute">전에 했던 검색이라 횟수를 세지 않았어요</div>' : ''}
+      </section>
+      <div class="jump"><div class="chips scroll">${[['sec-share', '수상작 비중'], ['sec-peers', '선생님들'], ['sec-diag', '제목 진단'], ['sec-top', '비슷한 수상작']].map(x => `<button type="button" class="chip s" data-act="jump" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+      <section class="sec stack" id="sec-share"><h2>1등급 제목 속 비중</h2><div class="grid2 stack">${keyCards}</div></section>
+      <section class="sec" id="sec-peers"><h2>지금 같은 말을 찾는 선생님</h2><div class="card">${peers}</div></section>
+      <section class="sec" id="sec-diag"><h2>제목 진단</h2><div class="card">${diag}</div></section>
+      <section class="sec" id="sec-top"><h2>비슷한 수상작</h2><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>
+      <section class="sec stack">
+        ${example ? '<a class="btn" href="#/search">내 주제로 분석하기</a>' : '<button class="btn" type="button" data-act="share">결과 나누기</button><a class="btn line" href="#/search">다른 말로 다시 찾기</a>'}
+        <div class="card soft row small"><img src="img/book.jpg" width="44" alt="" style="border-radius:4px"><span>제목 다음은 보고서예요. 『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』 ${esc(s['책 상태'] || '')} <a href="#/about">›</a></span></div>
+      </section>
+      ${foot()}`;
+  }
+  async function example() {
+    let b; try { b = await ensureBoot(); } catch (_) { }
+    try { const r = await fetch('data/example.json').then(x => x.json()); result(r); }
+    catch (_) { view.innerHTML = errBox('예시를 불러오지 못했어요.', 'reload'); }
+  }
+
+  // ---------- 잠금 ----------
+  function locked() {
+    nav('search');
+    const s = (S.boot && S.boot.settings) || {};
+    view.innerHTML = `
+      <section class="sec"><div class="card yellow row" style="gap:16px"><img src="img/satto.png" width="72" height="72" style="border-radius:36px" alt="">
+        <div><h2 style="margin:0">무료 검색 3회를<br>모두 쓰셨어요</h2><a class="link small" href="#/records">지난 3번 결과는 계속 볼 수 있어요 ›</a></div></div></section>
+      <section class="sec"><h3 class="row" style="gap:8px">${ICON.shield}왜 횟수를 제한하나요?</h3>
+        <p class="small" style="color:var(--ink2)">'선생님들이 많이 찾는 말' 통계는 실제로 연구대회를 준비하는 선생님들의 검색으로 만들어요. <b>통계의 신뢰성을 확보하기 위해</b> 확인된 선생님께만 무제한 검색을 열어 드려요.</p></section>
+      <section class="sec stack">
+        <h2 style="margin:0">코드 받는 방법</h2><div class="small mute">둘 중 편한 곳 하나만 하시면 돼요.</div>
+        <div class="notice">${ICON.shield}<span>${esc(s['코드 안내 문구'] || '통계의 신뢰도를 위해 코드는 주기적으로 바뀌어요. 받으신 코드는 다른 분과 공유하지 말아 주세요. 한 번 열면 계속 무제한이에요.')}</span></div>
+        <div class="card stack" style="gap:10px"><b>인스타그램 @ssattosam</b>
+          <div class="row small"><span class="step">1</span><span><b>팔로우</b>해요</span></div>
+          <div class="row small"><span class="step">2</span><span><b>DM</b>이나 고정 게시물 댓글로 <b>'코드'</b></span></div>
+          <div class="row small"><span class="step">3</span><span>사또샘이 <b>DM으로 코드</b>를 보내 드려요</span></div>
+          <a class="link" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener">인스타그램 열기 ›</a></div>
+        <div class="card stack" style="gap:10px"><b>네이버 블로그</b>
+          <div class="row small"><span class="step">1</span><span><b>이웃 추가</b>해요</span></div>
+          <div class="row small"><span class="step">2</span><span>안내 글에 <b>비밀 댓글</b>을 남겨요</span></div>
+          <div class="row small"><span class="step">3</span><span>사또샘이 <b>비밀 답글로 코드</b>를 드려요</span></div>
+          <a class="link" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener">블로그 열기 ›</a></div>
+      </section>
+      <section class="sec stack">
+        <label class="lb" for="code">받은 코드 입력</label>
+        <div class="row"><input class="inp" id="code" autocomplete="off" autocapitalize="characters" placeholder="받은 코드"><button class="btn" style="width:auto;padding:0 22px" type="button" data-act="redeem">열기</button></div>
+        <div id="cerr"></div>
+        <div class="tiny mute">코드를 넣으면 이 구글 계정은 바로 무제한으로 바뀌어요.</div>
+      </section>${foot()}`;
+  }
+  async function redeem() {
+    const code = $('#code').value.trim();
+    if (!code) return;
+    try {
+      await api('redeem', { code: code }, true);
+      await loadMe();
+      toast('무제한으로 열렸어요!');
+      location.hash = '#/search';
+    } catch (e) { if (!e.quiet) $('#cerr').innerHTML = `<div class="err">${esc(e.msg)}</div>`; }
+  }
+
+  // ---------- 내 기록 ----------
+  async function records() {
+    nav('search');
+    if (!validCred()) { view.innerHTML = `<div class="empty"><img src="img/satto.png" alt=""><p>로그인하면 지난 검색을 다시 볼 수 있어요.</p></div><div class="sec"><div class="gbtn" id="gsiRec"></div></div>`; gButton($('#gsiRec')); return; }
+    view.innerHTML = loading(3);
+    await loadMe();
+    const h = (S.me && S.me.history) || [];
+    const drafts = store.get('drafts', []);
+    view.innerHTML = `
+      <section class="sec stack"><h2 style="margin:0">내 기록</h2><div class="small mute">${esc(S.cred.email)} · ${S.me && S.me.unlimited ? '무제한' : `무료 ${S.me ? S.me.remaining : 0}회 남음`}</div></section>
+      <section class="sec stack"><h3>지난 검색</h3>
+        ${h.length ? h.map((x, i) => `<button type="button" class="card between" style="width:100%;text-align:left;background:#fff;cursor:pointer" data-act="replay" data-i="${i}"><span><b>${esc([x.params.C, x.params.A, x.params.B].filter(Boolean).join(' · '))}</b><br><span class="tiny mute">${esc(x.params.level)}${x.params.area ? ' · ' + esc(x.params.area) : ''}</span></span><span class="blue b small">다시 보기 ›</span></button>`).join('') : '<p class="small mute">아직 검색 기록이 없어요.</p>'}
+        <p class="tiny mute" style="margin:0">다시 보기는 횟수를 세지 않아요.</p></section>
+      <section class="sec stack"><h3>내 제목 초안</h3>
+        ${drafts.length ? drafts.map((d, i) => `<div class="card between"><span><b>${esc(d.title)}</b><br><span class="tiny mute">v${drafts.length - i} · ${d.title.length}자</span></span></div>`).join('') : '<p class="small mute">제목 초안을 적어 분석하면 이 기기에 저장돼요.</p>'}
+        <p class="tiny mute" style="margin:0">초안은 이 기기에만 저장되고 서버로 보내지 않아요.</p></section>
+      <section class="sec"><button class="btn line" type="button" data-act="logout">로그아웃</button></section>${foot()}`;
+  }
+  async function replay(i) {
+    const x = S.me && S.me.history && S.me.history[i];
+    if (!x) return;
+    view.innerHTML = loading(4);
+    try { const r = await api('replay', x.params, true); r.params = x.params; S.result = r; store.set('lastResult', r); location.hash = '#/result'; if (location.hash === '#/result') result(); }
+    catch (e) { if (!e.quiet) view.innerHTML = errBox(e.msg, 'reload'); }
+  }
+
+  // ---------- 수상작 통계 ----------
+  async function stats() {
+    nav('stats');
+    const st = store.get('statsF', { level: S.level, area: '' });
+    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">수상작 통계</h2>${levelSeg(st.level, 'stats-level')}</div>
+      <div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${st.area === a ? 'on' : ''}" data-act="stats-area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></section><div id="sbody">${loading(4)}</div>`;
+    let d;
+    try { d = await api('stats', st); } catch (e) { $('#sbody').innerHTML = errBox(e.msg, 'reload'); return; }
+    const maxN = Math.max.apply(null, d.byYear.map(y => y.n).concat([1]));
+    $('#sbody').innerHTML = `
+      <section class="sec"><div class="big-stats">
+        <div><div class="num">${fmt(d.total)}<small>편</small></div><div class="small b mute">2023~${d.year} 수상작</div></div>
+        <div><div class="num blue">${d.avgLength}<small>자</small></div><div class="small b mute">${d.year} 1등급 평균 길이</div></div>
+      </div></section>
+      <section class="sec"><h2>${d.year} 1등급 제목에 많이 쓰인 말</h2><p class="small mute" style="margin:0 0 10px">1등급 ${d.g1}편 기준 · 옆 숫자는 2023년부터의 흐름</p>
+        <div class="card stack" style="gap:14px">${d.top.map((t, i) => `<div><div class="between small"><span><b>${i + 1}. ${esc(t.key)}</b> <span class="tiny mute">${{ C: '주제', A: '방법', B: '모습' }[t.place] || ''}</span></span><span class="b">${t.pct}%</span></div>
+          <div class="bar" style="margin:6px 0 4px"><i style="width:${Math.min(100, t.pct)}%"></i></div><div class="tiny mute">${t.trend.join(' → ')}</div></div>`).join('')}</div></section>
+      <section class="sec grid2">
+        <div><h2>끝맺음</h2><div class="card">${d.endings.slice(0, 5).map(e => `<div class="kv"><span>${esc(e.end)}</span><span><b>${e.pct}%</b> <span class="tiny mute">${e.n}편</span></span></div>`).join('')}</div></div>
+        <div><h2>1등급이 많은 지역</h2><div class="card">${d.regions.map(r => `<div class="kv"><span>${esc(r.region)}</span><span><b>${r.n}편</b></span></div>`).join('')}</div></div>
+      </section>
+      <section class="sec"><h2>해마다 수상작 수</h2><div class="card"><div class="trend" style="height:130px">${d.byYear.map((y, i) => `<div class="${i === d.byYear.length - 1 ? 'last' : ''}"><span class="v">${y.n}</span><span class="col" style="height:${Math.max(4, y.n / maxN * 90)}px"></span><span class="y">${y.year} · 1등급 ${y.g1}</span></div>`).join('')}</div></div></section>
+      <section class="sec"><a class="card yellow between" style="text-decoration:none;color:var(--ink)" href="#/trend"><span><b>지금 선생님들은 무엇을 찾을까?</b><br><span class="small">관심 키워드 순위 보기</span></span><span class="b">›</span></a></section>
+      ${foot()}`;
+  }
+
+  // ---------- 관심 키워드 ----------
+  async function trend() {
+    nav('trend');
+    const tf = store.get('trendF', { level: S.level, includeWC: false });
+    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level')}</div>
+      <label class="between small" style="min-height:44px"><span><b>연수 참여 선생님도 더하기</b><br><span class="tiny mute">사또샘 연수에서 모은 키워드</span></span><span class="switch"><input type="checkbox" data-act="trend-wc" ${tf.includeWC ? 'checked' : ''} aria-label="연수 참여 선생님도 더하기"><i></i></span></label></section><div id="tbody">${loading(4)}</div>`;
+    let d;
+    try { d = await api('trend', tf); } catch (e) { $('#tbody').innerHTML = errBox(e.msg, 'reload'); return; }
+    const total = d.list.reduce((s, x) => s + x.people, 0);
+    const ch = x => x.change === 'new' ? '<span class="c up">NEW</span>' : x.change > 0 ? `<span class="c up">▲ ${x.change}</span>` : x.change < 0 ? `<span class="c down">▼ ${-x.change}</span>` : '<span class="c mute">–</span>';
+    $('#tbody').innerHTML = `
+      <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} · 1인 1회 기준</p>
+        ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
+      </section>
+      <section class="sec"><h2>덜 붐비는 주제</h2>
+        ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 이번 달 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
+        : '<div class="card soft small">이번 달 검색이 더 쌓이면 보여 드려요.</div>'}
+      </section>${foot()}`;
+  }
+
+  // ---------- 사또샘 ----------
+  async function about() {
+    nav('about');
+    let s = {};
+    try { s = (await ensureBoot()).settings || {}; } catch (_) { }
+    const course = s['연수 상태'] === '신청하기' && s['연수 링크'];
+    const bookBuy = s['책 링크'];
+    view.innerHTML = `
+      <section class="sec row" style="gap:16px"><img src="img/satto.png" width="88" height="88" style="border-radius:44px" alt="사또샘 캐릭터">
+        <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
+        <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
+      <section class="sec stack">
+        <div class="card book"><img src="img/book.jpg" alt="『7전8기 사또샘의 연구대회 도전기』 표지"><div class="stack" style="gap:6px">
+          <b>『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
+          ${bookBuy ? `<a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : '<button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="notify" data-v="book">출간 알림 받기 ›</button>'}</div></div>
+        <div class="card stack" style="gap:6px"><b>${esc(s['연수 이름'] || '사또샘의 수업혁신사례연구대회 연수')}</b>
+          ${course ? `<a class="link" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a>` : '<button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer;text-align:left" data-act="notify" data-v="course">연수 알림 받기 ›</button>'}</div>
+        <a class="btn" href="#/request">연수·강의 요청하기</a>
+      </section>
+      <section class="sec"><h2>연구대회</h2><div class="card">
+        ${[['2026', '수업혁신사례연구대회 경기 2등급 · <b>전국 1등급</b>'], ['2025', '수업혁신사례연구대회 경기 1등급'], ['2024', '수업혁신사례연구대회 경기 1등급 · 전국 3등급'], ['2023', '인성교육실천사례연구발표대회 경기 2등급']].map(a => `<div class="award"><span class="yr">${a[0]}</span><span>${a[1]}</span></div>`).join('')}</div></section>
+      <section class="sec"><h2>주요 수상</h2><div class="card">
+        ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상']]
+        .map(a => `<div class="award"><span class="yr">${a[0]}</span><span>${a[1]} <span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
+      <section class="sec"><h2>무제한 코드 · 추가 자료</h2><p class="small mute" style="margin:0 0 6px">연구대회 자료를 계속 올려요.</p><div class="card">
+        <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">팔로우 후 DM '코드'</span></span></a>
+        <a class="ch" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃 추가 후 비밀 댓글 · 자료는 이웃공개</span></span></a>
+        ${s['유튜브'] ? `<a class="ch" href="${esc(s['유튜브'])}" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>유튜브 사또샘</b></span></a>` : ''}
+      </div></section>
+      ${foot()}`;
+  }
+  function notifySheet(type) {
+    const email = (S.cred && S.cred.email) || '';
+    sheet(`<h2>알림 받기</h2><p class="small mute">소식이 생기면 메일로 한 번 알려 드려요.</p>
+      <form id="nform" class="stack" novalidate>
+        <div class="field"><label class="lb" for="nemail">메일 주소</label><input class="inp" id="nemail" type="email" inputmode="email" autocomplete="email" value="${esc(email)}" required></div>
+        <div><label class="check"><input type="checkbox" name="book" ${type === 'book' ? 'checked' : ''}>책 출간 소식</label>
+        <label class="check"><input type="checkbox" name="course" ${type === 'course' ? 'checked' : ''}>연수 소식</label>
+        <label class="check"><input type="checkbox" name="award" ${type === 'award' ? 'checked' : ''}>12월 새 수상작 반영 소식</label></div>
+        <label class="check small"><input type="checkbox" name="consent">홍보성 알림 메일(광고) 받기에 동의해요. 메일마다 있는 링크로 언제든 그만 받을 수 있어요.</label>
+        <div id="nerr"></div><button class="btn" type="submit">알림 신청</button></form>`);
+    $('#nform').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target;
+      const btn = $('button[type=submit]', f); btn.disabled = true;
+      try {
+        await api('notify', { email: $('#nemail').value.trim(), consent: f.consent.checked, types: { book: f.book.checked, course: f.course.checked, award: f.award.checked } });
+        closeSheet(); toast('알림을 신청했어요.');
+      } catch (x) { $('#nerr').innerHTML = `<div class="err">${esc(x.msg)}</div>`; btn.disabled = false; }
+    });
+  }
+
+  // ---------- 연수·강의 요청 ----------
+  function request() {
+    nav('about');
+    const email = (S.cred && S.cred.email) || '';
+    const fld = (id, label, attrs, ph) => `<div class="field"><label class="lb" for="r${id}">${label}</label><input class="inp" id="r${id}" name="${id}" ${attrs || ''} placeholder="${ph || ''}"></div>`;
+    view.innerHTML = `<section class="sec stack"><h2 style="margin:0">연수·강의 요청</h2><p class="small mute" style="margin:0">적어 주신 메일로 사또샘이 직접 답장드려요.</p></section>
+      <form class="sec stack" id="rform" novalidate>
+        ${fld('name', '이름', 'autocomplete="name" maxlength="30"')}
+        ${fld('org', '소속', 'maxlength="60"', '예: OO교육지원청, OO중학교')}
+        ${fld('email', '답장 받을 메일', `type="email" inputmode="email" autocomplete="email" value="${esc(email)}"`)}
+        ${fld('phone', '연락처 (선택)', 'type="tel" inputmode="tel" autocomplete="tel" maxlength="20"')}
+        ${fld('when', '희망 시기 (선택)', 'maxlength="40"', '예: 2027년 3월 중')}
+        ${fld('audience', '대상·인원 (선택)', 'maxlength="40"', '예: 중등 교사 40명')}
+        <div class="field"><label class="lb" for="rmessage">요청 내용</label><textarea class="inp" id="rmessage" name="message" maxlength="2000" placeholder="연수 주제, 시간, 방식(대면·온라인) 등을 적어 주세요."></textarea></div>
+        <div id="rerr"></div><button class="btn" type="submit">요청 보내기</button>
+        <p class="tiny mute" style="margin:0">적어 주신 정보는 요청에 답하는 데만 써요.</p>
+      </form>${foot()}`;
+    $('#rform').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, data = {};
+      ['name', 'org', 'email', 'phone', 'when', 'audience', 'message'].forEach(k => data[k] = f[k].value.trim());
+      const btn = $('button[type=submit]', f); btn.disabled = true; btn.textContent = '보내는 중…';
+      try {
+        await api('request', data);
+        view.innerHTML = `<div class="empty"><img src="img/satto.png" alt=""><h2>요청을 보냈어요</h2><p class="small">사또샘이 확인하고 ${esc(data.email)}로 답장드릴게요.</p></div><div class="sec"><a class="btn line" href="#/about">돌아가기</a></div>`;
+      } catch (x) { $('#rerr').innerHTML = `<div class="err">${esc(x.msg)}</div>`; btn.disabled = false; btn.textContent = '요청 보내기'; }
+    });
+  }
+
+  // ---------- 운영자 ----------
+  async function admin() {
+    nav('');
+    if (!S.admin) {
+      view.innerHTML = `<section class="sec stack"><h2>운영자</h2><form id="aform" class="stack"><input class="inp" type="password" id="apw" autocomplete="current-password" placeholder="운영자 비밀번호"><div id="aerr"></div><button class="btn" type="submit">들어가기</button></form></section>`;
+      $('#aform').addEventListener('submit', async e => {
+        e.preventDefault();
+        S.admin = $('#apw').value;
+        try { await api('admin', { password: S.admin, op: 'rooms' }); admin(); } catch (x) { S.admin = ''; $('#aerr').innerHTML = `<div class="err">${esc(x.msg)}</div>`; }
+      });
+      return;
+    }
+    view.innerHTML = loading(3);
+    let rooms, users;
+    try {
+      rooms = (await api('admin', { password: S.admin, op: 'rooms' })).rooms;
+      users = (await api('admin', { password: S.admin, op: 'users' })).users;
+    } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
+    const sel = (name, opts, v) => `<select class="inp" style="min-height:44px;padding:6px 10px" name="${name}">${opts.map(o => `<option value="${o}" ${o === v ? 'selected' : ''}>${o || '전체'}</option>`).join('')}</select>`;
+    view.innerHTML = `<section class="sec stack"><h2 style="margin:0">워드클라우드 방 반영</h2><p class="small mute" style="margin:0">켠 방의 응답만 '관심 키워드'에 더해져요.</p>
+      ${rooms.map(r => `<form class="card stack room" data-id="${esc(r.id)}" data-title="${esc(r.title)}" style="gap:10px">
+        <div class="between"><span><b>${esc(r.title)}</b><br><span class="tiny mute">${esc(r.question || '')} · 응답 ${r.responses}</span></span><span class="switch"><input type="checkbox" name="reflect" ${r.reflect ? 'checked' : ''} aria-label="반영"><i></i></span></div>
+        <div class="row">${sel('level', ['', '중등', '초등'], r.level)}${sel('area', ['', '교과', '융합', '창체'], r.area)}<button class="btn" style="width:auto;padding:0 18px;min-height:44px" type="submit">저장</button></div></form>`).join('') || '<p class="small mute">방이 없어요.</p>'}
+      </section>
+      <section class="sec stack"><h2 style="margin:0">사용자 ${users.length}명</h2><p class="small mute" style="margin:0">'막기'를 켜면 그 계정의 무제한이 풀려요.</p>
+        <div class="card">${users.slice().reverse().map(u => `<div class="kv"><span class="small"><b>${esc(u.email)}</b><br><span class="tiny mute">${u.unlimited ? '무제한' : '무료 ' + u.used + '회 씀'}</span></span><label class="row tiny">막기<span class="switch"><input type="checkbox" data-act="block" data-email="${esc(u.email)}" ${u.blocked ? 'checked' : ''}><i></i></span></label></div>`).join('')}</div>
+      </section>`;
+    $$('form.room').forEach(f => f.addEventListener('submit', async e => {
+      e.preventDefault();
+      try { await api('admin', { password: S.admin, op: 'setRoom', id: f.dataset.id, title: f.dataset.title, reflect: f.reflect.checked, level: f.level.value, area: f.area.value }); toast('저장했어요.'); }
+      catch (x) { toast(x.msg); }
+    }));
+  }
+
+  // ---------- 나누기 ----------
+  async function share() {
+    const r = S.result; if (!r) return;
+    const k = r.keys[0];
+    const text = `'${[r.params.C, r.params.A, r.params.B].filter(Boolean).join(' · ')}' 관련 수상작 ${r.total}편${k ? ` · ${k.key}는 ${r.year} 1등급의 ${k.trend[k.trend.length - 1].pct}%` : ''}\n사또샘의 수업연구소에서 내 연구 제목 점검하기`;
+    const url = location.origin + location.pathname;
+    if (navigator.share) { try { await navigator.share({ title: '사또샘의 수업연구소', text: text, url: url }); } catch (_) { } }
+    else { copy(text + '\n' + url); }
+  }
+  function copy(t) {
+    (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('복사했어요.')).catch(() => { window.prompt('복사해 주세요', t); });
+  }
+
+  // ---------- 클릭 ----------
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-act]');
+    if (!el) return;
+    const a = el.dataset.act, v = el.dataset.v;
+    if (a === 'close') return closeSheet();
+    if (a === 'login') return openLogin('로그인하면 무료로 3번 제목을 분석할 수 있어요.');
+    if (a === 'inapp') return openInApp();
+    if (a === 'copy-url') return copy(location.href);
+    if (a === 'logout') return logout();
+    if (a === 'reload') { S.boot = null; store.del('boot'); return route(); }
+    if (a === 'home-level') { S.level = v; store.set('level', v); return home(); }
+    if (a === 'form-level') { saveForm(); const f = store.get('form', {}); f.level = v; store.set('form', f); S.level = v; store.set('level', v); return search(); }
+    if (a === 'area') { saveForm(); const f = store.get('form', {}); f.area = v; store.set('form', f); $$('[data-act=area]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); return; }
+    if (a === 'fill') { const inp = $('#f' + el.dataset.k); const cur = inp.value.split(',').map(x => x.trim()).filter(Boolean); if (cur.indexOf(v) < 0) cur.push(v); inp.value = cur.join(', '); saveForm(); return; }
+    if (a === 'jump') { const t = document.getElementById(v); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); return; }
+    if (a === 'edunet') { try { navigator.clipboard && navigator.clipboard.writeText(v); } catch (_) { } toast('제목을 복사했어요. 에듀넷 상세검색에 붙여 넣으세요.'); return; }
+    if (a === 'share') return share();
+    if (a === 'redeem') return redeem();
+    if (a === 'replay') return replay(Number(el.dataset.i));
+    if (a === 'stats-level' || a === 'stats-area') { const st = store.get('statsF', { level: S.level, area: '' }); st[a === 'stats-level' ? 'level' : 'area'] = v; store.set('statsF', st); return stats(); }
+    if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
+    if (a === 'notify') return notifySheet(v);
+  });
+  document.addEventListener('change', async e => {
+    const el = e.target;
+    if (el.dataset.act === 'trend-wc') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.includeWC = el.checked; store.set('trendF', tf); return trend(); }
+    if (el.dataset.act === 'block') {
+      try { await api('admin', { password: S.admin, op: 'block', email: el.dataset.email, blocked: el.checked }); toast(el.checked ? '막았어요.' : '풀었어요.'); }
+      catch (x) { el.checked = !el.checked; toast(x.msg); }
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.id === 'code') redeem(); });
+
+  // ---------- 길 찾기 ----------
+  const ROUTES = { '': home, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
+  function route() {
+    closeSheet();
+    const k = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
+    (ROUTES[k] || home)();
+    view.focus({ preventScroll: true });
+    if (k !== 'result') window.scrollTo(0, 0);
+  }
+  window.addEventListener('hashchange', route);
+  topRight();
+  route();
+  if (validCred()) loadMe().then(() => { const k = location.hash.replace(/^#\/?/, ''); if (k === '' || k === 'search') route(); });
+  else { S.cred = null; store.del('cred'); }
+  if (inApp() && !sessionStorage.getItem('satto_inapp_seen')) { sessionStorage.setItem('satto_inapp_seen', '1'); setTimeout(openInApp, 600); }
+})();
