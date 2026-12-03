@@ -509,7 +509,7 @@
     if (!validCred() || d.masked) return trendLocked(d);
     const total = d.list.reduce((s, x) => s + x.people, 0);
     const ch = x => x.change === 'new' ? '<span class="c up">NEW</span>' : x.change > 0 ? `<span class="c up">▲ ${x.change}</span>` : x.change < 0 ? `<span class="c down">▼ ${-x.change}</span>` : '<span class="c mute">–</span>';
-    $('#tbody').innerHTML = `
+    $('#tbody').innerHTML = `${shareBlock(d)}${cloudBlock(d)}
       <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} · 1인 1회 기준</p>
         ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
       </section>
@@ -518,6 +518,42 @@
         : '<div class="card soft small">이번 달 검색이 더 쌓이면 보여 드려요.</div>'}
       </section>${foot()}`;
   }
+  // 이번 달 관심 키워드 비중 (도넛 그래프)
+  const SHARE_COLORS = ['#0B5A9C', '#C3121B', '#FFCF00', '#2E8B57', '#7A4FB5', '#E07B39', '#CFCBC2'];
+  function donut(items, size) {
+    const r = 70, c = 2 * Math.PI * r; let off = 0;
+    const arcs = items.map((x, i) => {
+      const len = c * x.pct / 100;
+      const s = `<circle r="${r}" cx="100" cy="100" fill="none" stroke="${x.key === '기타' ? '#CFCBC2' : SHARE_COLORS[i % SHARE_COLORS.length]}" stroke-width="34" stroke-dasharray="${len} ${c - len}" stroke-dashoffset="${-off}" transform="rotate(-90 100 100)"><title>${esc(x.key)} ${x.pct}%</title></circle>`;
+      off += len; return s;
+    }).join('');
+    return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="관심 키워드 비중">${arcs}<text x="100" y="96" text-anchor="middle" font-size="15" font-weight="900" fill="#100D0D">1위</text><text x="100" y="120" text-anchor="middle" font-size="19" font-weight="900" fill="#0B5A9C">${esc(items[0].key)}</text></svg>`;
+  }
+  function shareBlock(d) {
+    const s = d.share;
+    if (!s || !s.items || !s.items.length) return '';
+    const legend = s.items.map((x, i) => `<div class="kv small"><span class="row" style="gap:8px"><i style="width:12px;height:12px;border-radius:3px;background:${x.key === '기타' ? '#CFCBC2' : SHARE_COLORS[i % SHARE_COLORS.length]};display:inline-block"></i><b>${esc(x.key)}</b></span><span><b>${x.pct}%</b></span></div>`).join('');
+    return `<section class="sec"><h2>이번 달 관심 키워드 비중</h2><p class="small mute" style="margin:0 0 10px">${esc(d.month)} · 선생님들이 찾은 말 전체 중 몫</p>
+      <div class="card share-card"><div class="share-chart">${donut(s.items, 180)}</div><div class="share-legend">${legend}</div></div></section>`;
+  }
+  // 주제·방법·역량을 한 화면에 (워드클라우드)
+  const CLOUD = { C: ['주제·화두', '#0B5A9C'], A: ['수업 방법', '#B8860B'], B: ['기를 역량·모습', '#C3121B'] };
+  function cloudBlock(d) {
+    const c = d.cloud;
+    if (!c) return '';
+    const all = [];
+    ['C', 'A', 'B'].forEach(p => (c[p] || []).forEach(x => all.push({ key: x.key, people: x.people, p: p })));
+    if (!all.length) return '';
+    const max = Math.max.apply(null, all.map(x => x.people)), min = Math.min.apply(null, all.map(x => x.people));
+    const size = n => Math.round(15 + (max === min ? 1 : (Math.sqrt(n) - Math.sqrt(min)) / (Math.sqrt(max) - Math.sqrt(min))) * 23);
+    // 큰 말이 가운데 오도록: 크기순으로 정렬한 뒤 양쪽으로 번갈아 놓음
+    const sorted = all.slice().sort((a, b) => b.people - a.people), arr = [];
+    sorted.forEach((x, i) => i % 2 ? arr.push(x) : arr.unshift(x));
+    const words = arr.map(x => `<span class="cw" style="font-size:${size(x.people)}px;color:${CLOUD[x.p][1]}" title="${esc(x.key)} · ${fmt(x.people)}명">${esc(x.key)}</span>`).join('');
+    const legend = ['C', 'A', 'B'].map(p => `<span class="row" style="gap:6px"><i style="width:10px;height:10px;border-radius:5px;background:${CLOUD[p][1]};display:inline-block"></i>${CLOUD[p][0]}</span>`).join('');
+    return `<section class="sec"><h2>주제 · 방법 · 역량 한눈에</h2><p class="small mute" style="margin:0 0 10px">글자가 클수록 이번 달 많이 찾은 말이에요.</p>
+      <div class="card cloud">${words}</div><div class="row small" style="gap:14px;margin-top:8px;flex-wrap:wrap">${legend}</div></section>`;
+  }
   // 로그인 전: 진짜 순위 대신 자리만 채운 글자를 흐리게 보여 줌
   function trendLocked(d) {
     const fake = ['수업 키워드', '키워드', '배움 키워드', '수업 방법', '역량 키워드', '주제', '키워드 하나', '수업 화두'];
@@ -525,12 +561,12 @@
     const rows = Array.from({ length: n }, (_, i) => `<div class="rank-row"><span class="n">${i + 1}</span><span class="w">${fake[i % fake.length]}</span><span class="small mute">${9 - i}명</span><span class="c ${i % 3 ? 'down' : 'up'}">${i % 3 ? '▼ 1' : '▲ 2'}</span></div>`).join('');
     $('#tbody').innerHTML = `
       <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month || '')} · 1인 1회 기준</p>
-        <div class="veil"><div class="veil-in" aria-hidden="true">${rows}
+        <div class="veil"><div class="veil-in" aria-hidden="true"><div class="card share-card" style="margin-bottom:12px">${donut([{ key: '키워드', pct: 28 }, { key: '', pct: 22 }, { key: '', pct: 17 }, { key: '', pct: 13 }, { key: '', pct: 10 }, { key: '', pct: 10 }], 150)}</div>${rows}
           <div class="card" style="margin-top:20px"><b>덜 붐비는 주제</b><br><span class="small">1등급에는 많은데 찾는 사람은 적은 말</span></div></div>
           <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
             <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
             <b style="font-size:18px">로그인하면 순위가 보여요</b>
-            <span class="small mute">선생님들이 이번 달 찾은 말과 지난달 대비 오르내림, 덜 붐비는 주제까지 볼 수 있어요.</span>
+            <span class="small mute">이번 달 관심 키워드 비중과 순위, 주제·방법·역량 워드클라우드까지 볼 수 있어요.</span>
             <button class="btn" type="button" data-act="login">구글로 로그인하기</button></div></div>
         </div>
       </section>${foot()}`;
