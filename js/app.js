@@ -440,6 +440,9 @@
       <section class="sec"><h2>${d.year} 1등급 제목에 많이 쓰인 말</h2><p class="small mute" style="margin:0 0 10px">1등급 ${d.g1}편 기준 · 옆 숫자는 2023년부터의 흐름</p>
         <div class="card stack" style="gap:14px">${d.top.map((t, i) => `<div><div class="between small"><span><b>${i + 1}. ${esc(t.key)}</b> <span class="tiny mute">${{ C: '주제', A: '방법', B: '모습' }[t.place] || ''}</span></span><span class="b">${t.pct}%</span></div>
           <div class="bar" style="margin:6px 0 4px"><i style="width:${Math.min(100, t.pct)}%"></i></div><div class="tiny mute">${t.trend.join(' → ')}</div></div>`).join('')}</div></section>
+      <section class="sec"><h2>연도별 변화</h2><p class="small mute" style="margin:0 0 10px">해마다 1등급 제목 중 이 말이 들어간 비율(%) · 말을 눌러 최대 4개까지 견줘 보세요</p>
+        <div class="card stack"><div class="chips" id="lineKeys">${d.top.map((t, i) => `<button type="button" class="chip s ${i < 3 ? 'on' : ''}" data-act="line-key" data-v="${esc(t.key)}">${esc(t.key)}</button>`).join('')}</div>
+        <div id="lineChart"></div></div></section>
       <section class="sec grid2">
         <div><h2>끝맺음</h2><div class="card">${d.endings.slice(0, 5).map(e => `<div class="kv"><span>${esc(e.end)}</span><span><b>${e.pct}%</b> <span class="tiny mute">${e.n}편</span></span></div>`).join('')}</div></div>
         <div><h2>1등급이 많은 지역</h2><div class="card">${d.regions.map(r => `<div class="kv"><span>${esc(r.region)}</span><span><b>${r.n}편</b></span></div>`).join('')}</div></div>
@@ -447,6 +450,31 @@
       <section class="sec"><h2>해마다 수상작 수</h2><div class="card"><div class="trend" style="height:130px">${d.byYear.map((y, i) => `<div class="${i === d.byYear.length - 1 ? 'last' : ''}"><span class="v">${y.n}</span><span class="col" style="height:${Math.max(4, y.n / maxN * 90)}px"></span><span class="y">${y.year} · 1등급 ${y.g1}</span></div>`).join('')}</div></div></section>
       <section class="sec"><a class="card yellow between" style="text-decoration:none;color:var(--ink)" href="#/trend"><span><b>지금 선생님들은 무엇을 찾을까?</b><br><span class="small">관심 키워드 순위 보기</span></span><span class="b">›</span></a></section>
       ${foot()}`;
+    S.statsData = d;
+    drawLine();
+  }
+  const LINE_COLORS = ['#0B5A9C', '#C3121B', '#D99A00', '#100D0D'];
+  function drawLine() {
+    const d = S.statsData, box = $('#lineChart');
+    if (!d || !box) return;
+    const keys = $$('#lineKeys .chip.on').map(b => b.dataset.v).slice(0, 4);
+    $$('#lineKeys .chip').forEach(b => { const i = keys.indexOf(b.dataset.v); b.style.background = i >= 0 ? LINE_COLORS[i] : ''; b.style.borderColor = i >= 0 ? LINE_COLORS[i] : ''; b.style.color = i === 2 ? '#100D0D' : ''; });
+    const series = keys.map(k => d.top.find(t => t.key === k)).filter(Boolean);
+    if (!series.length) { box.innerHTML = '<p class="small mute">위에서 말을 골라 주세요.</p>'; return; }
+    const W = 340, H = 210, L = 34, R = 14, T = 16, B = 30;
+    const top = Math.max.apply(null, series.map(t => Math.max.apply(null, t.trend))), step = top > 40 ? 20 : 10;
+    const max = Math.max(step * 2, Math.ceil(top / step) * step);
+    const x = i => L + i * (W - L - R) / (d.years.length - 1), y = v => T + (1 - v / max) * (H - T - B);
+    let g = '';
+    for (let v = 0; v <= max; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#EEE"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end" font-size="10" fill="#6B6B6B">${Math.round(v)}</text>`;
+    d.years.forEach((yr, i) => g += `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="11" fill="#6B6B6B">${yr}</text>`);
+    series.forEach((t, si) => {
+      const c = LINE_COLORS[si];
+      g += `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${t.trend.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
+      t.trend.forEach((v, i) => g += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#fff" stroke="${c}" stroke-width="2"><title>${esc(t.key)} ${d.years[i]}년 ${v}%</title></circle>`);
+    });
+    const legend = series.map((t, si) => { const a = t.trend[0], z = t.trend[t.trend.length - 1]; return `<div class="kv small"><span class="row" style="gap:8px"><i style="width:12px;height:12px;border-radius:6px;background:${LINE_COLORS[si]};display:inline-block"></i><b>${esc(t.key)}</b></span><span>${d.years[0]} ${a}% → ${d.years[d.years.length - 1]} <b>${z}%</b> ${z > a ? '<span class="up b">▲</span>' : z < a ? '<span class="down b">▼</span>' : ''}</span></div>`; }).join('');
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="연도별 1등급 비중 변화">${g}</svg><div>${legend}</div>`;
   }
 
   // ---------- 관심 키워드 ----------
@@ -620,6 +648,7 @@
     if (a === 'stats-level' || a === 'stats-area') { const st = store.get('statsF', { level: S.level, area: '' }); st[a === 'stats-level' ? 'level' : 'area'] = v; store.set('statsF', st); return stats(); }
     if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
     if (a === 'notify') return notifySheet(v);
+    if (a === 'line-key') { const on = $$('#lineKeys .chip.on'); if (!el.classList.contains('on') && on.length >= 4) { toast('4개까지 견줄 수 있어요.'); return; } el.classList.toggle('on'); return drawLine(); }
   });
   document.addEventListener('change', async e => {
     const el = e.target;
