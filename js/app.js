@@ -165,7 +165,7 @@
     try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
     const lv = S.level;
     if (validCred() && !S.liveFull) { try { S.liveFull = (await api('live', {}, true)).live; } catch (_) { } }
-    const live = ((S.liveFull && validCred()) ? S.liveFull[lv] : (b.live && b.live[lv])) || [];
+    const live = (((S.liveFull && validCred()) ? S.liveFull[lv] : (b.live && b.live[lv])) || []).map((x, i) => (!validCred() && i < 2) ? { key: null, people: x.people } : x);
     const locked = live.some(x => !x.key);
     const liveHtml = live.length ? live.map((x, i) => x.key ? `<div class="live-item"><span class="rk">${i + 1}</span><span class="w">${esc(x.key)}</span><span class="p">${fmt(x.people)}명</span></div>`
       : `<div class="live-item blur" aria-label="${i + 1}위는 로그인하면 보여요"><span class="rk">${i + 1}</span><span class="w" aria-hidden="true">●●●●</span><span class="p">${fmt(x.people)}명</span></div>`).join('')
