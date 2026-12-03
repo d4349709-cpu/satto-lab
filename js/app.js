@@ -195,7 +195,7 @@
       </div></section>` : ''}
       <section class="sec stack">
         <div class="between"><h2 style="margin:0">이렇게 써요</h2><a class="link small" href="#/example">예시 결과 보기 ›</a></div>
-        ${[['내 연구보고서 제목 디자인하기', '주제·화두(C), 수업 방법(A), 기를 역량·모습(B) 중 한 칸만 적어도 돼요. 제목 초안이 있으면 함께 적어요.'],
+        ${[['내 연구보고서 제목 디자인하기', '주제·화두(A), 수업 방법(B), 기를 역량·모습(C) 중 한 칸만 적어도 돼요. 제목 초안이 있으면 함께 적어요.'],
            ['1등급 속 비중 보기', '내 말이 2023~2026 1등급 제목에 얼마나 쓰였는지, 해마다 늘었는지 줄었는지 보여 드려요.'],
            ['지금 찾는 선생님 수 보기', '최근 30일 동안 같은 말을 찾은 선생님 수로 올해 얼마나 붐비는 주제인지 가늠해요.'],
            ['제목 진단·비슷한 수상작', '초안의 길이와 끝맺음을 1등급과 견주고, 비슷한 수상작 제목을 보여 드려요.']]
@@ -208,8 +208,8 @@
       </div></section>
       <section class="sec stack">
         <h2 style="margin:0">제목은 세 자리로 읽어요</h2>
-        <div class="card soft small">예) 「<b>질문</b>으로 여는 <b>프로젝트</b>로 <b>주도성</b> 기르기」 — C·A·B가 한 제목에 다 들어 있어요.</div>
-        ${[['C', '주제·화두', '질문, 미래, AI·디지털처럼 연구가 붙드는 말'], ['A', '수업 방법', '프로젝트, 탐구, 수업 모형처럼 어떻게 가르치는지'], ['B', '기를 역량·모습', '주도성, 시민, 사고력처럼 학생이 어떻게 자라는지']]
+        <div class="card soft small">예) 「<b>질문</b>으로 여는 <b>프로젝트</b>로 <b>주도성</b> 기르기」 — A·B·C가 한 제목에 순서대로 다 들어 있어요.</div>
+        ${[['A', '주제·화두', '질문, 미래, AI·디지털처럼 연구가 붙드는 말'], ['B', '수업 방법', '프로젝트, 탐구, 수업 모형처럼 어떻게 가르치는지'], ['C', '기를 역량·모습', '주도성, 시민, 사고력처럼 학생이 어떻게 자라는지']]
         .map(x => `<div class="slot"><span class="tag">${x[0]}</span><div><b>${x[1]}</b><div class="small mute">${x[2]}</div></div></div>`).join('')}
       </section>
       <section class="sec"><div class="card blue stack" style="gap:8px">
@@ -231,7 +231,7 @@
     const f = store.get('form', { level: S.level, area: '', region: '', C: '', A: '', B: '', title: '' });
     const chips = (b.chips && b.chips[f.level]) || { C: [], A: [], B: [] };
     const slot = (k, name, ph) => `<div class="field">
-        <label class="lb" for="f${k}"><span class="step" style="margin-right:6px">${k}</span>${name}</label>
+        <label class="lb" for="f${k}"><span class="step" style="margin-right:6px">${{ C: 'A', A: 'B', B: 'C' }[k]}</span>${name}</label>
         <input class="inp" id="f${k}" name="${k}" maxlength="40" placeholder="${ph}" value="${esc(f[k])}" autocomplete="off">
         <div class="tiny mute">1등급에 많이 쓰인 말</div>
         <div class="chips scroll">${(chips[k] || []).map(w => `<button type="button" class="chip s" data-act="fill" data-k="${k}" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
