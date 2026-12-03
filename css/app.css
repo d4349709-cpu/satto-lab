@@ -211,8 +211,8 @@ img[src*="satto.png"]{border:2px solid var(--ink);border-radius:50%;background:v
 .slot-card .chips{gap:6px}
 .slot-card .chip.s{min-height:34px;padding:0 11px;font-size:13px}
 .share-card{display:grid;grid-template-columns:1fr;justify-items:center;gap:18px;padding:22px 18px}
-@media(min-width:620px){.share-card{grid-template-columns:auto minmax(0,420px);justify-content:center;column-gap:40px;align-items:center;justify-items:stretch}}
-.share-legend{width:100%}
+@media(min-width:820px){.share-card{grid-template-columns:auto minmax(0,1fr);column-gap:32px;align-items:center;justify-items:stretch}}
+.share-legend{width:100%;max-width:440px;min-width:0}
 .sh-row{display:grid;grid-template-columns:18px 104px 1fr 56px;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}
 .sh-row:last-child{border-bottom:0}
 .sh-n{font-weight:900;font-size:14px;color:#6B6B6B;text-align:center}
