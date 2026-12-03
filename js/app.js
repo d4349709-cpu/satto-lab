@@ -547,6 +547,11 @@
       <section class="sec row" style="gap:16px"><img src="img/satto.png" width="88" height="88" style="border-radius:44px" alt="사또샘 캐릭터">
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
         <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
+      <section class="sec"><h2>무제한 코드 · 추가 자료</h2><p class="small mute" style="margin:0 0 6px">무료 3회를 다 쓰셨다면 둘 중 한 곳에서 코드를 받아 주세요. 연구대회 자료도 계속 올려요.</p><div class="card">
+        <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">팔로우 후 DM '코드'</span></span></a>
+        <a class="ch" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃 추가 후 비밀 댓글 · 자료는 이웃공개</span></span></a>
+        ${s['유튜브'] ? `<a class="ch" href="${esc(s['유튜브'])}" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>유튜브 사또샘</b></span></a>` : ''}
+      </div></section>
       <section class="sec stack">
         <div class="card book"><img src="img/book.jpg" alt="『7전8기 사또샘의 연구대회 도전기』 표지"><div class="stack" style="gap:6px">
           <b>『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
@@ -560,11 +565,6 @@
       <section class="sec"><h2>주요 수상</h2><div class="card">
         ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상']]
         .map(a => `<div class="award"><span class="yr">${a[0]}</span><span>${a[1]} <span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
-      <section class="sec"><h2>무제한 코드 · 추가 자료</h2><p class="small mute" style="margin:0 0 6px">연구대회 자료를 계속 올려요.</p><div class="card">
-        <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">팔로우 후 DM '코드'</span></span></a>
-        <a class="ch" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃 추가 후 비밀 댓글 · 자료는 이웃공개</span></span></a>
-        ${s['유튜브'] ? `<a class="ch" href="${esc(s['유튜브'])}" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>유튜브 사또샘</b></span></a>` : ''}
-      </div></section>
       ${foot()}`;
   }
   function notifySheet(type) {
