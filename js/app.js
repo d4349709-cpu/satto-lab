@@ -119,7 +119,7 @@
     shield: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#0B5A9C" stroke-width="2.2" stroke-linejoin="round"/></svg>'
   };
   function nav(cur) {
-    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수상작 통계', ICON.stats], ['trend', '관심 키워드', ICON.trend], ['about', '사또샘', ICON.me]];
+    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수상작 통계', ICON.stats], ['trend', '관심 키워드', ICON.trend], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
     $('#nav').innerHTML = items.map(i => `<a href="#/${i[0]}" class="${cur === i[0] ? 'on' : ''}" ${cur === i[0] ? 'aria-current="page"' : ''}>${i[2]}<span>${i[1]}</span></a>`).join('');
   }
   function levelSeg(cur, act) {
