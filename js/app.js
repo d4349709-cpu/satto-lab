@@ -430,7 +430,8 @@
     view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">수상작 통계</h2>${levelSeg(st.level, 'stats-level')}</div>
       <div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${st.area === a ? 'on' : ''}" data-act="stats-area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></section><div id="sbody">${loading(4)}</div>`;
     let d;
-    try { d = await api('stats', st); } catch (e) { $('#sbody').innerHTML = errBox(e.msg, 'reload'); return; }
+    try { d = await api('stats', Object.assign({}, st, validCred() ? { token: S.cred.token } : {})); } catch (e) { $('#sbody').innerHTML = errBox(e.msg, 'reload'); return; }
+    if (!validCred() || d.masked) return statsLocked(d);
     const maxN = Math.max.apply(null, d.byYear.map(y => y.n).concat([1]));
     $('#sbody').innerHTML = `
       <section class="sec"><div class="big-stats">
@@ -452,6 +453,27 @@
       ${foot()}`;
     S.statsData = d;
     drawLine();
+  }
+  // 로그인 전: 큰 숫자만 보이고 나머지는 자리만 채운 가짜를 흐리게
+  function statsLocked(d) {
+    const bars = [62, 48, 41, 33, 27, 22, 18, 14].map((w, i) => `<div><div class="between small"><span><b>${i + 1}. 수업 키워드</b></span><span class="b">${w}%</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${w}%"></i></div><div class="tiny mute">12 → 20 → 31 → ${w}</div></div>`).join('');
+    $('#sbody').innerHTML = `
+      <section class="sec"><div class="big-stats">
+        <div><div class="num">${fmt(d.total)}<small>편</small></div><div class="small b mute">2023~${d.year} 수상작</div></div>
+        <div><div class="num blue">${d.avgLength}<small>자</small></div><div class="small b mute">${d.year} 1등급 평균 길이</div></div>
+      </div></section>
+      <section class="sec"><div class="veil"><div class="veil-in" aria-hidden="true">
+        <h2>${d.year} 1등급 제목에 많이 쓰인 말</h2><div class="card stack" style="gap:14px">${bars}</div>
+        <h2 style="margin-top:24px">연도별 변화</h2><div class="card"><svg viewBox="0 0 340 160" width="100%"><polyline fill="none" stroke="#0B5A9C" stroke-width="3" points="20,120 120,100 220,50 320,60"/><polyline fill="none" stroke="#C3121B" stroke-width="3" points="20,140 120,120 220,118 320,70"/><polyline fill="none" stroke="#D99A00" stroke-width="3" points="20,90 120,70 220,66 320,100"/></svg></div>
+        <h2 style="margin-top:24px">끝맺음 · 지역</h2><div class="card">${['기르기', '하기', '되기', '키우기'].map((e, i) => `<div class="kv"><span>${e}</span><b>${30 - i * 6}%</b></div>`).join('')}</div>
+      </div>
+      <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
+        <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
+        <b style="font-size:18px">로그인하면 통계가 보여요</b>
+        <span class="small mute">1등급 제목에 많이 쓰인 말 순위, 연도별 변화 그래프, 끝맺음과 지역까지 볼 수 있어요.</span>
+        <button class="btn" type="button" data-act="login">구글로 로그인하기</button></div></div>
+      </div></section>
+      ${foot()}`;
   }
   const LINE_COLORS = ['#0B5A9C', '#C3121B', '#D99A00', '#100D0D'];
   function drawLine() {
@@ -484,17 +506,33 @@
     view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level')}</div></section><div id="tbody">${loading(4)}</div>`;
     let d;
     try { d = await api('trend', Object.assign({}, tf, validCred() ? { token: S.cred.token } : {})); } catch (e) { $('#tbody').innerHTML = errBox(e.msg, 'reload'); return; }
-    if (!validCred()) { d.list = d.list.map(x => x.rank <= 2 ? Object.assign({}, x, { key: null }) : x); d.masked = true; }
+    if (!validCred() || d.masked) return trendLocked(d);
     const total = d.list.reduce((s, x) => s + x.people, 0);
     const ch = x => x.change === 'new' ? '<span class="c up">NEW</span>' : x.change > 0 ? `<span class="c up">▲ ${x.change}</span>` : x.change < 0 ? `<span class="c down">▼ ${-x.change}</span>` : '<span class="c mute">–</span>';
     $('#tbody').innerHTML = `
       <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} · 1인 1회 기준</p>
-        ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span>${x.key ? `<span class="w">${esc(x.key)}</span>` : '<span class="w" style="filter:blur(5px);color:var(--mute);user-select:none" aria-label="로그인하면 보여요">●●●●</span>'}<span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>
-        ${d.masked && d.list.length ? '<button class="btn" style="margin-top:14px" type="button" data-act="login">구글로 로그인하고 1·2위 보기</button>' : ''}` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
+        ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
       </section>
       <section class="sec"><h2>덜 붐비는 주제</h2>
         ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 이번 달 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
         : '<div class="card soft small">이번 달 검색이 더 쌓이면 보여 드려요.</div>'}
+      </section>${foot()}`;
+  }
+  // 로그인 전: 진짜 순위 대신 자리만 채운 글자를 흐리게 보여 줌
+  function trendLocked(d) {
+    const fake = ['수업 키워드', '키워드', '배움 키워드', '수업 방법', '역량 키워드', '주제', '키워드 하나', '수업 화두'];
+    const n = Math.max(5, Math.min(8, d.rows || 6));
+    const rows = Array.from({ length: n }, (_, i) => `<div class="rank-row"><span class="n">${i + 1}</span><span class="w">${fake[i % fake.length]}</span><span class="small mute">${9 - i}명</span><span class="c ${i % 3 ? 'down' : 'up'}">${i % 3 ? '▼ 1' : '▲ 2'}</span></div>`).join('');
+    $('#tbody').innerHTML = `
+      <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month || '')} · 1인 1회 기준</p>
+        <div class="veil"><div class="veil-in" aria-hidden="true">${rows}
+          <div class="card" style="margin-top:20px"><b>덜 붐비는 주제</b><br><span class="small">1등급에는 많은데 찾는 사람은 적은 말</span></div></div>
+          <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
+            <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
+            <b style="font-size:18px">로그인하면 순위가 보여요</b>
+            <span class="small mute">선생님들이 이번 달 찾은 말과 지난달 대비 오르내림, 덜 붐비는 주제까지 볼 수 있어요.</span>
+            <button class="btn" type="button" data-act="login">구글로 로그인하기</button></div></div>
+        </div>
       </section>${foot()}`;
   }
 
