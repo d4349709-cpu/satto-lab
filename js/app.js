@@ -157,6 +157,34 @@
     store.set('boot', { at: Date.now(), data: S.boot });
     return S.boot;
   }
+  // 첫 화면: 지금 선생님들이 찾는 말을 도넛으로 (로그인 전에는 흐리게)
+  function homeLive(live, lv) {
+    const head = `<div class="between" style="align-items:center"><span class="live-dot">실시간</span>${levelSeg(lv, 'home-level')}</div>
+      <h3 style="font-size:20px;line-height:1.35;margin:2px 0 0">지금 전국 선생님들은<br>무엇을 연구할까요?</h3>
+      <div class="tiny mute">${esc(lv)} · 최근 30일 · 1인 1회 기준</div>`;
+    if (!live.length) return `<section class="sec"><div class="live stack" style="gap:12px">${head}
+      <div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 찾은 말부터 여기에 보여요.</span></div>
+      <a class="btn" href="#/search">내 주제로 분석하기</a></div></section>`;
+    if (!validCred()) {
+      const fake = [{ key: '키워드', pct: 27 }, { key: '', pct: 20 }, { key: '', pct: 18 }, { key: '', pct: 14 }, { key: '', pct: 11 }];
+      const rows = fake.slice(0, 3).map((x, i) => `<div class="sh-row"><span class="sh-n">${i + 1}</span><span class="sh-k"><i style="background:${SHARE_COLORS[i]}"></i>키워드</span><span class="sh-bar"><b style="width:${90 - i * 20}%;background:${SHARE_COLORS[i]}"></b></span><span class="sh-p">${live[i] ? fmt(live[i].people) + '명' : ''}</span></div>`).join('');
+      return `<section class="sec"><div class="live stack" style="gap:12px">${head}
+        <div class="veil"><div class="veil-in home-share" aria-hidden="true"><div class="share-chart">${donut(fake, 170, '지금 1위')}</div><div class="share-legend">${rows}</div></div>
+          <div class="veil-over" style="align-items:center;padding-top:0"><div class="card" style="background:#fff;border:2px solid var(--ink);text-align:center;padding:14px 18px">
+            <b style="font-size:17px">로그인하면 바로 보여요</b><div class="small mute">지금 선생님들이 찾는 말과 비중</div></div></div></div>
+        <button class="btn" type="button" data-act="login">구글로 로그인하고 보기</button>
+        <div class="tiny mute" style="text-align:center">선생님이 늘수록 흐름이 더 또렷해져요</div></div></section>`;
+    }
+    const total = live.reduce((t, x) => t + (x.people || 0), 0) || 1;
+    const items = live.map(x => ({ key: x.key, people: x.people, pct: Math.round(x.people / total * 1000) / 10 }));
+    const max = Math.max.apply(null, items.map(x => x.pct).concat([1]));
+    const rows = items.map((x, i) => `<div class="sh-row"><span class="sh-n">${i + 1}</span><span class="sh-k"><i style="background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></i>${esc(x.key)}</span>
+      <span class="sh-bar"><b style="width:${Math.max(6, x.pct / max * 100)}%;background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></b></span><span class="sh-p">${fmt(x.people)}명</span></div>`).join('');
+    return `<section class="sec"><div class="live stack" style="gap:12px">${head}
+      <div class="home-share"><div class="share-chart">${donut(items, 170, '지금 1위')}</div><div class="share-legend">${rows}<div class="tiny mute" style="margin-top:6px">비중은 상위 ${items.length}개 말 안에서 계산했어요.</div></div></div>
+      <a class="btn" href="#/search">내 주제로 분석하기</a>
+      <a class="link small" style="text-align:center" href="#/trend">전체 순위 · 워드클라우드 보기 ›</a></div></section>`;
+  }
   async function home() {
     nav('');
     if (validCred() && !S.me) await loadMe();
@@ -165,11 +193,8 @@
     try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
     const lv = S.level;
     if (validCred() && !S.liveFull) { try { S.liveFull = (await api('live', {}, true)).live; } catch (_) { } }
-    const live = (((S.liveFull && validCred()) ? S.liveFull[lv] : (b.live && b.live[lv])) || []).map((x, i) => (!validCred() && i < 2) ? { key: null, people: x.people } : x);
-    const locked = live.some(x => !x.key);
-    const liveHtml = live.length ? live.map((x, i) => x.key ? `<div class="live-item"><span class="rk">${i + 1}</span><span class="w">${esc(x.key)}</span><span class="p">${fmt(x.people)}명</span></div>`
-      : `<div class="live-item blur" aria-label="${i + 1}위는 로그인하면 보여요"><span class="rk">${i + 1}</span><span class="w" aria-hidden="true">●●●●</span><span class="p">${fmt(x.people)}명</span></div>`).join('')
-      : `<div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 찾은 말부터 여기에 보여요.</span></div>`;
+    const live = (((S.liveFull && validCred()) ? S.liveFull[lv] : (b.live && b.live[lv])) || []);
+    const liveHtml = homeLive(live, lv);
     const s = b.settings || {};
     view.innerHTML = `
       <section class="sec stack" style="gap:14px">
@@ -181,14 +206,7 @@
           <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="small b" style="color:var(--ink2)">분석한 전국 수상작 <span class="mute" style="font-weight:500">2023~26</span></div></div>
         </div>
       </section>
-      <section class="sec"><div class="live stack" style="gap:14px">
-        <div class="between" style="padding:0 4px;align-items:flex-start">
-          <div><h3>지금 선생님들이 찾는 말</h3><div class="tiny mute">최근 30일 · 1인 1회 기준</div></div>
-          ${levelSeg(lv, 'home-level')}
-        </div>
-        <div class="stack" style="gap:8px">${liveHtml}</div>
-        ${locked ? '<button class="btn" type="button" data-act="login">구글로 로그인하고 1·2위 보기</button>' : '<a class="btn" href="#/search">내 주제로 분석하기</a>'}
-      </div></section>
+      ${liveHtml}
       ${S.me ? `<section class="sec"><div class="card between">
         <div><div class="tiny mute b">${esc(S.cred.email)}</div><b>${S.me.unlimited ? '무제한으로 쓰고 있어요' : S.me.remaining ? `무료 분석 ${S.me.remaining}회 남았어요` : '무료 분석 3회를 다 쓰셨어요'}</b></div>
         ${!S.me.unlimited && !S.me.remaining ? '<a class="btn" style="width:auto;padding:0 16px;min-height:44px;font-size:14px" href="#/unlock">코드 넣기</a>' : '<a class="link small" href="#/records">내 기록 ›</a>'}
@@ -526,7 +544,7 @@
     if (tail.length) head.push({ key: '기타', people: tail.reduce((s, x) => s + (x.people || 0), 0), pct: Math.round(tail.reduce((s, x) => s + x.pct, 0) * 10) / 10 });
     return head;
   }
-  function donut(items, size) {
+  function donut(items, size, label) {
     const r = 74, c = 2 * Math.PI * r, gap = items.length > 1 ? 2.5 : 0; let off = 0;
     const arcs = items.map((x, i) => {
       const len = Math.max(0, c * x.pct / 100 - gap);
@@ -535,7 +553,7 @@
     }).join('');
     const t = items[0] || { key: '', pct: '' };
     return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="관심 키워드 비중">${arcs}
-      <text x="100" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#6B6B6B">이번 달 1위</text>
+      <text x="100" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#6B6B6B">${label || '이번 달 1위'}</text>
       <text x="100" y="108" text-anchor="middle" font-size="${String(t.key).length > 4 ? 20 : 26}" font-weight="900" fill="#100D0D">${esc(t.key)}</text>
       <text x="100" y="134" text-anchor="middle" font-size="18" font-weight="900" fill="#0B5A9C">${t.pct === '' ? '' : Number(t.pct).toFixed(1) + '%'}</text></svg>`;
   }
