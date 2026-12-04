@@ -14,6 +14,22 @@
   };
 
   const S = { boot: null, me: null, cred: store.get('cred', null), level: store.get('level', '중등'), result: null, admin: '' };
+  // ---------- 대회 ----------
+  const CONTEST_FULL = { '수업혁신': '수업혁신사례연구대회', '디지털': '디지털교육연구대회', '현장': '전국현장교육연구대회', '인성': '인성교육실천사례연구발표대회' };
+  function contestList() {
+    const b = S.boot || {}, by = (b.counts && b.counts.byContest) || {};
+    const list = b.contests || [{ key: '수업혁신', name: CONTEST_FULL['수업혁신'], levels: ['초등', '중등'] }];
+    return list.filter(c => c.key === '수업혁신' || by[c.key] > 0);
+  }
+  function contestNow(v) { const l = contestList(); return l.find(c => c.key === v) ? v : '수업혁신'; }
+  function levelsOf(c) { const x = contestList().find(k => k.key === c); return x ? x.levels : ['초등', '중등']; }
+  function fixLevel(lv, c) { return levelsOf(c).indexOf(lv) >= 0 ? lv : (lv === '유치원' ? '초등' : '중등'); }
+  function awardCount(c) { const by = (S.boot && S.boot.counts && S.boot.counts.byContest) || {}; return c ? (by[c] || (c === '수업혁신' ? 1757 : 0)) : ((S.boot && S.boot.counts && S.boot.counts.awards) || 1757); }
+  function contestBar(cur, act) {
+    const l = contestList();
+    if (l.length < 2) return '';
+    return `<div class="contest-bar" role="tablist" aria-label="대회 고르기">${l.map(c => `<button type="button" role="tab" aria-selected="${c.key === cur}" class="ct ${c.key === cur ? 'on' : ''}" data-act="${act}" data-v="${c.key}"><b>${esc(c.key)}</b><span>${fmt(awardCount(c.key))}편</span></button>`).join('')}</div>`;
+  }
 
   // ---------- 서버 ----------
   async function api(action, data, needAuth) {
@@ -122,8 +138,9 @@
     const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수상작 통계', ICON.stats], ['trend', '관심 키워드', ICON.trend], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
     $('#nav').innerHTML = items.map(i => `<a href="#/${i[0]}" class="${cur === i[0] ? 'on' : ''}" ${cur === i[0] ? 'aria-current="page"' : ''}>${i[2]}<span>${i[1]}</span></a>`).join('');
   }
-  function levelSeg(cur, act) {
-    return `<div class="seg" role="tablist">${['중등', '초등'].map(l => `<button type="button" role="tab" aria-selected="${l === cur}" class="${l === cur ? 'on' : ''}" data-act="${act}" data-v="${l}">${l}</button>`).join('')}</div>`;
+  function levelSeg(cur, act, levels) {
+    const ls = levels ? ['중등', '초등', '유치원'].filter(l => levels.indexOf(l) >= 0) : ['중등', '초등'];
+    return `<div class="seg" role="tablist">${ls.map(l => `<button type="button" role="tab" aria-selected="${l === cur}" class="${l === cur ? 'on' : ''}" data-act="${act}" data-v="${l}">${l}</button>`).join('')}</div>`;
   }
   function loading(n) { return '<div class="sec stack">' + Array.from({ length: n || 3 }, (_, i) => `<div class="skel" style="height:${i ? 90 : 46}px"></div>`).join('') + '</div>'; }
   function errBox(m, retry) { return `<div class="sec"><div class="err">${esc(m)}</div>${retry ? `<button class="btn line" style="margin-top:12px" type="button" data-act="${retry}">다시 불러오기</button>` : ''}</div>`; }
@@ -252,7 +269,7 @@
         <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
         <div class="big-stats">
           <div><div class="num">${fmt(b.counts.teachers)}<small>명</small></div><div class="small b" style="color:var(--ink2)">함께 쓰는 선생님</div></div>
-          <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="small b" style="color:var(--ink2)">분석한 전국 수상작 <span class="mute" style="font-weight:500">2023~26</span></div></div>
+          <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="small b" style="color:var(--ink2)">분석한 전국 수상작 <span class="mute" style="font-weight:500">${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</span></div></div>
         </div>
       </section>
       ${showcase()}
@@ -290,7 +307,11 @@
     let b;
     try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
     const f = store.get('form', { level: S.level, area: '', region: '', C: '', A: '', B: '', title: '' });
-    const chips = (b.chips && b.chips[f.level]) || { C: [], A: [], B: [] };
+    f.contest = contestNow(f.contest || '수업혁신'); f.level = fixLevel(f.level || S.level, f.contest);
+    const isMain = f.contest === '수업혁신';
+    if (!isMain) { f.area = ''; f.region = ''; }
+    store.set('form', f);
+    const chips = (b.chips && b.chips.byContest && b.chips.byContest[f.contest] && b.chips.byContest[f.contest][f.level]) || (b.chips && b.chips[f.level]) || { C: [], A: [], B: [] };
     const slot = (k, name, ph) => `<div class="field slot-card">
         <label class="lb" for="f${k}"><span class="step" style="margin-right:6px">${{ C: 'A', A: 'B', B: 'C' }[k]}</span>${name}</label>
         <input class="inp" id="f${k}" name="${k}" maxlength="40" placeholder="${ph}" value="${esc(f[k])}" autocomplete="off">
@@ -300,14 +321,15 @@
     const me = S.me;
     view.innerHTML = `
       <section class="sec stack">
-        <div class="between"><h2 style="margin:0">제목 분석</h2>${levelSeg(f.level, 'form-level')}</div>
-        <p class="lead small">세 칸 중 한 칸만 적어도 돼요. 쉼표로 여러 말을 적을 수 있어요.</p>
+        ${contestBar(f.contest, 'form-contest')}
+        <div class="between"><h2 style="margin:0">제목 분석</h2>${levelSeg(f.level, 'form-level', levelsOf(f.contest))}</div>
+        <p class="lead small">${esc(CONTEST_FULL[f.contest])} 수상작 ${fmt(awardCount(f.contest))}편으로 봐요. 세 칸 중 한 칸만 적어도 돼요.${f.level === '중등' && !isMain ? ' 중등에는 고등·특수학교 수상작도 함께 담았어요.' : ''}</p>
       </section>
       ${me && !me.unlimited && !me.remaining ? `<section class="sec"><div class="card yellow stack" style="gap:8px"><b>무료 분석 3회를 다 쓰셨어요</b>
         <div class="small">전에 했던 검색은 횟수 없이 다시 볼 수 있어요. 새로 분석하려면 코드를 넣어 주세요.</div>
         <div class="row"><a class="btn" style="flex:1;min-height:46px;font-size:15px" href="#/unlock">코드 넣기</a><a class="btn line" style="flex:1;min-height:46px;font-size:15px" href="#/records">내 기록</a></div></div></section>` : ''}
       <form class="sec stack" id="sform" style="gap:22px" novalidate>
-        <div class="field"><span class="lb">영역</span><div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${f.area === a ? 'on' : ''}" data-act="area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></div>
+        ${isMain ? `<div class="field"><span class="lb">영역</span><div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${f.area === a ? 'on' : ''}" data-act="area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></div>` : ''}
         ${slot('C', '주제·화두', '예: 질문, AI')}
         ${slot('A', '수업 방법', '예: 프로젝트')}
         ${slot('B', '기를 역량·모습', '예: 주도성')}
@@ -316,10 +338,10 @@
           <input class="inp" id="ftitle" name="title" maxlength="120" placeholder="적으면 길이·끝맺음을 진단해요" value="${esc(f.title)}" autocomplete="off">
           <div class="tiny mute" id="tcount">${f.title ? f.title.length + '자' : '제목 초안은 서버에 저장하지 않아요.'}</div>
         </div>
-        <div class="field">
+        ${isMain ? `<div class="field">
           <label class="lb" for="fregion">우리 지역 <span class="mute small" style="font-weight:500">선택 · 비슷한 수상작 찾기에만 써요</span></label>
           <select class="inp" id="fregion" name="region"><option value="">고르지 않음</option>${REGIONS.map(r => `<option ${f.region === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
-        </div>
+        </div>` : ''}
         <div id="ferr"></div>
         <button class="btn" type="submit">${me ? (me.unlimited ? '분석하기' : `분석하기 · 남은 ${me.remaining}회`) : '구글로 로그인하고 분석하기'}</button>
         <p class="tiny mute" style="margin:-8px 0 0">같은 검색을 다시 하거나 결과가 0편이면 횟수를 세지 않아요. 적은 말은 이름 없이 '관심 키워드' 통계에만 쓰여요.</p>
@@ -332,14 +354,14 @@
   }
   function readForm() {
     const f = store.get('form', {});
-    return { level: f.level || S.level, area: f.area || '', region: $('#fregion') ? $('#fregion').value : (f.region || ''), C: $('#fC').value.trim(), A: $('#fA').value.trim(), B: $('#fB').value.trim(), title: $('#ftitle').value.trim() };
+    return { contest: f.contest || '수업혁신', level: f.level || S.level, area: f.area || '', region: $('#fregion') ? $('#fregion').value : (f.region || ''), C: $('#fC').value.trim(), A: $('#fA').value.trim(), B: $('#fB').value.trim(), title: $('#ftitle').value.trim() };
   }
   function saveForm() { if ($('#fC')) store.set('form', readForm()); }
   async function runSearch(p) {
     p = p || readForm();
     if (!(p.C + p.A + p.B)) { $('#ferr') && ($('#ferr').innerHTML = '<div class="err">주제·수업 방법·기를 모습 중 하나는 적어 주세요.</div>'); return; }
     if (!validCred()) { S.afterLogin = () => runSearch(p); return openLogin(); }
-    view.innerHTML = `<div class="sec stack"><div class="card yellow row"><img src="img/satto.png" width="44" height="44" style="border-radius:22px" alt=""><div><b>수상작 1,757편에서 찾는 중이에요</b><div class="tiny mute">보통 3~5초 걸려요</div></div></div></div>` + loading(4);
+    view.innerHTML = `<div class="sec stack"><div class="card yellow row"><img src="img/satto.png" width="44" height="44" style="border-radius:22px" alt=""><div><b>${esc(p.contest && p.contest !== '수업혁신' ? p.contest + ' ' : '')}수상작 ${fmt(awardCount(p.contest || '수업혁신'))}편에서 찾는 중이에요</b><div class="tiny mute">보통 3~5초 걸려요</div></div></div></div>` + loading(4);
     window.scrollTo(0, 0);
     try {
       const r = await api('analyze', p, true);
@@ -368,7 +390,7 @@
     const q = [p.C, p.A, p.B].filter(Boolean).join(' · ');
     if (!r.total) {
       view.innerHTML = `<div class="empty"><img src="img/satto.png" alt=""><h2>아직 이 말로 상을 받은 제목이 없어요</h2>
-        <p class="small">'${esc(q)}'는 ${esc(r.level)} 수상작에서 찾지 못했어요. 횟수는 세지 않았어요.<br>비슷한 뜻의 다른 말로 다시 찾아보세요.</p></div>
+        <p class="small">'${esc(q)}'는 ${esc(r.contest && r.contest !== '수업혁신' ? r.contest + ' 대회 ' : '')}${esc(r.level)} 수상작에서 찾지 못했어요. 횟수는 세지 않았어요.<br>비슷한 뜻의 다른 말로 다시 찾아보세요.</p></div>
         <div class="sec"><a class="btn" href="#/search">다른 말로 찾기</a></div>${foot()}`;
       return;
     }
@@ -378,25 +400,27 @@
       const dir = last > first.pct ? `<span class="up b">▲ ${first.year}년 ${first.pct}%에서 늘었어요</span>` : last < first.pct ? `<span class="down b">▼ ${first.year}년 ${first.pct}%에서 줄었어요</span>` : '';
       return `<div class="card stack">
         <div class="between"><h3>${esc(k.key)}</h3><span class="tiny mute">${esc(r.level)} 1등급 기준</span></div>
-        <div><span class="num">${last}<small>%</small></span> <span class="small mute">${r.year}년 1등급 제목 중</span></div>
+        <div><span class="num">${last}<small>%</small></span> <span class="small mute">${r.year}년 1등급 제목 중${r.g1n ? ` (${r.g1n[r.g1n.length - 1]}편)` : ''}</span></div>
         ${dir ? `<div class="small">${dir}</div>` : ''}
-        <div class="trend" aria-label="연도별 비중">${k.trend.map((t, i) => `<div class="${i === k.trend.length - 1 ? 'last' : ''}"><span class="v">${t.pct}</span><span class="col" style="height:${Math.max(4, t.pct / max * 70)}px"></span><span class="y">${String(t.year).slice(2)}년</span></div>`).join('')}</div>
+        <div class="trend" aria-label="연도별 비중">${k.trend.map((t, i) => `<div class="${i === k.trend.length - 1 ? 'last' : ''}"><span class="v">${t.pct}</span><span class="col" style="height:${Math.max(4, t.pct / max * 70)}px"></span><span class="y">${String(t.year).slice(2)}년${r.g1n ? `<br><small>${r.g1n[i]}편</small>` : ''}</span></div>`).join('')}</div>
+        ${r.g1n && Math.min.apply(null, r.g1n) < 20 ? '<div class="tiny mute">해마다 1등급 편수가 적어 한두 편으로도 %가 크게 움직여요. 흐름만 참고해 주세요.</div>' : ''}
+        ${r.pooled ? `<div class="tiny mute">아래 등급 비교는 ${esc(r.baseLabel)} 등 4년 합계로 봤어요.</div>` : ''}
         <div class="stack" style="gap:6px">${k.grades.map(g => `<div class="row small"><span style="width:44px" class="b">${g.grade}등급</span><div class="bar ${g.grade === 1 ? '' : 'y'}" style="flex:1"><i style="width:${Math.min(100, g.pct)}%"></i></div><span style="width:44px;text-align:right">${g.pct}%</span></div>`).join('')}</div>
       </div>`;
     }).join('');
     const peers = r.keys.map(k => `<div class="kv"><span class="b">${esc(k.key)}</span><span>${k.peers == null ? '<span class="mute">로그인하면 보여요</span>' : k.peers ? `<b>${fmt(k.peers)}명</b>이 최근 30일에 찾았어요` : '<span class="mute">아직 찾은 분이 적어요</span>'}</span></div>`).join('');
     const d = r.diag;
-    const diag = d ? `<div class="kv"><span>글자 수</span><span><b>${d.length}자</b> · ${r.year} 1등급 평균 ${d.avgLength}자${d.length < d.avgLength - 10 ? ' <span class="blue b">짧은 편</span>' : d.length > d.avgLength + 10 ? ' <span class="up b">긴 편</span>' : ''}</span></div>
+    const diag = d ? `<div class="kv"><span>글자 수</span><span><b>${d.length}자</b> · ${r.pooled ? '4년' : r.year} 1등급 평균 ${d.avgLength}자${d.length < d.avgLength - 10 ? ' <span class="blue b">짧은 편</span>' : d.length > d.avgLength + 10 ? ' <span class="up b">긴 편</span>' : ''}</span></div>
         <div class="kv"><span>끝맺음</span><span><b>'${esc(d.ending)}'</b> · 1등급 ${d.g1Count}편 중 ${d.endingCount}편</span></div>
         ${d.combo != null ? `<div class="kv"><span>같은 조합</span><span>${esc(q)} 모두 들어간 수상작 <b>${d.combo}편</b>${d.combo >= 10 ? ' <span class="up b">흔한 조합</span>' : d.combo <= 2 ? ' <span class="blue b">드문 조합</span>' : ''}</span></div>` : ''}`
       : `<p class="small mute" style="margin:0">제목 초안을 적으면 길이와 끝맺음을 1등급과 견줘 드려요.</p><a class="link small" href="#/search">초안 적으러 가기 ›</a>`;
     const EDU = 'https://www.edunet.net/rsrchCnfrncRprt/list/120';
-    const sim = r.similar.map(t => `<a class="title-item" href="${EDU}" target="_blank" rel="noopener" data-act="edunet" data-v="${esc(t.title)}"><b>${t.grade === 1 ? '<span class="g1">1등급</span>' : ''}${esc(t.title)}</b><span>${t.year} · ${esc(t.region)} · ${t.grade}등급 · ${esc(t.area)} ›</span></a>`).join('');
+    const sim = r.similar.map(t => `<a class="title-item" href="${EDU}" target="_blank" rel="noopener" data-act="edunet" data-v="${esc(t.title)}"><b>${t.grade === 1 ? '<span class="g1">1등급</span>' : ''}${esc(t.title)}</b><span>${[t.year, t.region, t.grade + '등급', t.area].filter(Boolean).map(esc).join(' · ')} ›</span></a>`).join('');
     const s = (S.boot && S.boot.settings) || {};
     view.innerHTML = `
       ${example ? '<div class="sec" style="padding-top:16px"><div class="notice">' + ICON.shield + '<span>예시 결과예요. 내 주제로 보려면 로그인 후 분석해 주세요.</span></div></div>' : ''}
       <section class="sec stack" style="gap:6px">
-        <div class="tiny mute b">${esc(r.level)}${r.area ? ' · ' + esc(r.area) : ''} · 2023~${r.year} 수상작</div>
+        <div class="tiny mute b">${r.contestName ? esc(r.contestName) + ' · ' : ''}${esc(r.level)}${r.area ? ' · ' + esc(r.area) : ''} · 2023~${r.year} 수상작</div>
         <h2 style="margin:0">'${esc(q)}' 관련 수상작 <span class="blue">${fmt(r.total)}편</span></h2>
         ${r.counted ? `<div class="tiny mute">무료 ${r.remaining}회 남았어요</div>` : r.repeat ? '<div class="tiny mute">전에 했던 검색이라 횟수를 세지 않았어요</div>' : ''}
       </section>
@@ -466,7 +490,7 @@
     view.innerHTML = `
       <section class="sec stack"><h2 style="margin:0">내 기록</h2><div class="small mute">${esc(S.cred.email)} · ${S.me && S.me.unlimited ? '무제한' : `무료 ${S.me ? S.me.remaining : 0}회 남음`}</div></section>
       <section class="sec stack"><h3>지난 검색</h3>
-        ${h.length ? h.map((x, i) => `<button type="button" class="card between" style="width:100%;text-align:left;background:#fff;cursor:pointer" data-act="replay" data-i="${i}"><span><b>${esc([x.params.C, x.params.A, x.params.B].filter(Boolean).join(' · '))}</b><br><span class="tiny mute">${esc(x.params.level)}${x.params.area ? ' · ' + esc(x.params.area) : ''}</span></span><span class="blue b small">다시 보기 ›</span></button>`).join('') : '<p class="small mute">아직 검색 기록이 없어요.</p>'}
+        ${h.length ? h.map((x, i) => `<button type="button" class="card between" style="width:100%;text-align:left;background:#fff;cursor:pointer" data-act="replay" data-i="${i}"><span><b>${esc([x.params.C, x.params.A, x.params.B].filter(Boolean).join(' · '))}</b><br><span class="tiny mute">${x.params.contest && x.params.contest !== '수업혁신' ? esc(x.params.contest) + ' · ' : ''}${esc(x.params.level)}${x.params.area ? ' · ' + esc(x.params.area) : ''}</span></span><span class="blue b small">다시 보기 ›</span></button>`).join('') : '<p class="small mute">아직 검색 기록이 없어요.</p>'}
         <p class="tiny mute" style="margin:0">다시 보기는 횟수를 세지 않아요.</p></section>
       <section class="sec stack"><h3>내 제목 초안</h3>
         ${drafts.length ? drafts.map((d, i) => `<div class="card between"><span><b>${esc(d.title)}</b><br><span class="tiny mute">v${drafts.length - i} · ${d.title.length}자</span></span></div>`).join('') : '<p class="small mute">제목 초안을 적어 분석하면 이 기기에 저장돼요.</p>'}
@@ -484,9 +508,13 @@
   // ---------- 수상작 통계 ----------
   async function stats() {
     nav('stats');
+    try { await ensureBoot(); } catch (_) { }
     const st = store.get('statsF', { level: S.level, area: '' });
-    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">수상작 통계</h2>${levelSeg(st.level, 'stats-level')}</div>
-      <div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${st.area === a ? 'on' : ''}" data-act="stats-area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></section><div id="sbody">${loading(4)}</div>`;
+    st.contest = contestNow(st.contest || '수업혁신'); st.level = fixLevel(st.level || S.level, st.contest);
+    if (st.contest !== '수업혁신') st.area = '';
+    store.set('statsF', st);
+    view.innerHTML = `<section class="sec stack">${contestBar(st.contest, 'stats-contest')}<div class="between"><h2 style="margin:0">수상작 통계</h2>${levelSeg(st.level, 'stats-level', levelsOf(st.contest))}</div>
+      ${st.contest === '수업혁신' ? `<div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${st.area === a ? 'on' : ''}" data-act="stats-area" data-v="${a}">${a || '전체'}</button>`).join('')}</div>` : `<div class="tiny mute">${esc(CONTEST_FULL[st.contest])}${st.level === '중등' ? ' · 중등에는 고등·특수학교도 함께 담았어요' : ''}</div>`}</section><div id="sbody">${loading(4)}</div>`;
     let d;
     try { d = await api('stats', Object.assign({}, st, validCred() ? { token: S.cred.token } : {})); } catch (e) { $('#sbody').innerHTML = errBox(e.msg, 'reload'); return; }
     if (!validCred() || d.masked) return statsLocked(d);
@@ -512,7 +540,7 @@
     const ends = d.endings.filter(e => e.end !== '기타');
     if (ends[0]) out.push(['끝맺음', `가장 많은 끝맺음은 <b>'${esc(ends[0].end)}'</b>(${ends[0].pct}%)예요.`]);
     if (d.avgOthers) { const g = d.avgLength - d.avgOthers; out.push(['길이', Math.abs(g) <= 2 ? `1등급 평균 <b>${d.avgLength}자</b>, 2·3등급은 ${d.avgOthers}자예요. 길이보다는 무엇을 담았는지가 중요해요.` : `1등급 평균 <b>${d.avgLength}자</b>로 2·3등급보다 ${Math.abs(g)}자 ${g < 0 ? '짧아요' : '길어요'}.`]); }
-    return out.length ? `<section class="sec"><div class="insight"><h2 style="margin:0 0 4px">한눈에 읽기</h2><p class="small mute" style="margin:0 0 10px">${d.level} ${d.area || '전체'} · ${d.year} 1등급 ${d.g1}편 기준${d.g1 < 20 ? ' · 편수가 적어 참고로만 봐 주세요' : ''}</p>
+    return out.length ? `<section class="sec"><div class="insight"><h2 style="margin:0 0 4px">한눈에 읽기</h2><p class="small mute" style="margin:0 0 10px">${d.contest && d.contest !== '수업혁신' ? esc(d.contest) + ' · ' : ''}${d.level} ${d.area || '전체'} · ${esc(d.baseLabel || (d.year + ' 1등급 ' + d.g1 + '편'))} 기준${d.pooled ? ' · 올해 1등급이 20편 미만이라 4년을 합쳐 봤어요' : ''}${d.g1 < 20 ? ' · 편수가 적어 참고로만 봐 주세요' : ''}</p>
       ${out.map(x => `<div class="ins-row"><span class="ins-k">${x[0]}</span><span class="ins-v">${x[1]}</span></div>`).join('')}</div></section>` : '';
   }
   function moveCard(title, list, up) {
@@ -536,19 +564,19 @@
     return `
       ${preview ? '' : `<section class="sec"><div class="big-stats">
         <div><div class="num">${fmt(d.total)}<small>편</small></div><div class="small b mute">2023~${d.year} 수상작</div></div>
-        <div><div class="num blue">${d.avgLength}<small>자</small></div><div class="small b mute">${d.year} 1등급 평균 길이</div></div>
+        <div><div class="num blue">${d.avgLength}<small>자</small></div><div class="small b mute">${d.pooled ? '4년간' : d.year} 1등급 평균 길이</div></div>
       </div></section>`}
       ${statsInsights(d)}
-      <section class="sec"><h2>${d.year} 1등급 제목에 많이 쓰인 말</h2><p class="small mute" style="margin:0 0 10px">1등급 ${d.g1}편 중 이 말이 들어간 비율 · 오른쪽 선은 ${d.years[0]}년부터의 흐름</p>
+      <section class="sec"><h2>${d.pooled ? '4년간' : d.year} 1등급 제목에 많이 쓰인 말</h2><p class="small mute" style="margin:0 0 10px">1등급 ${d.g1}편 중 이 말이 들어간 비율 · 오른쪽 선은 ${d.years[0]}년부터의 흐름${(d.byYear || []).some(y => y.g1 < 20) ? ' (해마다 1등급 ' + (d.byYear || []).map(y => y.g1).join('·') + '편)' : ''}</p>
         <div class="card stack" style="gap:14px">${d.top.map((t, i) => { const z = t.trend[t.trend.length - 1], a = t.trend[0]; return `<div><div class="between small"><span><b>${i + 1}. ${esc(t.key)}</b> ${ptag(t.place)}</span><span class="row" style="gap:10px">${spark(t.trend)}<b style="min-width:52px;text-align:right">${t.pct}%</b></span></div>
           <div class="bar" style="margin:6px 0 0"><i style="width:${Math.min(100, t.pct)}%"></i></div></div>`; }).join('')}</div></section>
       ${(d.rising && d.rising.length) || (d.falling && d.falling.length) ? `<section class="sec"><h2>뜨는 말 · 지는 말</h2><p class="small mute" style="margin:0 0 10px">1등급 제목 속 비율, ${d.firstYear || d.years[0]}년 → ${d.year}년</p>
         <div class="grid2 g-tight">${moveCard('뜨는 말', d.rising, true)}${moveCard('지는 말', d.falling, false)}</div></section>` : ''}
-      ${d.edge && d.edge.length ? `<section class="sec"><h2>1등급이 더 자주 쓴 말</h2><p class="small mute" style="margin:0 0 10px">${d.year}년 1등급과 2·3등급 제목 속 비율 비교</p>
+      ${d.edge && d.edge.length ? `<section class="sec"><h2>1등급이 더 자주 쓴 말</h2><p class="small mute" style="margin:0 0 10px">${d.pooled ? '4년간' : d.year} 1등급과 2·3등급 제목 속 비율 비교</p>
         <div class="card stack" style="gap:12px">${d.edge.map(e => `<div><div class="between small"><span><b>${esc(e.key)}</b> ${ptag(e.place)}</span><span class="b up">+${e.diff}%p</span></div>
           <div class="pair"><span class="pl">1등급</span><span class="bar"><i style="width:${e.g1 / edgeMax * 100}%"></i></span><span class="pv">${e.g1}%</span></div>
           <div class="pair"><span class="pl">2·3등급</span><span class="bar gray"><i style="width:${e.others / edgeMax * 100}%"></i></span><span class="pv">${e.others}%</span></div></div>`).join('')}</div></section>` : ''}
-      ${slotItems.length ? `<section class="sec"><h2>제목의 세 자리, 얼마나 채웠을까</h2><p class="small mute" style="margin:0 0 10px">주제·방법·역량 키워드를 몇 자리나 담았는지 · ${d.year} 1등급</p>
+      ${slotItems.length ? `<section class="sec"><h2>제목의 세 자리, 얼마나 채웠을까</h2><p class="small mute" style="margin:0 0 10px">주제·방법·역량 키워드를 몇 자리나 담았는지 · ${d.pooled ? '4년간' : d.year} 1등급</p>
         <div class="card share-card"><div class="share-chart">${donut(slotItems, 180, '가장 많은 구성')}</div><div class="share-legend">${legend(slotItems, 'slot')}
           <div class="place-bars">${(d.placeShare || []).map(x => `<div class="pair"><span class="pl" style="color:${PLACE[x.place][1]}">${PLACE[x.place][0]}</span><span class="bar"><i style="width:${x.pct}%;background:${PLACE[x.place][1]}"></i></span><span class="pv">${x.pct}%</span></div>`).join('')}</div>
           <div class="tiny mute">아래 막대: 그 자리 키워드가 들어간 1등급 제목 비율</div></div></div></section>` : ''}
@@ -557,7 +585,7 @@
         <div id="lineChart" class="line-wrap">${preview ? '<svg viewBox="0 0 340 180" width="100%"><polyline fill="none" stroke="#0B5A9C" stroke-width="3" points="30,110 130,100 230,50 330,55"/><polyline fill="none" stroke="#C3121B" stroke-width="3" points="30,160 130,140 230,138 330,90"/><polyline fill="none" stroke="#D99A00" stroke-width="3" points="30,120 130,85 230,82 330,112"/></svg>' : ''}</div></div></section>
       <section class="sec grid2">
         ${endItems.length ? `<div><h2>끝맺음</h2><div class="card share-card one"><div class="share-chart">${donut(endItems, 160, '가장 많은 끝맺음')}</div><div class="share-legend">${legend(endItems, 'end')}</div></div></div>` : ''}
-        <div><h2>1등급이 많은 지역</h2><div class="card stack" style="gap:10px">${d.regions.map(r => `<div class="pair"><span class="pl" style="width:44px">${esc(r.region)}</span><span class="bar"><i style="width:${r.n / maxR * 100}%"></i></span><span class="pv">${r.n}편</span></div>`).join('')}</div></div>
+        ${d.regions && d.regions.length ? `<div><h2>1등급이 많은 지역</h2><div class="card stack" style="gap:10px">${d.regions.map(r => `<div class="pair"><span class="pl" style="width:44px">${esc(r.region)}</span><span class="bar"><i style="width:${r.n / maxR * 100}%"></i></span><span class="pv">${r.n}편</span></div>`).join('')}</div></div>` : ''}
       </section>
       <section class="sec"><h2>해마다 수상작 수</h2><p class="small mute" style="margin:0 0 10px">진한 부분이 1등급이에요</p><div class="card"><div class="trend stack-col" style="height:140px">${d.byYear.map(y => `<div><span class="v">${y.n}</span><span class="col2" style="height:${Math.max(4, y.n / maxN * 96)}px"><i style="height:${y.n ? y.g1 / y.n * 100 : 0}%"></i></span><span class="y">${y.year}<br>1등급 ${y.g1}</span></div>`).join('')}</div></div></section>
       ${preview ? '' : `<section class="sec"><a class="card yellow between" style="text-decoration:none;color:var(--ink)" href="#/trend"><span><b>지금 선생님들은 무엇을 찾을까?</b><br><span class="small">관심 키워드 순위 보기</span></span><span class="b">›</span></a></section>
@@ -617,7 +645,7 @@
   async function trend() {
     nav('trend');
     const tf = store.get('trendF', { level: S.level }); tf.includeWC = true;
-    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level')}</div></section><div id="tbody">${loading(4)}</div>`;
+    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level', ['중등', '초등', '유치원'])}</div></section><div id="tbody">${loading(4)}</div>`;
     let d;
     try { d = await api('trend', Object.assign({}, tf, validCred() ? { token: S.cred.token } : {})); } catch (e) { $('#tbody').innerHTML = errBox(e.msg, 'reload'); return; }
     if (!validCred() || d.masked) return trendLocked(d);
@@ -884,7 +912,9 @@
     if (a === 'logout') return logout();
     if (a === 'reload') { S.boot = null; store.del('boot'); return route(); }
     if (a === 'home-level') { S.level = v; store.set('level', v); return home(); }
-    if (a === 'form-level') { saveForm(); const f = store.get('form', {}); f.level = v; store.set('form', f); S.level = v; store.set('level', v); return search(); }
+    if (a === 'form-contest') { saveForm(); const f = store.get('form', {}); f.contest = v; f.level = fixLevel(f.level || S.level, v); store.set('form', f); return search(); }
+    if (a === 'stats-contest') { const st = store.get('statsF', { level: S.level, area: '' }); st.contest = v; st.level = fixLevel(st.level || S.level, v); store.set('statsF', st); return stats(); }
+    if (a === 'form-level') { saveForm(); const f = store.get('form', {}); f.level = v; store.set('form', f); if (v !== '유치원') { S.level = v; store.set('level', v); } return search(); }
     if (a === 'area') { saveForm(); const f = store.get('form', {}); f.area = v; store.set('form', f); $$('[data-act=area]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); return; }
     if (a === 'fill') { const inp = $('#f' + el.dataset.k); const cur = inp.value.split(',').map(x => x.trim()).filter(Boolean); if (cur.indexOf(v) < 0) cur.push(v); inp.value = cur.join(', '); saveForm(); return; }
     if (a === 'jump') { const t = document.getElementById(v); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); return; }

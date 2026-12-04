@@ -351,3 +351,12 @@ b.up,.up{color:#C3121B} b.down,.down{color:#0B5A9C}
 @keyframes scspin{from{transform:rotate(-120deg) scale(.7);opacity:0}to{transform:none;opacity:1}}
 @media(min-width:820px){.sc-stage{min-height:250px;padding:26px 28px}.sc-tab{font-size:14px;flex-direction:row;justify-content:center;gap:6px;min-height:48px}}
 @media(prefers-reduced-motion:reduce){.sc-p,.sc-cols i,.sc-slot,.sc-ch,.sc-checks span,.sc-item,.sc-lines i,.sc-ring,.sc-caret{animation:none!important}.sc-ch{opacity:1}}
+/* 대회 탭 */
+.contest-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:0 0 4px}
+.contest-bar .ct{border:2px solid var(--line,#E4E0D6);background:#fff;border-radius:12px;min-height:52px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--ink)}
+.contest-bar .ct b{font-size:15px;line-height:1.1}
+.contest-bar .ct span{font-size:11px;color:var(--mute);font-weight:600}
+.contest-bar .ct.on{border-color:var(--ink);background:#FFCF00}
+.contest-bar .ct.on span{color:var(--ink)}
+.seg button{padding:0 14px}
+.trend .y small{font-size:10px;color:var(--mute);font-weight:500}
