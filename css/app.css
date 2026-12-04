@@ -269,3 +269,30 @@ textarea.inp{min-height:120px;padding:12px 14px;resize:vertical;font:inherit;lin
 .book-acts{display:flex;flex-wrap:wrap;gap:6px 16px}
 
 #view:focus,#view:focus-visible{outline:none}
+
+/* 수상작 통계 */
+.insight{background:var(--yellow-soft);border-radius:var(--r-lg);padding:18px 18px 8px}
+.ins-row{display:grid;grid-template-columns:64px 1fr;gap:10px;padding:10px 0;border-top:1px solid #F1E6B8;font-size:var(--f16);line-height:1.55;word-break:keep-all}
+.ins-row:first-of-type{border-top:0}
+.ins-k{font-size:var(--f12);font-weight:900;color:var(--ink);background:#fff;border-radius:var(--pill);padding:3px 0;text-align:center;align-self:start;margin-top:2px}
+b.up,.up{color:#C3121B} b.down,.down{color:#0B5A9C}
+.ptag{display:inline-block;font-size:11px;font-weight:700;border:1px solid;border-radius:6px;padding:0 5px;margin-left:2px;vertical-align:1px}
+.spark{display:block}
+.mv{display:flex;justify-content:space-between;gap:8px;font-size:var(--f14);padding:6px 0;border-top:1px solid var(--line)}
+.mv-v{white-space:nowrap;color:var(--ink2)}
+.g-tight{gap:12px;display:grid}
+.pair{display:grid;grid-template-columns:52px 1fr 52px;align-items:center;gap:8px;font-size:var(--f14);margin-top:6px}
+.pair .pl{font-weight:700;color:var(--ink2);font-size:13px}
+.pair .pv{text-align:right;font-weight:700}
+.pair .bar{margin:0}
+.bar.gray i{background:#C9C5BB}
+.place-bars{margin:10px 0 4px;padding-top:8px;border-top:1px solid var(--line)}
+.share-card.one{grid-template-columns:1fr}
+.line-wrap{max-width:640px;width:100%;margin:0 auto}
+.stack-col .col2{width:42px;background:#DCE7F3;border-radius:8px 8px 0 0;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.stack-col .col2 i{display:block;background:var(--blue);width:100%}
+.stack-col .y{text-align:center;line-height:1.35}
+@media(min-width:820px){.g-tight{grid-template-columns:1fr 1fr}}
+@media(min-width:820px){.share-card.one{grid-template-columns:1fr;justify-items:center}.share-card.one .share-legend{width:100%}}
+
+.sec.grid2{display:grid;gap:24px}
