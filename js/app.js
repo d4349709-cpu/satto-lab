@@ -653,6 +653,7 @@
   // ---------- 관심 키워드 ----------
   async function trend() {
     nav('trend');
+    try { await ensureBoot(); } catch (_) { }
     const tf = store.get('trendF', { level: S.level }); tf.includeWC = true;
     tf.contest = contestNow(tf.contest); tf.level = fixLevel(tf.level || S.level, tf.contest);
     view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level', levelsOf(tf.contest))}</div>
