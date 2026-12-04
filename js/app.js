@@ -127,9 +127,15 @@
   }
   function loading(n) { return '<div class="sec stack">' + Array.from({ length: n || 3 }, (_, i) => `<div class="skel" style="height:${i ? 90 : 46}px"></div>`).join('') + '</div>'; }
   function errBox(m, retry) { return `<div class="sec"><div class="err">${esc(m)}</div>${retry ? `<button class="btn line" style="margin-top:12px" type="button" data-act="${retry}">다시 불러오기</button>` : ''}</div>`; }
-  function foot() {
+  function giftBanner() {
+    return `<section class="sec"><button type="button" class="gift-cta" data-act="go-reviews">
+      <img src="img/book.jpg" alt="" width="52" height="70">
+      <span class="gift-tx"><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></span>
+      <span class="gift-go" aria-hidden="true">›</span></button></section>`;
+  }
+  function foot(noGift) {
     const s = (S.boot && S.boot.settings) || {};
-    return `<footer class="foot">데이터: ${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} · 에듀넷에 공개된 전국 수상작 명단을 정리했어요. 이름과 학교는 담지 않았어요.<br>
+    return `${noGift ? '' : giftBanner()}<footer class="foot">데이터: ${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} · 에듀넷에 공개된 전국 수상작 명단을 정리했어요. 이름과 학교는 담지 않았어요.<br>
       <a href="privacy.html">개인정보 처리방침</a> · © 사또샘</footer>`;
   }
   let toastT;
@@ -617,23 +623,25 @@
       <section class="sec"><h2>더 쓰고 싶으시다면</h2><p class="small mute" style="margin:0 0 6px">처음 3회로 나눈 건 '선생님들이 찾는 말' 통계를 믿을 수 있게 하려는 거예요. 더 쓰고 싶으시면 편한 곳에서 코드를 받아 가세요.</p><div class="card">
         <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">편하게 DM 주시거나 아무 게시글에 댓글 남겨 주세요</span></span></a>
         <a class="ch" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 '코드' 글에서 보실 수 있어요</span></span></a>
-        ${s['유튜브'] ? `<a class="ch" href="${esc(s['유튜브'])}" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>유튜브 사또샘</b></span></a>` : ''}
       </div></section>
-      ${reviewsBlock(S.boot && S.boot.reviews)}
       <section class="sec stack">
         <div class="card book"><img src="img/book.jpg" alt="『7전8기 사또샘의 연구대회 도전기』 표지"><div class="stack" style="gap:6px">
           <b>『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
-          ${bookBuy ? `<a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : '<button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="notify" data-v="book">출간 알림 받기 ›</button>'}</div></div>
+          <div class="book-acts">${bookBuy ? `<a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : '<button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="notify" data-v="book">출간 알림 받기 ›</button>'}
+          <button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="go-reviews">후기 남기기 ›</button></div>
+          <span class="tiny mute">후기를 남겨 주시면 몇 분께 이 책을 보내 드려요.</span></div></div>
         <div class="card stack" style="gap:6px"><b>${esc(s['연수 이름'] || '사또샘의 수업혁신사례연구대회 연수')}</b>
           ${course ? `<a class="link" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a>` : '<button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer;text-align:left" data-act="notify" data-v="course">연수 알림 받기 ›</button>'}</div>
         <a class="btn" href="#/request">연수·강의 요청하기</a>
       </section>
+      ${reviewsBlock(S.boot && S.boot.reviews)}
       <section class="sec"><h2>연구대회</h2><div class="card">
         ${[['2026', '수업혁신사례연구대회', '경기 2등급 · <b>전국 1등급</b>'], ['2025', '수업혁신사례연구대회', '경기 1등급'], ['2024', '수업혁신사례연구대회', '경기 1등급 · 전국 3등급'], ['2023', '인성교육실천사례연구발표대회', '경기 2등급']].map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="aw-r">${a[2]}</span></span></div>`).join('')}</div></section>
       <section class="sec"><h2>주요 수상</h2><div class="card">
         ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상']]
         .map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
-      ${foot()}`;
+      ${foot(true)}`;
+    if (S.goReviews) { S.goReviews = false; const t = $('#reviews'); if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }), 60); }
   }
   // ---------- 후기 ----------
   function stars(n, cls) {
@@ -798,6 +806,7 @@
     if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
     if (a === 'notify') return notifySheet(v);
     if (a === 'review') return reviewSheet();
+    if (a === 'go-reviews') { const t = $('#reviews'); if (t && location.hash.indexOf('about') >= 0) { window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); return; } S.goReviews = true; location.hash = '#/about'; return; }
     if (a === 'star') { const n = Number(v); $$('#rstars button').forEach(b => { const on = Number(b.dataset.v) <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(Number(b.dataset.v) === n)); }); $('#rstars').dataset.n = n; return; }
     if (a === 'rlevel') { $$('[data-act=rlevel]').forEach(b => b.classList.toggle('on', b === el)); return; }
     if (a === 'line-key') { const on = $$('#lineKeys .chip.on'); if (!el.classList.contains('on') && on.length >= 4) { toast('4개까지 견줄 수 있어요.'); return; } el.classList.toggle('on'); return drawLine(); }
