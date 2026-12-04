@@ -520,16 +520,17 @@
   }
   // 로그인 전: 큰 숫자만 보이고 나머지는 자리만 채운 가짜를 흐리게
   function statsLocked(d) {
-    const bars = [62, 48, 41, 33, 27, 22, 18, 14].map((w, i) => `<div><div class="between small"><span><b>${i + 1}. 수업 키워드</b></span><span class="b">${w}%</span></div><div class="bar" style="margin:6px 0 4px"><i style="width:${w}%"></i></div><div class="tiny mute">12 → 20 → 31 → ${w}</div></div>`).join('');
+    const rows = [['뜨는 말', "'키워드'가 1등급 제목에서 0% → 28%로 가장 크게 늘었어요."], ['지는 말', "'키워드'는 32% → 13%로 줄었어요."], ['세 자리', '1등급 제목의 절반 이상이 주제·방법·역량을 모두 담았어요.'], ['끝맺음', "가장 많은 끝맺음은 '○○기'예요."]];
+    const bars = [62, 48, 41, 33, 27].map((w, i) => `<div><div class="between small"><span><b>${i + 1}. 수업 키워드</b> <span class="ptag">주제</span></span><b>${w}%</b></div><div class="bar" style="margin:6px 0 0"><i style="width:${w}%"></i></div></div>`).join('');
     $('#sbody').innerHTML = `
       <section class="sec"><div class="big-stats">
         <div><div class="num">${fmt(d.total)}<small>편</small></div><div class="small b mute">2023~${d.year} 수상작</div></div>
         <div><div class="num blue">${d.avgLength}<small>자</small></div><div class="small b mute">${d.year} 1등급 평균 길이</div></div>
       </div></section>
       <section class="sec"><div class="veil"><div class="veil-in" aria-hidden="true">
-        <h2>${d.year} 1등급 제목에 많이 쓰인 말</h2><div class="card stack" style="gap:14px">${bars}</div>
-        <h2 style="margin-top:24px">연도별 변화</h2><div class="card"><svg viewBox="0 0 340 160" width="100%"><polyline fill="none" stroke="#0B5A9C" stroke-width="3" points="20,120 120,100 220,50 320,60"/><polyline fill="none" stroke="#C3121B" stroke-width="3" points="20,140 120,120 220,118 320,70"/><polyline fill="none" stroke="#D99A00" stroke-width="3" points="20,90 120,70 220,66 320,100"/></svg></div>
-        <h2 style="margin-top:24px">끝맺음 · 지역</h2><div class="card">${['기르기', '하기', '되기', '키우기'].map((e, i) => `<div class="kv"><span>${e}</span><b>${30 - i * 6}%</b></div>`).join('')}</div>
+        <div class="insight"><h2 style="margin:0 0 10px">한눈에 읽기</h2>${rows.map(x => `<div class="ins-row"><span class="ins-k">${x[0]}</span><span class="ins-v">${x[1]}</span></div>`).join('')}</div>
+        <h2 style="margin-top:24px">${d.year} 1등급 제목에 많이 쓰인 말</h2><div class="card stack" style="gap:14px">${bars}</div>
+        <h2 style="margin-top:24px">제목의 세 자리, 얼마나 채웠을까</h2><div class="card share-card"><div class="share-chart">${donut([{ key: '세 자리 모두', pct: 53 }, { key: '', pct: 29 }, { key: '', pct: 15 }, { key: '기타', pct: 3 }], 160, '가장 많은 구성')}</div></div>
       </div>
       <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
         <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
