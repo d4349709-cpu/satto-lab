@@ -261,7 +261,7 @@
     return true;
   }
   // ---------- 첫 화면: 방금 분석 (키워드만, 누가 했는지는 없음) ----------
-  function ago(t) { const m = (Date.now() - t) / 6e4; return m < 60 ? '방금' : m < 1440 ? '오늘' : '최근'; }
+  function ago() { return '방금'; }
   function tickLine(x) { return `<span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> 선생님 · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
