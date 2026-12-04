@@ -167,9 +167,9 @@
   function homeLive(live, lv) {
     const head = `<div class="between" style="align-items:center"><span class="live-dot">실시간</span>${levelSeg(lv, 'home-level')}</div>
       <h3 style="font-size:20px;line-height:1.35;margin:2px 0 0">지금 전국 선생님들은<br>무엇을 연구할까요?</h3>
-      <div class="tiny mute">${esc(lv)} · 최근 30일 · 1인 1회 기준</div>`;
+      <div class="tiny mute">${esc(lv)} 관심 키워드 · 최근 30일 · 1인 1회 기준</div>`;
     if (!live.length) return `<section class="sec"><div class="live stack" style="gap:12px">${head}
-      <div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 찾은 말부터 여기에 보여요.</span></div>
+      <div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 고른 키워드부터 여기에 보여요.</span></div>
       <a class="btn" href="#/search">내 주제로 분석하기</a></div></section>`;
     if (!validCred()) {
       const fake = [{ key: '키워드', pct: 27 }, { key: '', pct: 20 }, { key: '', pct: 18 }, { key: '', pct: 14 }, { key: '', pct: 11 }];
@@ -177,7 +177,7 @@
       return `<section class="sec"><div class="live stack" style="gap:12px">${head}
         <div class="veil"><div class="veil-in home-share" aria-hidden="true"><div class="share-chart">${donut(fake, 170, '지금 1위')}</div><div class="share-legend">${rows}</div></div>
           <div class="veil-over" style="align-items:center;padding-top:0"><div class="card" style="background:#fff;border:2px solid var(--ink);text-align:center;padding:14px 18px">
-            <b style="font-size:17px">로그인하면 바로 보여요</b><div class="small mute">지금 선생님들이 찾는 말과 비중</div></div></div></div>
+            <b style="font-size:17px">로그인하면 바로 보여요</b><div class="small mute">지금 선생님들의 관심 키워드와 비중</div></div></div></div>
         <button class="btn" type="button" data-act="login">구글로 로그인하고 보기</button>
         <div class="tiny mute" style="text-align:center">선생님이 늘수록 흐름이 더 또렷해져요</div></div></section>`;
     }
@@ -220,27 +220,18 @@
       </div></section>` : ''}
       <section class="sec stack">
         <div class="between"><h2 style="margin:0">이렇게 써요</h2><a class="link small" href="#/example">예시 결과 보기 ›</a></div>
-        ${[['내 연구보고서 제목 디자인하기', '주제·화두(A), 수업 방법(B), 기를 역량·모습(C) 중 한 칸만 적어도 돼요. 제목 초안이 있으면 함께 적어요.'],
-           ['1등급 속 비중 보기', '내 말이 2023~2026 1등급 제목에 얼마나 쓰였는지, 해마다 늘었는지 줄었는지 보여 드려요.'],
-           ['지금 찾는 선생님 수 보기', '최근 30일 동안 같은 말을 찾은 선생님 수로 올해 얼마나 붐비는 주제인지 가늠해요.'],
-           ['제목 진단·비슷한 수상작', '초안의 길이와 끝맺음을 1등급과 견주고, 비슷한 수상작 제목을 보여 드려요.']]
+        <div class="card soft small">제목은 세 자리로 읽어요. 예) 「<b>질문</b>으로 여는 <b>프로젝트</b>로 <b>주도성</b> 기르기」</div>
+        ${[['세 칸 중 한 칸만 적어도 돼요', '<b>A</b> 주제·화두(질문, AI) · <b>B</b> 수업 방법(프로젝트, 탐구) · <b>C</b> 기를 역량(주도성, 시민)'],
+           ['1등급 속 비중 보기', '내 키워드가 1등급 제목에 얼마나 쓰였는지, 해마다 늘었는지 보여 드려요.'],
+           ['관심 키워드 보기', '최근 30일 같은 키워드에 관심 둔 선생님 수로 붐비는 주제인지 가늠해요.'],
+           ['제목 진단 · 비슷한 수상작 10편', '초안의 길이·끝맺음을 1등급과 견주고, 비슷한 수상작을 추천해요.']]
           .map((x, i) => `<div class="slot"><span class="step" style="width:28px;height:28px;border-radius:14px;font-size:14px">${i + 1}</span><div><b>${x[0]}</b><div class="small mute">${x[1]}</div></div></div>`).join('')}
         <a class="btn" href="#/search">제목 분석 시작하기</a>
       </section>
-      <section class="sec"><h2>메뉴 한눈에</h2><div class="menu-grid">
-        ${[['search', '제목 분석', '내 말로 1등급 비중·진단·비슷한 수상작', ICON.search], ['stats', '수상작 통계', '1등급에 많이 쓰인 말, 끝맺음, 지역', ICON.stats], ['trend', '관심 키워드', '이번 달 선생님들이 찾는 말 순위', ICON.trend], ['about', '사또샘', '책·연수 소식, 연수·강의 요청', ICON.me]]
-          .map(x => `<a class="menu-card" href="#/${x[0]}"><span class="mi">${x[3]}</span><b>${x[1]}</b><span class="tiny mute">${x[2]}</span></a>`).join('')}
-      </div></section>
-      <section class="sec stack">
-        <h2 style="margin:0">제목은 세 자리로 읽어요</h2>
-        <div class="card soft small">예) 「<b>질문</b>으로 여는 <b>프로젝트</b>로 <b>주도성</b> 기르기」 — A·B·C가 한 제목에 순서대로 다 들어 있어요.</div>
-        ${[['A', '주제·화두', '질문, 미래, AI·디지털처럼 연구가 붙드는 말'], ['B', '수업 방법', '프로젝트, 탐구, 수업 모형처럼 어떻게 가르치는지'], ['C', '기를 역량·모습', '주도성, 시민, 사고력처럼 학생이 어떻게 자라는지']]
-        .map(x => `<div class="slot"><span class="tag">${x[0]}</span><div><b>${x[1]}</b><div class="small mute">${x[2]}</div></div></div>`).join('')}
-      </section>
       <section class="sec"><div class="card blue stack" style="gap:8px">
         <h3>무료 3회 · 무제한</h3>
-        <div class="small">구글로 로그인하면 제목 분석을 <b>무료로 3번</b> 할 수 있어요. 같은 검색을 다시 하거나 결과가 0편이면 세지 않아요.</div>
-        <div class="small">처음 3회로 나눈 건 통계의 신뢰성 때문이에요. 더 쓰고 싶으시면 인스타그램 DM·댓글이나 블로그 이웃공개 <b>'코드'</b> 글에서 코드를 받아 가세요. 한 번 열면 계속 무제한이에요.</div>
+        <div class="small">구글 로그인으로 <b>무료 3회</b>, 그 뒤로는 <b>코드</b>로 계속 무제한이에요.</div>
+        <div class="small mute">횟수를 나눈 건 관심 키워드 통계의 신뢰성 때문이에요.</div>
         <a class="link small" href="#/unlock">코드 받는 방법 ›</a>
       </div></section>
       ${foot()}`;
@@ -286,7 +277,7 @@
         </div>
         <div id="ferr"></div>
         <button class="btn" type="submit">${me ? (me.unlimited ? '분석하기' : `분석하기 · 남은 ${me.remaining}회`) : '구글로 로그인하고 분석하기'}</button>
-        <p class="tiny mute" style="margin:-8px 0 0">같은 검색을 다시 하거나 결과가 0편이면 횟수를 세지 않아요. 적은 말은 이름 없이 '선생님들이 찾는 말' 통계에만 쓰여요.</p>
+        <p class="tiny mute" style="margin:-8px 0 0">같은 검색을 다시 하거나 결과가 0편이면 횟수를 세지 않아요. 적은 말은 이름 없이 '관심 키워드' 통계에만 쓰여요.</p>
         ${me ? '<a class="link small" href="#/records">내 기록 보기 ›</a>' : ''}
       </form>
       ${foot()}`;
@@ -364,9 +355,9 @@
         <h2 style="margin:0">'${esc(q)}' 관련 수상작 <span class="blue">${fmt(r.total)}편</span></h2>
         ${r.counted ? `<div class="tiny mute">무료 ${r.remaining}회 남았어요</div>` : r.repeat ? '<div class="tiny mute">전에 했던 검색이라 횟수를 세지 않았어요</div>' : ''}
       </section>
-      <div class="jump"><div class="chips scroll">${[['sec-share', '수상작 비중'], ['sec-peers', '선생님들'], ['sec-diag', '제목 진단'], ['sec-top', '비슷한 수상작']].map(x => `<button type="button" class="chip s" data-act="jump" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
+      <div class="jump"><div class="chips scroll">${[['sec-share', '수상작 비중'], ['sec-peers', '관심 선생님'], ['sec-diag', '제목 진단'], ['sec-top', '비슷한 수상작']].map(x => `<button type="button" class="chip s" data-act="jump" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
       <section class="sec stack" id="sec-share"><h2>1등급 제목 속 비중</h2><div class="grid2 stack">${keyCards}</div></section>
-      <section class="sec" id="sec-peers"><h2>지금 같은 말을 찾는 선생님</h2><div class="card">${peers}</div></section>
+      <section class="sec" id="sec-peers"><h2>이 키워드에 관심 있는 선생님</h2><div class="card">${peers}</div></section>
       <section class="sec" id="sec-diag"><h2>제목 진단</h2><div class="card">${diag}</div></section>
       <section class="sec" id="sec-top"><h2>비슷한 수상작</h2><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>
       <section class="sec stack">
@@ -389,7 +380,7 @@
       <section class="sec"><div class="card yellow row" style="gap:16px"><img src="img/satto.png" width="72" height="72" style="border-radius:36px" alt="">
         <div><h2 style="margin:0">무료 검색 3회를<br>모두 쓰셨어요</h2><a class="link small" href="#/records">지난 3번 결과는 계속 볼 수 있어요 ›</a></div></div></section>
       <section class="sec"><h3 class="row" style="gap:8px">${ICON.shield}왜 횟수를 제한하나요?</h3>
-        <p class="small" style="color:var(--ink2)">'선생님들이 많이 찾는 말' 통계는 실제로 연구대회를 준비하는 선생님들의 검색으로 만들어요. <b>통계의 신뢰성을 확보하기 위해</b> 확인된 선생님께만 무제한 검색을 열어 드려요.</p></section>
+        <p class="small" style="color:var(--ink2)">'관심 키워드' 통계는 실제로 연구대회를 준비하는 선생님들의 검색으로 만들어요. <b>통계의 신뢰성을 확보하기 위해</b> 확인된 선생님께만 무제한 검색을 열어 드려요.</p></section>
       <section class="sec stack">
         <h2 style="margin:0">더 쓰고 싶으시다면</h2><div class="small mute">편한 곳 한 군데만 들러 주세요.</div>
         <div class="notice">${ICON.shield}<span>${esc(s['코드 안내 문구'] || '통계의 신뢰도를 위해 코드는 주기적으로 바뀌어요. 받으신 코드는 다른 분과 공유하지 말아 주세요. 한 번 열면 계속 무제한이에요.')}</span></div>
@@ -467,7 +458,7 @@
         <div class="card stack"><div class="chips" id="lineKeys">${d.top.map((t, i) => `<button type="button" class="chip s ${i < 3 ? 'on' : ''}" data-act="line-key" data-v="${esc(t.key)}">${esc(t.key)}</button>`).join('')}</div>
         <div id="lineChart"></div></div></section>
       <section class="sec grid2">
-        <div><h2>끝맺음</h2><div class="card">${d.endings.slice(0, 5).map(e => `<div class="kv"><span>${esc(e.end)}</span><span><b>${e.pct}%</b> <span class="tiny mute">${e.n}편</span></span></div>`).join('')}</div></div>
+        <div><h2>끝맺음</h2><div class="card">${d.endings.filter(e => e.end !== '기타').slice(0, 5).concat(d.endings.filter(e => e.end === '기타')).map(e => `<div class="kv"><span${e.end === '기타' ? ' class="mute"' : ''}>${e.end === '기타' ? '그 밖의 끝맺음' : esc(e.end)}</span><span><b>${e.pct}%</b> <span class="tiny mute">${e.n}편</span></span></div>`).join('')}</div></div>
         <div><h2>1등급이 많은 지역</h2><div class="card">${d.regions.map(r => `<div class="kv"><span>${esc(r.region)}</span><span><b>${r.n}편</b></span></div>`).join('')}</div></div>
       </section>
       <section class="sec"><h2>해마다 수상작 수</h2><div class="card"><div class="trend" style="height:130px">${d.byYear.map((y, i) => `<div class="${i === d.byYear.length - 1 ? 'last' : ''}"><span class="v">${y.n}</span><span class="col" style="height:${Math.max(4, y.n / maxN * 90)}px"></span><span class="y">${y.year} · 1등급 ${y.g1}</span></div>`).join('')}</div></div></section>
@@ -570,7 +561,7 @@
       return `<div class="sh-row${etc ? ' etc' : ''}"><span class="sh-n">${etc ? '' : i + 1}</span><span class="sh-k"><i style="background:${col}"></i>${esc(x.key)}</span>
         <span class="sh-bar">${etc ? '' : `<b style="width:${Math.max(6, x.pct / max * 100)}%;background:${col}"></b>`}</span><span class="sh-p">${Number(x.pct).toFixed(1)}%</span></div>`;
     }).join('');
-    return `<section class="sec"><h2>이번 달 관심 키워드 비중</h2><p class="small mute" style="margin:0 0 10px">${esc(d.month)} · 선생님들이 찾은 말 ${fmt(s.total)}번 중 차지한 비율</p>
+    return `<section class="sec"><h2>이번 달 관심 키워드 비중</h2><p class="small mute" style="margin:0 0 10px">${esc(d.month)} · 선생님들이 고른 키워드 ${fmt(s.total)}번 중 차지한 비율</p>
       <div class="card share-card"><div class="share-chart">${donut(items, 196)}</div><div class="share-legend">${rows}</div></div></section>`;
   }
   // 주제·방법·역량을 한 화면에 (워드클라우드) — 노랑은 글자색으로 쓰지 않음
@@ -625,7 +616,7 @@
       <section class="sec"><h2>주요 수상</h2><div class="card">
         ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상']]
         .map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
-      <section class="sec"><h2>더 쓰고 싶으시다면</h2><p class="small mute" style="margin:0 0 6px">처음 3회로 나눈 건 '선생님들이 찾는 말' 통계를 믿을 수 있게 하려는 거예요. 더 쓰고 싶으시면 편한 곳에서 코드를 받아 가세요.</p><div class="card">
+      <section class="sec"><h2>더 쓰고 싶으시다면</h2><p class="small mute" style="margin:0 0 6px">처음 3회로 나눈 건 '관심 키워드' 통계를 믿을 수 있게 하려는 거예요. 더 쓰고 싶으시면 편한 곳에서 코드를 받아 가세요.</p><div class="card">
         <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">편하게 DM 주시거나 아무 게시글에 댓글 남겨 주세요</span></span></a>
         <a class="ch" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 '코드' 글에서 보실 수 있어요</span></span></a>
       </div></section>
@@ -786,7 +777,7 @@
     if (!el) return;
     const a = el.dataset.act, v = el.dataset.v;
     if (a === 'close') return closeSheet();
-    if (a === 'login') return openLogin('로그인하면 지금 선생님들이 찾는 말 1·2위를 보고, 무료로 3번 제목을 분석할 수 있어요.');
+    if (a === 'login') return openLogin('로그인하면 지금 선생님들의 관심 키워드를 보고, 무료로 3번 제목을 분석할 수 있어요.');
     if (a === 'inapp') return openInApp();
     if (a === 'copy-url') return copy(location.href);
     if (a === 'logout') return logout();
