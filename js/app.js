@@ -659,7 +659,7 @@
       <button class="btn line" type="button" data-act="review">후기 남기기</button></section>`;
   }
   async function reviewSheet() {
-    if (!validCred()) return openLogin('로그인하면 후기를 남길 수 있어요. 후기는 이름 없이 보여요.');
+    if (!validCred()) return openLogin('로그인하면 후기를 남길 수 있어요.');
     let mine = null;
     try { mine = (await api('myReview', {}, true)).review; } catch (x) { if (x.quiet) return; }
     const m = mine || { stars: 0, text: '', level: S.level };
@@ -669,7 +669,7 @@
           ${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="${i === m.stars}" aria-label="${i}점" class="${i <= m.stars ? 'on' : ''}" data-act="star" data-v="${i}">★</button>`).join('')}</div></div>
         <div class="field"><span class="lb">학교급</span><div class="chips">${['초등', '중등', '기타'].map(l => `<button type="button" class="chip s ${l === m.level ? 'on' : ''}" data-act="rlevel" data-v="${l}">${l}</button>`).join('')}</div></div>
         <div class="field"><label class="lb" for="rtext">후기</label><textarea class="inp" id="rtext" rows="5" maxlength="1000" placeholder="어떤 점이 도움이 되었는지, 제목을 어떻게 다듬으셨는지 들려주세요.">${esc(m.text)}</textarea><div class="tiny mute" id="rcount" style="text-align:right">${m.text.length}/1000</div></div>
-        <label class="check small"><input type="checkbox" name="consent" ${mine ? 'checked' : ''}>후기를 사이트에 보여 주는 데 동의해요. 이름은 보이지 않고 메일 앞 두 글자만 보여요.</label>
+        <label class="check small"><input type="checkbox" name="consent" ${mine ? 'checked' : ''}>후기를 사이트에 보여 주는 데 동의해요.</label>
         <div id="rerr"></div><button class="btn" type="submit">${mine ? '후기 고치기' : '후기 남기기'}</button></form>`);
     const ta = $('#rtext'); ta.addEventListener('input', () => { $('#rcount').textContent = ta.value.length + '/1000'; });
     $('#rform').addEventListener('submit', async e => {
