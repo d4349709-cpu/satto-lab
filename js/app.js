@@ -282,7 +282,7 @@
     if (!list || !list.length) return -1;
     const i = list.findIndex(q => q.c === ct && q.lv === lv);
     if (i >= 0) return i;
-    const j = list.findIndex(q => q.lv === lv);
+    const j = list.findIndex(q => q.c === ct);
     return j >= 0 ? j : 0;
   }
   function quizCard(q, i) {
