@@ -266,7 +266,7 @@
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
     if (S.recent.length < 3) return '';
-    return `<section class="sec" style="padding-top:0"><div class="ticker" aria-live="off"><span class="live-dot">방금</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div></section>`;
+    return `<section class="sec" style="padding-top:0"><div class="ticker" aria-live="off"><span class="live-dot">최근</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div></section>`;
   }
   function startTicker() {
     clearInterval(S.tkTimer); S.tkIdx = 0;
