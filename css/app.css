@@ -241,3 +241,18 @@ img[src*="satto.png"]{border:2px solid var(--ink);border-radius:50%;background:v
 .home-share{background:#fff;border-radius:var(--r-md);padding:14px 12px;display:grid;gap:10px;justify-items:center}
 .home-share .share-legend{width:100%}
 @media(min-width:820px){.home-share{grid-template-columns:auto minmax(0,440px);justify-content:center;align-items:center;column-gap:40px}}
+
+/* 후기 */
+.stars{display:inline-flex;gap:1px;font-size:18px;line-height:1;letter-spacing:0}
+.stars i{font-style:normal;color:#E4E0D6}
+.stars i.on{color:#F5B700}
+.stars.lg{font-size:26px}
+.rv-sum{display:flex;align-items:center;gap:8px}
+.rv-sum b{font-size:26px;font-weight:900}
+.rv{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rv-t{margin:0;font-size:var(--f16);line-height:1.6;white-space:pre-line;word-break:keep-all;color:var(--ink)}
+.gift{display:flex;flex-direction:column;gap:4px;background:var(--yellow-soft);border-radius:var(--r-md);padding:14px 16px}
+.star-pick{display:flex;gap:6px}
+.star-pick button{width:48px;height:48px;border:0;background:var(--soft);border-radius:12px;font-size:28px;color:#D6D1C4;cursor:pointer;line-height:1}
+.star-pick button.on{color:#F5B700;background:#FFF6CC}
+textarea.inp{min-height:120px;padding:12px 14px;resize:vertical;font:inherit;line-height:1.6}

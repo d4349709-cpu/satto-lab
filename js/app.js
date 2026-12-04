@@ -207,6 +207,7 @@
         </div>
       </section>
       ${liveHtml}
+      ${b.reviews && b.reviews.total >= (Number(s['후기 홈 노출 기준']) || 10) ? reviewsBlock(b.reviews) : ''}
       ${S.me ? `<section class="sec"><div class="card between">
         <div><div class="tiny mute b">${esc(S.cred.email)}</div><b>${S.me.unlimited ? '무제한으로 쓰고 있어요' : S.me.remaining ? `무료 분석 ${S.me.remaining}회 남았어요` : '무료 분석 3회를 다 쓰셨어요'}</b></div>
         ${!S.me.unlimited && !S.me.remaining ? '<a class="btn" style="width:auto;padding:0 16px;min-height:44px;font-size:14px" href="#/unlock">코드 넣기</a>' : '<a class="link small" href="#/records">내 기록 ›</a>'}
@@ -233,7 +234,7 @@
       <section class="sec"><div class="card blue stack" style="gap:8px">
         <h3>무료 3회 · 무제한</h3>
         <div class="small">구글로 로그인하면 제목 분석을 <b>무료로 3번</b> 할 수 있어요. 같은 검색을 다시 하거나 결과가 0편이면 세지 않아요.</div>
-        <div class="small">인스타그램 팔로우 후 DM, 또는 블로그 이웃 추가 후 비밀 댓글로 <b>코드</b>를 받으면 계속 무제한이에요.</div>
+        <div class="small">더 쓰고 싶으시면 편하게 말씀해 주세요. 인스타그램 DM이나 댓글, 블로그 이웃공개 글에서 <b>코드</b>를 받으면 계속 무제한이에요.</div>
         <a class="link small" href="#/unlock">코드 받는 방법 ›</a>
       </div></section>
       ${foot()}`;
@@ -384,17 +385,15 @@
       <section class="sec"><h3 class="row" style="gap:8px">${ICON.shield}왜 횟수를 제한하나요?</h3>
         <p class="small" style="color:var(--ink2)">'선생님들이 많이 찾는 말' 통계는 실제로 연구대회를 준비하는 선생님들의 검색으로 만들어요. <b>통계의 신뢰성을 확보하기 위해</b> 확인된 선생님께만 무제한 검색을 열어 드려요.</p></section>
       <section class="sec stack">
-        <h2 style="margin:0">코드 받는 방법</h2><div class="small mute">둘 중 편한 곳 하나만 하시면 돼요.</div>
+        <h2 style="margin:0">더 쓰고 싶으시다면</h2><div class="small mute">편한 곳 한 군데만 들러 주세요. 코드를 보내 드릴게요.</div>
         <div class="notice">${ICON.shield}<span>${esc(s['코드 안내 문구'] || '통계의 신뢰도를 위해 코드는 주기적으로 바뀌어요. 받으신 코드는 다른 분과 공유하지 말아 주세요. 한 번 열면 계속 무제한이에요.')}</span></div>
         <div class="card stack" style="gap:10px"><b>인스타그램 @ssattosam</b>
-          <div class="row small"><span class="step">1</span><span><b>팔로우</b>해요</span></div>
-          <div class="row small"><span class="step">2</span><span><b>DM</b>이나 고정 게시물 댓글로 <b>'코드'</b></span></div>
-          <div class="row small"><span class="step">3</span><span>사또샘이 <b>DM으로 코드</b>를 보내 드려요</span></div>
+          <div class="row small"><span class="step">1</span><span>편하게 <b>DM</b>을 주시거나, <b>아무 게시글에나 댓글</b>을 남겨 주세요</span></div>
+          <div class="row small"><span class="step">2</span><span>사또샘이 <b>DM으로 코드</b>를 보내 드려요</span></div>
           <a class="link" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener">인스타그램 열기 ›</a></div>
         <div class="card stack" style="gap:10px"><b>네이버 블로그</b>
-          <div class="row small"><span class="step">1</span><span><b>이웃 추가</b>해요</span></div>
-          <div class="row small"><span class="step">2</span><span>안내 글에 <b>비밀 댓글</b>을 남겨요</span></div>
-          <div class="row small"><span class="step">3</span><span>사또샘이 <b>비밀 답글로 코드</b>를 드려요</span></div>
+          <div class="row small"><span class="step">1</span><span>블로그 <b>이웃</b>이 되어 주세요</span></div>
+          <div class="row small"><span class="step">2</span><span><b>이웃공개 글</b>에서 코드를 바로 볼 수 있어요</span></div>
           <a class="link" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener">블로그 열기 ›</a></div>
       </section>
       <section class="sec stack">
@@ -616,11 +615,12 @@
       <section class="sec row" style="gap:16px"><img src="img/satto.png" width="88" height="88" style="border-radius:44px" alt="사또샘 캐릭터">
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
         <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
-      <section class="sec"><h2>무제한 코드 · 추가 자료</h2><p class="small mute" style="margin:0 0 6px">무료 3회를 다 쓰셨다면 둘 중 한 곳에서 코드를 받아 주세요. 연구대회 자료도 계속 올려요.</p><div class="card">
-        <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">팔로우 후 DM '코드'</span></span></a>
-        <a class="ch" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃 추가 후 비밀 댓글 · 자료는 이웃공개</span></span></a>
+      <section class="sec"><h2>더 쓰고 싶으시다면</h2><p class="small mute" style="margin:0 0 6px">무료 3회를 다 쓰셨다면 편한 곳에서 코드를 받아 가세요. 연구대회 자료도 계속 나눠요.</p><div class="card">
+        <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">편하게 DM 주시거나 아무 게시글에 댓글 남겨 주세요</span></span></a>
+        <a class="ch" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 글에 코드와 자료를 올려 두었어요</span></span></a>
         ${s['유튜브'] ? `<a class="ch" href="${esc(s['유튜브'])}" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>유튜브 사또샘</b></span></a>` : ''}
       </div></section>
+      ${reviewsBlock(S.boot && S.boot.reviews)}
       <section class="sec stack">
         <div class="card book"><img src="img/book.jpg" alt="『7전8기 사또샘의 연구대회 도전기』 표지"><div class="stack" style="gap:6px">
           <b>『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
@@ -635,6 +635,48 @@
         ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상']]
         .map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
       ${foot()}`;
+  }
+  // ---------- 후기 ----------
+  function stars(n, cls) {
+    const k = Math.round(Number(n) || 0);
+    return `<span class="stars ${cls || ''}" role="img" aria-label="별점 5점 중 ${k}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}">★</i>`).join('')}</span>`;
+  }
+  function reviewsBlock(r) {
+    r = r || { total: 0, avg: 0, top: [] };
+    const list = r.top.length ? r.top.map(x => `<article class="rv"><div class="between">${stars(x.stars)}<span class="tiny mute">${esc(x.when)}</span></div>
+      <p class="rv-t">${esc(x.text)}</p><div class="tiny mute">${x.level ? esc(x.level) + ' 선생님 · ' : ''}${esc(x.who)}</div></article>`).join('')
+      : '<div class="card small mute" style="text-align:center">아직 후기가 없어요. 첫 후기를 들려주세요.</div>';
+    return `<section class="sec stack" id="reviews" style="gap:12px">
+      <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><span class="small mute b">총 ${fmt(r.total)}건</span></div>
+      ${r.total ? `<div class="rv-sum">${stars(r.avg, 'lg')}<b>${Number(r.avg).toFixed(1)}</b><span class="small mute">/ 5</span></div>` : ''}
+      <div class="stack" style="gap:10px">${list}</div>
+      <div class="gift"><b>고마운 마음을 담아</b><span class="small">후기를 남겨 주신 선생님들 가운데 몇 분을 골라, 곧 나올 연구대회 책을 보내 드려요.</span><span class="tiny mute">고른 분께는 로그인한 메일로 따로 연락드릴게요.</span></div>
+      <button class="btn line" type="button" data-act="review">후기 남기기</button></section>`;
+  }
+  async function reviewSheet() {
+    if (!validCred()) return openLogin('로그인하면 후기를 남길 수 있어요. 후기는 이름 없이 보여요.');
+    let mine = null;
+    try { mine = (await api('myReview', {}, true)).review; } catch (x) { if (x.quiet) return; }
+    const m = mine || { stars: 0, text: '', level: S.level };
+    sheet(`<h2>후기 남기기</h2><p class="small mute">써 보신 그대로 편하게 들려주세요. 다음 선생님들께 큰 도움이 돼요.</p>
+      <form id="rform" class="stack" novalidate>
+        <div class="field"><span class="lb" id="rstar-lb">별점</span><div id="rstars" class="star-pick" role="radiogroup" aria-labelledby="rstar-lb" data-n="${m.stars || 0}">
+          ${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="${i === m.stars}" aria-label="${i}점" class="${i <= m.stars ? 'on' : ''}" data-act="star" data-v="${i}">★</button>`).join('')}</div></div>
+        <div class="field"><span class="lb">학교급</span><div class="chips">${['초등', '중등', '기타'].map(l => `<button type="button" class="chip s ${l === m.level ? 'on' : ''}" data-act="rlevel" data-v="${l}">${l}</button>`).join('')}</div></div>
+        <div class="field"><label class="lb" for="rtext">후기</label><textarea class="inp" id="rtext" rows="5" maxlength="1000" placeholder="어떤 점이 도움이 되었는지, 제목을 어떻게 다듬으셨는지 들려주세요.">${esc(m.text)}</textarea><div class="tiny mute" id="rcount" style="text-align:right">${m.text.length}/1000</div></div>
+        <label class="check small"><input type="checkbox" name="consent" ${mine ? 'checked' : ''}>후기를 사이트에 보여 주는 데 동의해요. 이름은 보이지 않고 메일 앞 두 글자만 보여요.</label>
+        <div id="rerr"></div><button class="btn" type="submit">${mine ? '후기 고치기' : '후기 남기기'}</button></form>`);
+    const ta = $('#rtext'); ta.addEventListener('input', () => { $('#rcount').textContent = ta.value.length + '/1000'; });
+    $('#rform').addEventListener('submit', async e => {
+      e.preventDefault();
+      const f = e.target, btn = $('button[type=submit]', f); btn.disabled = true;
+      const lv = $('[data-act=rlevel].on');
+      try {
+        const r = await api('review', { stars: Number($('#rstars').dataset.n), text: ta.value, level: lv ? lv.dataset.v : '', consent: f.consent.checked }, true);
+        if (S.boot) { S.boot.reviews = r.reviews; store.del('boot'); }
+        closeSheet(); toast('후기 고마워요. 큰 힘이 돼요.'); route();
+      } catch (x) { if (!x.quiet) $('#rerr').innerHTML = `<div class="err">${esc(x.msg)}</div>`; btn.disabled = false; }
+    });
   }
   function notifySheet(type) {
     const email = (S.cred && S.cred.email) || '';
@@ -756,6 +798,9 @@
     if (a === 'stats-level' || a === 'stats-area') { const st = store.get('statsF', { level: S.level, area: '' }); st[a === 'stats-level' ? 'level' : 'area'] = v; store.set('statsF', st); return stats(); }
     if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
     if (a === 'notify') return notifySheet(v);
+    if (a === 'review') return reviewSheet();
+    if (a === 'star') { const n = Number(v); $$('#rstars button').forEach(b => { const on = Number(b.dataset.v) <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(Number(b.dataset.v) === n)); }); $('#rstars').dataset.n = n; return; }
+    if (a === 'rlevel') { $$('[data-act=rlevel]').forEach(b => b.classList.toggle('on', b === el)); return; }
     if (a === 'line-key') { const on = $$('#lineKeys .chip.on'); if (!el.classList.contains('on') && on.length >= 4) { toast('4개까지 견줄 수 있어요.'); return; } el.classList.toggle('on'); return drawLine(); }
   });
   document.addEventListener('change', async e => {
