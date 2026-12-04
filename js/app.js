@@ -182,21 +182,20 @@
   }
   // 첫 화면: 지금 선생님들이 찾는 말을 도넛으로 (로그인 전에는 흐리게)
   function homeLive(live, lv, ct) {
-    const head = `<div class="between" style="align-items:center"><span class="live-dot">실시간</span>${levelSeg(lv, 'home-level', levelsOf(ct))}</div>
-      <h3 style="font-size:20px;line-height:1.35;margin:2px 0 0">지금 전국 선생님들은<br>무엇을 연구할까요?</h3>
-      ${contestBar(ct, 'home-contest')}
-      <div class="tiny mute"><b style="color:var(--ink)">${esc(CONTEST_FULL[ct] || ct)} · ${esc(lv)}</b> 관심 키워드 · 최근 30일 · 1인 1회 기준</div>`;
-    if (!live.length) return `<section class="sec"><div class="live stack" style="gap:12px">${head}
+    const sh = secHead('<span class="live-dot">실시간</span>', '지금 전국 선생님들은<br>무엇을 연구할까요?');
+    const head = `${contestBar(ct, 'home-contest')}
+      <div class="between live-sub"><div class="lv-meta"><b>${esc(CONTEST_FULL[ct] || ct)} · ${esc(lv)}</b><span>최근 30일 · 1인 1회 기준</span></div>${levelSeg(lv, 'home-level', levelsOf(ct))}</div>`;
+    if (!live.length) return `<section class="sec stack live-sec">${sh}<div class="live stack" style="gap:12px">${head}
       <div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 고른 키워드부터 여기에 보여요.</span></div>
-      <a class="btn" href="#/search">내 주제로 분석하기</a></div></section>`;
+      <a class="link small lv-go" href="#/search">내 주제로 분석하기 ›</a></div></section>`;
     if (!validCred()) {
       const fake = [{ key: '키워드', pct: 27 }, { key: '', pct: 20 }, { key: '', pct: 18 }, { key: '', pct: 14 }, { key: '', pct: 11 }];
       const rows = fake.slice(0, 3).map((x, i) => `<div class="sh-row"><span class="sh-n">${i + 1}</span><span class="sh-k"><i style="background:${SHARE_COLORS[i]}"></i>키워드</span><span class="sh-bar"><b style="width:${90 - i * 20}%;background:${SHARE_COLORS[i]}"></b></span><span class="sh-p">${live[i] ? fmt(live[i].people) + '명' : ''}</span></div>`).join('');
-      return `<section class="sec"><div class="live stack" style="gap:12px">${head}
+      return `<section class="sec stack live-sec">${sh}<div class="live stack" style="gap:12px">${head}
         <div class="veil"><div class="veil-in home-share" aria-hidden="true"><div class="share-chart">${donut(fake, 170, '지금 1위')}</div><div class="share-legend">${rows}</div></div>
           <div class="veil-over" style="align-items:center;padding-top:0"><div class="card" style="background:#fff;border:2px solid var(--ink);text-align:center;padding:14px 18px">
             <b style="font-size:17px">로그인하면 바로 보여요</b><div class="small mute">지금 선생님들의 관심 키워드와 비중</div></div></div></div>
-        <button class="btn" type="button" data-act="login">구글로 로그인하고 보기</button>
+        <button class="btn yellow" type="button" data-act="login">구글로 로그인하고 보기</button>
         <div class="tiny mute" style="text-align:center">선생님이 늘수록 흐름이 더 또렷해져요</div></div></section>`;
     }
     const total = live.reduce((t, x) => t + (x.people || 0), 0) || 1;
@@ -204,10 +203,9 @@
     const max = Math.max.apply(null, items.map(x => x.pct).concat([1]));
     const rows = items.map((x, i) => `<div class="sh-row"><span class="sh-n">${i + 1}</span><span class="sh-k"><i style="background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></i>${esc(x.key)}</span>
       <span class="sh-bar"><b style="width:${Math.max(6, x.pct / max * 100)}%;background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></b></span><span class="sh-p">${fmt(x.people)}명</span></div>`).join('');
-    return `<section class="sec"><div class="live stack" style="gap:12px">${head}
+    return `<section class="sec stack live-sec">${sh}<div class="live stack" style="gap:12px">${head}
       <div class="home-share"><div class="share-chart">${donut(items, 170, '지금 1위')}</div><div class="share-legend">${rows}<div class="tiny mute" style="margin-top:6px">비중은 상위 ${items.length}개 말 안에서 계산했어요.</div></div></div>
-      <a class="btn" href="#/search">내 주제로 분석하기</a>
-      <a class="link small" style="text-align:center" href="#/trend">전체 순위 · 워드클라우드 보기 ›</a></div></section>`;
+      <div class="lv-links"><a class="link small" href="#/trend">전체 순위 · 워드클라우드 ›</a><a class="link small" href="#/search">내 주제로 분석하기 ›</a></div></div></section>`;
   }
   // ---------- 첫 화면: 할 수 있는 것 쇼케이스 ----------
   const SC = [
@@ -240,8 +238,7 @@
   }
   function showcase() {
     const K = scContests(), by = (S.boot && S.boot.counts && S.boot.counts.byContest) || {};
-    return `<section class="sec stack" style="gap:12px" id="showcase"><h2 style="margin:0">수업연구소에서 할 수 있는 것</h2>
-      ${K.n > 1 ? `<div class="sc-contests"><span class="sc-ct-lead"><b>${K.n}개 연구대회</b> 전국 수상작 <b class="blue">${K.total}편</b> 모두 조회</span><span class="sc-ct-list">${contestList().map(c => `<span class="sc-ct">${esc(c.key)} <i>${fmt(by[c.key] || 0)}</i></span>`).join('')}</span></div>` : ''}
+    return `<section class="sec stack" style="gap:12px" id="showcase">${secHead('WHAT YOU CAN DO', '수업연구소에서 할 수 있는 것')}
       <div class="sc-tabs" role="tablist">${SC.map((x, i) => `<button type="button" role="tab" class="sc-tab ${i ? '' : 'on'}" aria-selected="${!i}" data-act="sc-tab" data-v="${i}"><span>${i + 1}</span>${x.t}<i class="sc-prog"></i></button>`).join('')}</div>
       <div class="sc-stage" id="sc-stage" aria-live="polite">${scPanel(0)}</div>
       <a class="btn" id="sc-cta" data-act="sc-cta" href="${SC[0].go}">${SC[0].cta} ›</a></section>`;
@@ -302,7 +299,7 @@
   function quizHtml(list, ct, lv) {
     S.quizList = (list || []).filter(q => q && q.q && q.opts); S.quizOrder = quizOrder(S.quizList, ct, lv);
     if (!S.quizOrder.length) return '';
-    return `<section class="sec stack" style="gap:10px" id="quiz-sec"><h2 style="margin:0">1등급 감 잡기 퀴즈</h2>${quizCard(S.quizList[S.quizOrder[0]], 0)}</section>`;
+    return `<section class="sec stack" style="gap:12px" id="quiz-sec">${secHead('QUIZ', '1등급 감 잡기 퀴즈')}${quizCard(S.quizList[S.quizOrder[0]], 0)}</section>`;
   }
   function quizAnswer(btn) {
     const card = btn.closest('.qz-card'); if (!card || card.classList.contains('done')) return;
@@ -318,7 +315,18 @@
     const right = btn.dataset.v === q.answer, nx = (pos + 1) % S.quizOrder.length;
     card.querySelector('.qz-res').innerHTML = `<b class="${right ? 'blue' : 'up'}">${right ? '정답이에요!' : '아쉬워요, 정답은 「' + esc(q.answer) + '」'}</b>
       <span class="small mute">${esc(q.why)}</span>
-      <div class="qz-acts"><a class="btn" href="#/search">내 주제로 확인하기 ›</a>${S.quizOrder.length > 1 ? `<button type="button" class="btn line" data-act="quiz-next" data-v="${nx}">다음 문제</button>` : ''}</div>`;
+      <div class="qz-acts">${S.quizOrder.length > 1 ? `<button type="button" class="btn line" data-act="quiz-next" data-v="${nx}">다음 문제 ›</button>` : ''}<a class="link small" href="#/search">내 주제로 확인하기 ›</a></div>`;
+  }
+  function secHead(eye, title, right) { return `<div class="sec-head"><div><span class="eyebrow">${eye}</span><h2>${title}</h2></div>${right || ''}</div>`; }
+  function startBlock() {
+    const me = S.me, out = me && !me.unlimited && !me.remaining;
+    return `<section class="sec stack" id="start-sec">${secHead('START', out ? '무료 3회를 다 쓰셨어요' : '무료 3회로 시작해요')}
+      <div class="start-card">
+        <div class="st-row"><span class="st-n">1</span><div><b>구글 로그인으로 무료 분석 3회</b><span>같은 주제를 대회만 바꿔 다시 보는 건 횟수에 넣지 않아요.</span></div></div>
+        <div class="st-row"><span class="st-n">2</span><div><b>그 뒤로는 코드로 계속 무제한</b><span>횟수를 나눈 건 관심 키워드 통계를 실제 준비하는 선생님들의 검색으로 채우기 위해서예요.</span>
+          <a class="link small" href="#/unlock">${out ? '코드 넣기 ›' : '코드 받는 방법 ›'}</a></div></div>
+        <button type="button" class="st-row st-gift" data-act="go-reviews"><img src="img/book.jpg" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
+      </div></section>`;
   }
   function startShowcase() {
     clearInterval(S.scTimer); S.scIdx = 0; scShow(0);
@@ -337,42 +345,28 @@
     const live = ((S.liveFull && validCred()) ? pick(S.liveFull) : pick(b.live)) || [];
     const liveHtml = homeLive(live, lv, ct);
     const s = b.settings || {};
-    view.innerHTML = `
-      <section class="sec stack" style="gap:14px">
-        <div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>
-        <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
-        <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
-        <div class="big-stats">
-          <div><div class="num">${fmt(b.counts.teachers)}<small>명</small></div><div class="small b" style="color:var(--ink2)">함께 쓰는 선생님</div></div>
-          <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="small b" style="color:var(--ink2)">분석한 전국 수상작 <span class="mute" style="font-weight:500">${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</span></div></div>
-        </div>
-      </section>
-      ${tickerHtml(b.recent)}
-      ${showcase()}
-      ${quizHtml(b.quiz, ct, lv)}
-      <div id="live-sec">${liveHtml}</div>
-      ${b.reviews && b.reviews.total >= (Number(s['후기 홈 노출 기준']) || 10) ? reviewsBlock(b.reviews) : ''}
-      ${S.me ? `<section class="sec"><div class="card between">
-        <div><div class="tiny mute b">${esc(S.cred.email)}</div><b>${S.me.unlimited ? '무제한으로 쓰고 있어요' : S.me.remaining ? `무료 분석 ${S.me.remaining}회 남았어요` : '무료 분석 3회를 다 쓰셨어요'}</b></div>
-        ${!S.me.unlimited && !S.me.remaining ? '<a class="btn" style="width:auto;padding:0 16px;min-height:44px;font-size:14px" href="#/unlock">코드 넣기</a>' : '<a class="link small" href="#/records">내 기록 ›</a>'}
-      </div></section>` : ''}
-      <section class="sec stack">
-        <div class="between"><h2 style="margin:0">이렇게 써요</h2><a class="link small" href="#/example">예시 결과 보기 ›</a></div>
-        <div class="card soft small">제목은 세 자리로 읽어요. 예) 「<b>질문</b>으로 여는 <b>프로젝트</b>로 <b>주도성</b> 기르기」</div>
-        ${[['세 칸 중 한 칸만 적어도 돼요', '<b>A</b> 주제·화두(질문, AI) · <b>B</b> 수업 방법(프로젝트, 탐구) · <b>C</b> 기를 역량(주도성, 시민)'],
-           ['1등급 속 비중 보기', '내 키워드가 1등급 제목에 얼마나 쓰였는지, 해마다 늘었는지 보여 드려요.'],
-           ['관심 키워드 보기', '최근 30일 같은 키워드에 관심 둔 선생님 수로 붐비는 주제인지 가늠해요.'],
-           ['제목 진단 · 비슷한 수상작 10편', '초안의 길이·끝맺음을 1등급과 견주고, 비슷한 수상작을 추천해요.']]
-          .map((x, i) => `<div class="slot"><span class="step" style="width:28px;height:28px;border-radius:14px;font-size:14px">${i + 1}</span><div><b>${x[0]}</b><div class="small mute">${x[1]}</div></div></div>`).join('')}
-        <a class="btn" href="#/search">제목 분석 시작하기</a>
-      </section>
-      <section class="sec"><div class="card blue stack" style="gap:8px">
-        <h3>무료 3회 · 무제한</h3>
-        <div class="small">구글 로그인으로 <b>무료 3회</b>, 그 뒤로는 <b>코드</b>로 계속 무제한이에요.</div>
-        <div class="small mute">횟수를 나눈 건 관심 키워드 통계의 신뢰성 때문이에요.</div>
-        <a class="link small" href="#/unlock">코드 받는 방법 ›</a>
-      </div></section>
-      ${foot()}`;
+    const showRv = b.reviews && b.reviews.total >= (Number(s['후기 홈 노출 기준']) || 10);
+    view.innerHTML = `<div class="home">
+      <div class="home-top">
+        <section class="sec stack hero">
+          <div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>
+          <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
+          <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
+          <div class="big-stats">
+            <div><div class="num">${fmt(b.counts.teachers)}<small>명</small></div><div class="st-l">함께 쓰는 선생님</div></div>
+            <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="st-l">분석한 전국 수상작 <span>${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</span></div></div>
+          </div>
+          ${tickerHtml(b.recent)}
+        </section>
+        ${showcase()}
+      </div>
+      <div class="home-duo">
+        <div id="live-sec">${liveHtml}</div>
+        ${quizHtml(b.quiz, ct, lv)}
+      </div>
+      ${showRv ? reviewsBlock(b.reviews) : ''}
+      ${startBlock()}
+      ${foot(true)}</div>`;
     startShowcase(); startTicker();
   }
 
