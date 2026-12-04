@@ -372,3 +372,19 @@ b.up,.up{color:#C3121B} b.down,.down{color:#0B5A9C}
 /* 작은 휴대폰: 머리 줄이 두 줄로 꺾이지 않게 */
 .top-right,.top-right a,.top-right button,.left-badge{white-space:nowrap}
 @media (max-width:400px){.brand b{font-size:15px}.brand small{display:none}.brand img{width:34px;height:34px}.top-right{gap:2px}}
+
+/* 첫 화면 쇼케이스: 4개 대회 알림 */
+.sc-contests{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:-4px}
+.sc-ct-lead{font-size:15px;color:var(--ink2)}
+.sc-ct-list{display:flex;flex-wrap:wrap;gap:6px}
+.sc-ct{font-size:13px;font-weight:800;border:1.5px solid var(--ink);border-radius:var(--pill);padding:3px 10px;background:#fff}
+.sc-ct i{font-style:normal;font-weight:700;color:var(--mute);margin-left:2px}
+.sc-sub{font-size:13px;font-weight:700;color:var(--mute);margin-left:auto}
+.sc-c{flex:none;font-size:12px;font-weight:800;border:1px solid var(--ink);border-radius:6px;padding:1px 6px;background:#fff}
+.sc-tag,.sc-cap b{white-space:nowrap}
+@media (max-width:600px){
+  .sc-cap{flex-wrap:wrap}
+  .sc-sub{flex-basis:100%;margin-left:0;font-size:12px}
+  .sc-ct-list{gap:4px;flex-wrap:nowrap}
+  .sc-ct{font-size:12px;padding:3px 7px;border-width:1px}
+}

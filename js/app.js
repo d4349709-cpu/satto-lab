@@ -214,24 +214,31 @@
     { t: '주제 디자인', go: '#/search', cta: '내 제목 진단받기' },
     { t: '수상작 추천', go: '#/search', cta: '비슷한 수상작 찾기' },
     { t: '관심 키워드', go: '#live-sec', cta: '실시간 관심 키워드 보기' }];
+  function scContests() {
+    const l = contestList();
+    return { n: l.length, total: fmt(awardCount()), names: l.map(c => c.key).join('·') };
+  }
   function scPanel(i) {
+    const K = scContests();
     if (i === 0) return `<div class="sc-p sc-ana"><div class="sc-cap"><span class="sc-tag">내 키워드</span><b>질문</b></div>
       <div class="sc-big"><span class="sc-count" data-to="28.2">0</span><small>%</small></div><div class="small mute">2026 1등급 제목 속 비율</div>
       <div class="sc-cols">${[['2023', 4], ['2024', 35], ['2025', 34], ['2026', 100]].map((c, k) => `<div><i style="--h:${c[1]}%;animation-delay:${.25 + k * .15}s"></i><span>${c[0]}</span></div>`).join('')}</div>
-      <div class="sc-note">2년 새 <b class="up">약 3배</b> 늘었어요</div></div>`;
+      <div class="sc-note">2년 새 <b class="up">약 3배</b> 늘었어요${K.n > 1 ? ` · <b>${K.n}개 대회</b> 모두 대회별로 볼 수 있어요` : ''}</div></div>`;
     if (i === 1) return `<div class="sc-p sc-design"><div class="sc-slots">${[['A', '주제', '질문'], ['B', '방법', '프로젝트'], ['C', '역량', '주도성']].map((x, k) => `<span class="sc-slot" style="animation-delay:${k * .35}s"><em>${x[0]}</em>${x[2]}</span>`).join('<span class="sc-plus">+</span>')}</div>
       <div class="sc-title" aria-label="「질문으로 여는 프로젝트로 주도성 기르기」">${[...'「질문으로 여는 프로젝트로 주도성 기르기」'].map((ch, k) => `${ch === ' ' ? ' ' : `<span class="sc-ch" style="animation-delay:${(1.1 + k * .05).toFixed(2)}s">${ch}</span>`}`).join('')}<span class="sc-caret" aria-hidden="true"></span></div>
-      <div class="sc-checks">${['세 자리 모두', '끝맺음 기르기', '1등급 평균 길이'].map((x, k) => `<span style="animation-delay:${2.2 + k * .25}s">✓ ${x}</span>`).join('')}</div></div>`;
-    if (i === 2) return `<div class="sc-p sc-rec"><div class="sc-cap"><span class="sc-tag">비슷한 수상작</span><b>10편 추천</b></div>
-      ${[[1, 92], [1, 78], [2, 85]].map((x, k) => `<div class="sc-item" style="animation-delay:${k * .3}s"><span class="sc-g g${x[0]}">${x[0]}등급</span><span class="sc-lines"><i style="width:${x[1]}%"></i><i style="width:${x[1] - 30}%"></i></span><span class="sc-arrow">›</span></div>`).join('')}
-      <div class="sc-note">제목을 누르면 <b>에듀넷 보고서</b>로 바로 가요</div></div>`;
+      <div class="sc-checks">${['세 자리 모두', '끝맺음 기르기', '1등급 평균 길이'].concat(K.n > 1 ? [K.n + '개 대회 1등급과 비교'] : []).map((x, k) => `<span style="animation-delay:${2.2 + k * .25}s">✓ ${x}</span>`).join('')}</div></div>`;
+    if (i === 2) return `<div class="sc-p sc-rec"><div class="sc-cap"><span class="sc-tag">비슷한 수상작</span><b>10편 추천</b>${K.n > 1 ? `<span class="sc-sub">${K.n}개 대회 ${K.total}편 중에서</span>` : ''}</div>
+      ${[[1, 92, '수업혁신'], [1, 78, '디지털'], [2, 85, '인성']].map((x, k) => `<div class="sc-item" style="animation-delay:${k * .3}s"><span class="sc-g g${x[0]}">${x[0]}등급</span>${K.n > 1 ? `<span class="sc-c">${x[2]}</span>` : ''}<span class="sc-lines"><i style="width:${x[1]}%"></i><i style="width:${x[1] - 30}%"></i></span><span class="sc-arrow">›</span></div>`).join('')}
+      <div class="sc-note">제목을 누르면 <b>에듀넷 보고서</b>로 바로 가요${K.n > 1 ? `<br><b>${esc(K.names)}</b> 대회 탭을 골라 찾아요` : ''}</div></div>`;
     return `<div class="sc-p sc-live"><div class="sc-cap"><span class="live-dot">실시간</span></div>
       <div class="sc-q">지금 전국 선생님들은<br><b>무엇을 연구할까요?</b></div>
       <div class="sc-ring"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${[['#0B5A9C', 0, 90], ['#C3121B', 92, 60], ['#FFCF00', 154, 50], ['#100D0D', 206, 40], ['#E4E0D6', 248, 106]].map(c => `<circle cx="60" cy="60" r="46" fill="none" stroke="${c[0]}" stroke-width="18" stroke-dasharray="${c[2]} 400" stroke-dashoffset="${-c[1]}" transform="rotate(-90 60 60)"/>`).join('')}</svg><span>?</span></div>
       <div class="sc-note">선생님이 늘수록 흐름이 더 또렷해져요</div></div>`;
   }
   function showcase() {
+    const K = scContests(), by = (S.boot && S.boot.counts && S.boot.counts.byContest) || {};
     return `<section class="sec stack" style="gap:12px" id="showcase"><h2 style="margin:0">수업연구소에서 할 수 있는 것</h2>
+      ${K.n > 1 ? `<div class="sc-contests"><span class="sc-ct-lead"><b>${K.n}개 연구대회</b> 전국 수상작 <b class="blue">${K.total}편</b> 모두 조회</span><span class="sc-ct-list">${contestList().map(c => `<span class="sc-ct">${esc(c.key)} <i>${fmt(by[c.key] || 0)}</i></span>`).join('')}</span></div>` : ''}
       <div class="sc-tabs" role="tablist">${SC.map((x, i) => `<button type="button" role="tab" class="sc-tab ${i ? '' : 'on'}" aria-selected="${!i}" data-act="sc-tab" data-v="${i}"><span>${i + 1}</span>${x.t}<i class="sc-prog"></i></button>`).join('')}</div>
       <div class="sc-stage" id="sc-stage" aria-live="polite">${scPanel(0)}</div>
       <a class="btn" id="sc-cta" data-act="sc-cta" href="${SC[0].go}">${SC[0].cta} ›</a></section>`;
