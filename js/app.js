@@ -404,7 +404,7 @@
         ${dir ? `<div class="small">${dir}</div>` : ''}
         <div class="trend" aria-label="연도별 비중">${k.trend.map((t, i) => `<div class="${i === k.trend.length - 1 ? 'last' : ''}"><span class="v">${t.pct}</span><span class="col" style="height:${Math.max(4, t.pct / max * 70)}px"></span><span class="y">${String(t.year).slice(2)}년${r.g1n ? `<br><small>${r.g1n[i]}편</small>` : ''}</span></div>`).join('')}</div>
         ${r.g1n && Math.min.apply(null, r.g1n) < 20 ? '<div class="tiny mute">해마다 1등급 편수가 적어 한두 편으로도 %가 크게 움직여요. 흐름만 참고해 주세요.</div>' : ''}
-        ${r.pooled ? `<div class="tiny mute">아래 등급 비교는 ${esc(r.baseLabel)} 등 4년 합계로 봤어요.</div>` : ''}
+        ${r.pooled ? `<div class="tiny mute">아래 등급 비교는 올해 1등급이 적어 4년 합계(${esc(r.baseLabel)})로 봤어요.</div>` : ''}
         <div class="stack" style="gap:6px">${k.grades.map(g => `<div class="row small"><span style="width:44px" class="b">${g.grade}등급</span><div class="bar ${g.grade === 1 ? '' : 'y'}" style="flex:1"><i style="width:${Math.min(100, g.pct)}%"></i></div><span style="width:44px;text-align:right">${g.pct}%</span></div>`).join('')}</div>
       </div>`;
     }).join('');

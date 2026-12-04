@@ -359,4 +359,16 @@ b.up,.up{color:#C3121B} b.down,.down{color:#0B5A9C}
 .contest-bar .ct.on{border-color:var(--ink);background:#FFCF00}
 .contest-bar .ct.on span{color:var(--ink)}
 .seg button{padding:0 14px}
-.trend .y small{font-size:10px;color:var(--mute);font-weight:500}
+.trend .y small{font-size:11px;color:var(--mute);font-weight:600}
+
+/* 태블릿 가로(820~1099px): 머리 메뉴가 겹치지 않게 */
+@media (min-width:820px) and (max-width:1099px){
+  .nav a{padding:0 8px;font-size:14px;gap:4px}
+  .nav a svg,.nav a .nav-face{display:none}
+  .top .brand{padding:0 6px 0 16px}
+  .top .top-right{padding:0 14px 0 4px}
+}
+@media (max-width:380px){.contest-bar{gap:4px}.contest-bar .ct b{font-size:14px}}
+/* 작은 휴대폰: 머리 줄이 두 줄로 꺾이지 않게 */
+.top-right,.top-right a,.top-right button,.left-badge{white-space:nowrap}
+@media (max-width:400px){.brand b{font-size:15px}.brand small{display:none}.brand img{width:34px;height:34px}.top-right{gap:2px}}
