@@ -589,9 +589,8 @@
     let d;
     try { d = await api('stats', Object.assign({}, st, validCred() ? { token: S.cred.token } : {})); } catch (e) { $('#sbody').innerHTML = errBox(e.msg, 'reload'); return; }
     if (!validCred() || d.masked) return statsLocked(d);
-    $('#sbody').innerHTML = statsBody(d);
     S.statsData = d;
-    drawLine();
+    renderStats();
   }
   // ---------- 수상작 통계 조각 ----------
   const PLACE = { C: ['주제', '#0B5A9C'], A: ['방법', '#100D0D'], B: ['역량', '#C3121B'] };
@@ -602,21 +601,50 @@
     const up = tr[tr.length - 1] >= tr[0];
     return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline fill="none" stroke="${up ? '#C3121B' : '#0B5A9C'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/></svg>`;
   }
-  function statsInsights(d) {
-    const out = [], fy = d.firstYear || d.years[0];
-    if (d.rising && d.rising[0]) { const r = d.rising[0]; out.push(['뜨는 말', `<b>'${esc(r.key)}'</b>이 1등급 제목에서 ${fy}년 ${r.from}% → ${d.year}년 <b class="up">${r.to}%</b>로 가장 크게 늘었어요.`]); }
-    if (d.falling && d.falling[0]) { const f = d.falling[0]; out.push(['지는 말', `<b>'${esc(f.key)}'</b>은 ${f.from}% → <b class="down">${f.to}%</b>로 줄었어요. 흔한 말일수록 눈에 덜 띌 수 있어요.`]); }
-    const sum = (d.slots || []).reduce((t, n) => t + n, 0);
-    if (sum) out.push(['세 자리', `1등급 제목의 <b>${Math.round(d.slots[3] / sum * 100)}%</b>는 주제·방법·역량을 모두 담았어요.`]);
-    const ends = d.endings.filter(e => e.end !== '기타');
-    if (ends[0]) out.push(['끝맺음', `가장 많은 끝맺음은 <b>'${esc(ends[0].end)}'</b>(${ends[0].pct}%)예요.`]);
-    if (d.avgOthers) { const g = d.avgLength - d.avgOthers; out.push(['길이', Math.abs(g) <= 2 ? `1등급 평균 <b>${d.avgLength}자</b>, 2·3등급은 ${d.avgOthers}자예요. 길이보다는 무엇을 담았는지가 중요해요.` : `1등급 평균 <b>${d.avgLength}자</b>로 2·3등급보다 ${Math.abs(g)}자 ${g < 0 ? '짧아요' : '길어요'}.`]); }
-    return out.length ? `<section class="sec"><div class="insight"><h2 style="margin:0 0 4px">한눈에 읽기</h2><p class="small mute" style="margin:0 0 10px">${d.contest && d.contest !== '수업혁신' ? esc(d.contest) + ' · ' : ''}${d.level} ${d.area || '전체'} · ${esc(d.baseLabel || (d.year + ' 1등급 ' + d.g1 + '편'))} 기준${d.pooled ? ' · 올해 1등급이 20편 미만이라 4년을 합쳐 봤어요' : ''}${d.g1 < 20 ? ' · 편수가 적어 참고로만 봐 주세요' : ''}</p>
-      ${out.map(x => `<div class="ins-row"><span class="ins-k">${x[0]}</span><span class="ins-v">${x[1]}</span></div>`).join('')}</div></section>` : '';
+  function renderStats(keep) {
+    const d = S.statsData, box = $('#sbody'); if (!d || !box) return;
+    const y = scrollY;
+    box.innerHTML = (d.g1 ? `<section class="sec" style="padding-top:14px">${statsMineBar(d)}</section>` : '') + statsBody(d);
+    drawLine();
+    if (keep) window.scrollTo(0, y);
   }
-  function moveCard(title, list, up) {
-    if (!list || !list.length) return '';
-    return `<div class="card stack" style="gap:10px"><b class="${up ? 'up' : 'down'}">${up ? '▲' : '▼'} ${title}</b>${list.map(m => `<div class="mv"><span class="mv-k">${esc(m.key)} ${ptag(m.place)}</span><span class="mv-v">${m.from}% → <b>${m.to}%</b></span></div>`).join('')}</div>`;
+  function jo(w, a, b) { const t = String(w), c = t.charCodeAt(t.length - 1) - 44032; if (c < 0 || c > 11171) return b; const f = c % 28; return f && !(a === '으로' && f === 8) ? a : b; }
+  // ---------- 수상작 통계 (2026-12 개편): 결론 → 그래프 → 읽는 법·내 제목에는 ----------
+  const STAT_CH = [['st-c1', '담는 말'], ['st-c2', '쓰는 법'], ['st-c3', '흐름'], ['st-c4', '1등급 비결']];
+  function statMine() { return (store.get('statsMine', []) || []).slice(0, 2); }
+  function freq(pct, n, small) {
+    if (small) { const k = Math.round(pct * n / 100); return `${n}편 중 ${k}편`; }
+    const t = Math.round(pct / 10);
+    return t >= 1 ? `10편 중 ${t}편` : `100편 중 ${Math.max(1, Math.round(pct))}편`;
+  }
+  function relTag(n, small) { return `<em class="${small ? 'low' : 'ok'}">${fmt(n)}편 · ${small ? '편수가 적어요' : '넉넉해요'}</em>`; }
+  function sCard(kind, cap, rel, head, body, read) {
+    return `<div class="${kind}-card st-card"><div class="st-cap"><span>${cap}</span>${rel || ''}</div>${head ? `<p class="st-head">${head}</p>` : ''}${body}${read ? `<div class="st-read">${read}</div>` : ''}</div>`;
+  }
+  function readLine(lab, txt, tip) { return `<p class="${tip ? 'tip' : ''}"><b class="lab">${lab}</b>${txt}</p>`; }
+  function hbars(rows, opt) {
+    opt = opt || {}; const mine = statMine();
+    const max = opt.max || Math.max.apply(null, rows.map(r => r.v).concat([1]));
+    return `<div class="st-bars">${rows.map(r => { const me = mine.indexOf(r.key) >= 0; return `<div class="st-br${me ? ' me' : ''}${r.dim ? ' dim' : ''}"><span class="k">${esc(r.label || r.key)}${me ? ' ●' : ''}</span><span class="t"><i style="width:${Math.max(2, Math.min(100, r.v / max * 100))}%"></i>${opt.avg != null ? `<b class="avg" style="left:${Math.min(100, opt.avg / max * 100)}%"></b>` : ''}</span><span class="v">${r.txt != null ? r.txt : r.v + '%'}</span></div>`; }).join('')}</div>`;
+  }
+  function statsSummary(d, small) {
+    const out = [], ties = d.top.filter(t => t.pct === d.top[0].pct && t.pct > 0).slice(0, 2);
+    if (ties.length) out.push(`1등급에서 가장 많이 쓴 말은 <b>${ties.map(t => `'${esc(t.key)}'`).join('·')}</b>, ${freq(ties[0].pct, d.g1, small)}${small ? '' : '꼴'}이에요.`);
+    if (d.rising && d.rising[0]) { const r = d.rising[0]; out.push(`'${esc(r.key)}'${jo(r.key, '은', '는')} ${d.firstYear}→${d.year}년 <b>${Math.round(r.from)}% → ${Math.round(r.to)}%</b>, 가장 빨리 뜨는 말이에요.`); }
+    else if (d.falling && d.falling[0]) { const f = d.falling[0]; out.push(`'${esc(f.key)}'${jo(f.key, '은', '는')} ${d.firstYear}→${d.year}년 <b>${Math.round(f.from)}% → ${Math.round(f.to)}%</b>로 가장 많이 줄었어요.`); }
+    if (d.lenDist) out.push(`1등급 <b>${freq(d.lenDist.inPct, d.g1, small)}</b>은 ${d.lenDist.lo}~${d.lenDist.hi}자 길이예요.`);
+    if (!out.length) return '';
+    const src = `${esc(d.contestName || d.contest)} ${esc(d.level)}${d.area ? ' ' + esc(d.area) : ''} · ${esc(d.baseLabel || '')} 기준${d.pooled ? ' (한 해 1등급이 적어 4년을 합쳤어요)' : ''}${(d.hiddenNames || []).length ? ` · ${d.hiddenNames.map(k => `'${esc(k)}'`).join('·')}은 너무 흔해 통계에서 뺐어요` : ''}`;
+    return `<section class="sec stack st-sec" style="gap:14px">${secHead('SUMMARY', '한눈에 읽기')}
+      <div class="st-sum">${out.map((t, i) => `<div class="st-sum-row"><span class="n">${i + 1}</span><p>${t}</p></div>`).join('')}<div class="st-src">${src}</div>
+      ${small ? '<div class="st-warn">1등급 편수가 적어요. 숫자는 경향으로만 봐 주세요.</div>' : ''}</div>
+      <div class="seg st-chap" role="tablist">${STAT_CH.map((c, k) => `<button type="button" class="${k ? '' : 'on'}" data-act="st-jump" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></section>`;
+  }
+  function statsMineBar(d) {
+    const mine = statMine(), keys = d.keys || [];
+    return `<div class="st-mine"><span class="lb">내 키워드</span>${mine.map(k => `<button type="button" class="st-kw" data-act="st-mine-del" data-v="${esc(k)}">${esc(k)} ×</button>`).join('')}
+      ${mine.length < 2 ? `<button type="button" class="st-add" data-act="st-mine-open">+ 추가</button>` : ''}</div>
+      <div class="st-pick" id="st-pick" hidden><div class="chips">${keys.map(k => `<button type="button" class="chip s ${mine.indexOf(k) >= 0 ? 'on' : ''}" data-act="st-mine-add" data-v="${esc(k)}">${esc(k)}</button>`).join('')}</div></div>`;
   }
   function statsBody(d, preview) {
     if (!d.g1) {
@@ -624,43 +652,95 @@
       return `<section class="sec"><div class="card soft stack" style="gap:6px"><b>${d.year}년 ${esc(d.level)} ${esc(d.area || '')} 1등급 수상작이 아직 없어요</b><span class="small mute">'전체'를 고르면 더 많은 수상작으로 볼 수 있어요.</span></div></section>
         <section class="sec"><h2>해마다 수상작 수</h2><p class="small mute" style="margin:0 0 10px">진한 부분이 1등급이에요</p><div class="card"><div class="trend stack-col" style="height:140px">${d.byYear.map(y => `<div><span class="v">${y.n}</span><span class="col2" style="height:${Math.max(4, y.n / mx * 96)}px"><i style="height:${y.n ? y.g1 / y.n * 100 : 0}%"></i></span><span class="y">${y.year}<br>1등급 ${y.g1}</span></div>`).join('')}</div></div></section>${foot()}`;
     }
-    const maxN = Math.max.apply(null, d.byYear.map(y => y.n).concat([1]));
+    const small = d.g1 < 20, mine = statMine(), when = d.pooled ? '4년간' : d.year;
+    const rel = relTag(d.g1, small);
+    // 01 담는 말
+    const top = d.top.slice(0, 6), t0 = top[0], ties = top.filter(t => t.pct === t0.pct).slice(0, 2);
+    const extraMine = mine.filter(k => !top.find(t => t.key === k) && d.all && d.all[k] != null).map(k => ({ key: k, v: d.all[k] }));
+    const docsOn = Math.max(0, Math.min(10, Math.round(t0.pct / 10)));
+    const c1a = sCard('show', '가장 많이 쓴 말', rel,
+      `${ties.map(t => `'${esc(t.key)}'`).join('·')}${ties.length > 1 ? ' 공동 1위' : ''}<br>1등급 <b>${freq(t0.pct, d.g1, small)}</b>`,
+      `<div class="st-docs">${Array.from({ length: 10 }, (_, k) => `<i class="${k < docsOn ? 'on' : ''}"></i>`).join('')}</div>${hbars(top.map(t => ({ key: t.key, v: t.pct }))
+        .concat(extraMine.map(x => ({ key: x.key, v: x.v, label: x.key }))))}`,
+      readLine('읽는 법', `${when} 1등급 제목 ${fmt(d.g1)}편 가운데 그 말이 들어간 비율이에요.`) +
+      (small ? '' : readLine('내 제목에는', t0.pct >= 20 ? `'${esc(t0.key)}'${jo(t0.key, '은', '는')} 1위지만 이미 ${freq(t0.pct, d.g1)}이 써요. 무엇을 하는 수업인지 한 단어를 더 붙여야 눈에 띄어요.` : `1위도 ${freq(t0.pct, d.g1)}뿐이에요. 한 말에 몰리지 않은 대회라 내 수업의 색을 그대로 드러내도 좋아요.`, true)));
+    const pairs = (d.pairs || []).slice(0, 4);
+    const pm = pairs.find(p => mine.indexOf(p.a) >= 0 || mine.indexOf(p.b) >= 0);
+    const c1b = pairs.length ? sCard('plain', '함께 쓴 짝꿍 키워드', `<em>1등급 ${fmt(d.g1)}편 중</em>`, '',
+      `<div>${pairs.map(p => `<div class="st-pair"><span class="k${mine.indexOf(p.a) >= 0 ? ' me' : ''}">${esc(p.a)}</span><span class="pl">+</span><span class="k${mine.indexOf(p.b) >= 0 ? ' me' : ''}">${esc(p.b)}</span><span class="v">${p.n}편<small>${p.pct}%</small></span></div>`).join('')}</div>`,
+      pm ? (() => { const x = mine.indexOf(pm.a) >= 0 ? pm.a : pm.b, y = x === pm.a ? pm.b : pm.a; return readLine('내 제목에는', `'${esc(x)}'${jo(x, '은', '는')} '${esc(y)}'${jo(y, '과', '와')} 가장 자주 짝지었어요.`, true); })()
+        : readLine('읽는 법', `한 제목에 두 말이 함께 들어간 1등급 편수예요. '${esc(pairs[0].a)}'+'${esc(pairs[0].b)}' 조합이 가장 많아요.`)) : '';
+    // 02 쓰는 법
+    const L = d.lenDist;
+    let c2a = '';
+    if (L) {
+      const mx = Math.max.apply(null, L.bins.map(b => b.n).concat([1]));
+      const inBin = b => b.from + 9 >= L.lo && b.from <= L.hi;
+      const idx = L.bins.map((b, k) => inBin(b) ? k : -1).filter(k => k >= 0);
+      c2a = sCard('show', '제목 길이', rel, `1등급 <b>${freq(L.inPct, d.g1, small)}</b>은<br>${L.lo}~${L.hi}자예요`,
+        `<div class="st-hist">${idx.length ? `<span class="band" style="left:calc(100% / 7 * ${idx[0]});width:calc(100% / 7 * ${idx.length})"></span>` : ''}${L.bins.map(b => `<div class="${inBin(b) ? 'in' : ''}"><i style="height:${Math.max(3, b.n / mx * 100)}%"></i><span>${b.from}${b.from === 80 ? '+' : ''}자</span></div>`).join('')}</div>`,
+        readLine('읽는 법', `노란 띠가 1등급이 몰린 구간이에요. 평균은 ${L.avg}자${d.avgOthers ? `, 2·3등급은 ${d.avgOthers}자` : ''}예요.`) +
+        (d.shape ? readLine('제목 모양', `부제(:)·따옴표를 쓴 제목은 1등급 ${d.shape.g1}% · 2·3등급 ${d.shape.others}%예요.`) : '') +
+        (small ? '' : readLine('내 제목에는', `초안이 ${L.hi}자를 넘으면 꾸밈말을 하나 덜어 보세요.`, true)));
+    }
+    const ends = d.endings.filter(e => e.end !== '기타').slice(0, 5);
     const sum = (d.slots || []).reduce((t, n) => t + n, 0);
-    const slotItems = sum ? [['세 자리 모두', d.slots[3]], ['두 자리', d.slots[2]], ['한 자리', d.slots[1]], ['기타', d.slots[0]]].map(x => ({ key: x[0], n: x[1], pct: Math.round(x[1] / sum * 1000) / 10 })).filter(x => x.n) : [];
-    const ends = d.endings.filter(e => e.end !== '기타').slice(0, 5), etcN = d.g1 - ends.reduce((t, e) => t + e.n, 0);
-    const endItems = ends.map(e => ({ key: e.end, n: e.n, pct: e.pct })).concat(etcN > 0 ? [{ key: '기타', n: etcN, pct: Math.round(etcN / Math.max(1, d.g1) * 1000) / 10 }] : []);
-    const legend = (items, unit) => items.map((x, i) => `<div class="sh-row${x.key === '기타' ? ' etc' : ''}"><span class="sh-n"></span><span class="sh-k"><i style="background:${x.key === '기타' ? ETC : SHARE_COLORS[i % SHARE_COLORS.length]}"></i>${x.key === '기타' ? (unit === 'end' ? '그 밖의 끝맺음' : '없음') : esc(x.key)}</span><span class="sh-bar">${x.key === '기타' ? '' : `<b style="width:${Math.max(4, x.pct / Math.max.apply(null, items.filter(y => y.key !== '기타').map(y => y.pct).concat([1])) * 100)}%;background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></b>`}</span><span class="sh-p">${x.pct}%</span></div>`).join('');
-    const maxR = Math.max.apply(null, d.regions.map(r => r.n).concat([1]));
-    const edgeMax = Math.max.apply(null, (d.edge || []).map(e => Math.max(e.g1, e.others)).concat([1]));
-    return `
-      ${preview ? '' : `<section class="sec"><div class="big-stats">
-        <div><div class="num">${fmt(d.total)}<small>편</small></div><div class="small b mute">2023~${d.year} 수상작</div></div>
-        <div><div class="num blue">${d.avgLength}<small>자</small></div><div class="small b mute">${d.pooled ? '4년간' : d.year} 1등급 평균 길이</div></div>
-      </div></section>`}
-      ${statsInsights(d)}
-      <section class="sec"><h2>${d.pooled ? '4년간' : d.year} 1등급 제목에 많이 쓰인 말</h2><p class="small mute" style="margin:0 0 10px">1등급 ${d.g1}편 중 이 말이 들어간 비율 · 오른쪽 선은 ${d.years[0]}년부터의 흐름${(d.byYear || []).some(y => y.g1 < 20) ? ' (해마다 1등급 ' + (d.byYear || []).map(y => y.g1).join('·') + '편)' : ''}</p>
-        <div class="card stack" style="gap:14px">${d.top.map((t, i) => { const z = t.trend[t.trend.length - 1], a = t.trend[0]; return `<div><div class="between small"><span><b>${i + 1}. ${esc(t.key)}</b> ${ptag(t.place)}</span><span class="row" style="gap:10px">${spark(t.trend)}<b style="min-width:52px;text-align:right">${t.pct}%</b></span></div>
-          <div class="bar" style="margin:6px 0 0"><i style="width:${Math.min(100, t.pct)}%"></i></div></div>`; }).join('')}</div></section>
-      ${(d.rising && d.rising.length) || (d.falling && d.falling.length) ? `<section class="sec"><h2>뜨는 말 · 지는 말</h2><p class="small mute" style="margin:0 0 10px">1등급 제목 속 비율, ${d.firstYear || d.years[0]}년 → ${d.year}년</p>
-        <div class="grid2 g-tight">${moveCard('뜨는 말', d.rising, true)}${moveCard('지는 말', d.falling, false)}</div></section>` : ''}
-      ${d.edge && d.edge.length ? `<section class="sec"><h2>1등급이 더 자주 쓴 말</h2><p class="small mute" style="margin:0 0 10px">${d.pooled ? '4년간' : d.year} 1등급과 2·3등급 제목 속 비율 비교</p>
-        <div class="card stack" style="gap:12px">${d.edge.map(e => `<div><div class="between small"><span><b>${esc(e.key)}</b> ${ptag(e.place)}</span><span class="b up">+${e.diff}%p</span></div>
-          <div class="pair"><span class="pl">1등급</span><span class="bar"><i style="width:${e.g1 / edgeMax * 100}%"></i></span><span class="pv">${e.g1}%</span></div>
-          <div class="pair"><span class="pl">2·3등급</span><span class="bar gray"><i style="width:${e.others / edgeMax * 100}%"></i></span><span class="pv">${e.others}%</span></div></div>`).join('')}</div></section>` : ''}
-      ${slotItems.length ? `<section class="sec"><h2>제목의 세 자리, 얼마나 채웠을까</h2><p class="small mute" style="margin:0 0 10px">주제·방법·역량 키워드를 몇 자리나 담았는지 · ${d.pooled ? '4년간' : d.year} 1등급</p>
-        <div class="card share-card"><div class="share-chart">${donut(slotItems, 180, '가장 많은 구성')}</div><div class="share-legend">${legend(slotItems, 'slot')}
-          <div class="place-bars">${(d.placeShare || []).map(x => `<div class="pair"><span class="pl" style="color:${PLACE[x.place][1]}">${PLACE[x.place][0]}</span><span class="bar"><i style="width:${x.pct}%;background:${PLACE[x.place][1]}"></i></span><span class="pv">${x.pct}%</span></div>`).join('')}</div>
-          <div class="tiny mute">아래 막대: 그 자리 키워드가 들어간 1등급 제목 비율</div></div></div></section>` : ''}
-      <section class="sec"><h2>연도별 변화</h2><p class="small mute" style="margin:0 0 10px">해마다 1등급 제목 중 이 말이 들어간 비율(%) · 말을 눌러 최대 4개까지 견줘 보세요</p>
-        <div class="card stack"><div class="chips" id="lineKeys">${d.top.map((t, i) => `<button type="button" class="chip s ${i < 3 ? 'on' : ''}" data-act="line-key" data-v="${esc(t.key)}">${esc(t.key)}</button>`).join('')}</div>
-        <div id="lineChart" class="line-wrap">${preview ? '<svg viewBox="0 0 340 180" width="100%"><polyline fill="none" stroke="#0B5A9C" stroke-width="3" points="30,110 130,100 230,50 330,55"/><polyline fill="none" stroke="#C3121B" stroke-width="3" points="30,160 130,140 230,138 330,90"/><polyline fill="none" stroke="#D99A00" stroke-width="3" points="30,120 130,85 230,82 330,112"/></svg>' : ''}</div></div></section>
-      <section class="sec grid2">
-        ${endItems.length ? `<div><h2>끝맺음</h2><div class="card share-card one"><div class="share-chart">${donut(endItems, 160, '가장 많은 끝맺음')}</div><div class="share-legend">${legend(endItems, 'end')}</div></div></div>` : ''}
-        ${d.regions && d.regions.length ? `<div><h2>1등급이 많은 지역</h2><div class="card stack" style="gap:10px">${d.regions.map(r => `<div class="pair"><span class="pl" style="width:44px">${esc(r.region)}</span><span class="bar"><i style="width:${r.n / maxR * 100}%"></i></span><span class="pv">${r.n}편</span></div>`).join('')}</div></div>` : ''}
-      </section>
-      <section class="sec"><h2>해마다 수상작 수</h2><p class="small mute" style="margin:0 0 10px">진한 부분이 1등급이에요</p><div class="card"><div class="trend stack-col" style="height:140px">${d.byYear.map(y => `<div><span class="v">${y.n}</span><span class="col2" style="height:${Math.max(4, y.n / maxN * 96)}px"><i style="height:${y.n ? y.g1 / y.n * 100 : 0}%"></i></span><span class="y">${y.year}<br>1등급 ${y.g1}</span></div>`).join('')}</div></div></section>
-      ${preview ? '' : `<section class="sec"><a class="card yellow between" style="text-decoration:none;color:var(--ink)" href="#/trend"><span><b>지금 선생님들은 무엇을 찾을까?</b><br><span class="small">관심 키워드 순위 보기</span></span><span class="b">›</span></a></section>
-      ${foot()}`}`;
+    const c2b = (ends.length || sum) ? sCard('plain', '끝맺음과 세 자리', `<em>${when} 1등급</em>`, '',
+      (ends.length ? `<div class="st-sub">끝맺음</div>${hbars(ends.map(e => ({ key: e.end, label: /영어/.test(e.end) ? '영어 (UP·ON 등)' : '~' + e.end.replace(/^~/, ''), v: e.pct })))}` : '') +
+      (sum ? `<div class="st-sub">주제·방법·역량을 몇 자리 담았나</div>${hbars([['세 자리 모두', d.slots[3]], ['두 자리', d.slots[2]], ['한 자리', d.slots[1]]].map(x => ({ key: x[0], v: Math.round(x[1] / sum * 1000) / 10 })))}` : ''),
+      ends[0] ? readLine('읽는 법', `가장 많은 끝맺음은 '${esc(ends[0].end.replace(/^~/, ''))}'(${ends[0].pct}%)예요.${sum ? ` 세 자리를 모두 담은 1등급은 ${Math.round(d.slots[3] / sum * 100)}%예요.` : ''}`) : '') : '';
+    // 03 흐름
+    const rs = d.rising || [], fs = d.falling || [];
+    const c3a = (rs.length || fs.length) ? sCard('show', '뜨는 말 · 지는 말', `<em>${d.firstYear}→${d.year}년 1등급</em>`,
+      rs[0] ? `'${esc(rs[0].key)}' <b>${Math.round(rs[0].from)}% → ${Math.round(rs[0].to)}%</b><br>가장 빨리 뜨는 말` : `'${esc(fs[0].key)}' ${Math.round(fs[0].from)}% → ${Math.round(fs[0].to)}%`,
+      `<div class="st-moves">${rs.length ? `<div><div class="st-sub up">▲ 뜨는 말</div>${rs.map(m => `<div class="st-mv${mine.indexOf(m.key) >= 0 ? ' me' : ''}"><span>${esc(m.key)}</span><span>${Math.round(m.from)}% → <b>${Math.round(m.to)}%</b></span></div>`).join('')}</div>` : ''}
+        ${fs.length ? `<div><div class="st-sub down">▼ 지는 말</div>${fs.map(m => `<div class="st-mv${mine.indexOf(m.key) >= 0 ? ' me' : ''}"><span>${esc(m.key)}</span><span>${Math.round(m.from)}% → <b>${Math.round(m.to)}%</b></span></div>`).join('')}</div>` : ''}</div>`,
+      readLine('읽는 법', `${d.firstYear}년과 ${d.year}년 1등급 제목 속 비율을 견줬어요.`) + (fs[0] ? readLine('내 제목에는', `'${esc(fs[0].key)}'처럼 줄어드는 말은 흔해졌다는 뜻일 수 있어요. 쓴다면 새로운 각도를 붙여 보세요.`, true) : '')) : '';
+    const lineSel = d.top.map(t => t.key), mineIn = mine.filter(k => lineSel.indexOf(k) >= 0);
+    const onKeys = mineIn.concat(lineSel.filter(k => mineIn.indexOf(k) < 0)).slice(0, 3);
+    const c3b = sCard('plain', '연도별 변화', `<em>말을 눌러 4개까지</em>`, '',
+      `<div class="chips" id="lineKeys">${d.top.map(t => `<button type="button" class="chip s ${onKeys.indexOf(t.key) >= 0 ? 'on' : ''}" data-act="line-key" data-v="${esc(t.key)}">${esc(t.key)}</button>`).join('')}</div>
+      <div id="lineChart" class="line-wrap">${preview ? '<svg viewBox="0 0 340 180" width="100%"><polyline fill="none" stroke="#0B5A9C" stroke-width="3" points="30,110 130,100 230,50 330,55"/><polyline fill="none" stroke="#C3121B" stroke-width="3" points="30,160 130,140 230,138 330,90"/></svg>' : ''}</div>`,
+      readLine('읽는 법', '해마다 1등급 제목 중 그 말이 들어간 비율(%)이에요.') + (d.byYear.some(y => y.g1 < 10) ? readLine('조심할 점', `해마다 1등급이 ${d.byYear.map(y => y.g1).join('·')}편이라 선이 크게 출렁여요.`) : ''));
+    // 04 1등급 비결
+    let c4a = '';
+    const lf = d.lift;
+    if (lf) {
+      const myL = lf.rows.find(r => mine.indexOf(r.key) >= 0);
+      const pick = lf.rows.slice(0, 3).concat(myL && lf.rows.indexOf(myL) >= 3 ? [myL] : []).concat([lf.rows[lf.rows.length - 1]]);
+      const uniq = pick.filter((r, k) => pick.indexOf(r) === k);
+      const hd = myL || lf.rows[0], max = Math.max(lf.rows[0].pct, lf.avg) * 1.15;
+      c4a = sCard('show', '말별 1등급 비율', `<em class="low">말마다 15편 이상만</em>`,
+        `'${esc(hd.key)}'${jo(hd.key, '을', '를')} 쓴 수상작의<br><b>${Math.round(hd.pct)}%</b>가 1등급`,
+        hbars(uniq.map(r => ({ key: r.key, v: r.pct, txt: Math.round(r.pct) + '%', dim: r.pct < lf.avg - 5 })), { max: max, avg: lf.avg }),
+        readLine('읽는 법', `같은 기준 수상작 ${fmt(lf.base)}편에서 그 말을 쓴 제목 중 1등급 비율이에요. 검은 세로선이 평균(${Math.round(lf.avg)}%)이에요.`) +
+        readLine('조심할 점', '말 하나가 등급을 정하지는 않아요. 경향으로만 봐 주세요.', true));
+    }
+    const lc = d.levelCmp;
+    let c4b = '';
+    if (lc) {
+      const myR = lc.all.filter(r => mine.indexOf(r.key) >= 0 && !lc.rows.some(x => x.key === r.key));
+      const rows = lc.rows.concat(myR).slice(0, 4), me = lc.levels.indexOf(d.level);
+      const big = rows[0], hiIdx = big.vals.indexOf(Math.max.apply(null, big.vals));
+      c4b = sCard('plain', `${lc.levels.join('과 ')}은 다를까`, `<em>각 학교급 1등급 기준</em>`, '',
+        `<div class="st-cmp" style="grid-template-columns:1fr repeat(${lc.levels.length},60px)"><span></span>${lc.levels.map((l, k) => `<span class="h${k === me ? ' cur' : ''}">${l}</span>`).join('')}
+          ${rows.map(r => { const mx = Math.max.apply(null, r.vals); return `<span class="k${mine.indexOf(r.key) >= 0 ? ' me' : ''}">${esc(r.key)}${mine.indexOf(r.key) >= 0 ? ' ●' : ''}</span>${r.vals.map(v => `<span class="c${v === mx && r.gap >= 5 ? ' hi' : ''}">${Math.round(v)}%</span>`).join('')}`; }).join('')}</div>`,
+        readLine('읽는 법', `'${esc(big.key)}'${jo(big.key, '은', '는')} ${lc.levels[hiIdx]}에서 가장 자주 보여요(${Math.round(big.vals[hiIdx])}%). 학교급마다 1등급의 화두가 달라요.`)
+        + (lc.n.some(n => n < 20) ? readLine('편수', lc.levels.map((l, k) => `${l} ${lc.n[k]}편`).join(' · ')) : ''));
+    }
+    // 참고
+    const maxN = Math.max.apply(null, d.byYear.map(y => y.n).concat([1])), maxR = Math.max.apply(null, d.regions.map(r => r.n).concat([1]));
+    const ref = `<section class="sec stack st-sec">${secHead('MORE', '참고 통계')}<div class="st-duo">
+      ${sCard('plain', '해마다 수상작 수', '<em>진한 부분이 1등급</em>', '', `<div class="trend stack-col" style="height:130px">${d.byYear.map(y => `<div><span class="v">${y.n}</span><span class="col2" style="height:${Math.max(4, y.n / maxN * 90)}px"><i style="height:${y.n ? y.g1 / y.n * 100 : 0}%"></i></span><span class="y">${y.year}<br>1등급 ${y.g1}</span></div>`).join('')}</div>`)}
+      ${d.regions && d.regions.length ? sCard('plain', '1등급이 많은 지역', `<em>${when}</em>`, '', hbars(d.regions.map(r => ({ key: r.region, v: r.n, txt: r.n + '편' })))) : ''}
+    </div></section>`;
+    const chap = (id, eye, title, a, b) => (a || b) ? `<section class="sec stack st-sec" id="${id}">${secHead(eye, title)}<div class="st-duo">${a}${b}</div></section>` : '';
+    return `${preview ? '' : statsSummary(d, small)}
+      ${chap('st-c1', '01 담는 말', '1등급은 어떤 말을 담았을까', c1a, c1b)}
+      ${chap('st-c2', '02 쓰는 법', '1등급은 어떻게 썼을까', c2a, c2b)}
+      ${chap('st-c3', '03 흐름', '어떤 말이 뜨고 질까', c3a, c3b)}
+      ${chap('st-c4', '04 1등급 비결', '무엇이 1등급을 가를까', c4a, c4b)}
+      ${preview ? '' : ref + `<section class="sec"><a class="card yellow between" style="text-decoration:none;color:var(--ink)" href="#/trend"><span><b>지금 선생님들은 무엇을 찾을까?</b><br><span class="small">관심 키워드 순위 보기</span></span><span class="b">›</span></a></section>${foot()}`}`;
   }
   // 로그인 전: 큰 숫자만 보이고 나머지는 자리만 채운 가짜를 흐리게
   function statsLocked(d) {
@@ -672,6 +752,12 @@
       edge: [[28, 20], [26, 19], [28, 22]].map(x => ({ key: K, place: 'C', g1: x[0], others: x[1], diff: x[0] - x[1] })),
       slots: [2, 13, 25, 45], placeShare: [{ place: 'C', pct: 73 }, { place: 'A', pct: 81 }, { place: 'B', pct: 79 }],
       endings: [['○○기', 25], ['○○기', 12], ['○○기', 7], ['○○기', 4], ['○○기', 2]].map(e => ({ end: e[0], n: e[1], pct: Math.round(e[1] / 85 * 1000) / 10 })),
+      keys: [K], all: {}, hiddenNames: [],
+      pairs: [9, 9, 9, 6].map(n => ({ a: K, b: K, n: n, pct: Math.round(n / 85 * 1000) / 10 })),
+      lenDist: { bins: [5, 19, 30, 21, 6, 3, 1].map((n, k) => ({ from: 20 + k * 10, n: n })), lo: 35, hi: 60, inPct: 75, avg: 46 },
+      shape: { g1: 45, others: 39 },
+      lift: { avg: 33, base: 255, rows: [41, 41, 39, 19].map(p => ({ key: K, n: 50, g1: 20, pct: p })) },
+      levelCmp: { levels: ['초등', '중등'], n: [153, 85], rows: [[7, 19], [12, 0], [11, 1]].map(v => ({ key: K, vals: v, gap: Math.abs(v[0] - v[1]) })), all: [] },
       regions: [32, 8, 7, 7, 7].map(n => ({ region: '지역', n: n })),
       byYear: ys.map((y, i) => ({ year: y, n: [65, 151, 189, 255][i], g1: [22, 51, 63, 85][i] })) };
     $('#sbody').innerHTML = `
@@ -683,7 +769,7 @@
       <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
         <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
         <b style="font-size:18px">로그인하면 통계가 보여요</b>
-        <span class="small mute">한눈에 읽기, 뜨는 말·지는 말, 1등급 비교, 세 자리 도넛, 연도별 변화, 끝맺음·지역까지 통계 9가지를 볼 수 있어요.</span>
+        <span class="small mute">한눈에 읽기, 짝꿍 키워드, 제목 길이, 뜨는 말·지는 말, 말별 1등급 비율, 학교급 비교까지 볼 수 있어요.</span>
         <button class="btn" type="button" data-act="login">구글로 로그인하기</button></div></div>
       </div>
       ${foot()}`;
@@ -708,7 +794,7 @@
       g += `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${t.trend.map((v, i) => x(i) + ',' + y(v)).join(' ')}"/>`;
       t.trend.forEach((v, i) => g += `<circle cx="${x(i)}" cy="${y(v)}" r="3.5" fill="#fff" stroke="${c}" stroke-width="2"><title>${esc(t.key)} ${d.years[i]}년 ${v}%</title></circle>`);
     });
-    const legend = series.map((t, si) => { const a = t.trend[0], z = t.trend[t.trend.length - 1]; return `<div class="kv small"><span class="row" style="gap:8px"><i style="width:12px;height:12px;border-radius:6px;background:${LINE_COLORS[si]};display:inline-block"></i><b>${esc(t.key)}</b></span><span>${d.years[0]} ${a}% → ${d.years[d.years.length - 1]} <b>${z}%</b> ${z > a ? '<span class="up b">▲</span>' : z < a ? '<span class="down b">▼</span>' : ''}</span></div>`; }).join('');
+    const legend = series.map((t, si) => { const a = t.trend[0], z = t.trend[t.trend.length - 1]; return `<div class="kv small"><span class="row" style="gap:8px"><i style="width:12px;height:12px;border-radius:6px;background:${LINE_COLORS[si]};display:inline-block"></i><b>${esc(t.key)}</b></span><span>${Math.round(a)}% → <b>${Math.round(z)}%</b> ${z > a ? '<span class="up b">▲</span>' : z < a ? '<span class="down b">▼</span>' : ''}</span></div>`; }).join('');
     box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="연도별 1등급 비중 변화">${g}</svg><div>${legend}</div>`;
   }
 
@@ -1046,6 +1132,13 @@
     if (a === 'go-reviews') { const t = $('#reviews'); if (t && location.hash.indexOf('about') >= 0) { window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); return; } S.goReviews = true; location.hash = '#/about'; return; }
     if (a === 'star') { const n = Number(v); $$('#rstars button').forEach(b => { const on = Number(b.dataset.v) <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(Number(b.dataset.v) === n)); }); $('#rstars').dataset.n = n; return; }
     if (a === 'rlevel') { $$('[data-act=rlevel]').forEach(b => b.classList.toggle('on', b === el)); return; }
+    if (a === 'st-jump') { $$('[data-act=st-jump]').forEach(b => b.classList.toggle('on', b === el)); const t = document.getElementById(v); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 76, behavior: 'smooth' }); return; }
+    if (a === 'st-mine-open') { const p = $('#st-pick'); if (p) p.hidden = !p.hidden; return; }
+    if (a === 'st-mine-add' || a === 'st-mine-del') {
+      let m = statMine(); const i = m.indexOf(v);
+      if (i >= 0) m.splice(i, 1); else { if (m.length >= 2) { toast('내 키워드는 2개까지 고를 수 있어요.'); return; } m.push(v); }
+      store.set('statsMine', m); renderStats(true); if (a === 'st-mine-add') { const p = $('#st-pick'); if (p) p.hidden = false; } return;
+    }
     if (a === 'line-key') { const on = $$('#lineKeys .chip.on'); if (!el.classList.contains('on') && on.length >= 4) { toast('4개까지 견줄 수 있어요.'); return; } el.classList.toggle('on'); return drawLine(); }
   });
   document.addEventListener('change', async e => {
