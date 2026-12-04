@@ -181,10 +181,11 @@
     return S.boot;
   }
   // 첫 화면: 지금 선생님들이 찾는 말을 도넛으로 (로그인 전에는 흐리게)
-  function homeLive(live, lv) {
-    const head = `<div class="between" style="align-items:center"><span class="live-dot">실시간</span>${levelSeg(lv, 'home-level')}</div>
+  function homeLive(live, lv, ct) {
+    const head = `<div class="between" style="align-items:center"><span class="live-dot">실시간</span>${levelSeg(lv, 'home-level', levelsOf(ct))}</div>
       <h3 style="font-size:20px;line-height:1.35;margin:2px 0 0">지금 전국 선생님들은<br>무엇을 연구할까요?</h3>
-      <div class="tiny mute">${esc(lv)} 관심 키워드 · 최근 30일 · 1인 1회 기준</div>`;
+      ${contestBar(ct, 'home-contest')}
+      <div class="tiny mute"><b style="color:var(--ink)">${esc(CONTEST_FULL[ct] || ct)} · ${esc(lv)}</b> 관심 키워드 · 최근 30일 · 1인 1회 기준</div>`;
     if (!live.length) return `<section class="sec"><div class="live stack" style="gap:12px">${head}
       <div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 고른 키워드부터 여기에 보여요.</span></div>
       <a class="btn" href="#/search">내 주제로 분석하기</a></div></section>`;
@@ -264,10 +265,11 @@
     view.innerHTML = loading(4);
     let b;
     try { b = await ensureBoot(); } catch (e) { view.innerHTML = errBox(e.msg, 'reload'); return; }
-    const lv = S.level;
+    const ct = contestNow(store.get('liveContest', '수업혁신')), lv = fixLevel(S.level, ct);
     if (validCred() && !S.liveFull) { try { S.liveFull = (await api('live', {}, true)).live; } catch (_) { } }
-    const live = (((S.liveFull && validCred()) ? S.liveFull[lv] : (b.live && b.live[lv])) || []);
-    const liveHtml = homeLive(live, lv);
+    const pick = o => (o && o[ct] && !Array.isArray(o[ct]) ? o[ct][lv] : null);
+    const live = ((S.liveFull && validCred()) ? pick(S.liveFull) : pick(b.live)) || [];
+    const liveHtml = homeLive(live, lv, ct);
     const s = b.settings || {};
     view.innerHTML = `
       <section class="sec stack" style="gap:14px">
@@ -652,7 +654,10 @@
   async function trend() {
     nav('trend');
     const tf = store.get('trendF', { level: S.level }); tf.includeWC = true;
-    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level', ['중등', '초등', '유치원'])}</div></section><div id="tbody">${loading(4)}</div>`;
+    tf.contest = contestNow(tf.contest); tf.level = fixLevel(tf.level || S.level, tf.contest);
+    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level', levelsOf(tf.contest))}</div>
+      ${contestBar(tf.contest, 'trend-contest')}
+      <div class="small mute"><b style="color:var(--ink)">${esc(CONTEST_FULL[tf.contest] || tf.contest)} · ${esc(tf.level)}</b> · 이 대회를 준비하는 선생님들이 고른 키워드만 모았어요.</div></section><div id="tbody">${loading(4)}</div>`;
     let d;
     try { d = await api('trend', Object.assign({}, tf, validCred() ? { token: S.cred.token } : {})); } catch (e) { $('#tbody').innerHTML = errBox(e.msg, 'reload'); return; }
     if (!validCred() || d.masked) return trendLocked(d);
@@ -663,7 +668,7 @@
         ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
       </section>
       <section class="sec"><h2>덜 붐비는 주제</h2>
-        ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 이번 달 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
+        ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 이번 달 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${esc(d.contest || '')} ${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
         : '<div class="card soft small">이번 달 검색이 더 쌓이면 보여 드려요.</div>'}
       </section>${foot()}`;
   }
@@ -918,7 +923,11 @@
     if (a === 'copy-url') return copy(location.href);
     if (a === 'logout') return logout();
     if (a === 'reload') { S.boot = null; store.del('boot'); return route(); }
-    if (a === 'home-level') { S.level = v; store.set('level', v); return home(); }
+    if (a === 'home-level' || a === 'home-contest') {
+      if (a === 'home-level') { S.level = v; store.set('level', v); } else store.set('liveContest', v);
+      return home().then(() => { const t = $('#live-sec'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70 }); });
+    }
+    if (a === 'trend-contest') { const tf = store.get('trendF', { level: S.level }); tf.contest = v; tf.level = fixLevel(tf.level || S.level, v); store.set('trendF', tf); return trend(); }
     if (a === 'form-contest') { saveForm(); const f = store.get('form', {}); f.contest = v; f.level = fixLevel(f.level || S.level, v); store.set('form', f); return search(); }
     if (a === 'stats-contest') { const st = store.get('statsF', { level: S.level, area: '' }); st.contest = v; st.level = fixLevel(st.level || S.level, v); store.set('statsF', st); return stats(); }
     if (a === 'form-level') { saveForm(); const f = store.get('form', {}); f.level = v; store.set('form', f); if (v !== '유치원') { S.level = v; store.set('level', v); } return search(); }
