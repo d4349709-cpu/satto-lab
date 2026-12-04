@@ -296,3 +296,7 @@ b.up,.up{color:#C3121B} b.down,.down{color:#0B5A9C}
 @media(min-width:820px){.share-card.one{grid-template-columns:1fr;justify-items:center}.share-card.one .share-legend{width:100%}}
 
 .sec.grid2{display:grid;gap:24px}
+
+.stats-veil .veil-over{align-items:flex-start;padding:24px 20px 0}
+.stats-veil .veil-over>.card{position:sticky;top:110px}
+@media(min-width:820px){.stats-veil .veil-over>.card{top:120px}}
