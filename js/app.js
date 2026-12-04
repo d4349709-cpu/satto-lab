@@ -234,7 +234,7 @@
       <section class="sec"><div class="card blue stack" style="gap:8px">
         <h3>무료 3회 · 무제한</h3>
         <div class="small">구글로 로그인하면 제목 분석을 <b>무료로 3번</b> 할 수 있어요. 같은 검색을 다시 하거나 결과가 0편이면 세지 않아요.</div>
-        <div class="small">더 쓰고 싶으시면 편하게 말씀해 주세요. 인스타그램 DM이나 댓글, 블로그 이웃공개 글에서 <b>코드</b>를 받으면 계속 무제한이에요.</div>
+        <div class="small">처음 3회로 나눈 건 통계의 신뢰성 때문이에요. 더 쓰고 싶으시면 인스타그램 DM·댓글이나 블로그 이웃공개 <b>'코드'</b> 글에서 코드를 받아 가세요. 한 번 열면 계속 무제한이에요.</div>
         <a class="link small" href="#/unlock">코드 받는 방법 ›</a>
       </div></section>
       ${foot()}`;
@@ -385,16 +385,15 @@
       <section class="sec"><h3 class="row" style="gap:8px">${ICON.shield}왜 횟수를 제한하나요?</h3>
         <p class="small" style="color:var(--ink2)">'선생님들이 많이 찾는 말' 통계는 실제로 연구대회를 준비하는 선생님들의 검색으로 만들어요. <b>통계의 신뢰성을 확보하기 위해</b> 확인된 선생님께만 무제한 검색을 열어 드려요.</p></section>
       <section class="sec stack">
-        <h2 style="margin:0">더 쓰고 싶으시다면</h2><div class="small mute">편한 곳 한 군데만 들러 주세요. 코드를 보내 드릴게요.</div>
+        <h2 style="margin:0">더 쓰고 싶으시다면</h2><div class="small mute">편한 곳 한 군데만 들러 주세요.</div>
         <div class="notice">${ICON.shield}<span>${esc(s['코드 안내 문구'] || '통계의 신뢰도를 위해 코드는 주기적으로 바뀌어요. 받으신 코드는 다른 분과 공유하지 말아 주세요. 한 번 열면 계속 무제한이에요.')}</span></div>
         <div class="card stack" style="gap:10px"><b>인스타그램 @ssattosam</b>
           <div class="row small"><span class="step">1</span><span>편하게 <b>DM</b>을 주시거나, <b>아무 게시글에나 댓글</b>을 남겨 주세요</span></div>
           <div class="row small"><span class="step">2</span><span>사또샘이 <b>DM으로 코드</b>를 보내 드려요</span></div>
           <a class="link" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener">인스타그램 열기 ›</a></div>
         <div class="card stack" style="gap:10px"><b>네이버 블로그</b>
-          <div class="row small"><span class="step">1</span><span>블로그 <b>이웃</b>이 되어 주세요</span></div>
-          <div class="row small"><span class="step">2</span><span><b>이웃공개 글</b>에서 코드를 바로 볼 수 있어요</span></div>
-          <a class="link" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener">블로그 열기 ›</a></div>
+          <div class="small">이웃공개 <b>'코드'</b> 글에서 보실 수 있어요.</div>
+          <a class="link" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener">'코드' 글 열기 ›</a></div>
       </section>
       <section class="sec stack">
         <label class="lb" for="code">받은 코드 입력</label>
@@ -615,9 +614,9 @@
       <section class="sec row" style="gap:16px"><img src="img/satto.png" width="88" height="88" style="border-radius:44px" alt="사또샘 캐릭터">
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
         <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
-      <section class="sec"><h2>더 쓰고 싶으시다면</h2><p class="small mute" style="margin:0 0 6px">무료 3회를 다 쓰셨다면 편한 곳에서 코드를 받아 가세요. 연구대회 자료도 계속 나눠요.</p><div class="card">
+      <section class="sec"><h2>더 쓰고 싶으시다면</h2><p class="small mute" style="margin:0 0 6px">처음 3회로 나눈 건 '선생님들이 찾는 말' 통계를 믿을 수 있게 하려는 거예요. 더 쓰고 싶으시면 편한 곳에서 코드를 받아 가세요.</p><div class="card">
         <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">편하게 DM 주시거나 아무 게시글에 댓글 남겨 주세요</span></span></a>
-        <a class="ch" href="${esc(s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 글에 코드와 자료를 올려 두었어요</span></span></a>
+        <a class="ch" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 '코드' 글에서 보실 수 있어요</span></span></a>
         ${s['유튜브'] ? `<a class="ch" href="${esc(s['유튜브'])}" target="_blank" rel="noopener"><span class="ic">▶</span><span><b>유튜브 사또샘</b></span></a>` : ''}
       </div></section>
       ${reviewsBlock(S.boot && S.boot.reviews)}
