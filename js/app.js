@@ -261,12 +261,12 @@
     return true;
   }
   // ---------- 첫 화면: 방금 분석 (키워드만, 누가 했는지는 없음) ----------
-  function ago(t) { const m = Math.max(1, Math.round((Date.now() - t) / 6e4)); return m < 60 ? m + '분 전' : m < 1440 ? Math.round(m / 60) + '시간 전' : Math.round(m / 1440) + '일 전'; }
-  function tickLine(x) { return `<span class="tk-t">${ago(x.t)}</span><span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> 선생님 · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
+  function ago(t) { const m = (Date.now() - t) / 6e4; return m < 60 ? '방금' : m < 1440 ? '오늘' : '최근'; }
+  function tickLine(x) { return `<span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> 선생님 · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
     if (S.recent.length < 3) return '';
-    return `<section class="sec" style="padding-top:0"><div class="ticker" aria-live="off"><span class="live-dot">최근</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div></section>`;
+    return `<section class="sec" style="padding-top:0"><div class="ticker" aria-live="off"><span class="live-dot" id="tk-badge">${ago(S.recent[0].t)}</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div></section>`;
   }
   function startTicker() {
     clearInterval(S.tkTimer); S.tkIdx = 0;
@@ -274,7 +274,7 @@
     S.tkTimer = setInterval(() => {
       const el = $('#tk-line'); if (!el) { clearInterval(S.tkTimer); return; }
       S.tkIdx = (S.tkIdx + 1) % S.recent.length;
-      el.classList.remove('in'); void el.offsetWidth; el.innerHTML = tickLine(S.recent[S.tkIdx]); el.classList.add('in');
+      el.classList.remove('in'); void el.offsetWidth; el.innerHTML = tickLine(S.recent[S.tkIdx]); el.classList.add('in'); const bd = $('#tk-badge'); if (bd) bd.textContent = ago(S.recent[S.tkIdx].t);
     }, 3600);
   }
   // ---------- 첫 화면: 1등급 키워드 퀴즈 ----------
