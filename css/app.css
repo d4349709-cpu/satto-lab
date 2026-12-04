@@ -546,3 +546,11 @@ body{letter-spacing:-.01em}
   .home .start-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;padding:6px 24px}
   .home .st-row{border-bottom:0}
 }
+
+/* 기능 제안 */
+.sg-card{background:var(--soft);border-radius:18px;padding:18px 16px;gap:12px}
+.sg-card .chips{gap:6px}
+.sg-card .inp{background:#fff}
+.sg-card .btn.line{border:1.5px solid var(--ink);min-height:50px}
+.sg-done{display:flex;flex-direction:column;gap:4px;padding:6px 2px}
+.sg-done b{font-size:17px}

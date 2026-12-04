@@ -832,9 +832,39 @@
           <span class="tiny mute">후기를 남겨 주시면 몇 분께 이 책을 보내 드려요.</span></div></div>
       </section>
       ${reviewsBlock(S.boot && S.boot.reviews)}
+      ${suggestBlock()}
       <section class="sec stack"><a class="btn" href="#/request">연수·강의 요청하기</a>${course ? `<a class="link" style="text-align:center" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a>` : ''}</section>
       ${foot(true)}`;
     if (S.goReviews) { S.goReviews = false; const t = $('#reviews'); if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }), 60); }
+  }
+  // ---------- 기능 제안 ----------
+  const SG_KINDS = ['새 기능', '불편한 점', '데이터·대회 추가', '기타'];
+  function suggestBlock() {
+    const logged = validCred();
+    return `<section class="sec stack" id="suggest" style="gap:12px">
+      <div><h2 style="margin:0">이런 기능이 있으면 좋겠어요</h2><p class="small mute" style="margin:4px 0 0">써 보시며 아쉬웠던 점, 더 있었으면 하는 기능을 들려주세요. 사또샘이 직접 읽고 다음 업데이트에 반영할게요.</p></div>
+      <div class="sg-card stack" id="sg-box">
+        <div class="chips" role="radiogroup" aria-label="제안 종류">${SG_KINDS.map((k, i) => `<button type="button" role="radio" aria-checked="${!i}" class="chip s ${i ? '' : 'on'}" data-act="sg-kind" data-v="${k}">${k}</button>`).join('')}</div>
+        <div class="field"><label class="lb sr" for="sg-text">제안 내용</label><textarea class="inp" id="sg-text" rows="4" maxlength="1000" placeholder="예) 내 제목을 저장해 두고 나중에 다시 비교하고 싶어요."></textarea><div class="tiny mute" id="sg-count" style="text-align:right">0/1000</div></div>
+        ${logged ? `<div class="tiny mute">${esc(S.cred.email)} 계정으로 보내요. 답이 필요하면 이 메일로 연락드릴게요.</div>`
+          : `<div class="field"><label class="lb small" for="sg-email">답장 받을 메일 <span class="mute">(선택)</span></label><input class="inp" id="sg-email" type="email" inputmode="email" autocomplete="email" placeholder="비워 두셔도 돼요"></div>`}
+        <div id="sg-err"></div>
+        <button class="btn line" type="button" data-act="sg-send">제안 보내기</button>
+      </div></section>`;
+  }
+  async function suggestSend(btn) {
+    const ta = $('#sg-text'), text = ta ? ta.value.trim() : '';
+    const err = $('#sg-err');
+    if (text.length < 5) { err.innerHTML = '<div class="err">제안을 다섯 글자 이상 적어 주세요.</div>'; ta.focus(); return; }
+    const kind = ($('[data-act=sg-kind].on') || {}).dataset;
+    const body = { kind: kind ? kind.v : '기타', text: text, level: S.level || '', email: ($('#sg-email') || {}).value || '' };
+    if (validCred()) body.token = S.cred.token;
+    btn.disabled = true; btn.textContent = '보내는 중…'; err.innerHTML = '';
+    try {
+      await api('suggest', body);
+      $('#sg-box').innerHTML = `<div class="sg-done"><b>고마워요! 잘 받았어요.</b><span class="small mute">보내 주신 제안은 사또샘이 직접 읽어요. 더 생각나시면 또 보내 주세요.</span>
+        <button class="link small" type="button" data-act="sg-again" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer">하나 더 보내기 ›</button></div>`;
+    } catch (x) { if (!x.quiet) err.innerHTML = `<div class="err">${esc(x.msg)}</div>`; btn.disabled = false; btn.textContent = '제안 보내기'; }
   }
   // ---------- 후기 ----------
   function stars(n, cls) {
@@ -976,6 +1006,7 @@
   }
 
   // ---------- 클릭 ----------
+  document.addEventListener('input', e => { if (e.target && e.target.id === 'sg-text') { const c = $('#sg-count'); if (c) c.textContent = e.target.value.length + '/1000'; } });
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]');
     if (!el) return;
@@ -1005,6 +1036,9 @@
     if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
     if (a === 'notify') return notifySheet(v);
     if (a === 'review') return reviewSheet();
+    if (a === 'sg-kind') { $$('[data-act=sg-kind]').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); return; }
+    if (a === 'sg-send') return suggestSend(el);
+    if (a === 'sg-again') { const box = $('#suggest'); if (box) box.outerHTML = suggestBlock(); return; }
     if (a === 'sc-cta' && SC[S.scIdx || 0].go.charAt(1) !== '/') { e.preventDefault(); const t = $('#live-sec'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); return; }
     if (a === 'quiz') { quizAnswer(el); return; }
     if (a === 'quiz-next') { const sec = $('#quiz-sec .qz-card'), p = Number(v); if (sec && S.quizOrder[p] != null) { sec.outerHTML = quizCard(S.quizList[S.quizOrder[p]], p); const c = $('#quiz-sec .qz-card'); if (c) c.classList.add('qz-in'); } return; }
