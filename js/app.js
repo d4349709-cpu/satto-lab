@@ -261,7 +261,7 @@
     return true;
   }
   // ---------- 첫 화면: 방금 분석 (키워드만, 누가 했는지는 없음) ----------
-  function ago() { return '방금'; }
+  function ago() { return '실시간'; }
   function tickLine(x) { return `<span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> 선생님 · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
@@ -277,41 +277,48 @@
       el.classList.remove('in'); void el.offsetWidth; el.innerHTML = tickLine(S.recent[S.tkIdx]); el.classList.add('in'); const bd = $('#tk-badge'); if (bd) bd.textContent = ago(S.recent[S.tkIdx].t);
     }, 3600);
   }
-  // ---------- 첫 화면: 1등급 키워드 퀴즈 ----------
-  function quizPick(list, ct, lv) {
-    if (!list || !list.length) return -1;
-    const i = list.findIndex(q => q.c === ct && q.lv === lv);
-    if (i >= 0) return i;
-    const j = list.findIndex(q => q.c === ct);
-    return j >= 0 ? j : 0;
+  // ---------- 첫 화면: 1등급 감 잡기 퀴즈 (종류가 번갈아 나오게) ----------
+  function quizOrder(list, ct, lv) {
+    if (!list || !list.length) return [];
+    const by = {}; list.forEach((q, i) => (by[q.t] = by[q.t] || []).push(i));
+    const types = Object.keys(by);
+    // 고른 대회·학교급 문제를 각 종류 안에서 앞으로
+    types.forEach(t => by[t].sort((a, b) => (list[b].c === ct) - (list[a].c === ct) || (list[b].lv === lv) - (list[a].lv === lv)));
+    const order = [];
+    for (let k = 0; order.length < list.length; k++) types.forEach(t => { if (by[t][k] != null) order.push(by[t][k]); });
+    // 첫 문제는 고른 대회 문제로
+    const f = order.findIndex(i => list[i].c === ct && (!list[i].lv || list[i].lv === lv));
+    if (f > 0) order.unshift(order.splice(f, 1)[0]);
+    return order;
   }
-  function quizCard(q, i) {
-    const opts = q.options.slice().sort((a, b) => (a.key + i).localeCompare(b.key + i));
-    return `<div class="qz-card" data-qi="${i}"><div class="qz-head"><span class="sc-tag">퀴즈</span><span class="qz-meta">${esc(CONTEST_FULL[q.c] || q.c)} · ${esc(q.lv)}</span></div>
-      <div class="qz-q">${esc(q.year)} 1등급 제목에<br><b>가장 많이 나온 키워드</b>는?</div>
-      <div class="qz-opts">${opts.map(o => `<button type="button" class="qz-o" data-act="quiz" data-v="${esc(o.key)}" data-pct="${o.pct}"><span class="qz-fill"></span><span class="qz-k">${esc(o.key)}</span><span class="qz-p"></span></button>`).join('')}</div>
+  function quizCard(q, pos) {
+    const opts = q.opts.slice().sort((a, b) => (a.label + pos).localeCompare(b.label + pos));
+    const where = q.t === 'contest' ? contestList().length + '개 대회 1등급 비교' : (CONTEST_FULL[q.c] || q.c) + (q.lv ? ' · ' + q.lv : '');
+    return `<div class="qz-card" data-pos="${pos}"><div class="qz-head"><span class="sc-tag">${esc(q.tag || '퀴즈')}</span><span class="qz-meta">${esc(where)}</span><span class="qz-no">${pos + 1} / ${S.quizOrder.length}</span></div>
+      <div class="qz-q">${esc(q.q[0])}<br><b>${esc(q.q[1])}</b>${esc(q.q[2])}</div>
+      <div class="qz-opts">${opts.map(o => `<button type="button" class="qz-o" data-act="quiz" data-v="${esc(o.label)}" data-n="${o.n}" data-show="${esc(o.v || '')}"><span class="qz-fill"></span><span class="qz-k">${esc(o.label)}</span><span class="qz-p"></span></button>`).join('')}</div>
       <div class="qz-res" aria-live="polite"></div></div>`;
   }
   function quizHtml(list, ct, lv) {
-    const i = quizPick(list, ct, lv);
-    if (i < 0) return '';
-    return `<section class="sec stack" style="gap:10px" id="quiz-sec"><h2 style="margin:0">1등급 감 잡기 퀴즈</h2>${quizCard(list[i], i)}</section>`;
+    S.quizList = (list || []).filter(q => q && q.q && q.opts); S.quizOrder = quizOrder(S.quizList, ct, lv);
+    if (!S.quizOrder.length) return '';
+    return `<section class="sec stack" style="gap:10px" id="quiz-sec"><h2 style="margin:0">1등급 감 잡기 퀴즈</h2>${quizCard(S.quizList[S.quizOrder[0]], 0)}</section>`;
   }
   function quizAnswer(btn) {
     const card = btn.closest('.qz-card'); if (!card || card.classList.contains('done')) return;
-    const q = (S.quizList || [])[Number(card.dataset.qi)]; if (!q) return;
+    const pos = Number(card.dataset.pos), q = S.quizList[S.quizOrder[pos]]; if (!q) return;
     card.classList.add('done');
-    const max = Math.max.apply(null, q.options.map(o => o.pct));
+    const max = Math.max.apply(null, q.opts.map(o => Number(o.n) || 0).concat([1]));
     $$('.qz-o', card).forEach(b => {
-      const pct = Number(b.dataset.pct), ok = b.dataset.v === q.answer;
+      const ok = b.dataset.v === q.answer;
       b.classList.add(ok ? 'ok' : 'no'); if (b === btn) b.classList.add('me');
-      b.disabled = true; b.querySelector('.qz-fill').style.width = Math.max(4, pct / max * 100) + '%';
-      b.querySelector('.qz-p').textContent = pct.toFixed(1) + '%';
+      b.disabled = true; b.querySelector('.qz-fill').style.width = Math.max(4, (Number(b.dataset.n) || 0) / max * 100) + '%';
+      b.querySelector('.qz-p').textContent = b.dataset.show;
     });
-    const right = btn.dataset.v === q.answer, nx = ((Number(card.dataset.qi) + 1) % S.quizList.length);
+    const right = btn.dataset.v === q.answer, nx = (pos + 1) % S.quizOrder.length;
     card.querySelector('.qz-res').innerHTML = `<b class="${right ? 'blue' : 'up'}">${right ? '정답이에요!' : '아쉬워요, 정답은 「' + esc(q.answer) + '」'}</b>
-      <span class="small mute">1등급 ${fmt(q.n)}편 중 ${q.options.find(o => o.key === q.answer).pct.toFixed(1)}%에 들어 있어요. 내 키워드는 몇 %일까요?</span>
-      <div class="qz-acts"><a class="btn" href="#/search">내 키워드 확인하기 ›</a>${S.quizList.length > 1 ? `<button type="button" class="btn line" data-act="quiz-next" data-v="${nx}">다른 문제</button>` : ''}</div>`;
+      <span class="small mute">${esc(q.why)}</span>
+      <div class="qz-acts"><a class="btn" href="#/search">내 주제로 확인하기 ›</a>${S.quizOrder.length > 1 ? `<button type="button" class="btn line" data-act="quiz-next" data-v="${nx}">다음 문제</button>` : ''}</div>`;
   }
   function startShowcase() {
     clearInterval(S.scTimer); S.scIdx = 0; scShow(0);
@@ -366,7 +373,7 @@
         <a class="link small" href="#/unlock">코드 받는 방법 ›</a>
       </div></section>
       ${foot()}`;
-    startShowcase(); startTicker(); S.quizList = b.quiz || [];
+    startShowcase(); startTicker();
   }
 
   // ---------- 제목 분석 입력 ----------
@@ -1006,7 +1013,7 @@
     if (a === 'review') return reviewSheet();
     if (a === 'sc-cta' && SC[S.scIdx || 0].go.charAt(1) !== '/') { e.preventDefault(); const t = $('#live-sec'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); return; }
     if (a === 'quiz') { quizAnswer(el); return; }
-    if (a === 'quiz-next') { const sec = $('#quiz-sec .qz-card'); if (sec && S.quizList[Number(v)]) sec.outerHTML = quizCard(S.quizList[Number(v)], Number(v)); return; }
+    if (a === 'quiz-next') { const sec = $('#quiz-sec .qz-card'), p = Number(v); if (sec && S.quizOrder[p] != null) { sec.outerHTML = quizCard(S.quizList[S.quizOrder[p]], p); const c = $('#quiz-sec .qz-card'); if (c) c.classList.add('qz-in'); } return; }
     if (a === 'sc-tab') { S.scHold = Date.now() + 15000; scShow(Number(v)); return; }
     if (a === 'go-reviews') { const t = $('#reviews'); if (t && location.hash.indexOf('about') >= 0) { window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); return; } S.goReviews = true; location.hash = '#/about'; return; }
     if (a === 'star') { const n = Number(v); $$('#rstars button').forEach(b => { const on = Number(b.dataset.v) <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(Number(b.dataset.v) === n)); }); $('#rstars').dataset.n = n; return; }
