@@ -632,7 +632,7 @@
       <section class="sec">
         <div class="card book"><img src="img/book.jpg" alt="『7전8기 사또샘의 연구대회 도전기』 표지"><div class="stack" style="gap:6px">
           <b>『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
-          <div class="book-acts">${bookBuy ? `<a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : '<button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="notify" data-v="book">출간 알림 받기 ›</button>'}
+          <div class="book-acts">${bookBuy ? `<a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}
           <button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="go-reviews">후기 남기기 ›</button></div>
           <span class="tiny mute">후기를 남겨 주시면 몇 분께 이 책을 보내 드려요.</span></div></div>
       </section>
