@@ -191,6 +191,49 @@
       <a class="btn" href="#/search">내 주제로 분석하기</a>
       <a class="link small" style="text-align:center" href="#/trend">전체 순위 · 워드클라우드 보기 ›</a></div></section>`;
   }
+  // ---------- 첫 화면: 할 수 있는 것 쇼케이스 ----------
+  const SC = [
+    { t: '수상작 분석', go: '#/search', cta: '내 키워드로 분석하기' },
+    { t: '주제 디자인', go: '#/search', cta: '내 제목 진단받기' },
+    { t: '수상작 추천', go: '#/search', cta: '비슷한 수상작 찾기' },
+    { t: '관심 키워드', go: '#live-sec', cta: '실시간 관심 키워드 보기' }];
+  function scPanel(i) {
+    if (i === 0) return `<div class="sc-p sc-ana"><div class="sc-cap"><span class="sc-tag">내 키워드</span><b>질문</b></div>
+      <div class="sc-big"><span class="sc-count" data-to="28.2">0</span><small>%</small></div><div class="small mute">2026 1등급 제목 속 비율</div>
+      <div class="sc-cols">${[['2023', 4], ['2024', 35], ['2025', 34], ['2026', 100]].map((c, k) => `<div><i style="--h:${c[1]}%;animation-delay:${.25 + k * .15}s"></i><span>${c[0]}</span></div>`).join('')}</div>
+      <div class="sc-note">2년 새 <b class="up">약 3배</b> 늘었어요</div></div>`;
+    if (i === 1) return `<div class="sc-p sc-design"><div class="sc-slots">${[['A', '주제', '질문'], ['B', '방법', '프로젝트'], ['C', '역량', '주도성']].map((x, k) => `<span class="sc-slot" style="animation-delay:${k * .35}s"><em>${x[0]}</em>${x[2]}</span>`).join('<span class="sc-plus">+</span>')}</div>
+      <div class="sc-title" aria-label="「질문으로 여는 프로젝트로 주도성 기르기」">${[...'「질문으로 여는 프로젝트로 주도성 기르기」'].map((ch, k) => `${ch === ' ' ? ' ' : `<span class="sc-ch" style="animation-delay:${(1.1 + k * .05).toFixed(2)}s">${ch}</span>`}`).join('')}<span class="sc-caret" aria-hidden="true"></span></div>
+      <div class="sc-checks">${['세 자리 모두', '끝맺음 기르기', '1등급 평균 길이'].map((x, k) => `<span style="animation-delay:${2.2 + k * .25}s">✓ ${x}</span>`).join('')}</div></div>`;
+    if (i === 2) return `<div class="sc-p sc-rec"><div class="sc-cap"><span class="sc-tag">비슷한 수상작</span><b>10편 추천</b></div>
+      ${[[1, 92], [1, 78], [2, 85]].map((x, k) => `<div class="sc-item" style="animation-delay:${k * .3}s"><span class="sc-g g${x[0]}">${x[0]}등급</span><span class="sc-lines"><i style="width:${x[1]}%"></i><i style="width:${x[1] - 30}%"></i></span><span class="sc-arrow">›</span></div>`).join('')}
+      <div class="sc-note">제목을 누르면 <b>에듀넷 보고서</b>로 바로 가요</div></div>`;
+    return `<div class="sc-p sc-live"><div class="sc-cap"><span class="live-dot">실시간</span></div>
+      <div class="sc-q">지금 전국 선생님들은<br><b>무엇을 연구할까요?</b></div>
+      <div class="sc-ring"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${[['#0B5A9C', 0, 90], ['#C3121B', 92, 60], ['#FFCF00', 154, 50], ['#100D0D', 206, 40], ['#E4E0D6', 248, 106]].map(c => `<circle cx="60" cy="60" r="46" fill="none" stroke="${c[0]}" stroke-width="18" stroke-dasharray="${c[2]} 400" stroke-dashoffset="${-c[1]}" transform="rotate(-90 60 60)"/>`).join('')}</svg><span>?</span></div>
+      <div class="sc-note">선생님이 늘수록 흐름이 더 또렷해져요</div></div>`;
+  }
+  function showcase() {
+    return `<section class="sec stack" style="gap:12px" id="showcase"><h2 style="margin:0">수업연구소에서 할 수 있는 것</h2>
+      <div class="sc-tabs" role="tablist">${SC.map((x, i) => `<button type="button" role="tab" class="sc-tab ${i ? '' : 'on'}" aria-selected="${!i}" data-act="sc-tab" data-v="${i}"><span>${i + 1}</span>${x.t}<i class="sc-prog"></i></button>`).join('')}</div>
+      <div class="sc-stage" id="sc-stage" aria-live="polite">${scPanel(0)}</div>
+      <a class="btn" id="sc-cta" data-act="sc-cta" href="${SC[0].go}">${SC[0].cta} ›</a></section>`;
+  }
+  function scShow(i) {
+    const st = $('#sc-stage'); if (!st) return false;
+    S.scIdx = i;
+    st.innerHTML = scPanel(i);
+    $$('.sc-tab').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); const p = b.querySelector('.sc-prog'); if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; } });
+    const c = $('#sc-cta'); if (c) { c.href = SC[i].go; c.textContent = SC[i].cta + ' ›'; }
+    const n = $('.sc-count', st);
+    if (n) { const to = Number(n.dataset.to), t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 1100); n.textContent = (to * (1 - Math.pow(1 - k, 3))).toFixed(1); if (k < 1 && document.body.contains(n)) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+    return true;
+  }
+  function startShowcase() {
+    clearInterval(S.scTimer); S.scIdx = 0; scShow(0);
+    if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { $$('.sc-tab').forEach(b => b.classList.add('still')); return; }
+    S.scTimer = setInterval(() => { if (S.scHold && Date.now() < S.scHold) return; if (!scShow((S.scIdx + 1) % SC.length)) clearInterval(S.scTimer); }, 4800);
+  }
   async function home() {
     nav('');
     if (validCred() && !S.me) await loadMe();
@@ -212,7 +255,8 @@
           <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="small b" style="color:var(--ink2)">분석한 전국 수상작 <span class="mute" style="font-weight:500">2023~26</span></div></div>
         </div>
       </section>
-      ${liveHtml}
+      ${showcase()}
+      <div id="live-sec">${liveHtml}</div>
       ${b.reviews && b.reviews.total >= (Number(s['후기 홈 노출 기준']) || 10) ? reviewsBlock(b.reviews) : ''}
       ${S.me ? `<section class="sec"><div class="card between">
         <div><div class="tiny mute b">${esc(S.cred.email)}</div><b>${S.me.unlimited ? '무제한으로 쓰고 있어요' : S.me.remaining ? `무료 분석 ${S.me.remaining}회 남았어요` : '무료 분석 3회를 다 쓰셨어요'}</b></div>
@@ -235,6 +279,7 @@
         <a class="link small" href="#/unlock">코드 받는 방법 ›</a>
       </div></section>
       ${foot()}`;
+    startShowcase();
   }
 
   // ---------- 제목 분석 입력 ----------
@@ -851,6 +896,8 @@
     if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
     if (a === 'notify') return notifySheet(v);
     if (a === 'review') return reviewSheet();
+    if (a === 'sc-cta' && SC[S.scIdx || 0].go.charAt(1) !== '/') { e.preventDefault(); const t = $('#live-sec'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70, behavior: 'smooth' }); return; }
+    if (a === 'sc-tab') { S.scHold = Date.now() + 15000; scShow(Number(v)); return; }
     if (a === 'go-reviews') { const t = $('#reviews'); if (t && location.hash.indexOf('about') >= 0) { window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); return; } S.goReviews = true; location.hash = '#/about'; return; }
     if (a === 'star') { const n = Number(v); $$('#rstars button').forEach(b => { const on = Number(b.dataset.v) <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(Number(b.dataset.v) === n)); }); $('#rstars').dataset.n = n; return; }
     if (a === 'rlevel') { $$('[data-act=rlevel]').forEach(b => b.classList.toggle('on', b === el)); return; }
