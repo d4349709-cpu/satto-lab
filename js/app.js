@@ -263,7 +263,7 @@
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
     if (S.recent.length < 3) return '';
-    return `<section class="sec" style="padding-top:0"><div class="ticker" aria-live="off"><span class="live-dot" id="tk-badge">${ago(S.recent[0].t)}</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div></section>`;
+    return `<section class="sec tk-sec"><div class="ticker" aria-live="off"><span class="live-dot" id="tk-badge">${ago(S.recent[0].t)}</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div></section>`;
   }
   function startTicker() {
     clearInterval(S.tkTimer); S.tkIdx = 0;
@@ -356,9 +356,9 @@
             <div><div class="num">${fmt(b.counts.teachers)}<small>명</small></div><div class="st-l">함께 쓰는 선생님</div></div>
             <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="st-l">분석한 전국 수상작 <span>${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</span></div></div>
           </div>
-          ${tickerHtml(b.recent)}
         </section>
         ${showcase()}
+        ${tickerHtml(b.recent)}
       </div>
       <div class="home-duo">
         <div id="live-sec">${liveHtml}</div>

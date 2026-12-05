@@ -526,26 +526,18 @@ body{letter-spacing:-.01em}
 .home footer.foot{font-size:13px;padding-top:36px}
 @media(max-width:360px){.home h1{font-size:28px}.home .num{font-size:28px}.sec-head h2{font-size:20px}.home .qz-q{font-size:20px}}
 
-/* 태블릿(820~1023): 한 줄로 두되 너무 넓지 않게 */
+/* PC·태블릿: 한 줄 배치 그대로, 글자만 키움 */
 @media(min-width:820px){
-  .home{max-width:720px;margin:0 auto}
   .home h1{font-size:44px}
   .home .lead{font-size:17px}
 }
-/* PC(1024~): 첫 화면 두 칸, 실시간·퀴즈 두 칸 */
 @media(min-width:1024px){
-  .home{max-width:none}
-  .home-top,.home-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
-  .home-top>.sec,.home-duo>*>.sec,.home-duo>.sec{padding-left:32px;padding-right:32px}
-  .home .hero{position:sticky;top:96px}
-  .home-top>#showcase{padding-top:28px}
-  .home-top .sc-tab{flex-direction:column;gap:2px;min-height:56px;font-size:13px}
-  .home-top .sc-stage{min-height:320px}
-  .home-duo .home-share{grid-template-columns:1fr;justify-items:center}
-  .home-duo .qz-opts{grid-template-columns:1fr}
   .home .start-card{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 28px;padding:6px 24px}
   .home .st-row{border-bottom:0}
 }
+/* 첫 화면 → 할 수 있는 것 → 실시간 알림: 간격 줄이기 */
+.home #showcase{padding-top:28px}
+.home .tk-sec{padding-top:16px}
 
 /* 기능 제안 */
 .sg-card{background:var(--soft);border-radius:18px;padding:18px 16px;gap:12px}
