@@ -360,8 +360,8 @@
         ${showcase()}
       </div>
       <div class="home-duo">
-        <div id="live-sec">${liveHtml}</div>
         ${quizHtml(b.quiz, ct, lv)}
+        <div id="live-sec">${liveHtml}</div>
       </div>
       ${showRv ? reviewsBlock(b.reviews) : ''}
       ${startBlock()}
@@ -925,14 +925,14 @@
   // ---------- 기능 제안 ----------
   const SG_KINDS = ['새 기능', '불편한 점', '데이터·대회 추가', '기타'];
   function suggestBlock() {
-    const logged = validCred();
-    return `<section class="sec stack" id="suggest" style="gap:12px">
-      <div><h2 style="margin:0">이런 기능이 있으면 좋겠어요</h2><p class="small mute" style="margin:4px 0 0">써 보시며 아쉬웠던 점, 더 있었으면 하는 기능을 들려주세요. 사또샘이 직접 읽고 다음 업데이트에 반영할게요.</p></div>
+    const head = `<div><h2 style="margin:0">이런 기능이 있으면 좋겠어요</h2><p class="small mute" style="margin:4px 0 0">써 보시며 아쉬웠던 점, 더 있었으면 하는 기능을 들려주세요. 사또샘이 직접 읽고 다음 업데이트에 반영할게요.</p></div>`;
+    if (!validCred()) return `<section class="sec stack" id="suggest" style="gap:12px">${head}
+      <div class="sg-card stack" style="align-items:flex-start"><span class="small">로그인한 선생님만 제안을 보낼 수 있어요.</span><button class="btn yellow" type="button" data-act="login" style="width:auto;padding:0 20px">구글로 로그인하기</button></div></section>`;
+    return `<section class="sec stack" id="suggest" style="gap:12px">${head}
       <div class="sg-card stack" id="sg-box">
         <div class="chips" role="radiogroup" aria-label="제안 종류">${SG_KINDS.map((k, i) => `<button type="button" role="radio" aria-checked="${!i}" class="chip s ${i ? '' : 'on'}" data-act="sg-kind" data-v="${k}">${k}</button>`).join('')}</div>
         <div class="field"><label class="lb sr" for="sg-text">제안 내용</label><textarea class="inp" id="sg-text" rows="4" maxlength="1000" placeholder="예) 내 제목을 저장해 두고 나중에 다시 비교하고 싶어요."></textarea><div class="tiny mute" id="sg-count" style="text-align:right">0/1000</div></div>
-        ${logged ? `<div class="tiny mute">${esc(S.cred.email)} 계정으로 보내요. 답이 필요하면 이 메일로 연락드릴게요.</div>`
-          : `<div class="field"><label class="lb small" for="sg-email">답장 받을 메일 <span class="mute">(선택)</span></label><input class="inp" id="sg-email" type="email" inputmode="email" autocomplete="email" placeholder="비워 두셔도 돼요"></div>`}
+        <div class="tiny mute">${esc(S.cred.email)} 계정으로 보내요. 답이 필요하면 이 메일로 연락드릴게요.</div>
         <div id="sg-err"></div>
         <button class="btn line" type="button" data-act="sg-send">제안 보내기</button>
       </div></section>`;
@@ -942,8 +942,8 @@
     const err = $('#sg-err');
     if (text.length < 5) { err.innerHTML = '<div class="err">제안을 다섯 글자 이상 적어 주세요.</div>'; ta.focus(); return; }
     const kind = ($('[data-act=sg-kind].on') || {}).dataset;
-    const body = { kind: kind ? kind.v : '기타', text: text, level: S.level || '', email: ($('#sg-email') || {}).value || '' };
-    if (validCred()) body.token = S.cred.token;
+    if (!validCred()) { err.innerHTML = '<div class="err">로그인한 뒤 보내 주세요.</div>'; return; }
+    const body = { kind: kind ? kind.v : '기타', text: text, level: S.level || '', token: S.cred.token };
     btn.disabled = true; btn.textContent = '보내는 중…'; err.innerHTML = '';
     try {
       await api('suggest', body);
