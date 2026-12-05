@@ -241,6 +241,7 @@
     return `<section class="sec stack" style="gap:12px" id="showcase">${secHead('WHAT YOU CAN DO', '수업연구소에서 할 수 있는 것')}
       <div class="sc-tabs" role="tablist">${SC.map((x, i) => `<button type="button" role="tab" class="sc-tab ${i ? '' : 'on'}" aria-selected="${!i}" data-act="sc-tab" data-v="${i}"><span>${i + 1}</span>${x.t}<i class="sc-prog"></i></button>`).join('')}</div>
       <div class="sc-stage" id="sc-stage" aria-live="polite">${scPanel(0)}</div>
+      ${tickerHtml(S.boot && S.boot.recent)}
       <a class="btn" id="sc-cta" data-act="sc-cta" href="${SC[0].go}">${SC[0].cta} ›</a></section>`;
   }
   function scShow(i) {
@@ -263,7 +264,7 @@
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
     if (S.recent.length < 3) return '';
-    return `<section class="sec tk-sec"><div class="ticker" aria-live="off"><span class="live-dot" id="tk-badge">${ago(S.recent[0].t)}</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div></section>`;
+    return `<div class="ticker" aria-live="off"><span class="live-dot" id="tk-badge">${ago(S.recent[0].t)}</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div>`;
   }
   function startTicker() {
     clearInterval(S.tkTimer); S.tkIdx = 0;
@@ -358,7 +359,6 @@
           </div>
         </section>
         ${showcase()}
-        ${tickerHtml(b.recent)}
       </div>
       <div class="home-duo">
         <div id="live-sec">${liveHtml}</div>
@@ -902,7 +902,7 @@
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
         <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
       <section class="sec"><h2>연구대회</h2><div class="card">
-        ${[['2026', '수업혁신사례연구대회', '경기 2등급 · <b>전국 1등급</b>'], ['2025', '수업혁신사례연구대회', '경기 1등급'], ['2024', '수업혁신사례연구대회', '경기 1등급 · 전국 3등급'], ['2023', '인성교육실천사례연구발표대회', '경기 2등급']].map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="aw-r">${a[2]}</span></span></div>`).join('')}</div></section>
+        ${[['2026', '수업혁신사례연구대회', ['경기 2등급', '전국 1등급']], ['2025', '수업혁신사례연구대회', ['경기 1등급']], ['2024', '수업혁신사례연구대회', ['경기 1등급', '전국 3등급']], ['2023', '인성교육실천사례연구발표대회', ['경기 2등급']]].map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tgs">${a[2].map(t => `<span class="tg">${t}</span>`).join('')}</span></span></div>`).join('')}</div></section>
       <section class="sec"><h2>주요 수상</h2><div class="card">
         ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상']]
         .map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>

@@ -537,7 +537,6 @@ body{letter-spacing:-.01em}
 }
 /* 첫 화면 → 할 수 있는 것 → 실시간 알림: 간격 줄이기 */
 .home #showcase{padding-top:28px}
-.home .tk-sec{padding-top:16px}
 
 /* 기능 제안 */
 .sg-card{background:var(--soft);border-radius:18px;padding:18px 16px;gap:12px}
@@ -630,3 +629,5 @@ body{letter-spacing:-.01em}
   .st-chap{max-width:560px}
 }
 @media(max-width:480px){.st-moves{grid-template-columns:1fr;gap:10px}}
+.award .tgs{display:flex;flex-wrap:wrap;gap:6px}
+.award .tgs .tg{align-self:auto}
