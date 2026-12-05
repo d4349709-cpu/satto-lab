@@ -243,17 +243,20 @@
       <div class="sc-stage" id="sc-stage" aria-live="polite">${scPanel(0)}</div>
       <a class="btn" id="sc-cta" data-act="sc-cta" href="${SC[0].go}">${SC[0].cta} ›</a></section>`;
   }
+  const SC_MS = 2000, SC_F = 0.42;
   function scShow(i) {
     const st = $('#sc-stage'); if (!st) return false;
     S.scIdx = i;
     st.innerHTML = scPanel(i);
+    // 2초마다 넘어가므로 패널 속 연출 시간을 줄임
+    $$('[style]', st).forEach(e => { const v = e.getAttribute('style'); const w = v.replace(/(animation-delay:\s*|--td:\s*)([\d.]+)s/g, (m, a, t) => a + (t * SC_F).toFixed(2) + 's'); if (w !== v) e.setAttribute('style', w); });
     $$('.sc-tab').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); const p = b.querySelector('.sc-prog'); if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; } });
     const c = $('#sc-cta'); if (c) { c.href = SC[i].go; c.textContent = SC[i].cta + ' ›'; }
     const n = $('.sc-count', st);
     if (n) {
       const to = Number(n.dataset.to), int = !!n.dataset.int, show = x => int ? fmt(Math.round(x)) : x.toFixed(1);
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) n.textContent = show(to);
-      else setTimeout(() => { const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 1100); n.textContent = show(to * (1 - Math.pow(1 - k, 3))); if (k < 1 && document.body.contains(n)) requestAnimationFrame(step); }; requestAnimationFrame(step); }, Number(n.dataset.delay) || 0);
+      else setTimeout(() => { const t0 = performance.now(); const step = t => { const k = Math.min(1, (t - t0) / 550); n.textContent = show(to * (1 - Math.pow(1 - k, 3))); if (k < 1 && document.body.contains(n)) requestAnimationFrame(step); }; requestAnimationFrame(step); }, (Number(n.dataset.delay) || 0) * SC_F);
     }
     return true;
   }
@@ -272,7 +275,7 @@
       const el = $('#tk-line'); if (!el) { clearInterval(S.tkTimer); return; }
       S.tkIdx = (S.tkIdx + 1) % S.recent.length;
       el.classList.remove('in'); void el.offsetWidth; el.innerHTML = tickLine(S.recent[S.tkIdx]); el.classList.add('in'); const bd = $('#tk-badge'); if (bd) bd.textContent = ago(S.recent[S.tkIdx].t);
-    }, 2800);
+    }, 2000);
   }
   // ---------- 첫 화면: 1등급 감 잡기 퀴즈 (종류가 번갈아 나오게) ----------
   function quizOrder(list, ct, lv) {
@@ -331,7 +334,7 @@
   function startShowcase() {
     clearInterval(S.scTimer); S.scIdx = 0; scShow(0);
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { $$('.sc-tab').forEach(b => b.classList.add('still')); return; }
-    S.scTimer = setInterval(() => { if (S.scHold && Date.now() < S.scHold) return; if (!scShow((S.scIdx + 1) % SC.length)) clearInterval(S.scTimer); }, 4800);
+    S.scTimer = setInterval(() => { if (S.scHold && Date.now() < S.scHold) return; if (!scShow((S.scIdx + 1) % SC.length)) clearInterval(S.scTimer); }, SC_MS);
   }
   async function home() {
     nav('');
