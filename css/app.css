@@ -634,4 +634,4 @@ body{letter-spacing:-.01em}
 .home .hero .ticker{align-self:flex-start;max-width:100%;border-radius:999px;padding:6px 14px 6px 6px;gap:8px}
 .home .hero .tk-line{font-size:14px;min-height:0}
 .home .hero .tk-m{white-space:nowrap;display:block;-webkit-line-clamp:unset}
-@media(max-width:560px){.home .hero .ticker{border-radius:999px;align-items:center}.home .hero .tk-line{min-height:0}.home .hero .tk-m{white-space:nowrap;display:block}}
+@media(max-width:560px){.home .hero .ticker{align-self:stretch;border-radius:16px;align-items:flex-start;padding:8px 12px 8px 8px}.home .hero .ticker .live-dot{margin-top:1px}.home .hero .tk-line{min-height:2.8em;font-size:14px}.home .hero .tk-m{white-space:normal;display:block;overflow:visible;line-height:1.4;word-break:keep-all}}
