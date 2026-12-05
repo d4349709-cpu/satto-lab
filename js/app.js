@@ -259,7 +259,7 @@
   }
   // ---------- 첫 화면: 방금 분석 (키워드만, 누가 했는지는 없음) ----------
   function ago() { return '실시간'; }
-  function tickLine(x) { return `<span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
+  function tickLine(x) { return `<span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> 선생님 · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
     if (S.recent.length < 3) return '';
@@ -272,7 +272,7 @@
       const el = $('#tk-line'); if (!el) { clearInterval(S.tkTimer); return; }
       S.tkIdx = (S.tkIdx + 1) % S.recent.length;
       el.classList.remove('in'); void el.offsetWidth; el.innerHTML = tickLine(S.recent[S.tkIdx]); el.classList.add('in'); const bd = $('#tk-badge'); if (bd) bd.textContent = ago(S.recent[S.tkIdx].t);
-    }, 3600);
+    }, 2800);
   }
   // ---------- 첫 화면: 1등급 감 잡기 퀴즈 (종류가 번갈아 나오게) ----------
   function quizOrder(list, ct, lv) {
