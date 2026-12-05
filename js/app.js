@@ -241,7 +241,6 @@
     return `<section class="sec stack" style="gap:12px" id="showcase">${secHead('WHAT YOU CAN DO', '수업연구소에서 할 수 있는 것')}
       <div class="sc-tabs" role="tablist">${SC.map((x, i) => `<button type="button" role="tab" class="sc-tab ${i ? '' : 'on'}" aria-selected="${!i}" data-act="sc-tab" data-v="${i}"><span>${i + 1}</span>${x.t}<i class="sc-prog"></i></button>`).join('')}</div>
       <div class="sc-stage" id="sc-stage" aria-live="polite">${scPanel(0)}</div>
-      ${tickerHtml(S.boot && S.boot.recent)}
       <a class="btn" id="sc-cta" data-act="sc-cta" href="${SC[0].go}">${SC[0].cta} ›</a></section>`;
   }
   function scShow(i) {
@@ -260,7 +259,7 @@
   }
   // ---------- 첫 화면: 방금 분석 (키워드만, 누가 했는지는 없음) ----------
   function ago() { return '실시간'; }
-  function tickLine(x) { return `<span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> 선생님 · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
+  function tickLine(x) { return `<span class="tk-m"><b>${esc(x.c)} ${esc(x.lv)}</b> · <b class="tk-k">${x.keys.map(esc).join(' + ')}</b> 분석</span>`; }
   function tickerHtml(r) {
     S.recent = (r || []).filter(x => x.keys && x.keys.length);
     if (S.recent.length < 3) return '';
@@ -350,7 +349,7 @@
     view.innerHTML = `<div class="home">
       <div class="home-top">
         <section class="sec stack hero">
-          <div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>
+          ${tickerHtml(b.recent) || `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
           <div class="big-stats">
