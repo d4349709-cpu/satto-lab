@@ -325,7 +325,7 @@
     const me = S.me, out = me && !me.unlimited && !me.remaining;
     return `<section class="sec stack" id="start-sec">${secHead('START', out ? '무료 3회를 다 쓰셨어요' : '무료 3회로 시작해요')}
       <div class="start-card">
-        <div class="st-row"><span class="st-n">1</span><div><b>구글 로그인으로 무료 분석 3회</b><span>같은 주제를 대회만 바꿔 다시 보는 건 횟수에 넣지 않아요.</span></div></div>
+        <div class="st-row"><span class="st-n">1</span><div><b>구글 로그인으로 무료 분석 3회</b><span>4개 대회 수상작을 대회 탭만 바꿔 분석할 수 있어요.</span></div></div>
         <div class="st-row"><span class="st-n">2</span><div><b>그 뒤로는 코드로 계속 무제한</b><span>횟수를 나눈 건 관심 키워드 통계를 실제 준비하는 선생님들의 검색으로 채우기 위해서예요.</span>
           <a class="link small" href="#/unlock">${out ? '코드 넣기 ›' : '코드 받는 방법 ›'}</a></div></div>
         <button type="button" class="st-row st-gift" data-act="go-reviews"><img src="img/book.jpg" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
@@ -417,7 +417,7 @@
         </div>` : ''}
         <div id="ferr"></div>
         <button class="btn" type="submit">${me ? (me.unlimited ? '분석하기' : `분석하기 · 남은 ${me.remaining}회`) : '구글로 로그인하고 분석하기'}</button>
-        <p class="tiny mute" style="margin:-8px 0 0">같은 검색을 다시 하거나 결과가 0편이면 횟수를 세지 않아요. 적은 말은 이름 없이 '관심 키워드' 통계에만 쓰여요.</p>
+        <p class="tiny mute" style="margin:-8px 0 0">적은 말은 이름 없이 '관심 키워드' 통계에만 쓰여요.</p>
         ${me ? '<a class="link small" href="#/records">내 기록 보기 ›</a>' : ''}
       </form>
       ${foot()}`;
@@ -463,7 +463,7 @@
     const q = [p.C, p.A, p.B].filter(Boolean).join(' · ');
     if (!r.total) {
       view.innerHTML = `<div class="empty"><img src="img/satto.png" alt=""><h2>아직 이 말로 상을 받은 제목이 없어요</h2>
-        <p class="small">'${esc(q)}'는 ${esc(r.contest && r.contest !== '수업혁신' ? r.contest + ' 대회 ' : '')}${esc(r.level)} 수상작에서 찾지 못했어요. 횟수는 세지 않았어요.<br>비슷한 뜻의 다른 말로 다시 찾아보세요.</p></div>
+        <p class="small">'${esc(q)}'는 ${esc(r.contest && r.contest !== '수업혁신' ? r.contest + ' 대회 ' : '')}${esc(r.level)} 수상작에서 찾지 못했어요.<br>비슷한 뜻의 다른 말로 다시 찾아보세요.</p></div>
         <div class="sec"><a class="btn" href="#/search">다른 말로 찾기</a></div>${foot()}`;
       return;
     }
@@ -495,7 +495,7 @@
       <section class="sec stack" style="gap:6px">
         <div class="tiny mute b">${r.contestName ? esc(r.contestName) + ' · ' : ''}${esc(r.level)}${r.area ? ' · ' + esc(r.area) : ''} · 2023~${r.year} 수상작</div>
         <h2 style="margin:0">'${esc(q)}' 관련 수상작 <span class="blue">${fmt(r.total)}편</span></h2>
-        ${r.counted ? `<div class="tiny mute">무료 ${r.remaining}회 남았어요</div>` : r.repeat ? '<div class="tiny mute">전에 했던 검색이라 횟수를 세지 않았어요</div>' : ''}
+        ${r.counted ? `<div class="tiny mute">무료 ${r.remaining}회 남았어요</div>` : ''}
       </section>
       <div class="jump"><div class="chips scroll">${[['sec-share', '수상작 비중'], ['sec-peers', '관심 선생님'], ['sec-diag', '제목 진단'], ['sec-top', '비슷한 수상작']].map(x => `<button type="button" class="chip s" data-act="jump" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
       <section class="sec stack" id="sec-share"><h2>1등급 제목 속 비중</h2><div class="grid2 stack">${keyCards}</div></section>
@@ -564,7 +564,7 @@
       <section class="sec stack"><h2 style="margin:0">내 기록</h2><div class="small mute">${esc(S.cred.email)} · ${S.me && S.me.unlimited ? '무제한' : `무료 ${S.me ? S.me.remaining : 0}회 남음`}</div></section>
       <section class="sec stack"><h3>지난 검색</h3>
         ${h.length ? h.map((x, i) => `<button type="button" class="card between" style="width:100%;text-align:left;background:#fff;cursor:pointer" data-act="replay" data-i="${i}"><span><b>${esc([x.params.C, x.params.A, x.params.B].filter(Boolean).join(' · '))}</b><br><span class="tiny mute">${x.params.contest && x.params.contest !== '수업혁신' ? esc(x.params.contest) + ' · ' : ''}${esc(x.params.level)}${x.params.area ? ' · ' + esc(x.params.area) : ''}</span></span><span class="blue b small">다시 보기 ›</span></button>`).join('') : '<p class="small mute">아직 검색 기록이 없어요.</p>'}
-        <p class="tiny mute" style="margin:0">다시 보기는 횟수를 세지 않아요.</p></section>
+</section>
       <section class="sec stack"><h3>내 제목 초안</h3>
         ${drafts.length ? drafts.map((d, i) => `<div class="card between"><span><b>${esc(d.title)}</b><br><span class="tiny mute">v${drafts.length - i} · ${d.title.length}자</span></span></div>`).join('') : '<p class="small mute">제목 초안을 적어 분석하면 이 기기에 저장돼요.</p>'}
         <p class="tiny mute" style="margin:0">초안은 이 기기에만 저장되고 서버로 보내지 않아요.</p></section>
