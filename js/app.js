@@ -146,7 +146,7 @@
   function errBox(m, retry) { return `<div class="sec"><div class="err">${esc(m)}</div>${retry ? `<button class="btn line" style="margin-top:12px" type="button" data-act="${retry}">다시 불러오기</button>` : ''}</div>`; }
   function giftBanner() {
     return `<section class="sec"><button type="button" class="gift-cta" data-act="go-reviews">
-      <img src="img/book.jpg" alt="" width="52" height="70">
+      <img src="img/book.jpg?v=2" alt="" width="52" height="70">
       <span class="gift-tx"><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></span>
       <span class="gift-go" aria-hidden="true">›</span></button></section>`;
   }
@@ -328,7 +328,7 @@
         <div class="st-row"><span class="st-n">1</span><div><b>구글 로그인으로 무료 분석 3회</b><span>4개 대회 수상작을 대회 탭만 바꿔 분석할 수 있어요.</span></div></div>
         <div class="st-row"><span class="st-n">2</span><div><b>그 뒤로는 코드로 계속 무제한</b><span>횟수를 나눈 건 관심 키워드 통계를 실제 준비하는 선생님들의 검색으로 채우기 위해서예요.</span>
           <a class="link small" href="#/unlock">${out ? '코드 넣기 ›' : '코드 받는 방법 ›'}</a></div></div>
-        <button type="button" class="st-row st-gift" data-act="go-reviews"><img src="img/book.jpg" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
+        <button type="button" class="st-row st-gift" data-act="go-reviews"><img src="img/book.jpg?v=2" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
       </div></section>`;
   }
   function startShowcase() {
@@ -504,7 +504,7 @@
       <section class="sec" id="sec-top"><h2>비슷한 수상작</h2><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>
       <section class="sec stack">
         ${example ? '<a class="btn" href="#/search">내 주제로 분석하기</a>' : '<button class="btn" type="button" data-act="share">결과 나누기</button><a class="btn line" href="#/search">다른 말로 다시 찾기</a>'}
-        <div class="card soft row small"><img src="img/book.jpg" width="44" alt="" style="border-radius:4px"><span>제목 다음은 보고서예요. 『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』 ${esc(s['책 상태'] || '')} <a href="#/about">›</a></span></div>
+        <div class="card soft row small"><img src="img/book.jpg?v=2" width="44" alt="" style="border-radius:4px"><span>제목 다음은 보고서예요. 『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 ${esc(s['책 상태'] || '')} <a href="#/about">›</a></span></div>
       </section>
       ${foot()}`;
   }
@@ -913,8 +913,8 @@
         <a class="ch" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 '코드' 글에서 보실 수 있어요</span></span></a>
       </div></section>
       <section class="sec">
-        <div class="card book"><img src="img/book.jpg" alt="『7전8기 사또샘의 연구대회 도전기』 표지"><div class="stack" style="gap:6px">
-          <b>『${esc(s['책 제목'] || '7전8기 사또샘의 연구대회 도전기')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
+        <div class="card book"><img src="img/book.jpg?v=2" alt="『수업혁신사례연구대회 1등급 필승 전략』 표지"><div class="stack" style="gap:6px">
+          <b>『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
           <div class="book-acts">${bookBuy ? `<a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}
           <button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="go-reviews">후기 남기기 ›</button></div>
           <span class="tiny mute">후기를 남겨 주시면 몇 분께 이 책을 보내 드려요.</span></div></div>
