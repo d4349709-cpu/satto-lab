@@ -284,7 +284,8 @@
     return `<div class="qz-card" data-pos="${pos}"><div class="qz-head"><span class="sc-tag">${esc(q.tag || '퀴즈')}</span><span class="qz-meta">${esc(where)}</span><span class="qz-no">${pos + 1} / ${S.quizOrder.length}</span></div>
       <div class="qz-q">${esc(q.q[0])}<br><b>${esc(q.q[1])}</b>${esc(q.q[2])}</div>
       <div class="qz-opts">${opts.map(o => `<button type="button" class="qz-o" data-act="quiz" data-v="${esc(o.label)}" data-n="${o.n}" data-show="${esc(o.v || '')}"><span class="qz-fill"></span><span class="qz-k">${esc(o.label)}</span><span class="qz-p"></span></button>`).join('')}</div>
-      <div class="qz-res" aria-live="polite"></div></div>`;
+      <div class="qz-res" aria-live="polite"></div>
+      <div class="qz-foot"><span>보기를 고르면 실제 1등급 비율이 나와요</span>${S.quizOrder.length > 1 ? `<button type="button" class="lnk-sm" data-act="quiz-next" data-v="${(pos + 1) % S.quizOrder.length}">다른 문제 ›</button>` : ''}</div></div>`;
   }
   function quizHtml(list, ct, lv) {
     S.quizList = (list || []).filter(q => q && q.q && q.opts); S.quizOrder = quizOrder(S.quizList, ct, lv);

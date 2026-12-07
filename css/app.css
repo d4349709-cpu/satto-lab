@@ -668,3 +668,34 @@ body{letter-spacing:-.01em}
 .home-duo .sec-head h2{min-height:2.6em;display:flex;align-items:flex-end}
 .home-duo .sec{padding-bottom:0 !important}
 .home-duo .eyebrow{height:22px;align-items:center}
+/* 지금 찾는 말: 넘기는 카드 안에서는 도넛과 순위를 가로로 */
+@media (max-width:819px){
+  .home-duo .home-share{grid-template-columns:96px minmax(0,1fr);align-items:center;justify-items:stretch;column-gap:10px;padding:10px}
+  .home-duo .share-chart svg{width:96px;height:96px}
+  .home-duo .sh-row{grid-template-columns:14px minmax(0,1fr) 40px;gap:6px;padding:6px 0;font-size:13px}
+  .home-duo .sh-row .sh-bar{display:none}
+  .home-duo .share-legend .tiny{display:none}
+}
+/* 퀴즈 아래 안내 한 줄 (답하면 결과로 바뀜) */
+.qz-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px dashed var(--line);padding-top:10px;font-size:13px;color:var(--mute);font-weight:600}
+.qz-card.done .qz-foot{display:none}
+.lnk-sm{border:0;background:none;padding:0;font-weight:800;color:var(--blue);cursor:pointer;font-size:13px;min-height:32px;white-space:nowrap}
+.home-duo .qz-o{min-height:56px}
+.home-duo .qz-q{font-size:21px}
+/* 지금 찾는 말: 넘기는 카드 안에서 덜어 내기 */
+@media (max-width:819px){
+  .home-duo .contest-bar .ct{min-height:40px;flex-direction:row;gap:4px;padding:4px}
+  .home-duo .contest-bar .ct span{display:none}
+  .home-duo .lv-links a+a{display:none}
+}
+@media (max-width:819px){
+  .home-duo .live-sub{flex-wrap:nowrap}
+  .home-duo .lv-meta b{display:none}
+  .home-duo .live-sub .seg button{min-height:34px;padding:0 12px}
+  .home-duo .sh-row{padding:5px 0}
+}
+
+.home-duo .qz-acts .btn{min-height:38px;font-size:14px}
+.home-duo .qz-res .small{font-size:13px}
+.home-duo .qz-foot,.home-duo .qz-res{margin-top:auto}
+.home-duo .live>.lv-links,.home-duo .live>.tiny.mute{margin-top:auto}
