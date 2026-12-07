@@ -635,3 +635,27 @@ body{letter-spacing:-.01em}
 .home .hero .tk-line{font-size:14px;min-height:0}
 .home .hero .tk-m{white-space:nowrap;display:block;-webkit-line-clamp:unset}
 @media(max-width:560px){.home .hero .ticker{align-self:stretch;border-radius:16px;align-items:flex-start;padding:8px 12px 8px 8px}.home .hero .ticker .live-dot{margin-top:1px}.home .hero .tk-line{min-height:2.8em;font-size:14px}.home .hero .tk-m{white-space:normal;display:block;overflow:visible;line-height:1.4;word-break:keep-all}}
+
+/* 2026-12 스크롤 줄이기: 탭은 위에 붙고, 카드 묶음은 옆으로 넘김 */
+.pane[hidden],.st-sec[hidden]{display:none}
+.jump .chip.s{min-height:34px}
+.st-chap-bar{padding:8px 20px}
+.st-chap-bar .seg{width:100%}
+.swipe-hint{margin:0;font-size:13px;font-weight:700;color:var(--mute);text-align:right}
+.swipe,.st-duo,.home-duo{display:flex;flex-direction:row;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 -20px;padding:0 20px 8px;scroll-padding:0 20px;overscroll-behavior-x:contain}
+.swipe::-webkit-scrollbar,.st-duo::-webkit-scrollbar,.home-duo::-webkit-scrollbar{display:none}
+.swipe>*,.st-duo>*{flex:0 0 88%;scroll-snap-align:start;min-width:0}
+.st-duo>*:only-child{flex-basis:100%}
+.home-duo-wrap{padding-top:24px}
+.home-duo-wrap>.swipe-hint{padding:0 20px 4px}
+.home-duo{margin:0;padding:0 20px 8px}
+.home-duo>*{flex:0 0 90%;scroll-snap-align:start;min-width:0}
+.home-duo>*>.sec,.home-duo>.sec{padding-left:0;padding-right:0;padding-top:0}
+@media (min-width:820px){
+  .swipe-hint{display:none}
+  .swipe{display:grid;grid-template-columns:1fr 1fr;gap:20px;overflow:visible;margin:0;padding:0}
+  .st-duo{overflow:visible;margin:0;padding:0;flex-direction:column}
+  .st-duo>*{flex:none}
+  .home-duo{display:grid;grid-template-columns:1fr 1fr;gap:24px;overflow:visible;padding:0 32px}
+  .st-chap-bar{padding:8px 32px}
+}

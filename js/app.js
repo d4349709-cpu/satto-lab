@@ -307,6 +307,26 @@
       <span class="small mute">${esc(q.why)}</span>
       <div class="qz-acts">${S.quizOrder.length > 1 ? `<button type="button" class="btn line" data-act="quiz-next" data-v="${nx}">다음 문제 ›</button>` : ''}<a class="link small" href="#/search">내 주제로 확인하기 ›</a></div>`;
   }
+  // ---------- 스크롤 줄이기: 탭(한 번에 한 묶음) ----------
+  function tabbar(id, list, cur) {
+    list = list.filter(t => t && t[2]);
+    if (!list.length) return '';
+    S.tabs = S.tabs || {};
+    cur = cur || S.tabs[id];
+    if (!list.some(t => t[0] === cur)) cur = list[0][0];
+    S.tabs[id] = cur;
+    return `<div class="jump" data-tabs="${id}"><div class="chips scroll" role="tablist">${list.map(t => `<button type="button" role="tab" aria-selected="${t[0] === cur}" class="chip s ${t[0] === cur ? 'on' : ''}" data-act="tab" data-g="${id}" data-v="${t[0]}">${t[1]}</button>`).join('')}</div></div>
+      ${list.map(t => `<div class="pane" data-g="${id}" data-pane="${t[0]}" ${t[0] === cur ? '' : 'hidden'}>${t[2]}</div>`).join('')}`;
+  }
+  function switchTab(g, v) {
+    S.tabs = S.tabs || {}; S.tabs[g] = v;
+    $$(`[data-act=tab][data-g="${g}"]`).forEach(b => { const on = b.dataset.v === v; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    $$(`.pane[data-g="${g}"]`).forEach(p => { p.hidden = p.dataset.pane !== v; });
+    const bar = $(`[data-tabs="${g}"]`);
+    if (bar) { const top = bar.getBoundingClientRect().top; if (top < 66) window.scrollTo({ top: Math.max(0, top + scrollY - 66) }); }
+    if (g === 'st') drawLine();
+  }
+  const SWIPE_HINT = '<p class="swipe-hint">옆으로 넘겨 보세요 ›</p>';
   function secHead(eye, title, right) { return `<div class="sec-head"><div><span class="eyebrow">${eye}</span><h2>${title}</h2></div>${right || ''}</div>`; }
   function startBlock() {
     const s = (S.boot && S.boot.settings) || {};
@@ -349,10 +369,10 @@
         </section>
         ${showcase()}
       </div>
-      <div class="home-duo">
+      <div class="home-duo-wrap">${SWIPE_HINT}<div class="home-duo">
         ${quizHtml(b.quiz, ct, lv)}
         <div id="live-sec">${liveHtml}</div>
-      </div>
+      </div></div>
       ${showRv ? reviewsBlock(b.reviews) : ''}
       ${startBlock()}
       ${foot(true)}</div>`;
@@ -478,11 +498,12 @@
         <div class="tiny mute b">${r.contestName ? esc(r.contestName) + ' · ' : ''}${esc(r.level)}${r.area ? ' · ' + esc(r.area) : ''} · 2023~${r.year} 수상작</div>
         <h2 style="margin:0">'${esc(q)}' 관련 수상작 <span class="blue">${fmt(r.total)}편</span></h2>
       </section>
-      <div class="jump"><div class="chips scroll">${[['sec-share', '수상작 비중'], ['sec-peers', '관심 선생님'], ['sec-diag', '제목 진단'], ['sec-top', '비슷한 수상작']].map(x => `<button type="button" class="chip s" data-act="jump" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
-      <section class="sec stack" id="sec-share"><h2>1등급 제목 속 비중</h2><div class="grid2 stack">${keyCards}</div></section>
-      <section class="sec" id="sec-peers"><h2>이 키워드에 관심 있는 선생님</h2><div class="card">${peers}</div></section>
-      <section class="sec" id="sec-diag"><h2>제목 진단</h2><div class="card">${diag}</div></section>
-      <section class="sec" id="sec-top"><h2>비슷한 수상작</h2><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>
+      ${tabbar('res', [
+        ['share', '1등급 비중', `<section class="sec stack" style="gap:10px">${r.keys.length > 1 ? SWIPE_HINT : ''}<div class="${r.keys.length > 1 ? 'swipe' : 'stack'}">${keyCards}</div></section>`],
+        ['peers', '관심 선생님', `<section class="sec"><h2>이 키워드에 관심 있는 선생님</h2><div class="card">${peers}</div></section>`],
+        ['diag', '제목 진단', `<section class="sec"><h2>제목 진단</h2><div class="card">${diag}</div></section>`],
+        ['top', `비슷한 수상작 ${r.similar.length}`, `<section class="sec"><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>`]
+      ], 'share')}
       <section class="sec stack">
         ${example ? '<a class="btn" href="#/search">내 주제로 분석하기</a>' : '<button class="btn" type="button" data-act="share">결과 나누기</button><a class="btn line" href="#/search">다른 말로 다시 찾기</a>'}
         <div class="card soft row small"><img src="img/book.jpg?v=2" width="44" alt="" style="border-radius:4px"><span>제목 다음은 보고서예요. 『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 ${esc(s['책 상태'] || '')} <a href="#/about">›</a></span></div>
@@ -579,7 +600,7 @@
   }
   function jo(w, a, b) { const t = String(w), c = t.charCodeAt(t.length - 1) - 44032; if (c < 0 || c > 11171) return b; const f = c % 28; return f && !(a === '으로' && f === 8) ? a : b; }
   // ---------- 수상작 통계 (2026-12 개편): 결론 → 그래프 → 읽는 법·내 제목에는 ----------
-  const STAT_CH = [['st-c1', '담는 말'], ['st-c2', '쓰는 법'], ['st-c3', '흐름'], ['st-c4', '1등급 비결']];
+  const STAT_CH = [['st-c1', '담는 말'], ['st-c2', '쓰는 법'], ['st-c3', '흐름'], ['st-c4', '비결'], ['st-ref', '참고']];
   function statMine() { return (store.get('statsMine', []) || []).slice(0, 2); }
   function freq(pct, n, small) {
     if (small) { const k = Math.round(pct * n / 100); return `${n}편 중 ${k}편`; }
@@ -607,7 +628,7 @@
     return `<section class="sec stack st-sec" style="gap:14px">${secHead('SUMMARY', '한눈에 읽기')}
       <div class="st-sum">${out.map((t, i) => `<div class="st-sum-row"><span class="n">${i + 1}</span><p>${t}</p></div>`).join('')}<div class="st-src">${src}</div>
       ${small ? '<div class="st-warn">1등급 편수가 적어요. 숫자는 경향으로만 봐 주세요.</div>' : ''}</div>
-      <div class="seg st-chap" role="tablist">${STAT_CH.map((c, k) => `<button type="button" class="${k ? '' : 'on'}" data-act="st-jump" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></section>`;
+      </section><div class="jump st-chap-bar"><div class="seg st-chap" role="tablist">${STAT_CH.map(c => `<button type="button" class="${c[0] === (S.stCh || 'st-c1') ? 'on' : ''}" data-act="st-jump" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></div>`;
   }
   function statsMineBar(d) {
     const mine = statMine(), keys = d.keys || [];
@@ -699,11 +720,11 @@
     }
     // 참고
     const maxN = Math.max.apply(null, d.byYear.map(y => y.n).concat([1])), maxR = Math.max.apply(null, d.regions.map(r => r.n).concat([1]));
-    const ref = `<section class="sec stack st-sec">${secHead('MORE', '참고 통계')}<div class="st-duo">
+    const ref = `<section class="sec stack st-sec" id="st-ref" ${(S.stCh || 'st-c1') === 'st-ref' ? '' : 'hidden'}>${secHead('MORE', '참고 통계')}<div class="st-duo">
       ${sCard('plain', '해마다 수상작 수', '<em>진한 부분이 1등급</em>', '', `<div class="trend stack-col" style="height:130px">${d.byYear.map(y => `<div><span class="v">${y.n}</span><span class="col2" style="height:${Math.max(4, y.n / maxN * 90)}px"><i style="height:${y.n ? y.g1 / y.n * 100 : 0}%"></i></span><span class="y">${y.year}<br>1등급 ${y.g1}</span></div>`).join('')}</div>`)}
       ${d.regions && d.regions.length ? sCard('plain', '1등급이 많은 지역', `<em>${when}</em>`, '', hbars(d.regions.map(r => ({ key: r.region, v: r.n, txt: r.n + '편' })))) : ''}
     </div></section>`;
-    const chap = (id, eye, title, a, b) => (a || b) ? `<section class="sec stack st-sec" id="${id}">${secHead(eye, title)}<div class="st-duo">${a}${b}</div></section>` : '';
+    const chap = (id, eye, title, a, b) => (a || b) ? `<section class="sec stack st-sec" id="${id}" ${preview || (S.stCh || 'st-c1') === id ? '' : 'hidden'}>${secHead(eye, title)}${a && b ? SWIPE_HINT : ''}<div class="st-duo">${a}${b}</div></section>` : '';
     return `${preview ? '' : statsSummary(d, small)}
       ${chap('st-c1', '01 담는 말', '1등급은 어떤 말을 담았을까', c1a, c1b)}
       ${chap('st-c2', '02 쓰는 법', '1등급은 어떻게 썼을까', c2a, c2b)}
@@ -781,14 +802,14 @@
     if (!validCred() || d.masked) return trendLocked(d);
     const total = d.list.reduce((s, x) => s + x.people, 0);
     const ch = x => x.change === 'new' ? '<span class="c up">NEW</span>' : x.change > 0 ? `<span class="c up">▲ ${x.change}</span>` : x.change < 0 ? `<span class="c down">▼ ${-x.change}</span>` : '<span class="c mute">–</span>';
-    $('#tbody').innerHTML = `${shareBlock(d)}${cloudBlock(d)}
-      <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} · 1인 1회 기준</p>
+    const rank = `      <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} · 1인 1회 기준</p>
         ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
-      </section>
-      <section class="sec"><h2>덜 붐비는 주제</h2>
+      </section>`;
+    const quiet = `      <section class="sec"><h2>덜 붐비는 주제</h2>
         ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 이번 달 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${esc(d.contest || '')} ${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
         : '<div class="card soft small">이번 달 검색이 더 쌓이면 보여 드려요.</div>'}
-      </section>${foot()}`;
+      </section>`;
+    $('#tbody').innerHTML = tabbar('tr', [['share', '비중', shareBlock(d)], ['rank', '순위', rank], ['cloud', '워드클라우드', cloudBlock(d)], ['quiet', '덜 붐비는 주제', quiet]]) + foot();
   }
   // 이번 달 관심 키워드 비중 (도넛 그래프) — 브랜드 색만 쓰고, 5위까지 + 기타
   const SHARE_COLORS = ['#0B5A9C', '#C3121B', '#FFCF00', '#100D0D', '#7FA7D1'], ETC = '#E4E0D6';
@@ -1083,6 +1104,7 @@
     if (a === 'form-level') { saveForm(); const f = store.get('form', {}); f.level = v; store.set('form', f); if (v !== '유치원') { S.level = v; store.set('level', v); } return search(); }
     if (a === 'area') { saveForm(); const f = store.get('form', {}); f.area = v; store.set('form', f); $$('[data-act=area]').forEach(b => b.classList.toggle('on', b.dataset.v === v)); return; }
     if (a === 'fill') { const inp = $('#f' + el.dataset.k); const cur = inp.value.split(',').map(x => x.trim()).filter(Boolean); if (cur.indexOf(v) < 0) cur.push(v); inp.value = cur.join(', '); saveForm(); return; }
+    if (a === 'tab') return switchTab(el.dataset.g, v);
     if (a === 'jump') { const t = document.getElementById(v); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); return; }
     if (a === 'edunet') { try { navigator.clipboard && navigator.clipboard.writeText(v); } catch (_) { } toast('제목을 복사했어요. 에듀넷 상세검색에 붙여 넣으세요.'); return; }
     if (a === 'share') return share();
@@ -1102,7 +1124,7 @@
     if (a === 'go-reviews') { const t = $('#reviews'); if (t && location.hash.indexOf('about') >= 0) { window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }); return; } S.goReviews = true; location.hash = '#/about'; return; }
     if (a === 'star') { const n = Number(v); $$('#rstars button').forEach(b => { const on = Number(b.dataset.v) <= n; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(Number(b.dataset.v) === n)); }); $('#rstars').dataset.n = n; return; }
     if (a === 'rlevel') { $$('[data-act=rlevel]').forEach(b => b.classList.toggle('on', b === el)); return; }
-    if (a === 'st-jump') { $$('[data-act=st-jump]').forEach(b => b.classList.toggle('on', b === el)); const t = document.getElementById(v); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 76, behavior: 'smooth' }); return; }
+    if (a === 'st-jump') { S.stCh = v; $$('[data-act=st-jump]').forEach(b => b.classList.toggle('on', b === el)); STAT_CH.forEach(c => { const t = document.getElementById(c[0]); if (t) t.hidden = c[0] !== v; }); const bar = $('.st-chap-bar'); if (bar && bar.getBoundingClientRect().top < 66) window.scrollTo({ top: bar.getBoundingClientRect().top + scrollY - 66 }); drawLine(); return; }
     if (a === 'st-mine-open') { const p = $('#st-pick'); if (p) p.hidden = !p.hidden; return; }
     if (a === 'st-mine-add' || a === 'st-mine-del') {
       let m = statMine(); const i = m.indexOf(v);
