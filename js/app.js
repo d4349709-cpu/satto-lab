@@ -898,11 +898,6 @@
       <section class="sec row" style="gap:16px"><img src="img/satto.png" width="88" height="88" style="border-radius:44px" alt="사또샘 캐릭터">
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
         <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
-      <section class="sec"><h2>연구대회</h2><div class="card">
-        ${[['2026', '수업혁신사례연구대회', ['경기 2등급', '전국 1등급']], ['2025', '수업혁신사례연구대회', ['경기 1등급']], ['2024', '수업혁신사례연구대회', ['경기 1등급', '전국 3등급']], ['2023', '인성교육실천사례연구발표대회', ['경기 2등급']]].map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tgs">${a[2].map(t => `<span class="tg">${t}</span>`).join('')}</span></span></div>`).join('')}</div></section>
-      <section class="sec"><h2>주요 수상</h2><div class="card">
-        ${[['2026', '경기도 디지털 역량강화 유공', '교육감 표창'], ['2026', "'5월의 감사, 함께 학교 이야기' 공모전", '교육부장관상'], ['2025', '학교 미디어교육 실천사례 공모', '교육감상'], ['2025', '제2차 경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2025', '제1차 경기 온라인 학교 학습 콘텐츠 공모', '교육감상'], ['2025', '우리역사바로알기교육', '교육장 표창'], ['2025', "아이스크림연수원 '도전, 나도 교육 크리에이터!' 쇼츠 영상 부문", '대상'], ['2024', '올해의 수업혁신교사상', '교육부장관 표창'], ['2024', '신규교사를 위한 마이크로러닝 콘텐츠 공모제안', '교육감상'], ['2021', '우리 고장 학생체험 발굴단 길잡이 교사', '교육장 표창'], ['2020', '임시정부 수립 100주년 역사탐방 후기 공모 (The-K·오마이뉴스)', '우수상']]
-        .map(a => `<div class="award"><span class="yr">${a[0]}</span><span class="aw-b"><span class="aw-t">${a[1]}</span><span class="tg">${a[2]}</span></span></div>`).join('')}</div></section>
       <section class="sec"><h2>입장 코드 받는 곳</h2><p class="small mute" style="margin:0 0 6px">코드는 '관심 키워드' 통계를 믿을 수 있게 하려는 거예요. 편한 곳에서 받아 가세요.</p><div class="card">
         <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">편하게 DM 주시거나 아무 게시글에 댓글 남겨 주세요</span></span></a>
         <a class="ch" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 '코드' 글에서 보실 수 있어요</span></span></a>
@@ -916,7 +911,7 @@
       </section>
       ${reviewsBlock(S.boot && S.boot.reviews)}
       ${suggestBlock()}
-      <section class="sec stack"><a class="btn" href="#/request">연수·강의 요청하기</a>${course ? `<a class="link" style="text-align:center" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a>` : ''}</section>
+      ${course ? `<section class="sec"><a class="link" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a></section>` : ''}
       ${foot(true)}`;
     if (S.goReviews) { S.goReviews = false; const t = $('#reviews'); if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }), 60); }
   }
