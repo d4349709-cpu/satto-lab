@@ -243,12 +243,13 @@
   function scShow(i) {
     const st = $('#sc-stage'); if (!st) return false;
     S.scIdx = i;
-    st.innerHTML = scPanel(i);
+    // 네 장을 같은 칸에 겹쳐 두고 지금 장만 보이게 → 상자 높이가 가장 긴 장에 맞춰 늘 같음
+    st.innerHTML = SC.map((_, k) => k === i ? scPanel(k) : scPanel(k).replace('<div class="sc-p ', '<div aria-hidden="true" class="sc-p sc-ghost ')).join('');
     // 2초마다 넘어가므로 패널 속 연출 시간을 줄임
     $$('[style]', st).forEach(e => { const v = e.getAttribute('style'); const w = v.replace(/(animation-delay:\s*|--td:\s*)([\d.]+)s/g, (m, a, t) => a + (t * SC_F).toFixed(2) + 's'); if (w !== v) e.setAttribute('style', w); });
     $$('.sc-tab').forEach((b, k) => { b.classList.toggle('on', k === i); b.setAttribute('aria-selected', String(k === i)); const p = b.querySelector('.sc-prog'); if (p) { p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; } });
     const c = $('#sc-cta'); if (c) { c.href = SC[i].go; c.textContent = SC[i].cta + ' ›'; }
-    const n = $('.sc-count', st);
+    const n = $('.sc-p:not(.sc-ghost) .sc-count', st);
     if (n) {
       const to = Number(n.dataset.to), int = !!n.dataset.int, show = x => int ? fmt(Math.round(x)) : x.toFixed(1);
       if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) n.textContent = show(to);

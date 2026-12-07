@@ -722,3 +722,9 @@ body{letter-spacing:-.01em}
   .home-duo .sh-row{grid-template-columns:14px minmax(0,1fr) 44px;gap:6px}
   .home-duo .sh-row .sh-bar{display:none}
 }
+/* 할 수 있는 것: 네 장 높이를 똑같이 (가장 긴 장 기준) */
+.sc-stage{display:grid;min-height:0}
+.sc-stage>.sc-p{grid-area:1 / 1;min-width:0}
+.sc-stage>.sc-ghost{visibility:hidden;animation:none}
+.sc-stage>.sc-ghost *{animation:none!important}
+.sc-stage>.sc-p{justify-content:space-between}
