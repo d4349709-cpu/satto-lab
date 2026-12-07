@@ -1101,7 +1101,13 @@
     if (a === 'reload') { S.boot = null; store.del('boot'); return route(); }
     if (a === 'home-level' || a === 'home-contest') {
       if (a === 'home-level') { S.level = v; store.set('level', v); } else store.set('liveContest', v);
-      return home().then(() => { const t = $('#live-sec'); if (t) window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 70 }); });
+      // 첫 화면 전체를 다시 그리지 않고 '지금 찾는 말' 카드만 바꿈 → 옆으로 넘긴 자리(퀴즈로 안 돌아감)와 스크롤 위치 유지
+      const box = $('#live-sec');
+      if (!box || !S.boot) return home();
+      const ct = contestNow(store.get('liveContest', '수업혁신')), lv = fixLevel(S.level, ct);
+      const pick = o => (o && o[ct] && !Array.isArray(o[ct]) ? o[ct][lv] : null);
+      box.innerHTML = homeLive(((S.liveFull && validCred()) ? pick(S.liveFull) : pick(S.boot.live)) || [], lv, ct);
+      return;
     }
     if (a === 'trend-contest') { const tf = store.get('trendF', { level: S.level }); tf.contest = v; tf.level = fixLevel(tf.level || S.level, v); store.set('trendF', tf); return trend(); }
     if (a === 'form-contest') { saveForm(); const f = store.get('form', {}); f.contest = v; f.level = fixLevel(f.level || S.level, v); store.set('form', f); return search(); }
