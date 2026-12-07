@@ -58,6 +58,15 @@
     return `<div class="row"><input class="inp" id="code-${tag}" data-code autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="받은 코드"><button class="btn" style="width:auto;padding:0 22px" type="button" data-act="redeem" data-v="${tag}">입장</button></div>
       <div class="cerr" id="cerr-${tag}"></div>`;
   }
+  // 입장 전 흐린 화면 위에 띄우는 카드 (제목 분석·수상작 통계·관심 키워드 공통)
+  function gateCard(title, desc, tag) {
+    return `<div class="card stack gate-card" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:320px">
+        <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
+        <b style="font-size:18px">${title}</b>
+        <span class="small mute">${desc} 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.</span>
+        <div style="text-align:left">${codeBox(tag)}</div>
+        <span class="tiny mute">코드는 인스타그램 @ssattosam DM·댓글이나 블로그 이웃공개 '코드' 글에서 받아요. <a href="#/unlock">받는 방법 ›</a></span></div>`;
+  }
   function openLogin(why) {
     sheet(`<h2>코드로 입장해요</h2>
       <p class="lead small">${esc(why || '받은 코드를 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.')}</p>
@@ -425,12 +434,7 @@
         <p class="tiny mute" style="margin:-8px 0 0">적은 말은 이름 없이 '관심 키워드' 통계에만 쓰여요.</p>
         ${validCred() ? '<a class="link small" href="#/records">내 기록 보기 ›</a>' : ''}
       </form>
-      ${validCred() ? '' : `</div><div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:320px">
-        <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
-        <b style="font-size:18px">코드로 입장하면 제목 분석을 할 수 있어요</b>
-        <span class="small mute">한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요. 횟수 제한은 없어요.</span>
-        <div style="text-align:left">${codeBox('srch')}</div>
-        <span class="tiny mute">코드는 인스타그램 @ssattosam DM·댓글이나 블로그 이웃공개 '코드' 글에서 받아요. <a href="#/unlock">받는 방법 ›</a></span></div></div></div>`}
+      ${validCred() ? '' : `</div><div class="veil-over">${gateCard('코드로 입장하면 제목 분석을 할 수 있어요', '횟수 제한 없이 분석해요.', 'srch')}</div></div>`}
       ${foot()}`;
     const form = $('#sform');
     form.addEventListener('input', () => { saveForm(); const t = $('#ftitle').value; $('#tcount').textContent = t ? t.length + '자' : '제목 초안은 서버에 저장하지 않아요.'; });
@@ -763,11 +767,7 @@
         <div><div class="num blue">${d.avgLength}<small>자</small></div><div class="small b mute">${d.year} 1등급 평균 길이</div></div>
       </div></section>
       <div class="veil stats-veil"><div class="veil-in" aria-hidden="true">${statsBody(fake, true)}</div>
-      <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
-        <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
-        <b style="font-size:18px">코드로 입장하면 통계가 보여요</b>
-        <span class="small mute">한눈에 읽기, 짝꿍 키워드, 제목 길이, 뜨는 말·지는 말, 말별 1등급 비율, 학교급 비교까지 볼 수 있어요.</span>
-        <button class="btn" type="button" data-act="login">코드 넣기</button></div></div>
+      <div class="veil-over">${gateCard('코드로 입장하면 통계가 보여요', '한눈에 읽기, 짝꿍 키워드, 제목 길이, 뜨는 말·지는 말, 말별 1등급 비율, 학교급 비교까지 볼 수 있어요.', 'stats')}</div>
       </div>
       ${foot()}`;
   }
@@ -878,11 +878,7 @@
       <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month || '')} · 1인 1회 기준</p>
         <div class="veil"><div class="veil-in" aria-hidden="true"><div class="card share-card" style="margin-bottom:12px">${donut([{ key: '키워드', pct: 28 }, { key: '', pct: 22 }, { key: '', pct: 17 }, { key: '', pct: 13 }, { key: '', pct: 10 }, { key: '기타', pct: 10 }], 150)}</div>${rows}
           <div class="card" style="margin-top:20px"><b>덜 붐비는 주제</b><br><span class="small">1등급에는 많은데 찾는 사람은 적은 말</span></div></div>
-          <div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:300px">
-            <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
-            <b style="font-size:18px">코드로 입장하면 순위가 보여요</b>
-            <span class="small mute">이번 달 관심 키워드 비중과 순위, 주제·방법·역량 워드클라우드까지 볼 수 있어요.</span>
-            <button class="btn" type="button" data-act="login">코드 넣기</button></div></div>
+          <div class="veil-over">${gateCard('코드로 입장하면 순위가 보여요', '이번 달 관심 키워드 비중과 순위, 주제·방법·역량 워드클라우드까지 볼 수 있어요.', 'trend')}</div>
         </div>
       </section>${foot()}`;
   }
@@ -910,7 +906,7 @@
           <span class="tiny mute">후기를 남겨 주시면 몇 분께 이 책을 보내 드려요.</span></div></div>
       </section>
       ${reviewsBlock(S.boot && S.boot.reviews)}
-      ${suggestBlock()}
+
       ${course ? `<section class="sec"><a class="link" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a></section>` : ''}
       ${foot(true)}`;
     if (S.goReviews) { S.goReviews = false; const t = $('#reviews'); if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }), 60); }
