@@ -405,6 +405,7 @@
         <div class="between"><h2 style="margin:0">제목 분석</h2>${levelSeg(f.level, 'form-level', levelsOf(f.contest))}</div>
         <p class="lead small">${esc(CONTEST_FULL[f.contest])} 수상작 ${fmt(awardCount(f.contest))}편으로 봐요. 세 칸 중 한 칸만 적어도 돼요.${f.level === '중등' && !isMain ? ' 중등에는 고등·특수학교 수상작도 함께 담았어요.' : ''}</p>
       </section>
+      ${validCred() ? '' : '<div class="veil search-veil"><div class="veil-in" aria-hidden="true" inert>'}
       <form class="sec stack" id="sform" style="gap:22px" novalidate>
         ${isMain ? `<div class="field"><span class="lb">영역</span><div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${f.area === a ? 'on' : ''}" data-act="area" data-v="${a}">${a || '전체'}</button>`).join('')}</div></div>` : ''}
         ${slot('C', '주제·화두', '예: 질문, AI')}
@@ -424,6 +425,12 @@
         <p class="tiny mute" style="margin:-8px 0 0">적은 말은 이름 없이 '관심 키워드' 통계에만 쓰여요.</p>
         ${validCred() ? '<a class="link small" href="#/records">내 기록 보기 ›</a>' : ''}
       </form>
+      ${validCred() ? '' : `</div><div class="veil-over"><div class="card stack" style="background:#fff;box-shadow:0 8px 28px rgba(0,0,0,.12);text-align:center;max-width:320px">
+        <img src="img/satto.png" width="56" height="56" style="border-radius:28px;margin:0 auto" alt="">
+        <b style="font-size:18px">코드로 입장하면 제목 분석을 할 수 있어요</b>
+        <span class="small mute">한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요. 횟수 제한은 없어요.</span>
+        <div style="text-align:left">${codeBox('srch')}</div>
+        <span class="tiny mute">코드는 인스타그램 @ssattosam DM·댓글이나 블로그 이웃공개 '코드' 글에서 받아요. <a href="#/unlock">받는 방법 ›</a></span></div></div></div>`}
       ${foot()}`;
     const form = $('#sform');
     form.addEventListener('input', () => { saveForm(); const t = $('#ftitle').value; $('#tcount').textContent = t ? t.length + '자' : '제목 초안은 서버에 저장하지 않아요.'; });
