@@ -973,15 +973,18 @@
         <div class="field"><span class="lb">학교급</span><div class="chips">${['초등', '중등', '기타'].map(l => `<button type="button" class="chip s ${l === m.level ? 'on' : ''}" data-act="rlevel" data-v="${l}">${l}</button>`).join('')}</div></div>
         <div class="field"><label class="lb" for="rtext">후기</label><textarea class="inp" id="rtext" rows="5" maxlength="1000" placeholder="어떤 점이 도움이 되었는지, 제목을 어떻게 다듬으셨는지 들려주세요.">${esc(m.text)}</textarea><div class="tiny mute" id="rcount" style="text-align:right">${m.text.length}/1000</div></div>
         <label class="check small"><input type="checkbox" name="consent" ${mine ? 'checked' : ''}>후기를 사이트에 보여 주는 데 동의해요.</label>
-        <div class="field"><label class="lb" for="rcontact">책 선물 연락 메일 <span class="mute small" style="font-weight:500">선택 · 공개되지 않아요</span></label><input class="inp" id="rcontact" type="email" inputmode="email" autocomplete="email"></div>
+        <div class="field"><label class="lb" for="rcontact">연락 메일</label><input class="inp" id="rcontact" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required><div class="tiny mute">앱에는 보이지 않아요. 책 선물 연락에만 써요.</div></div>
         <div id="rerr"></div><button class="btn" type="submit">${mine ? '후기 고치기' : '후기 남기기'}</button></form>`);
     const ta = $('#rtext'); ta.addEventListener('input', () => { $('#rcount').textContent = ta.value.length + '/1000'; });
     $('#rform').addEventListener('submit', async e => {
       e.preventDefault();
       const f = e.target, btn = $('button[type=submit]', f); btn.disabled = true;
       const lv = $('[data-act=rlevel].on');
+      // 연락 메일은 꼭 받되 화면에는 보이지 않음 (서버가 후기 시트 '연락 메일' 칸에만 저장)
+      const mail = $('#rcontact').value.trim();
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail)) { $('#rerr').innerHTML = '<div class="err">연락 메일을 적어 주세요. 앱에는 보이지 않아요.</div>'; btn.disabled = false; $('#rcontact').focus(); return; }
       try {
-        const r = await api('review', { stars: Number($('#rstars').dataset.n), text: ta.value, level: lv ? lv.dataset.v : '', consent: f.consent.checked, contact: $('#rcontact').value.trim() }, true);
+        const r = await api('review', { stars: Number($('#rstars').dataset.n), text: ta.value, level: lv ? lv.dataset.v : '', consent: f.consent.checked, contact: mail }, true);
         if (S.boot) { S.boot.reviews = r.reviews; store.del('boot'); }
         closeSheet(); toast('후기 고마워요. 큰 힘이 돼요.'); route();
       } catch (x) { if (!x.quiet) $('#rerr').innerHTML = `<div class="err">${esc(x.msg)}</div>`; btn.disabled = false; }
