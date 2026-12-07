@@ -700,3 +700,25 @@ body{letter-spacing:-.01em}
 .home-duo .qz-foot,.home-duo .qz-res{margin-top:auto}
 .home-duo .live>.lv-links,.home-duo .live>.tiny.mute{margin-top:auto}
 .search-veil .veil-over,.stats-veil .veil-over,.veil .veil-over{padding:28px 20px 0}
+
+/* 2026-12-07 PC·태블릿 배치: 여백 줄이고 휴대폰처럼 고르게 */
+@media (min-width:820px){
+  .jump{padding:8px 32px}
+  #sbody{max-width:none;margin:0}
+  .st-duo{align-items:stretch}
+  .st-chap{max-width:none}
+  .share-card{grid-template-columns:auto minmax(0,1fr);column-gap:40px;padding:24px 32px}
+  .share-legend{max-width:none}
+  .home-duo .qz-opts{grid-template-columns:1fr}
+  .home-duo .qz-o{min-height:60px}
+}
+@media (min-width:820px){
+  .st-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+}
+@media (min-width:1024px){.st-duo{gap:24px}}
+@media (min-width:820px) and (max-width:1023px){
+  .home-duo .home-share{grid-template-columns:120px minmax(0,1fr);justify-items:stretch;column-gap:14px;padding:12px}
+  .home-duo .share-chart svg{width:120px;height:120px}
+  .home-duo .sh-row{grid-template-columns:14px minmax(0,1fr) 44px;gap:6px}
+  .home-duo .sh-row .sh-bar{display:none}
+}
