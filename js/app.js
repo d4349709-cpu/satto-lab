@@ -15,6 +15,8 @@
 
   const S = { boot: null, me: null, id: store.get('id', null), level: store.get('level', '중등'), result: null, admin: '' };
   // ---------- 대회 ----------
+  // 블로그 '코드' 글 (이웃추가 + 댓글로 코드 받기)
+  const CODE_POST = 'https://m.blog.naver.com/ssattosam/224505606180';
   const CONTEST_FULL = { '수업혁신': '수업혁신사례연구대회', '디지털': '디지털교육연구대회', '현장': '전국현장교육연구대회', '인성': '인성교육실천사례연구발표대회' };
   function contestList() {
     const b = S.boot || {}, by = (b.counts && b.counts.byContest) || {};
@@ -65,13 +67,13 @@
         <b style="font-size:18px">${title}</b>
         <span class="small mute">${desc} 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.</span>
         <div style="text-align:left">${codeBox(tag)}</div>
-        <span class="tiny mute">코드는 인스타그램 @ssattosam DM·댓글이나 블로그 이웃공개 '코드' 글에서 받아요. <a href="#/unlock">받는 방법 ›</a></span></div>`;
+        <span class="tiny mute">코드는 인스타그램 @ssattosam DM·댓글이나, 블로그 이웃추가 후 '코드' 글 댓글로 받아요. <a href="#/unlock">받는 방법 ›</a></span></div>`;
   }
   function openLogin(why) {
     sheet(`<h2>코드로 입장해요</h2>
       <p class="lead small">${esc(why || '받은 코드를 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.')}</p>
       <div style="margin:16px 0 10px">${codeBox('sheet')}</div>
-      <p class="tiny mute">코드는 인스타그램 @ssattosam DM·댓글이나 블로그 이웃공개 '코드' 글에서 받아요. <a href="#/unlock">받는 방법 ›</a></p>`);
+      <p class="tiny mute">코드는 인스타그램 @ssattosam DM·댓글이나, 블로그 이웃추가 후 '코드' 글 댓글로 받아요. <a href="#/unlock">받는 방법 ›</a></p>`);
   }
   async function redeem(tag) {
     const inp = $('#code-' + (tag || 'page')), err = $('#cerr-' + (tag || 'page'));
@@ -343,7 +345,7 @@
     const s = (S.boot && S.boot.settings) || {};
     return `<section class="sec stack" id="start-sec">${secHead('START', validCred() ? '입장했어요' : '코드로 시작해요')}
       <div class="start-card">
-        <div class="st-row"><span class="st-n">1</span><div><b>코드 받기</b><span>인스타그램 @ssattosam DM·댓글이나 블로그 이웃공개 '코드' 글에서 받아요.</span>
+        <div class="st-row"><span class="st-n">1</span><div><b>코드 받기</b><span>인스타그램 @ssattosam DM·댓글이나, 블로그 이웃추가 후 '코드' 글 댓글로 받아요.</span>
           <a class="link small" href="#/unlock">${validCred() ? '코드 받는 곳 ›' : '코드 넣기 ›'}</a></div></div>
         <div class="st-row"><span class="st-n">2</span><div><b>한 번 넣으면 이 기기에서 계속</b><span>횟수 제한 없이 4개 대회 수상작을 분석해요. 코드는 관심 키워드 통계를 실제 준비하는 선생님들의 검색으로 채우기 위해서예요.</span></div></div>
         <button type="button" class="st-row st-gift" data-act="go-reviews"><img src="img/book.jpg?v=2" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
@@ -546,8 +548,9 @@
           <div class="row small"><span class="step">2</span><span>사또샘이 <b>DM으로 코드</b>를 보내 드려요</span></div>
           <a class="link" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener">인스타그램 열기 ›</a></div>
         <div class="card stack" style="gap:10px"><b>네이버 블로그</b>
-          <div class="small">이웃공개 <b>'코드'</b> 글에서 보실 수 있어요.</div>
-          <a class="link" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener">'코드' 글 열기 ›</a></div>
+          <div class="row small"><span class="step">1</span><span>블로그를 <b>이웃추가</b>하고 <b>'코드' 글에 댓글</b>을 남겨 주세요</span></div>
+          <div class="row small"><span class="step">2</span><span>사또샘이 확인하고 <b>코드</b>를 보내 드려요</span></div>
+          <a class="link" href="${esc(CODE_POST)}" target="_blank" rel="noopener">'코드' 글 열기 ›</a></div>
       </section>
       ${foot()}`;
   }
@@ -897,7 +900,7 @@
         <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
       <section class="sec"><h2>입장 코드 받는 곳</h2><p class="small mute" style="margin:0 0 6px">코드는 '관심 키워드' 통계를 믿을 수 있게 하려는 거예요. 편한 곳에서 받아 가세요.</p><div class="card">
         <a class="ch" href="${esc(s['인스타그램'] || 'https://www.instagram.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">편하게 DM 주시거나 아무 게시글에 댓글 남겨 주세요</span></span></a>
-        <a class="ch" href="${esc(s['코드 글 링크'] || s['블로그'] || 'https://blog.naver.com/ssattosam')}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃공개 '코드' 글에서 보실 수 있어요</span></span></a>
+        <a class="ch" href="${esc(CODE_POST)}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃추가하고 '코드' 글에 댓글 남겨 주세요</span></span></a>
       </div></section>
       <section class="sec">
         <div class="card book"><img src="img/book.jpg?v=2" alt="『수업혁신사례연구대회 1등급 필승 전략』 표지"><div class="stack" style="gap:6px">
