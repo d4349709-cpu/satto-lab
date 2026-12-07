@@ -374,8 +374,7 @@
         <div id="live-sec">${liveHtml}</div>
       </div></div>
       ${showRv ? reviewsBlock(b.reviews) : ''}
-      ${startBlock()}
-      ${foot(true)}</div>`;
+      ${foot()}</div>`;
     startShowcase(); startTicker();
   }
 
