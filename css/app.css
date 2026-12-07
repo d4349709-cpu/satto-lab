@@ -659,3 +659,12 @@ body{letter-spacing:-.01em}
   .home-duo{display:grid;grid-template-columns:1fr 1fr;gap:24px;overflow:visible;padding:0 32px}
   .st-chap-bar{padding:8px 32px}
 }
+/* 첫 화면 퀴즈·지금 찾는 말: 넘길 때 두 카드 높이와 제목 줄을 똑같이 */
+.home-duo{align-items:stretch}
+.home-duo>*{display:flex;flex-direction:column}
+.home-duo>#live-sec>.live-sec{flex:1;display:flex;flex-direction:column}
+.home-duo .live{flex:1}
+.home-duo #quiz-sec .qz-card{flex:1}
+.home-duo .sec-head h2{min-height:2.6em;display:flex;align-items:flex-end}
+.home-duo .sec{padding-bottom:0 !important}
+.home-duo .eyebrow{height:22px;align-items:center}
