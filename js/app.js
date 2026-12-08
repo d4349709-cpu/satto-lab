@@ -903,14 +903,12 @@
         <a class="ch" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">이 게시물에 좋아요 누르고 '코드'로 댓글 달아 주세요</span></span></a>
         <a class="ch" href="${esc(CODE_POST)}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃추가하고 이 글에 댓글 남겨 주세요</span></span></a>
       </div></section>
+      ${reviewsBlock(S.boot && S.boot.reviews)}
       <section class="sec">
         <div class="card book"><img src="img/book.jpg?v=2" alt="『수업혁신사례연구대회 1등급 필승 전략』 표지"><div class="stack" style="gap:6px">
           <b>『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
-          <div class="book-acts">${bookBuy ? `<a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}
-          <button type="button" class="link" style="border:0;background:none;padding:0;color:var(--blue);cursor:pointer" data-act="go-reviews">후기 남기기 ›</button></div>
-          <span class="tiny mute">후기를 남겨 주시면 몇 분께 이 책을 보내 드려요.</span></div></div>
+          ${bookBuy ? `<div class="book-acts"><a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a></div>` : ''}</div></div>
       </section>
-      ${reviewsBlock(S.boot && S.boot.reviews)}
 
       ${course ? `<section class="sec"><a class="link" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a></section>` : ''}
       ${foot(true)}`;
