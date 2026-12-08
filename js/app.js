@@ -389,9 +389,9 @@
         ${quizHtml(b.quiz, ct, lv)}
         <div class="duo-clone" aria-hidden="true" inert></div>
       </div></div>
-      ${showRv ? reviewsBlock(b.reviews) : ''}
-      ${foot()}</div>`;
-    startShowcase(); startTicker(); duoLoop();
+      ${showRv ? homeReviews(b.reviews) : ''}
+      ${foot(showRv)}</div>`;
+    startShowcase(); startTicker(); duoLoop(); startRv();
   }
   // 첫 화면 두 카드(지금 찾는 말 → 퀴즈)를 휴대폰에서 한 바퀴 돌게:
   // 맨 끝에 첫 카드 사본을 두고, 사본까지 넘기면 소리 없이 처음 카드로 되돌림
@@ -962,6 +962,34 @@
     } catch (x) { if (!x.quiet) err.innerHTML = `<div class="err">${esc(x.msg)}</div>`; btn.disabled = false; btn.textContent = '제안 보내기'; }
   }
   // ---------- 후기 ----------
+  // 홈: 별점 크게 + 후기 한 편씩 차례로 (시안 D)
+  function homeReviews(r) {
+    r = r || { total: 0, avg: 0, top: [] };
+    const top = (r.top || []).filter(x => x.text);
+    S.rvTop = top; S.rvIdx = 0;
+    const k = Math.round(Number(r.avg) || 0);
+    return `<section class="sec stack" id="reviews" style="gap:12px">
+      <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><a class="link small" href="#/about">전체 보기 ›</a></div>
+      <div class="hrv"><div class="hrv-score"><div class="hrv-n">${Number(r.avg).toFixed(1)}<small> / 5</small></div>
+        <div><div class="hrv-stars" role="img" aria-label="별점 5점 중 ${Number(r.avg).toFixed(1)}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}">★</i>`).join('')}</div><div class="hrv-c">선생님 ${fmt(r.total)}명이 남긴 별점</div></div></div>
+        ${top.length ? `<span class="hrv-qm" aria-hidden="true">“</span><div id="hrv-one">${rvOne(top[0], 0, top.length)}</div>` : ''}</div>
+      <div class="hrv-gift"><img src="img/book.jpg?v=2" alt="">후기 남기면 책 선물 추첨<button type="button" class="hrv-go" data-act="review">후기 남기기 ›</button></div></section>`;
+  }
+  function rvOne(x, i, n) {
+    return `<p class="hrv-t">${esc(x.text)}</p><div class="hrv-meta"><span>${stars(x.stars)} ${x.level ? esc(x.level) + ' 선생님' : ''}</span>${n > 1 ? `<button type="button" class="hrv-nx" data-act="rv-next" aria-label="다음 후기">${i + 1} / ${n} ›</button>` : ''}</div>`;
+  }
+  function rvShow(d) {
+    const el = $('#hrv-one'); const top = S.rvTop || [];
+    if (!el || top.length < 2) return;
+    S.rvIdx = (S.rvIdx + d + top.length) % top.length;
+    el.classList.remove('in'); void el.offsetWidth; el.innerHTML = rvOne(top[S.rvIdx], S.rvIdx, top.length); el.classList.add('in');
+    startRv();
+  }
+  function startRv() {
+    clearInterval(S.rvTimer);
+    if (!S.rvTop || S.rvTop.length < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    S.rvTimer = setInterval(() => { if (!$('#hrv-one')) { clearInterval(S.rvTimer); return; } rvShow(1); }, 7000);
+  }
   function stars(n, cls) {
     const k = Math.round(Number(n) || 0);
     return `<span class="stars ${cls || ''}" role="img" aria-label="별점 5점 중 ${k}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}">★</i>`).join('')}</span>`;
@@ -1143,6 +1171,7 @@
     if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
     if (a === 'notify') return notifySheet(v);
     if (a === 'review') return reviewSheet();
+    if (a === 'rv-next') return rvShow(1);
     if (a === 'sg-kind') { $$('[data-act=sg-kind]').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); return; }
     if (a === 'sg-send') return suggestSend(el);
     if (a === 'sg-again') { const box = $('#suggest'); if (box) box.outerHTML = suggestBlock(); return; }

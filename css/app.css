@@ -747,3 +747,22 @@ body{letter-spacing:-.01em}
 .tc-sub{font-size:13px;color:var(--mute);font-weight:600}
 .tc-sub b{color:var(--ink2)}
 @media (min-width:820px){.tc-card{flex-direction:row;align-items:center;gap:20px;padding:18px 24px}.tc-big br{display:none}.tc-sub{margin-left:auto;text-align:right}}
+
+/* 홈 후기 (시안 D): 별점 크게 + 한 편씩 */
+.hrv{border:1.5px solid var(--ink);border-radius:18px;padding:18px 20px;box-shadow:5px 5px 0 var(--yellow);background:#fff}
+.hrv-score{display:flex;align-items:center;gap:14px}
+.hrv-n{font-size:52px;font-weight:900;letter-spacing:-2px;line-height:1}
+.hrv-n small{font-size:18px;color:var(--mute);font-weight:800;letter-spacing:0}
+.hrv-stars{font-size:24px;letter-spacing:2px;line-height:1}
+.hrv-stars i{font-style:normal;color:#E4E4E4}.hrv-stars i.on{color:var(--yellow)}
+.hrv-c{font-size:13px;color:var(--mute);font-weight:700;margin-top:6px}
+.hrv-qm{display:block;border-top:1px dashed #DDD;margin-top:14px;padding-top:16px;height:40px;font-size:52px;line-height:.75;font-weight:900;color:var(--yellow);font-family:Georgia,serif}
+.hrv-t{margin:0 0 10px;font-size:18px;font-weight:700;line-height:1.55;word-break:keep-all;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.hrv-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:700}
+.hrv-meta .stars{font-size:15px}
+.hrv-nx{border:0;background:none;font:inherit;color:var(--mute);font-weight:800;cursor:pointer;padding:4px 0;white-space:nowrap}
+#hrv-one.in{animation:hrvIn .4s ease}
+@keyframes hrvIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hrv-gift{display:flex;align-items:center;gap:10px;background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
+.hrv-gift img{width:34px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.hrv-go{margin-left:auto;border:0;background:none;font:inherit;color:var(--blue);font-weight:900;white-space:nowrap;cursor:pointer;padding:4px 0}
