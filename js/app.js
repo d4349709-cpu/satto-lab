@@ -289,7 +289,7 @@
     if (S.counted || n < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     S.counted = true;
     const d = 3000, wait = 400; let t0 = 0;
-    const step = now => { const e = $('#tc-n'); if (!e) return; t0 = t0 || now; const k = Math.min(1, (now - t0) / d); e.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 2)))) + '명'; if (k < 1) requestAnimationFrame(step); else e.classList.add('done'); };
+    const step = now => { const e = $('#tc-n'); if (!e) return; t0 = t0 || now; const k = Math.min(1, (now - t0) / d); e.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 2)))) + '명'; if (k < 1) requestAnimationFrame(step); else { e.classList.add('done'); const c = e.closest('.tc-card'); if (c) c.classList.add('done'); } };
     el.textContent = '0명'; setTimeout(() => requestAnimationFrame(step), wait);
     setTimeout(() => { const e = $('#tc-n'); if (e) e.textContent = fmt(n) + '명'; }, wait + d + 800);
   }
