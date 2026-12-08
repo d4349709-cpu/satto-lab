@@ -384,13 +384,36 @@
         ${showcase()}
       </div>
       <div class="home-duo-wrap">${SWIPE_HINT}<div class="home-duo">
-        ${quizHtml(b.quiz, ct, lv)}
         <div id="live-sec">${liveHtml}</div>
+        ${quizHtml(b.quiz, ct, lv)}
+        <div class="duo-clone" aria-hidden="true" inert></div>
       </div></div>
       ${showRv ? reviewsBlock(b.reviews) : ''}
       ${foot()}</div>`;
-    startShowcase(); startTicker();
+    startShowcase(); startTicker(); duoLoop();
   }
+  // 첫 화면 두 카드(지금 찾는 말 → 퀴즈)를 휴대폰에서 한 바퀴 돌게:
+  // 맨 끝에 첫 카드 사본을 두고, 사본까지 넘기면 소리 없이 처음 카드로 되돌림
+  function duoClone() {
+    const c = $('.duo-clone'), src = $('#live-sec'); if (!c || !src) return;
+    const k = src.cloneNode(true); k.removeAttribute('id');
+    $$('[id]', k).forEach(e => e.removeAttribute('id'));
+    $$('[data-act]', k).forEach(e => e.removeAttribute('data-act'));
+    c.innerHTML = ''; c.appendChild(k);
+  }
+  function duoLoop() {
+    const d = $('.home-duo'), c = $('.duo-clone'); if (!d || !c) return;
+    duoClone();
+    let t = null;
+    const wrap = () => {
+      if (getComputedStyle(c).display === 'none') return;
+      const goal = c.offsetLeft - d.offsetLeft - parseFloat(getComputedStyle(d).paddingLeft || 0);
+      if (d.scrollLeft >= Math.min(goal, d.scrollWidth - d.clientWidth) - 8) { d.style.scrollSnapType = 'none'; d.scrollLeft = 0; requestAnimationFrame(() => { d.style.scrollSnapType = ''; }); }
+    };
+    d.addEventListener('scroll', () => { clearTimeout(t); t = setTimeout(wrap, 140); }, { passive: true });
+    if ('onscrollend' in window) d.addEventListener('scrollend', wrap);
+  }
+
 
   // ---------- 제목 분석 입력 ----------
   const REGIONS = ['서울', '부산', '대구', '인천', '광주', '대전', '울산', '세종', '경기', '강원', '충북', '충남', '전북', '전남', '경북', '경남', '제주'];
@@ -1100,6 +1123,7 @@
       const ct = contestNow(store.get('liveContest', '수업혁신')), lv = fixLevel(S.level, ct);
       const pick = o => (o && o[ct] && !Array.isArray(o[ct]) ? o[ct][lv] : null);
       box.innerHTML = homeLive(((S.liveFull && validCred()) ? pick(S.liveFull) : pick(S.boot.live)) || [], lv, ct);
+      duoClone();
       return;
     }
     if (a === 'trend-contest') { const tf = store.get('trendF', { level: S.level }); tf.contest = v; tf.level = fixLevel(tf.level || S.level, v); store.set('trendF', tf); return trend(); }
