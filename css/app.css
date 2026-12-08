@@ -777,11 +777,9 @@ body{letter-spacing:-.01em}
 .tc-live .tk-m{white-space:normal;word-break:keep-all;line-height:1.45}
 @media (min-width:820px){.tc-card{flex-wrap:wrap;row-gap:12px}.tc-live{flex:0 0 100%}}
 @media (prefers-reduced-motion:reduce){.tc-faces i.new{animation:none}}
-/* 카운트업 끝: 숫자가 한 번 튀고 노란 형광펜이 그어지고 카드 그림자가 한 번 출렁 */
-#tc-n{display:inline-block;transform-origin:left bottom;background:linear-gradient(var(--yellow),var(--yellow)) left 88%/0 38% no-repeat;padding:0 2px}
-#tc-n.done{animation:tcPop .6s cubic-bezier(.3,1.6,.5,1),tcPen .5s .15s ease-out forwards}
-@keyframes tcPop{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
-@keyframes tcPen{to{background-size:100% 38%}}
-.tc-card.done{animation:tcGlow .9s ease}
-@keyframes tcGlow{40%{box-shadow:9px 9px 0 var(--yellow);transform:translate(-2px,-2px)}}
-@media (prefers-reduced-motion:reduce){#tc-n{background-size:100% 38%}}
+/* 카운트업 끝: 도장 쾅 (숫자가 크게 떴다가 제자리에 찍히고 카드가 흔들림) */
+#tc-n{display:inline-block;transform-origin:center 70%}
+#tc-n.done{animation:tcStamp .55s cubic-bezier(.5,0,.75,0)}
+@keyframes tcStamp{0%{transform:scale(1)}30%{transform:scale(1.9) rotate(-8deg);opacity:.35}75%{transform:scale(.92) rotate(0);opacity:1}88%{transform:scale(1.04)}100%{transform:scale(1)}}
+.tc-card.done{animation:tcShake .45s .4s ease}
+@keyframes tcShake{0%,100%{transform:none}20%{transform:translate(-3px,1px) rotate(-.4deg)}40%{transform:translate(3px,-1px) rotate(.4deg)}60%{transform:translate(-2px,0)}80%{transform:translate(1px,0)}}
