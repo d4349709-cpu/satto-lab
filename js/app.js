@@ -1053,7 +1053,7 @@
       <form id="rform" class="stack" novalidate>
         <div class="field"><span class="lb" id="rstar-lb">별점</span><div id="rstars" class="star-pick" role="radiogroup" aria-labelledby="rstar-lb" data-n="${m.stars || 0}">
           ${[1, 2, 3, 4, 5].map(i => `<button type="button" role="radio" aria-checked="${i === m.stars}" aria-label="${i}점" class="${i <= m.stars ? 'on' : ''}" data-act="star" data-v="${i}">★</button>`).join('')}</div></div>
-        <div class="field"><span class="lb">학교급</span><div class="chips">${['초등', '중등', '기타'].map(l => `<button type="button" class="chip s ${l === m.level ? 'on' : ''}" data-act="rlevel" data-v="${l}">${l}</button>`).join('')}</div></div>
+        <div class="field"><span class="lb">학교급</span><div class="chips">${['유치원', '초등', '중등', '기타'].map(l => `<button type="button" class="chip s ${l === m.level ? 'on' : ''}" data-act="rlevel" data-v="${l}">${l}</button>`).join('')}</div></div>
         <div class="field"><label class="lb" for="rtext">후기</label><textarea class="inp" id="rtext" rows="5" maxlength="1000" placeholder="어떤 점이 도움이 되었는지, 제목을 어떻게 다듬으셨는지 들려주세요.">${esc(m.text)}</textarea><div class="tiny mute" id="rcount" style="text-align:right">${m.text.length}/1000</div></div>
         <div class="field"><label class="lb" for="rcontact">연락 메일</label><input class="inp" id="rcontact" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required><div class="tiny mute">앱에는 보이지 않아요. 책 선물 연락에만 써요.</div></div>
         <div id="rerr"></div><p class="tiny mute" style="margin:0">남겨 주신 후기는 별점·학교급과 함께 사이트에 소개될 수 있어요. 메일은 보이지 않아요.</p><button class="btn" type="submit">${mine ? '후기 고치기' : '후기 남기기'}</button></form>`);
