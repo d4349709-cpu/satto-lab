@@ -894,7 +894,6 @@
     let s = {};
     try { s = (await ensureBoot()).settings || {}; } catch (_) { }
     const course = s['연수 상태'] === '신청하기' && s['연수 링크'];
-    const bookBuy = s['책 링크'];
     view.innerHTML = `
       <section class="sec row" style="gap:16px"><img src="img/satto.png" width="88" height="88" style="border-radius:44px" alt="사또샘 캐릭터">
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
@@ -904,11 +903,6 @@
         <a class="ch" href="${esc(CODE_POST)}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃추가하고 이 글에 댓글 남겨 주세요</span></span></a>
       </div></section>
       ${reviewsBlock(S.boot && S.boot.reviews)}
-      <section class="sec">
-        <div class="card book"><img src="img/book.jpg?v=2" alt="『수업혁신사례연구대회 1등급 필승 전략』 표지"><div class="stack" style="gap:6px">
-          <b>『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』</b><span class="small mute">${esc(s['책 상태'] || '2027 출간 예정')}</span>
-          ${bookBuy ? `<div class="book-acts"><a class="link" href="${esc(bookBuy)}" target="_blank" rel="noopener">책 보러 가기 ›</a></div>` : ''}</div></div>
-      </section>
 
       ${course ? `<section class="sec"><a class="link" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a></section>` : ''}
       ${foot(true)}`;
@@ -957,7 +951,7 @@
       <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><span class="small mute b">총 ${fmt(r.total)}건</span></div>
       ${r.total ? `<div class="rv-sum">${stars(r.avg, 'lg')}<b>${Number(r.avg).toFixed(1)}</b><span class="small mute">/ 5</span></div>` : ''}
       <div class="stack" style="gap:10px">${list}</div>
-      <div class="gift"><b>고마운 마음을 담아</b><span class="small">후기를 남겨 주신 선생님들 가운데 몇 분을 골라, 곧 나올 연구대회 책을 보내 드려요.</span><span class="tiny mute">고른 분께는 후기에 남겨 주신 메일로 연락드릴게요.</span></div>
+      ${(() => { const bs = (S.boot && S.boot.settings) || {}; return `<div class="gift gift-book"><img src="img/book.jpg?v=2" width="64" alt="『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 표지"><div class="gift-in"><b>고마운 마음을 담아</b><span class="small">후기를 남겨 주신 선생님들 가운데 몇 분을 골라, 곧 나올 연구대회 책 『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』을 보내 드려요.</span><span class="tiny mute">고른 분께는 후기에 남겨 주신 메일로 연락드릴게요.</span>${bs['책 링크'] ? `<a class="link small" href="${esc(bs['책 링크'])}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}</div></div>`; })()}
       <button class="btn line" type="button" data-act="review">후기 남기기</button></section>`;
   }
   async function reviewSheet() {

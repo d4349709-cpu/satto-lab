@@ -728,3 +728,7 @@ body{letter-spacing:-.01em}
 .sc-stage>.sc-ghost{visibility:hidden;animation:none}
 .sc-stage>.sc-ghost *{animation:none!important}
 .sc-stage>.sc-p{justify-content:space-between}
+/* 고마운 마음을 담아: 책 표지를 같은 칸에 */
+.gift.gift-book{flex-direction:row;align-items:center;gap:14px}
+.gift-book>img{flex:none;width:64px;height:auto;border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.15)}
+.gift-in{display:flex;flex-direction:column;gap:4px;min-width:0;word-break:keep-all}
