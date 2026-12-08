@@ -777,9 +777,15 @@ body{letter-spacing:-.01em}
 .tc-live .tk-m{white-space:normal;word-break:keep-all;line-height:1.45}
 @media (min-width:820px){.tc-card{flex-wrap:wrap;row-gap:12px}.tc-live{flex:0 0 100%}}
 @media (prefers-reduced-motion:reduce){.tc-faces i.new{animation:none}}
-/* 카운트업 끝: 도장 쾅 (숫자가 크게 떴다가 제자리에 찍히고 카드가 흔들림) */
-#tc-n{display:inline-block;transform-origin:center 70%}
-#tc-n.done{animation:tcStamp .55s cubic-bezier(.5,0,.75,0)}
-@keyframes tcStamp{0%{transform:scale(1)}30%{transform:scale(1.9) rotate(-8deg);opacity:.35}75%{transform:scale(.92) rotate(0);opacity:1}88%{transform:scale(1.04)}100%{transform:scale(1)}}
-.tc-card.done{animation:tcShake .45s .4s ease}
-@keyframes tcShake{0%,100%{transform:none}20%{transform:translate(-3px,1px) rotate(-.4deg)}40%{transform:translate(3px,-1px) rotate(.4deg)}60%{transform:translate(-2px,0)}80%{transform:translate(1px,0)}}
+/* 카운트업 끝: 얼굴 줄 물결 → 숫자 도장 팡 + 카드 흔들림 */
+.tc-faces.wave i{animation:faceWave .45s ease calc(var(--i,0) * 110ms) both}
+@keyframes faceWave{0%,100%{transform:translateY(0)}45%{transform:translateY(-14px) scale(1.12)}75%{transform:translateY(2px)}}
+#tc-n{display:inline-block;position:relative;transform-origin:center 70%}
+#tc-n.done{animation:tcStamp .6s cubic-bezier(.5,0,.75,0)}
+@keyframes tcStamp{0%{transform:scale(1)}30%{transform:scale(2.6) rotate(-10deg);opacity:.3}72%{transform:scale(.88) rotate(0);opacity:1}86%{transform:scale(1.06)}100%{transform:scale(1)}}
+#tc-n:after{content:"";position:absolute;left:50%;top:50%;width:100%;padding-top:100%;border:3px solid var(--yellow);border-radius:50%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+#tc-n.done:after{animation:tcBurst .55s .42s ease-out}
+@keyframes tcBurst{0%{transform:translate(-50%,-50%) scale(.3);opacity:1}100%{transform:translate(-50%,-50%) scale(1.6);opacity:0}}
+.tc-card.done{animation:tcShake .45s .42s ease}
+@keyframes tcShake{0%,100%{transform:none}20%{transform:translate(-4px,1px) rotate(-.5deg)}40%{transform:translate(4px,-1px) rotate(.5deg)}60%{transform:translate(-2px,0)}80%{transform:translate(1px,0)}}
+@media (prefers-reduced-motion:reduce){.tc-faces.wave i,#tc-n.done,#tc-n.done:after,.tc-card.done{animation:none}}
