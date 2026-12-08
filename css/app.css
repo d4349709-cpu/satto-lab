@@ -766,3 +766,14 @@ body{letter-spacing:-.01em}
 .hrv-gift{display:flex;align-items:center;gap:10px;background:var(--yellow-soft);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:700}
 .hrv-gift img{width:34px;border-radius:3px;box-shadow:0 1px 4px rgba(0,0,0,.2)}
 .hrv-go{margin-left:auto;border:0;background:none;font:inherit;color:var(--blue);font-weight:900;white-space:nowrap;cursor:pointer;padding:4px 0}
+
+/* 선생님 수 카드 안 실시간 줄 + 얼굴 들어오기 */
+.tc-faces i.more{background:#9A9A9A}
+.tc-faces i.new{animation:faceIn .55s cubic-bezier(.2,1.4,.4,1) both;box-shadow:0 0 0 3px var(--yellow);position:relative;z-index:2}
+@keyframes faceIn{from{transform:scale(.2) translateX(-12px);opacity:0}to{transform:scale(1.08);opacity:1}}
+.tc-live{border-top:1px dashed #DDD;padding-top:10px}
+.tc-live .ticker{border:0;padding:0;background:none;border-radius:0;align-items:flex-start}
+.tc-live .tk-line{font-size:14px}
+.tc-live .tk-m{white-space:normal;word-break:keep-all;line-height:1.45}
+@media (min-width:820px){.tc-card{flex-wrap:wrap;row-gap:12px}.tc-live{flex:0 0 100%}}
+@media (prefers-reduced-motion:reduce){.tc-faces i.new{animation:none}}

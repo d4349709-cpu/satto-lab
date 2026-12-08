@@ -268,6 +268,31 @@
     if (S.recent.length < 3) return '';
     return `<div class="ticker" aria-live="off"><span class="live-dot" id="tk-badge">${ago(S.recent[0].t)}</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div>`;
   }
+  // 선생님 수 카드: 얼굴 줄 (최근 검색 선생님의 학교급), 숫자 카운트업
+  const FACE_C = ['#0B5A9C', '#C3121B', '#100D0D', '#D99A00', '#0F7A3B'];
+  function faceOf(x, i) { const l = String((x && x.lv) || '').charAt(0) || '중'; return `<i style="background:${FACE_C[i % FACE_C.length]}">${esc(l)}</i>`; }
+  function tcFaces() {
+    const r = S.recent && S.recent.length >= 3 ? S.recent.slice(0, 5) : [{ lv: '초' }, { lv: '중' }, { lv: '중' }, { lv: '초' }, { lv: '중' }];
+    S.faceN = r.length;
+    return r.map(faceOf).join('') + '<i class="more">+</i>';
+  }
+  function faceIn(x) {
+    const box = $('#tc-faces'); if (!box) return;
+    const old = box.querySelector('i.new'); if (old) old.classList.remove('new');
+    const t = document.createElement('div'); t.innerHTML = faceOf(x, S.faceN = (S.faceN || 0) + 1);
+    const f = t.firstChild; f.classList.add('new'); box.insertBefore(f, box.firstChild);
+    const all = box.querySelectorAll('i:not(.more)'); if (all.length > 5) all[all.length - 1].remove();
+  }
+  function countUp() {
+    const el = $('#tc-n'); if (!el) return;
+    const n = Number(el.dataset.n) || 0;
+    if (S.counted || n < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    S.counted = true;
+    const t0 = performance.now(), d = 1100;
+    const step = now => { const e = $('#tc-n'); if (!e) return; const k = Math.min(1, (now - t0) / d); e.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 3)))) + '명'; if (k < 1) requestAnimationFrame(step); };
+    el.textContent = '0명'; requestAnimationFrame(step);
+    setTimeout(() => { const e = $('#tc-n'); if (e) e.textContent = fmt(n) + '명'; }, d + 300);
+  }
   function startTicker() {
     clearInterval(S.tkTimer); S.tkIdx = 0;
     if (!S.recent || S.recent.length < 3 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
@@ -275,7 +300,8 @@
       const el = $('#tk-line'); if (!el) { clearInterval(S.tkTimer); return; }
       S.tkIdx = (S.tkIdx + 1) % S.recent.length;
       el.classList.remove('in'); void el.offsetWidth; el.innerHTML = tickLine(S.recent[S.tkIdx]); el.classList.add('in'); const bd = $('#tk-badge'); if (bd) bd.textContent = ago(S.recent[S.tkIdx].t);
-    }, 2000);
+      faceIn(S.recent[S.tkIdx]);
+    }, 3000);
   }
   // ---------- 첫 화면: 1등급 감 잡기 퀴즈 (종류가 번갈아 나오게) ----------
   function quizOrder(list, ct, lv) {
@@ -358,7 +384,7 @@
     S.scTimer = setInterval(() => { if (S.scHold && Date.now() < S.scHold) return; if (!scShow((S.scIdx + 1) % SC.length)) clearInterval(S.scTimer); }, SC_MS);
   }
   async function home() {
-    nav('');
+    nav(''); let tk = '';
     if (validCred() && !S.me) await loadMe();
     view.innerHTML = loading(4);
     let b;
@@ -373,13 +399,14 @@
     view.innerHTML = `<div class="home">
       <div class="home-top">
         <section class="sec stack hero">
-          ${tickerHtml(b.recent) || `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
+          ${(tk = tickerHtml(b.recent)) ? '' : `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
           <div class="tc-card">
-            <div class="tc-faces" aria-hidden="true">${[['초', '#0B5A9C'], ['중', '#C3121B'], ['중', '#100D0D'], ['초', '#D99A00'], ['중', '#0B5A9C'], ['+', '#9A9A9A']].map(x => `<i style="background:${x[1]}">${x[0]}</i>`).join('')}</div>
-            <div class="tc-big"><b>${fmt(b.counts.teachers)}명</b>의 선생님이 <br>함께 쓰고 있어요</div>
+            <div class="tc-faces" id="tc-faces" aria-hidden="true">${tcFaces()}</div>
+            <div class="tc-big"><b id="tc-n" data-n="${Number(b.counts.teachers) || 0}">${fmt(b.counts.teachers)}명</b>의 선생님이 <br>함께 쓰고 있어요</div>
             <div class="tc-sub">분석한 전국 수상작 <b>${fmt(b.counts.awards)}편</b> · ${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</div>
+            ${tk ? `<div class="tc-live">${tk}</div>` : ''}
           </div>
         </section>
         ${showcase()}
@@ -391,7 +418,7 @@
       </div></div>
       ${showRv ? homeReviews(b.reviews) : ''}
       ${foot(showRv)}</div>`;
-    startShowcase(); startTicker(); duoLoop(); startRv();
+    startShowcase(); startTicker(); duoLoop(); startRv(); countUp();
   }
   // 첫 화면 두 카드(지금 찾는 말 → 퀴즈)를 휴대폰에서 한 바퀴 돌게:
   // 맨 끝에 첫 카드 사본을 두고, 사본까지 넘기면 소리 없이 처음 카드로 되돌림
