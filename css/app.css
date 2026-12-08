@@ -777,3 +777,6 @@ body{letter-spacing:-.01em}
 .tc-live .tk-m{white-space:normal;word-break:keep-all;line-height:1.45}
 @media (min-width:820px){.tc-card{flex-wrap:wrap;row-gap:12px}.tc-live{flex:0 0 100%}}
 @media (prefers-reduced-motion:reduce){.tc-faces i.new{animation:none}}
+#tc-n.done{animation:tcPop .5s ease}
+@keyframes tcPop{40%{transform:scale(1.12)}}
+#tc-n{display:inline-block;transform-origin:left bottom}

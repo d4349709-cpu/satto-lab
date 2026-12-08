@@ -288,10 +288,10 @@
     const n = Number(el.dataset.n) || 0;
     if (S.counted || n < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     S.counted = true;
-    const t0 = performance.now(), d = 1100;
-    const step = now => { const e = $('#tc-n'); if (!e) return; const k = Math.min(1, (now - t0) / d); e.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 3)))) + '명'; if (k < 1) requestAnimationFrame(step); };
-    el.textContent = '0명'; requestAnimationFrame(step);
-    setTimeout(() => { const e = $('#tc-n'); if (e) e.textContent = fmt(n) + '명'; }, d + 300);
+    const d = 2200, wait = 400; let t0 = 0;
+    const step = now => { const e = $('#tc-n'); if (!e) return; t0 = t0 || now; const k = Math.min(1, (now - t0) / d); e.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 2)))) + '명'; if (k < 1) requestAnimationFrame(step); else e.classList.add('done'); };
+    el.textContent = '0명'; setTimeout(() => requestAnimationFrame(step), wait);
+    setTimeout(() => { const e = $('#tc-n'); if (e) e.textContent = fmt(n) + '명'; }, wait + d + 800);
   }
   function startTicker() {
     clearInterval(S.tkTimer); S.tkIdx = 0;
