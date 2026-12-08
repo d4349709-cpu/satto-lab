@@ -376,9 +376,10 @@
           ${tickerHtml(b.recent) || `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
-          <div class="big-stats">
-            <div><div class="num">${fmt(b.counts.teachers)}<small>명</small></div><div class="st-l">함께 쓰는 선생님</div></div>
-            <div><div class="num blue">${fmt(b.counts.awards)}<small>편</small></div><div class="st-l">분석한 전국 수상작 <span>${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</span></div></div>
+          <div class="tc-card">
+            <div class="tc-faces" aria-hidden="true">${[['초', '#0B5A9C'], ['중', '#C3121B'], ['중', '#100D0D'], ['초', '#D99A00'], ['중', '#0B5A9C'], ['+', '#9A9A9A']].map(x => `<i style="background:${x[1]}">${x[0]}</i>`).join('')}</div>
+            <div class="tc-big"><b>${fmt(b.counts.teachers)}명</b>의 선생님이 <br>함께 쓰고 있어요</div>
+            <div class="tc-sub">분석한 전국 수상작 <b>${fmt(b.counts.awards)}편</b> · ${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</div>
           </div>
         </section>
         ${showcase()}

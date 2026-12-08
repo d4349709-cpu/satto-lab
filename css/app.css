@@ -736,3 +736,14 @@ body{letter-spacing:-.01em}
 /* 첫 화면 두 카드 한 바퀴: 끝의 사본은 휴대폰에서만 */
 .home-duo>.duo-clone{display:flex;flex-direction:column}
 @media (min-width:820px){.home-duo>.duo-clone{display:none}}
+
+/* 첫 화면: 함께 쓰는 선생님 수 강조 (시안 B) */
+.tc-card{border:1.5px solid var(--ink);border-radius:18px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:5px 5px 0 var(--yellow);background:#fff}
+.tc-faces{display:flex}
+.tc-faces i{width:38px;height:38px;border-radius:50%;border:2.5px solid #fff;margin-left:-10px;display:flex;align-items:center;justify-content:center;font-style:normal;font-weight:900;font-size:13px;color:#fff}
+.tc-faces i:first-child{margin-left:0}
+.tc-big{font-size:22px;font-weight:800;line-height:1.35}
+.tc-big b{font-size:34px;font-weight:900;color:var(--blue);letter-spacing:-1px}
+.tc-sub{font-size:13px;color:var(--mute);font-weight:600}
+.tc-sub b{color:var(--ink2)}
+@media (min-width:820px){.tc-card{flex-direction:row;align-items:center;gap:20px;padding:18px 24px}.tc-big br{display:none}.tc-sub{margin-left:auto;text-align:right}}
