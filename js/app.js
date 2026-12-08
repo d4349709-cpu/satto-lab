@@ -284,25 +284,25 @@
     const all = box.querySelectorAll('i:not(.more)'); if (all.length > 5) all[all.length - 1].remove();
   }
   // 다 세면: 얼굴 줄 물결 → 물결 끝에 숫자 도장 팡 + 카드 흔들림
-  function tcFinish(e) {
+  function tcFinish(tok) {
     const box = $('#tc-faces'), fs = box ? Array.from(box.querySelectorAll('i')) : [];
     fs.forEach((f, i) => f.style.setProperty('--i', i));
     if (box) box.classList.add('wave');
     setTimeout(() => {
       if (box) box.classList.remove('wave');
-      const n = $('#tc-n'); if (!n) return; n.classList.add('done');
+      const n = $('#tc-n'); if (!n || tok !== S.cuTok) return; n.classList.add('done');
       const c = n.closest('.tc-card'); if (c) c.classList.add('done');
     }, fs.length * 110 + 260);
   }
   function countUp() {
     const el = $('#tc-n'); if (!el) return;
     const n = Number(el.dataset.n) || 0;
-    if (S.counted || n < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
-    S.counted = true;
+    if (n < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    const tok = S.cuTok = (S.cuTok || 0) + 1; // 홈에 올 때마다 다시 (이전 홈의 애니메이션은 멈춤)
     const d = 3000, wait = 400; let t0 = 0;
-    const step = now => { const e = $('#tc-n'); if (!e) return; t0 = t0 || now; const k = Math.min(1, (now - t0) / d); e.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 2)))) + '명'; if (k < 1) requestAnimationFrame(step); else tcFinish(e); };
+    const step = now => { const e = $('#tc-n'); if (!e || tok !== S.cuTok) return; t0 = t0 || now; const k = Math.min(1, (now - t0) / d); e.textContent = fmt(Math.round(n * (1 - Math.pow(1 - k, 2)))) + '명'; if (k < 1) requestAnimationFrame(step); else tcFinish(tok); };
     el.textContent = '0명'; setTimeout(() => requestAnimationFrame(step), wait);
-    setTimeout(() => { const e = $('#tc-n'); if (e) e.textContent = fmt(n) + '명'; }, wait + d + 800);
+    setTimeout(() => { const e = $('#tc-n'); if (e && tok === S.cuTok && !e.classList.contains('done')) e.textContent = fmt(n) + '명'; }, wait + d + 800);
   }
   function startTicker() {
     clearInterval(S.tkTimer); S.tkIdx = 0;
