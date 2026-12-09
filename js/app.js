@@ -14,6 +14,7 @@
   };
 
   const S = { boot: null, me: null, id: store.get('id', null), level: store.get('level', '중등'), result: null, admin: '' };
+  if (S.id && !store.get('dev', null)) store.set('dev', S.id); // 이미 들어온 기기도 번호를 기억
   // ---------- 대회 ----------
   // 코드 받는 글: 인스타 게시물에 '코드'로 댓글, 블로그는 이웃추가 후 이 글에 댓글
   const CODE_POST = 'https://blog.naver.com/ssattosam/224505606180';
@@ -80,15 +81,24 @@
     const inp = $('#code-' + (tag || 'page')), err = $('#cerr-' + (tag || 'page'));
     const code = inp ? inp.value.trim() : '';
     if (!code) { inp && inp.focus(); return; }
+    // 버튼을 여러 번 눌러도 한 번만 (번호가 여러 개 생기지 않게)
+    if (S.entering) return;
+    S.entering = true;
+    const btn = $(`[data-act=redeem][data-v="${tag || 'page'}"]`); if (btn) btn.disabled = true;
     try {
-      const r = await api('enter', { code: code });
-      S.id = r.id; store.set('id', r.id); S.liveFull = null;
+      // 이 기기가 전에 받은 번호가 있으면 새로 만들지 않고 그 번호로 다시 들어옴 (기기 1대 = 1명)
+      let r = null;
+      const dev = store.get('dev', null);
+      if (dev) { try { r = await api('restore', { id: dev }); } catch (_) { r = null; } }
+      if (!r || !r.id) r = await api('enter', { code: code });
+      S.id = r.id; store.set('id', r.id); store.set('dev', r.id); S.liveFull = null;
       closeSheet();
       await loadMe();
       toast('입장했어요. 이 기기에서는 다음부터 바로 열려요.');
       const f = S.afterLogin; S.afterLogin = null;
       if (f) f(); else if (location.hash === '#/unlock') location.hash = '#/search'; else route();
     } catch (e) { if (!e.quiet && err) err.innerHTML = `<div class="err">${esc(e.msg)}</div>`; }
+    finally { S.entering = false; const b = $(`[data-act=redeem][data-v="${tag || 'page'}"]`); if (b) b.disabled = false; }
   }
   async function loadMe() {
     if (!validCred()) { S.me = null; topRight(); return null; }
