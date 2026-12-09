@@ -1008,7 +1008,7 @@
     const k = Math.round(Number(r.avg) || 0);
     return `<section class="sec stack" id="reviews" style="gap:12px">
       <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><a class="link small" href="#/about">전체 보기 ›</a></div>
-      <div class="hrv" id="hrv"><div class="hrv-score"><div class="hrv-n">${Number(r.avg).toFixed(1)}<small> / 5</small></div>
+      <div class="hrv" id="hrv"><div class="hrv-score"><div class="hrv-n"><b id="hrv-avg" data-v="${Number(r.avg) || 0}">${Number(r.avg).toFixed(1)}</b><small> / 5</small></div>
         <div><div class="hrv-stars" role="img" aria-label="별점 5점 중 ${Number(r.avg).toFixed(1)}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}" style="--i:${i - 1}">★</i>`).join('')}</div><div class="hrv-c">선생님 ${fmt(r.total)}명이 남긴 별점</div></div></div>
         ${top.length ? `<span class="hrv-qm" aria-hidden="true">“</span><div id="hrv-one">${rvOne(top[0], 0, top.length)}</div>` : ''}</div>
       <div class="hrv-gift"><img src="img/book.jpg?v=2" alt="">후기 남기면 책 선물 추첨<button type="button" class="hrv-go" data-act="review">후기 남기기 ›</button></div></section>`;
@@ -1028,8 +1028,17 @@
     const el = $('#hrv'); if (!el) return;
     if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.classList.add('pre');
-    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.remove('pre'); el.classList.add('show'); io.disconnect(); } }), { threshold: 0.35 });
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.remove('pre'); el.classList.add('show'); io.disconnect(); avgUp(); } }), { threshold: 0.35 });
     io.observe(el);
+  }
+  // 별이 차는 동안 평균 별점이 0.0부터 올라가고, 다 차면 도장처럼 쾅
+  function avgUp() {
+    const a = $('#hrv-avg'); if (!a) return;
+    const v = Number(a.dataset.v) || 0, d = 1000, wait = 450; let t0 = 0;
+    a.textContent = '0.0';
+    const step = now => { const e = $('#hrv-avg'); if (!e || e !== a) return; t0 = t0 || now; const k = Math.min(1, (now - t0) / d); e.textContent = (v * k).toFixed(1); if (k < 1) requestAnimationFrame(step); else { e.textContent = v.toFixed(1); e.classList.add('stamp'); const h = $('#hrv'); if (h) h.classList.add('stamped'); } };
+    setTimeout(() => requestAnimationFrame(step), wait);
+    setTimeout(() => { if (a.isConnected && !a.classList.contains('stamp')) a.textContent = v.toFixed(1); }, wait + d + 800);
   }
   function startRv() {
     clearInterval(S.rvTimer);

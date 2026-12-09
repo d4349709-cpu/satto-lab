@@ -798,3 +798,11 @@ body{letter-spacing:-.01em}
 .hrv.show .hrv-stars i.on{animation:starFill .35s ease calc(.45s + var(--i,0) * .16s) both}
 @keyframes starFill{0%{color:#E4E4E4;transform:scale(1)}50%{color:var(--yellow);transform:scale(1.45)}100%{color:var(--yellow);transform:scale(1)}}
 .hrv-stars i{display:inline-block}
+
+/* 홈 후기 평균 별점: 올라가다 쾅 */
+#hrv-avg{display:inline-block;position:relative;font-weight:900;transform-origin:center 75%}
+#hrv-avg.stamp{animation:tcStamp .6s cubic-bezier(.5,0,.75,0)}
+#hrv-avg:after{content:"";position:absolute;left:50%;top:50%;width:110%;padding-top:110%;border:3px solid var(--yellow);border-radius:50%;transform:translate(-50%,-50%) scale(0);opacity:0;pointer-events:none}
+#hrv-avg.stamp:after{animation:tcBurst .55s .42s ease-out}
+.hrv.stamped{animation:hrvRise .6s cubic-bezier(.2,.8,.3,1) both,tcShake .45s .42s ease}
+@media (prefers-reduced-motion:reduce){#hrv-avg.stamp,#hrv-avg.stamp:after{animation:none}}
