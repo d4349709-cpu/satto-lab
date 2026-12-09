@@ -1052,12 +1052,12 @@
   function reviewsBlock(r) {
     r = r || { total: 0, avg: 0, top: [] };
     const list = r.top.length ? r.top.map(x => `<article class="rv"><div class="between">${stars(x.stars)}<span class="tiny mute">${esc(x.when)}</span></div>
-      <p class="rv-t">${esc(x.text)}</p><div class="tiny mute">${[x.level ? esc(x.level) + ' 선생님' : '', esc(x.who || '')].filter(Boolean).join(' · ')}</div></article>`).join('')
+      <p class="rv-t">${esc(x.text)}</p>${String(x.text || '').length > 80 ? '<button type="button" class="rv-more" data-act="rv-more">더 보기 ›</button>' : ''}<div class="tiny mute">${[x.level ? esc(x.level) + ' 선생님' : '', esc(x.who || '')].filter(Boolean).join(' · ')}</div></article>`).join('')
       : '<div class="card small mute" style="text-align:center">아직 후기가 없어요. 첫 후기를 들려주세요.</div>';
     return `<section class="sec stack" id="reviews" style="gap:12px">
       <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><span class="small mute b">총 ${fmt(r.total)}건</span></div>
       ${r.total ? `<div class="rv-sum">${stars(r.avg, 'lg')}<b>${Number(r.avg).toFixed(1)}</b><span class="small mute">/ 5</span></div>` : ''}
-      <div class="stack" style="gap:10px">${list}</div>
+      ${r.top.length ? `<div class="rv-row">${list}</div>` : list}
       ${(() => { const bs = (S.boot && S.boot.settings) || {}; return `<div class="gift gift-book"><img src="img/book.jpg?v=2" width="64" alt="『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 표지"><div class="gift-in"><b>고마운 마음을 담아</b><span class="small">후기를 남겨 주신 선생님들 가운데 몇 분을 골라, 곧 나올 연구대회 책 『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』을 보내 드려요.</span><span class="tiny mute">고른 분께는 후기에 남겨 주신 메일로 연락드릴게요.</span>${bs['책 링크'] ? `<a class="link small" href="${esc(bs['책 링크'])}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}</div></div>`; })()}
       <button class="btn line" type="button" data-act="review">후기 남기기</button></section>`;
   }
@@ -1226,6 +1226,7 @@
     if (a === 'notify') return notifySheet(v);
     if (a === 'review') return reviewSheet();
     if (a === 'rv-next') return rvShow(1);
+    if (a === 'rv-more') { const c = el.closest('.rv'); const o = c.classList.toggle('open'); el.textContent = o ? '접기 ‹' : '더 보기 ›'; return; }
     if (a === 'sg-kind') { $$('[data-act=sg-kind]').forEach(b => { const on = b === el; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(on)); }); return; }
     if (a === 'sg-send') return suggestSend(el);
     if (a === 'sg-again') { const box = $('#suggest'); if (box) box.outerHTML = suggestBlock(); return; }
