@@ -406,7 +406,7 @@
     const live = ((S.liveFull && validCred()) ? pick(S.liveFull) : pick(b.live)) || [];
     const liveHtml = homeLive(live, lv, ct);
     const s = b.settings || {};
-    const showRv = b.reviews && b.reviews.total >= (Number(s['후기 홈 노출 기준']) || 10);
+    const showRv = b.reviews && b.reviews.total >= (Number(s['후기 홈 노출 기준']) || 3);
     view.innerHTML = `<div class="home">
       <div class="home-top">
         <section class="sec stack hero">
@@ -429,7 +429,7 @@
       </div></div>
       ${showRv ? homeReviews(b.reviews) : ''}
       ${foot(showRv)}</div>`;
-    startShowcase(); startTicker(); duoLoop(); startRv(); countUp();
+    startShowcase(); startTicker(); duoLoop(); startRv(); rvReveal(); countUp();
   }
   // 첫 화면 두 카드(지금 찾는 말 → 퀴즈)를 휴대폰에서 한 바퀴 돌게:
   // 맨 끝에 첫 카드 사본을 두고, 사본까지 넘기면 소리 없이 처음 카드로 되돌림
@@ -1008,8 +1008,8 @@
     const k = Math.round(Number(r.avg) || 0);
     return `<section class="sec stack" id="reviews" style="gap:12px">
       <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><a class="link small" href="#/about">전체 보기 ›</a></div>
-      <div class="hrv"><div class="hrv-score"><div class="hrv-n">${Number(r.avg).toFixed(1)}<small> / 5</small></div>
-        <div><div class="hrv-stars" role="img" aria-label="별점 5점 중 ${Number(r.avg).toFixed(1)}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}">★</i>`).join('')}</div><div class="hrv-c">선생님 ${fmt(r.total)}명이 남긴 별점</div></div></div>
+      <div class="hrv" id="hrv"><div class="hrv-score"><div class="hrv-n">${Number(r.avg).toFixed(1)}<small> / 5</small></div>
+        <div><div class="hrv-stars" role="img" aria-label="별점 5점 중 ${Number(r.avg).toFixed(1)}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}" style="--i:${i - 1}">★</i>`).join('')}</div><div class="hrv-c">선생님 ${fmt(r.total)}명이 남긴 별점</div></div></div>
         ${top.length ? `<span class="hrv-qm" aria-hidden="true">“</span><div id="hrv-one">${rvOne(top[0], 0, top.length)}</div>` : ''}</div>
       <div class="hrv-gift"><img src="img/book.jpg?v=2" alt="">후기 남기면 책 선물 추첨<button type="button" class="hrv-go" data-act="review">후기 남기기 ›</button></div></section>`;
   }
@@ -1022,6 +1022,14 @@
     S.rvIdx = (S.rvIdx + d + top.length) % top.length;
     el.classList.remove('in'); void el.offsetWidth; el.innerHTML = rvOne(top[S.rvIdx], S.rvIdx, top.length); el.classList.add('in');
     startRv();
+  }
+  // 후기 상자가 화면에 들어오면: 살짝 떠오르며 나타나고 별이 왼쪽부터 하나씩 채워짐 (홈에 올 때마다)
+  function rvReveal() {
+    const el = $('#hrv'); if (!el) return;
+    if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    el.classList.add('pre');
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.remove('pre'); el.classList.add('show'); io.disconnect(); } }), { threshold: 0.35 });
+    io.observe(el);
   }
   function startRv() {
     clearInterval(S.rvTimer);

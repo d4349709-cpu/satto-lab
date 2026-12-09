@@ -789,3 +789,12 @@ body{letter-spacing:-.01em}
 .tc-card.done{animation:tcShake .45s .42s ease}
 @keyframes tcShake{0%,100%{transform:none}20%{transform:translate(-4px,1px) rotate(-.5deg)}40%{transform:translate(4px,-1px) rotate(.5deg)}60%{transform:translate(-2px,0)}80%{transform:translate(1px,0)}}
 @media (prefers-reduced-motion:reduce){.tc-faces.wave i,#tc-n.done,#tc-n.done:after,.tc-card.done{animation:none}}
+
+/* 홈 후기 상자: 화면에 들어올 때 떠오르기 + 별 하나씩 채우기 */
+.hrv.pre{opacity:0;transform:translateY(24px)}
+.hrv.show{animation:hrvRise .6s cubic-bezier(.2,.8,.3,1) both}
+@keyframes hrvRise{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+.hrv.pre .hrv-stars i.on{color:#E4E4E4}
+.hrv.show .hrv-stars i.on{animation:starFill .35s ease calc(.45s + var(--i,0) * .16s) both}
+@keyframes starFill{0%{color:#E4E4E4;transform:scale(1)}50%{color:var(--yellow);transform:scale(1.45)}100%{color:var(--yellow);transform:scale(1)}}
+.hrv-stars i{display:inline-block}
