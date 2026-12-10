@@ -691,22 +691,26 @@ const SFX = (() => {
   const thud = (when = 0, vol = .7) => { const c = ctx(); if (!c) return; const t = c.currentTime + when;
     const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + .16); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .25);
     const n = noise(c, .08), lp = c.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = 900; lp.Q.value = 1.2; const ng = c.createGain(); ng.gain.setValueAtTime(vol * .9, t); ng.gain.exponentialRampToValueAtTime(.001, t + .08); n.connect(lp).connect(ng).connect(c.destination); n.start(t); };
-  // 법봉은 문소리처럼 <audio>로 재생 (아이폰 무음 모드·웹오디오 막힘에도 잘 들리도록). 여러 번 칠 수 있게 3개 준비
-  const pool = [0, 1, 2].map(() => { const x = new Audio('gavel.mp3'); x.preload = 'auto'; return x; }); let pi = 0, poolOk = true;
-  pool[0].addEventListener('error', () => { poolOk = false; });
-  const strike = (when = 0, vol = .9) => setTimeout(() => {
-    if (poolOk) { const x = pool[pi++ % pool.length]; try { x.currentTime = 0; } catch (e) {} x.volume = vol; const p = x.play(); if (p && p.catch) p.catch(() => thud(0, vol)); }
-    else thud(0, vol);
-  }, when * 1000);
+  // 법봉: ① 웹오디오(카톡·안드로이드 웹뷰에서도 배경음악과 섞여 잘 남) ② 안 되면 <audio> ③ 그것도 안 되면 흉내 소리
+  let gavel = null; const gavelBytes = fetch('gavel.mp3').then(r => r.arrayBuffer()).catch(() => null);
+  const decode = () => { const c = ctx(); if (!c || gavel) return; gavelBytes.then(b => b && c.decodeAudioData(b.slice(0), d => { gavel = d; }, () => {})); };
+  setTimeout(decode, 0);   // 미리 풀어 두기(소리 장치는 첫 터치 때 깨어남)
+  const pool = [0, 1, 2].map(() => { const x = new Audio('gavel.mp3'); x.preload = 'auto'; return x; }); let pi = 0;
+  const viaTag = vol => { const x = pool[pi++ % pool.length]; try { x.currentTime = 0; } catch (e) {} x.volume = vol; const p = x.play(); if (p && p.catch) p.catch(() => thud(0, vol)); };
+  const strike = (when = 0, vol = .9) => {
+    const c = ac;
+    if (c && gavel && c.state !== 'closed') { if (c.state !== 'running') c.resume(); const src = c.createBufferSource(), g = c.createGain(); src.buffer = gavel; g.gain.value = vol; src.connect(g).connect(c.destination); src.start(c.currentTime + when); return; }
+    if (when === 0) viaTag(vol); else setTimeout(() => viaTag(vol), when * 1000);   // 첫 타는 누른 그 순간 바로 (웹뷰는 터치 순간에만 소리 허용)
+  };
   return {
     tick, stamp: () => on() && thud(0, .55),
     bang: t => { if (!on()) return; const n = Math.max(1, (t.match(/탕/g) || []).length); for (let i = 0; i < n; i++) strike(i * .2, i === n - 1 ? 1 : .8); },
-    // 첫 터치 때: 소리 장치 깨우기 + 법봉 소리를 소리 없이 한 번 재생해 두기(아이폰은 이렇게 해야 나중에 바로 남)
-    warm: () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (!on()) return; ctx(); pool.forEach(x => { x.muted = true; const p = x.play(); if (p && p.then) p.then(() => { x.pause(); x.currentTime = 0; x.muted = false; }).catch(() => { x.muted = false; }); else x.muted = false; }); }
+    // 터치할 때마다 소리 장치를 깨워 둠 (카톡·아이폰은 터치 순간에만 깨울 수 있음)
+    warm: () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (!on()) return; const c = ctx(); if (c && c.state !== 'running') c.resume(); decode(); }
   };
 })();
 // 첫 터치 때 소리 준비, 선택 버튼마다 딸깍
-document.addEventListener('pointerdown', () => SFX.warm(), { once: true, capture: true });
+['pointerdown', 'touchend', 'keydown'].forEach(ev => document.addEventListener(ev, () => SFX.warm(), { capture: true, passive: true }));
 document.addEventListener('click', e => {
   const el = e.target.closest && e.target.closest('.kc,.opt,.ck,.gk,.gs,.st,.mf,.btn,.btn2,.pg,.more,.back,nav a');
   if (!el || el.disabled || el.classList.contains('vd')) return;   // 판결 고르기는 법봉 소리만
