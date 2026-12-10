@@ -8,6 +8,10 @@
  * 학생 개인정보는 받지 않습니다. 닉네임·학년·판결 내용과 기기 무작위 번호만 저장합니다.
  */
 
+// 시트를 따로 연결할 때 시트 주소의 /d/ 와 /edit 사이 값을 넣습니다. (시트 메뉴에서 연 스크립트라면 비워 둬도 됩니다)
+const SHEET_ID = '';
+const book = () => (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive());
+
 const KINGS = { taejo: '태조', taejong: '태종', sejong: '세종', munjong: '문종', danjong: '단종', sejo: '세조', seongjong: '성종' };
 const GRADES = ['초3', '초4', '초5', '초6', '중1', '중2', '중3'];
 const H = ['접수시각', '접수번호', '비밀번호확인값', '왕', '판결(0큰죄 1일부잘못 2죄없음)', '판결 이유', '질문1', '질문2', '질문3', '질문4', '마지막 질문', '판사 이름', '학년', '상태', '공감 수', '신고 수', '기기'];
@@ -16,7 +20,7 @@ const C_STATUS = 13, C_LIKES = 14, C_REPORTS = 15;
 const STATUS = { '대기': 'pending', '승인': 'approved', '반려': 'rejected', '보류': 'pending' };
 
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book();
   const make = (name, head) => { let s = ss.getSheetByName(name); if (!s) s = ss.insertSheet(name); if (s.getLastRow() === 0) { s.appendRow(head); s.setFrozenRows(1); s.getRange(1, 1, 1, head.length).setFontWeight('bold'); } return s; };
   const sub = make('판결문', H);
   sub.getRange('N2:N').setDataValidation(SpreadsheetApp.newDataValidation().requireValueInList(['대기', '승인', '반려', '보류']).build());
@@ -38,7 +42,7 @@ function setup() {
 
 /* ---------- 공통 ---------- */
 const out = o => ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
-const sheet = n => SpreadsheetApp.getActive().getSheetByName(n);
+const sheet = n => book().getSheetByName(n);
 function settings() {
   const v = sheet('설정').getDataRange().getValues().slice(1), m = {};
   v.forEach(r => m[r[0]] = String(r[1]).trim());
