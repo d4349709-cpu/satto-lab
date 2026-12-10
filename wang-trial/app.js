@@ -197,15 +197,42 @@ S.info = () => {
 
 S.rules = () => {
   const cr = [['근거가 타당한가', '책 속 증언과 역사적 사실을 근거로 들었나요?', 40], ['생각이 깊은가', '왕의 입장과 백성의 입장을 함께 따져 보았나요?', 30], ['내 말로 썼는가', '자기 생각을 자기 말로 분명하게 썼나요?', 20], ['공감 투표', '다른 판사들의 공감 망치 수', 10]];
-  const link = (u, t) => u ? `<a class="btn2" style="font-size:14px;min-height:46px" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<span class="btn2" style="font-size:14px;min-height:46px;opacity:.6">${t}</span>`;
+  const link = (u, h, t) => u ? `<a class="btn2" style="font-size:14px;min-height:46px" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<a class="btn2" style="font-size:14px;min-height:46px" href="#${h}">${t}</a>`;
   return `<div class="screen">${top2('info', 0, '심사 기준과 유의사항')}
   <h1>염라대왕은 이렇게 심사한다</h1>
   <div class="paper" style="display:flex;flex-direction:column;gap:10px">${cr.map(([t, d, v]) => `<div><div style="display:flex;justify-content:space-between;font-family:'Jua';font-size:16px"><span>${t}</span><span style="color:var(--red)">${v}점</span></div><div style="height:10px;border-radius:5px;background:#E3D6BA;overflow:hidden"><div style="width:${v * 2.5}%;height:10px;background:var(--red)"></div></div><small>${d}</small></div>`).join('')}</div>
   <div class="glass"><b style="font-family:'Jua';font-weight:400;font-size:16px;color:var(--yellow)">판사가 지켜야 할 법도</b>
   <ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>한 판사는 왕마다 판결문 1편씩, 최대 7편까지 낼 수 있어요.</li><li>상은 한 판사에게 하나만 드려요.</li><li>다른 사람의 글을 베끼거나 AI가 쓴 글은 수상이 취소돼요.</li><li>판결문은 선생님 확인을 거쳐 공개 기간에 공개돼요.</li></ul></div>
   <p class="sub">판결문의 저작권은 판사에게 있어요. 수상작은 책과 홍보에 소개될 수 있어요. 문의: ${esc(C.CONTACT || '')}</p>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${link(C.PRIVACY_URL, '개인정보 처리방침')}${link(C.TEACHER_GUIDE_URL, '선생님용 안내 자료')}</div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${link(C.PRIVACY_URL, 'privacy', '개인정보 처리방침')}${link(C.TEACHER_GUIDE_URL, 'teacher', '선생님용 안내 자료')}</div>
   <div class="grow"></div>${CFG.phase === 'open' ? '<a class="btn" href="#gate">판결하러 가기</a>' : ''}</div>`;
+};
+
+/* 개인정보 처리방침 · 선생님용 안내 (config에 외부 주소를 넣으면 그 주소로, 비워 두면 이 화면으로) */
+const docSec = (t, body) => `<div class="paper" style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6"><b style="font-family:'Jua';font-weight:400;font-size:17px">${t}</b>${body}</div>`;
+const ul = a => `<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px">${a.map(i => `<li>${i}</li>`).join('')}</ul>`;
+S.privacy = () => {
+  const D = CFG.dates || {};
+  return `<div class="screen">${top2('rules', 0, '개인정보 처리방침')}
+  <h1>개인정보는 이렇게 다뤄요</h1>
+  <p class="sub">이 공모전은 이름·연락처·학교 같은 개인정보를 받지 않아요.</p>
+  ${docSec('1. 받는 정보', ul(['판사 이름(닉네임), 학년', '판결 내용과 판결 이유, 생각 정리 답변', '접수번호와 비밀번호(비밀번호는 알아볼 수 없게 바꿔서 저장해요)', '중복 응모·중복 공감을 막기 위한 기기 구분값(이 기기에서만 만든 임의의 값이에요)']))}
+  ${docSec('2. 쓰는 곳', ul(['판결문 심사와 수상자 발표', '판결 현황 통계와 판결문 공개(판사 이름과 학년만 함께 보여요)']))}
+  ${docSec('3. 보관 기간', `<span>공모전 결과 발표${D.result ? '(' + esc(D.result) + ')' : ''} 뒤 6개월이 지나면 지워요. 수상작은 책과 홍보에 소개될 수 있어요.</span>`)}
+  ${docSec('4. 수상자 보호자 확인', `<span>상품을 보내기 위해 수상자에게만 보호자 연락처를 따로 받아요. 이때 보호자께 동의를 받고, 상품 발송이 끝나면 바로 지워요.</span>`)}
+  ${docSec('5. 지켜 주세요', ul(['판사 이름에 진짜 이름, 학교, 전화번호를 쓰지 마세요.', '판결문에도 나나 친구를 알아볼 수 있는 내용은 쓰지 마세요.', '그런 내용이 보이면 공개하지 않거나 지울 수 있어요.']))}
+  ${docSec('6. 문의', `<span>${esc(C.CONTACT || '『왕을 심판하라』 출판사')}</span>`)}
+  <div class="grow"></div><a class="btn2" href="#rules">심사 기준으로 돌아가기</a></div>`;
+};
+S.teacher = () => {
+  const D = CFG.dates || {};
+  return `<div class="screen">${top2('rules', 0, '선생님용 안내 자료')}
+  <h1>선생님, 교실에서 이렇게 써 보세요</h1>
+  ${docSec('공모전 한눈에', `<div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px"><b>대상</b><span>『왕을 심판하라』를 읽은 초3~중3</span><b>접수</b><span>${esc(D.open || '')}</span><b>공개·투표</b><span>${esc(D.vote || '')}</span><b>발표</b><span>${esc(D.result || '')}</span><b>입장</b><span>책 속 초대장의 '판사 암호'</span></div>`)}
+  ${docSec('수업 흐름 (2차시 예시)', ul(['<b>1차시</b> 책의 한 장을 함께 읽고, 검사와 변호사의 주장을 표로 정리해요.', '<b>2차시</b> 웹앱에서 왕을 고르고 생각 정리 → 최종 판결 → 판결문 쓰기까지 해요.', '<b>마무리</b> 판결 현황 그래프를 함께 보며 "나와 다른 판결을 한 친구는 왜 그랬을까?" 이야기 나눠요.']))}
+  ${docSec('지도 팁', ul(['정답은 없어요. 근거가 책 속 증언·사실에 있는지를 봐 주세요.', '왕의 입장과 백성의 입장을 모두 따져 보게 하면 글이 깊어져요.', '판사 이름은 닉네임으로! 실명·학교 이름은 쓰지 않게 지도해 주세요.', '한 기기에서는 왕마다 판결문 1편만 낼 수 있어요. 교실 공용 기기를 쓸 때는 학생마다 다른 왕을 고르거나, 각자 휴대폰·태블릿을 쓰게 해 주세요.', '접수번호와 비밀번호는 꼭 따로 적어 두게 해 주세요.']))}
+  ${docSec('평가 기준', ul(['근거가 타당한가 40점', '생각이 깊은가 30점', '내 말로 썼는가 20점', '공감 투표 10점']))}
+  <div class="grow"></div><a class="btn2" href="#rules">심사 기준으로 돌아가기</a></div>`;
 };
 
 S.kings = () => {
@@ -380,20 +407,81 @@ S.cert = () => {
   <a class="btn" href="#stats" style="font-size:18px">다른 판사들은 어떻게 판결했을까?</a>
   ${CFG.phase === 'open' ? '<a class="btn2" href="#kings">다른 왕도 판결하기</a>' : ''}</div>`;
 };
+const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const drawCert = async m => {
-  const k = KB[m.king], c = document.createElement('canvas'); c.width = 1080; c.height = 1350; const x = c.getContext('2d');
-  try { await document.fonts.ready; } catch (e) {}
-  x.fillStyle = '#0E2830'; x.fillRect(0, 0, 1080, 1350);
-  x.fillStyle = '#F7E7C4'; x.fillRect(90, 150, 900, 1050); x.fillStyle = '#A86A3A'; x.fillRect(60, 120, 960, 40); x.fillRect(60, 1190, 960, 40);
-  x.fillStyle = '#C8372D'; x.textAlign = 'center'; x.font = '72px Jua, sans-serif'; x.fillText('저승 법정 판사 임명장', 540, 290);
-  const img = new Image(); img.src = 'img/' + k.id + '.png';
-  await new Promise(r => { img.onload = r; img.onerror = r; });
-  if (img.naturalWidth) { const h = 380, w = h * img.naturalWidth / img.naturalHeight; x.drawImage(img, 540 - w / 2, 340, w, h); }
-  x.fillStyle = '#2A1E14'; x.font = '52px Jua, sans-serif'; x.fillText('판사 ' + m.nick + ' · ' + m.grade, 540, 820); x.fillText('피고 ' + k.no + ' 왕 ' + k.name, 540, 900);
-  x.font = '44px "Noto Sans KR", sans-serif'; x.fillText('“' + VS[m.verdict] + '”' + jo(VS[m.verdict], '이라는', '라는').slice(VS[m.verdict].length) + ' 판결을 내렸음을 증명한다.', 540, 990);
-  x.fillStyle = '#F6E35A'; x.fillRect(250, 1040, 580, 100); x.fillStyle = '#2A1E14'; x.font = '56px Jua, sans-serif'; x.fillText('접수번호 ' + m.receipt, 540, 1110);
-  x.save(); x.translate(905, 1090); x.rotate(-0.1); x.strokeStyle = '#C8372D'; x.lineWidth = 8; x.strokeRect(-70, -70, 140, 140); x.fillStyle = '#C8372D'; x.font = '48px "Black Han Sans", sans-serif'; x.fillText('염라', 0, -8); x.fillText('대왕', 0, 50); x.restore();
-  x.fillStyle = '#F3EEE2'; x.font = '36px "Noto Sans KR", sans-serif'; x.fillText('『왕을 심판하라』 역사 판결문 공모전', 540, 1300);
+  const k = KB[m.king], W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  const BH = '"Black Han Sans", "Noto Sans KR", sans-serif', JU = 'Jua, "Noto Sans KR", sans-serif', NS = '"Noto Sans KR", sans-serif';
+  try { await Promise.all([document.fonts.load('100px "Black Han Sans"', '판사임명장'), document.fonts.load('40px Jua', '판사피고'), document.fonts.load('700 30px "Noto Sans KR"', '판결')]); await document.fonts.ready; } catch (e) {}
+  const [mist, king, scene, yeomra] = await Promise.all([loadImg('img/mist.jpg'), loadImg('img/' + k.id + '.png'), loadImg('img/scene_' + k.id + '.jpg'), loadImg('img/yeomra.png')]);
+  let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const fit = (t, font, size, max) => { let s = size; do { x.font = font.replace('#', s); s -= 2; } while (x.measureText(t).width > max && s > 20); };
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+
+  /* 1. 저승 배경: 안개 + 짙은 청록 + 가운데 빛 + 도깨비불 */
+  x.fillStyle = '#0B1F26'; x.fillRect(0, 0, W, H);
+  if (mist) { const sc = Math.max(W / mist.width, H / mist.height); x.globalAlpha = .55; x.drawImage(mist, (W - mist.width * sc) / 2, (H - mist.height * sc) / 2, mist.width * sc, mist.height * sc); x.globalAlpha = 1; }
+  let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(8,22,28,.55)'); g.addColorStop(.5, 'rgba(14,40,48,.25)'); g.addColorStop(1, 'rgba(5,14,18,.85)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  g = x.createRadialGradient(540, 640, 60, 540, 640, 720); g.addColorStop(0, 'rgba(120,230,210,.28)'); g.addColorStop(1, 'rgba(120,230,210,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  for (let i = 0; i < 46; i++) { const px = rnd() * W, py = rnd() * H, r = 2 + rnd() * 7, cyan = rnd() > .4; const gg = x.createRadialGradient(px, py, 0, px, py, r * 4); gg.addColorStop(0, cyan ? 'rgba(160,255,235,.9)' : 'rgba(255,190,90,.9)'); gg.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = gg; x.beginPath(); x.arc(px, py, r * 4, 0, 7); x.fill(); }
+
+  /* 2. 머리 제목 */
+  x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '700 30px ' + NS; const tag = '저승 법정 · 특별 판사 모집'; const tw = x.measureText(tag).width + 56;
+  rr(540 - tw / 2, 54, tw, 54, 27); x.fillStyle = 'rgba(200,55,45,.9)'; x.fill(); x.strokeStyle = '#FFD27A'; x.lineWidth = 2; x.stroke();
+  x.fillStyle = '#FFF4DC'; x.fillText(tag, 540, 92);
+  x.font = '132px ' + BH; x.lineJoin = 'round';
+  x.shadowColor = 'rgba(255,200,90,.75)'; x.shadowBlur = 36; x.lineWidth = 16; x.strokeStyle = '#2A140A'; x.strokeText('판사 임명장', 540, 250);
+  x.shadowBlur = 0; g = x.createLinearGradient(0, 140, 0, 255); g.addColorStop(0, '#FFF6C8'); g.addColorStop(.5, '#FFD24D'); g.addColorStop(1, '#E08A1E'); x.fillStyle = g; x.fillText('판사 임명장', 540, 250);
+
+  /* 3. 두루마리 (한지 + 나무 축) */
+  const PX = 104, PY = 318, PW = 872, PH = 820;
+  x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 40; x.shadowOffsetY = 16; x.fillStyle = '#F4E2BC'; x.fillRect(PX, PY, PW, PH); x.restore();
+  g = x.createLinearGradient(PX, 0, PX + PW, 0); g.addColorStop(0, '#E9CFA0'); g.addColorStop(.12, '#F8EBCD'); g.addColorStop(.88, '#F8EBCD'); g.addColorStop(1, '#E3C493'); x.fillStyle = g; x.fillRect(PX, PY, PW, PH);
+  x.strokeStyle = 'rgba(150,110,60,.12)'; x.lineWidth = 1.5; for (let i = 0; i < 160; i++) { const sx = PX + rnd() * PW, sy = PY + rnd() * PH, l = 10 + rnd() * 34, a = rnd() * 3.14; x.beginPath(); x.moveTo(sx, sy); x.lineTo(sx + Math.cos(a) * l, sy + Math.sin(a) * l); x.stroke(); }
+  x.strokeStyle = '#B5332A'; x.lineWidth = 5; x.strokeRect(PX + 26, PY + 26, PW - 52, PH - 52); x.lineWidth = 2; x.strokeRect(PX + 38, PY + 38, PW - 76, PH - 76);
+  [[PX + 26, PY + 26, 1, 1], [PX + PW - 26, PY + 26, -1, 1], [PX + 26, PY + PH - 26, 1, -1], [PX + PW - 26, PY + PH - 26, -1, -1]].forEach(([cx, cy, sx, sy]) => { x.fillStyle = '#B5332A'; x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + 46 * sx, cy); x.lineTo(cx, cy + 46 * sy); x.closePath(); x.fill(); });
+  const rod = y => { g = x.createLinearGradient(0, y - 22, 0, y + 22); g.addColorStop(0, '#5A2E14'); g.addColorStop(.45, '#B47440'); g.addColorStop(1, '#4A240F'); x.fillStyle = g; rr(PX - 40, y - 22, PW + 80, 44, 22); x.fill();
+    [PX - 52, PX + PW + 52].forEach(cx => { const k2 = x.createRadialGradient(cx - 6, y - 8, 4, cx, y, 34); k2.addColorStop(0, '#E7B262'); k2.addColorStop(1, '#6B3A16'); x.fillStyle = k2; x.beginPath(); x.arc(cx, y, 32, 0, 7); x.fill(); x.strokeStyle = '#3A1A08'; x.lineWidth = 3; x.stroke(); }); };
+  rod(PY); rod(PY + PH);
+
+  /* 4. 피고 왕 메달 */
+  const MX = 540, MY = PY + 178, MR = 120;
+  x.save(); x.beginPath(); x.arc(MX, MY, MR, 0, 7); x.clip();
+  if (scene) { const sc = Math.max(2 * MR / scene.width, 2 * MR / scene.height); x.drawImage(scene, MX - scene.width * sc / 2, MY - scene.height * sc / 2, scene.width * sc, scene.height * sc); }
+  x.fillStyle = 'rgba(20,50,58,.62)'; x.fillRect(MX - MR, MY - MR, 2 * MR, 2 * MR);
+  g = x.createRadialGradient(MX, MY, 10, MX, MY, MR); g.addColorStop(0, 'rgba(255,230,160,.55)'); g.addColorStop(1, 'rgba(255,230,160,0)'); x.fillStyle = g; x.fillRect(MX - MR, MY - MR, 2 * MR, 2 * MR);
+  if (king) { const h = 214, w = h * king.width / king.height; x.drawImage(king, MX - w / 2, MY + MR - h - 2, w, h); }
+  x.restore();
+  g = x.createLinearGradient(MX - MR, MY - MR, MX + MR, MY + MR); g.addColorStop(0, '#FFE9A0'); g.addColorStop(.5, '#C8902E'); g.addColorStop(1, '#FFE29A'); x.strokeStyle = g; x.lineWidth = 12; x.beginPath(); x.arc(MX, MY, MR + 4, 0, 7); x.stroke();
+  x.strokeStyle = '#7A4A12'; x.lineWidth = 2.5; x.beginPath(); x.arc(MX, MY, MR + 11, 0, 7); x.stroke();
+  const lab = '피고  ' + k.no + ' ' + k.name; x.font = '38px ' + JU; const lw = x.measureText(lab).width + 60;
+  rr(MX - lw / 2, MY + MR - 10, lw, 60, 30); x.fillStyle = '#2A1E14'; x.fill(); x.fillStyle = '#FFE08A'; x.fillText(lab, MX, MY + MR + 33);
+
+  /* 5. 판사 이름 */
+  x.fillStyle = '#8A5A2B'; x.font = '34px ' + JU; x.fillText('위 사건을 맡은 판사', 540, PY + 404);
+  x.fillStyle = '#2A1E14'; fit(m.nick, '#px ' + BH, 96, 560); x.fillText(m.nick, 540, PY + 500);
+  x.fillStyle = '#B5332A'; x.font = '36px ' + JU; x.fillText(m.grade + ' 판사', 540, PY + 550);
+
+  /* 6. 판결 도장 */
+  const vs = VS[m.verdict] || '', col = ['#C8261E', '#D9661A', '#1C7F86'][m.verdict] || '#C8261E';
+  x.fillStyle = '#5A3A1C'; x.font = '700 30px ' + NS; x.fillText('내 판결은 바로', 540, PY + 608);
+  x.save(); x.translate(540, PY + 684); x.rotate(-.06);
+  x.font = '74px ' + BH; const sw = Math.max(320, x.measureText(vs + '!').width + 90);
+  rr(-sw / 2, -56, sw, 112, 18); x.fillStyle = col; x.globalAlpha = .14; x.fill(); x.globalAlpha = 1; x.strokeStyle = col; x.lineWidth = 9; x.stroke();
+  rr(-sw / 2 + 12, -44, sw - 24, 88, 12); x.lineWidth = 3; x.stroke();
+  x.fillStyle = col; x.textBaseline = 'middle'; x.fillText(vs + '!', 0, 4); x.textBaseline = 'alphabetic';
+  x.globalCompositeOperation = 'destination-out'; for (let i = 0; i < 60; i++) { x.fillStyle = `rgba(0,0,0,${.15 + rnd() * .35})`; x.beginPath(); x.arc((rnd() - .5) * sw, (rnd() - .5) * 112, .8 + rnd() * 2, 0, 7); x.fill(); }
+  x.restore();
+
+  /* 7. 염라대왕 확인 + 낙관 */
+  if (yeomra) { const h = 190, w = h * yeomra.width / yeomra.height; x.drawImage(yeomra, PX + 50, PY + PH - 34 - h, w, h); }
+  x.save(); x.translate(PX + PW - 140, PY + PH - 140); x.rotate(-.12); x.fillStyle = '#C8261E'; rr(-62, -62, 124, 124, 10); x.fill();
+  x.fillStyle = '#F8EBCD'; x.font = '44px ' + BH; x.textBaseline = 'middle'; x.fillText('염라', 0, -22); x.fillText('대왕', 0, 26); x.restore(); x.textBaseline = 'alphabetic';
+  x.fillStyle = '#8A5A2B'; x.font = '24px ' + NS; x.fillText('접수번호 ' + m.receipt, 540, PY + PH - 50);
+
+  /* 8. 아래 문구 */
+  x.fillStyle = '#FFE08A'; x.font = '50px ' + JU; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 12; x.fillText('너도 저승 법정의 판사가 되어 봐!', 540, 1240); x.shadowBlur = 0;
+  x.fillStyle = 'rgba(243,238,226,.85)'; x.font = '500 30px ' + NS; x.fillText('『왕을 심판하라』 역사 판결문 공모전', 540, 1296);
   return c.toDataURL('image/png');
 };
 const bindCert = () => {
@@ -404,9 +492,9 @@ const bindCert = () => {
     md.querySelector('button').onclick = () => md.remove(); md.onclick = e => { if (e.target === md) md.remove(); };
     document.body.appendChild(md);
   };
-  document.getElementById('share').onclick = async () => {
-    const text = '저승 법정 특별 판사로 임명되었어요! 『왕을 심판하라』 역사 판결문 공모전에서 너도 판결해 봐! ' + location.href.split('#')[0];
-    try { if (navigator.share) await navigator.share({ text }); else { await navigator.clipboard.writeText(text); toast('알림 문구를 복사했어요. 친구에게 붙여 넣어 보세요.'); } } catch (e) { toast('복사하지 못했어요. 주소를 직접 알려 주세요.'); }
+  document.getElementById('share').onclick = () => {
+    const url = location.origin + location.pathname;
+    shareInvite('저승 법정 특별 판사로 임명되었어요! 『왕을 심판하라』 역사 판결문 공모전에서 너도 판결해 봐!', url);
   };
 };
 
@@ -517,6 +605,26 @@ function demoBar() {
   const d = document.getElementById('demo'); d.hidden = false;
   d.innerHTML = `체험 모드(실제 접수 안 됨) · 단계 <select id="dp" aria-label="체험용 진행 단계">${Object.entries(phaseName).map(([k, v]) => `<option value="${k}" ${CFG.phase === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
   document.getElementById('dp').onchange = e => { LS.set('demo_phase', e.target.value); CFG.phase = e.target.value; go('home'); };
+}
+
+/* 친구에게 알리기: 공유 창 → 복사 → 직접 복사 창 순서로 시도 (카톡·인스타 안 브라우저, PC 모두 대응) */
+async function shareInvite(msg, url) {
+  const text = msg + ' ' + url;
+  if (navigator.share) {
+    try { await navigator.share({ title: '『왕을 심판하라』 역사 판결문 공모전', text: msg, url }); return; }
+    catch (e) { if (e && e.name === 'AbortError') return; }
+  }
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(text); toast('알림 문구를 복사했어요. 카톡이나 문자에 붙여 넣어 보세요.'); return; } } catch (e) {}
+  try {
+    const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0, text.length); const ok = document.execCommand('copy'); ta.remove();
+    if (ok) { toast('알림 문구를 복사했어요. 카톡이나 문자에 붙여 넣어 보세요.'); return; }
+  } catch (e) {}
+  const md = document.createElement('div'); md.className = 'modal';
+  md.innerHTML = `<div class="paper" style="display:flex;flex-direction:column;gap:10px;text-align:center"><b style="font-family:'Jua';font-size:18px">친구에게 알리기</b><small>아래 글을 길게 눌러 복사한 뒤, 카톡이나 문자에 붙여 넣으세요.</small><textarea readonly rows="4" style="width:100%;font:inherit;font-size:15px;padding:10px;border-radius:10px;border:1.5px solid var(--ink);resize:none"></textarea><button class="btn2" type="button" style="color:var(--ink);border-color:var(--ink)">닫기</button></div>`;
+  const ta = md.querySelector('textarea'); ta.value = text;
+  md.onclick = e => { if (e.target === md || e.target.tagName === 'BUTTON') md.remove(); };
+  document.body.appendChild(md); ta.focus(); ta.select();
 }
 
 /* ============ 저승 배경음악 (Pixabay 무료 음원: Koto Dark Asian Ambient) ============ */
