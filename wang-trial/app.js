@@ -741,11 +741,12 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.p
     <span class="fl" style="left:-2%;top:22%">${flame(30)}</span><span class="fl" style="right:-2%;top:22%;animation-delay:.6s">${flame(30)}</span></div>
   <div class="hint">문을 눌러 들어가기</div>`;
   document.body.appendChild(o);
+  const creak = new Audio('door.mp3'); creak.preload = 'auto'; creak.volume = .85;   // Pixabay 무료 효과음 (Old Creaking Wooden Door 005)
   let opened = false;
   const open = byTap => {
     if (opened) return; opened = true;
     if (byTap && wantMusic && bgm.paused) tryPlay();
-    if (byTap) { try { const c = new Audio('door.mp3'); c.volume = .8; c.play().catch(() => {}); } catch (e) {} }
+    if (byTap && wantMusic) { try { creak.currentTime = 0; creak.play().catch(() => {}); } catch (e) {} }   // 음소거해 둔 사람은 문소리도 끔
     if (reduce) { o.classList.add('done'); setTimeout(() => o.remove(), 500); return; }
     o.classList.add('knock'); setTimeout(() => { o.classList.remove('knock'); o.classList.add('open'); }, 250);
     setTimeout(() => o.classList.add('done'), 2000);
