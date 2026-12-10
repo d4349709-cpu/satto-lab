@@ -106,6 +106,20 @@ label.lab{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:
 .modal{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;padding:18px}
 .modal>div{max-width:460px;width:100%;max-height:90dvh;overflow:auto}
 .loading{opacity:.7;text-align:center;padding:30px 0}
+/* 선택 효과 */
+.opt{transition:transform .12s,box-shadow .2s}.opt:active{transform:scale(.97)}
+.opt.just,.lk.just{animation:pick .35s ease-out}.opt.just .box{animation:stamp .35s ease-out}
+@keyframes pick{0%{transform:scale(.95)}60%{transform:scale(1.03)}100%{transform:scale(1)}}
+@keyframes stamp{0%{transform:scale(2.2) rotate(-20deg);opacity:0}100%{transform:none;opacity:1}}
+.seal{display:inline-block;animation:seal .45s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes seal{0%{transform:scale(2.6) rotate(-25deg);opacity:0}100%{transform:rotate(-10deg);opacity:1}}
+.shake{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.opt.right{border-color:#2FA89A;background:#DFF7F2;box-shadow:0 0 18px rgba(47,168,154,.6)}.opt.wrong{border-color:#FF8A6A;background:#FFE8E0}
+.kc.chosen{animation:pick .35s ease-out;box-shadow:0 0 0 3px var(--yellow),0 0 26px rgba(246,227,90,.7)!important}
+.bang{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.bang span{font-family:'Black Han Sans';font-size:clamp(56px,16vw,120px);color:#FF6A3D;text-shadow:0 0 30px rgba(255,106,61,.9),0 4px 0 #1E0E0A;animation:bang .9s ease-out forwards;white-space:nowrap}
+@keyframes bang{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(1.08);opacity:0}}
+body.quake #app{animation:shake .35s}
 </style>
 <main id="app" aria-live="polite"><div class="screen"><p class="loading">저승 법정 문을 여는 중…</p></div></main>
 

@@ -15,6 +15,8 @@ const DEMO = !C.API_URL;
 const flame = (w = 18, d = 0) => `<svg class="flame" style="animation-delay:${d}s" width="${w}" height="${Math.round(w * 30 / 22)}" viewBox="0 0 22 30" aria-hidden="true"><path d="M11 1C14 8 21 11 21 19a10 10 0 0 1-20 0C1 13 6 11 7 6c2 3 3 4 4 5 0-4-1-7 0-10z" fill="#FF6A3D"/><path d="M11 14c2 3 5 4 5 8a5 5 0 0 1-10 0c0-3 3-4 5-8z" fill="#FFD27A"/></svg>`;
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? a : b); };
 const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
+let justSel = null;
+const bang = (t, quake = true) => { const o = document.createElement('div'); o.className = 'bang'; o.innerHTML = '<span></span>'; o.firstChild.textContent = t; document.body.appendChild(o); if (quake) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 400); } setTimeout(() => o.remove(), 950); };
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
 const now = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const top2 = (back, step, label) => `<div class="top2"><a class="back" href="#${back}" aria-label="뒤로">‹</a><div class="steps"><b>${step ? step + '단계 / 4단계 · ' : ''}${label}</b>${step ? `<div class="bar">${[1, 2, 3, 4].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div></div>`;
@@ -149,33 +151,42 @@ S.closed = () => `<div class="screen">
   <a class="btn" href="#awards">지난 시상식 보기</a><a class="btn2" href="#stats">판결 현황 보기</a>
 </div><style>@keyframes bob{50%{transform:translateY(-10px)}}</style>`;
 
+let gq = null;
+const newQuiz = () => { const idx = QUIZ.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 3); gq = { idx, i: 0, score: 0, picked: -1 }; };
 S.gate = () => {
   if (CFG.phase !== 'open') return S.notOpen();
   if (LS.get('gate', false)) { setTimeout(() => go('kings')); return ''; }
-  curQuiz = Math.floor(Math.random() * QUIZ.length); const Q = QUIZ[curQuiz];
+  if (!gq) newQuiz();
+  if (gq.i >= 3) {
+    const ok = gq.score >= 2;
+    return `<div class="screen">${top2('home', 0, '판사 출입 심사')}<h1>${ok ? '출입을 허가한다!' : '아직 문을 열 수 없다'}</h1>
+    ${bubble(ok ? `${gq.score}문제를 맞혔구나. 책을 제대로 읽은 판사로다. 어서 들어오거라!` : `${gq.score}문제밖에 맞히지 못했구나. 책을 다시 떠올려 보고 다른 문제에 도전하거라.`)}
+    <div class="grow"></div>${ok ? '<button class="btn pulse" id="gIn" type="button">저승 법정으로 들어가기</button>' : '<button class="btn" id="gRe" type="button">다른 문제로 다시 도전</button>'}</div>`;
+  }
+  const Q = QUIZ[gq.idx[gq.i]], done = gq.picked > -1;
   return `<div class="screen">${top2('home', 0, '판사 출입 심사')}
     <span class="pill">··· 판사 출입 심사 ···</span>
-    <h1 style="text-shadow:0 0 16px rgba(127,227,214,.5)">멈춰라!<br>판사 암호를 대라</h1>
-    ${bubble('이 문은 『왕을 심판하라』를 읽은 판사만 지날 수 있다. 머리말 ‘특별 초대장’에 적힌 암호를 말해 보거라.', 'yeomra', 100)}
-    <form id="codeF" style="display:flex;flex-direction:column;gap:8px">
-      <label class="lab" for="code">판사 암호</label>
-      <div style="display:flex;gap:8px"><input id="code" class="field" autocomplete="off" style="flex:1;font-family:'Jua';font-size:22px;letter-spacing:.2em;background:var(--paper);border-color:var(--line)" placeholder="암호 입력"><button class="btn" style="min-height:52px;font-size:17px">확인</button></div>
-      <span class="sub">책 앞쪽 ‘저승 법정 특별 초대장’ 아래에 적혀 있어요.${DEMO ? ` <b style="color:var(--yellow)">체험용 암호: ${esc(C.DEMO_JUDGE_CODE)}</b>` : ''}</span>
-      <span class="err" id="codeE"></span>
-    </form>
-    <div class="spirit" style="display:flex;flex-direction:column;gap:8px">
-      <b style="font-family:'Jua';font-weight:400;font-size:16px;color:var(--spirit)">암호를 잃어버렸다면? 업경 퀴즈</b>
-      <span>${esc(Q.q)}</span>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">${Q.opts.map((o, i) => `<button type="button" class="btn2 qz" data-i="${i}" style="min-height:46px;font-size:15px">${esc(o)}</button>`).join('')}</div>
-    </div></div>`;
+    <h1 style="text-shadow:0 0 16px rgba(127,227,214,.5)">멈춰라!<br>업경의 물음에 답하라</h1>
+    ${bubble('이 문은 『왕을 심판하라』를 읽은 판사만 지날 수 있다. 세 문제 가운데 두 문제를 맞히면 문을 열어 주마.', 'yeomra', 96)}
+    <div style="display:flex;justify-content:center;gap:8px" aria-label="문제 ${gq.i + 1} / 3">${[0, 1, 2].map(k => `<i style="width:12px;height:12px;border-radius:50%;background:${k < gq.i ? 'var(--spirit)' : k === gq.i ? 'var(--yellow)' : 'rgba(243,238,226,.3)'}"></i>`).join('')}</div>
+    <div class="paper" style="display:flex;flex-direction:column;gap:8px">
+      <small style="font-weight:700;color:#1F6B73">업경이 묻는다 · ${gq.i + 1} / 3</small>
+      <h2 style="margin:0;font-family:'Jua';font-weight:400;font-size:20px;line-height:1.4">${esc(Q.q)}</h2>
+      ${Q.opts.map((o, j) => { const cls = done ? (j === Q.a ? 'right' : j === gq.picked ? 'wrong shake' : '') : ''; return `<button type="button" class="opt qz ${cls}" data-j="${j}" ${done ? 'disabled' : ''}><span class="box" style="${done && j === Q.a ? 'background:#2FA89A;border-color:#2FA89A' : ''}">${done && j === Q.a ? '✓' : ''}</span><span style="flex:1;font-weight:700">${esc(o)}</span>${done && j === Q.a ? '<span class="seal" style="padding:2px 8px;border:2.5px solid #2FA89A;border-radius:8px;color:#1F8A7E;font-family:\'Black Han Sans\'">정답</span>' : ''}</button>`; }).join('')}
+    </div>
+    <div class="grow"></div></div>`;
 };
-let curQuiz = 0;
-const pass = () => { LS.set('gate', true); toast('출입을 허가한다! 탕!'); go('kings'); };
+const pass = () => { LS.set('gate', true); gq = null; bang('출입 허가!'); setTimeout(() => go('kings'), 750); };
 const bindGate = () => {
-  const f = document.getElementById('codeF'); if (!f) return;
-  f.onsubmit = async e => { e.preventDefault(); const v = document.getElementById('code').value; const E = document.getElementById('codeE'); E.textContent = '확인하는 중…';
-    try { const r = await api.checkCode(v); if (r.ok) pass(); else E.textContent = '암호가 틀렸다! 초대장을 다시 살펴보거라.'; } catch (x) { E.textContent = x.message; } };
-  document.querySelectorAll('.qz').forEach(b => b.onclick = () => { if (+b.dataset.i === QUIZ[curQuiz].a) pass(); else { b.style.borderColor = '#FF8A6A'; toast('업경이 고개를 젓는다… 다시 생각해 보거라.'); } });
+  const gi = document.getElementById('gIn'), gr = document.getElementById('gRe');
+  if (gi) gi.onclick = pass;
+  if (gr) gr.onclick = () => { newQuiz(); render(); };
+  document.querySelectorAll('.qz').forEach(b => b.onclick = () => {
+    if (gq.picked > -1) return; const Q = QUIZ[gq.idx[gq.i]];
+    gq.picked = +b.dataset.j; if (gq.picked === Q.a) gq.score++;
+    render();
+    setTimeout(() => { gq.i++; gq.picked = -1; render(); }, gq.picked === Q.a ? 900 : 1500);
+  });
 };
 
 S.notOpen = () => `<div class="screen">${top2('home', 0, '판결 접수')}<h1>지금은 판결을 받지 않는다</h1>${bubble(CFG.phase === 'vote' ? '판결 접수는 끝났다. 이제 다른 판사들의 판결문을 읽고 공감 망치를 두드려 보거라.' : '판결 접수가 끝났다. 시상식을 확인해 보거라.')}<div class="grow"></div><a class="btn" href="#${CFG.phase === 'vote' ? 'gallery' : 'awards'}">${CFG.phase === 'vote' ? '판결문 보러 가기' : '시상식 보기'}</a></div>`;
@@ -223,14 +234,17 @@ S.kings = () => {
 const bindKings = () => document.querySelectorAll('.kc').forEach(b => b.onclick = () => {
   const k = b.dataset.k;
   if (!draft || draft.king !== k) { draft = blankDraft(k); saveDraft(); }
-  go('think');
+  b.style.position = 'relative'; b.classList.add('chosen');
+  const s = document.createElement('span'); s.className = 'seal'; s.textContent = '소환';
+  s.style.cssText = 'position:absolute;right:8px;bottom:8px;padding:4px 8px;border:3px solid var(--red);border-radius:8px;color:var(--red);background:rgba(255,255,255,.85);font-family:"Black Han Sans";font-size:20px';
+  b.appendChild(s); setTimeout(() => go('think'), 700);
 });
 
 const needDraft = () => { if (CFG.phase !== 'open') return S.notOpen(); if (!draft || !draft.king) { setTimeout(() => go('kings')); return ''; } return null; };
 S.think = () => {
   const n = needDraft(); if (n !== null) return n;
   const k = KB[draft.king], i = Math.min(draft.step, 3), q = k.qs[i], a = draft.ans[i], cs = k.cases[i % k.cases.length];
-  const opts = q.opts ? q.opts.map((o, j) => `<button type="button" class="opt ${a.pick.includes(j) ? 'on' : ''}" data-j="${j}" aria-pressed="${a.pick.includes(j)}"><span class="box">${a.pick.includes(j) ? '✓' : ''}</span><span>${esc(o)}</span></button>`).join('') : '';
+  const opts = q.opts ? q.opts.map((o, j) => `<button type="button" class="opt ${a.pick.includes(j) ? 'on' : ''} ${justSel === 'q' + i + '-' + j ? 'just' : ''}" data-j="${j}" aria-pressed="${a.pick.includes(j)}"><span class="box">${a.pick.includes(j) ? '✓' : ''}</span><span>${esc(o)}</span></button>`).join('') : '';
   return `<div class="screen">${top2('kings', 2, '판사가 되어 생각 정리하기')}
   <div style="position:relative;border-radius:22px;overflow:hidden;background:#fff;box-shadow:0 0 0 2px var(--spirit),0 0 24px #2FA89A;flex:none"><img src="img/scene_${k.id}.jpg" alt="업경에 비친 ${k.short} 시대의 장면" style="width:100%;height:150px;object-fit:cover;display:block"><span style="position:absolute;left:10px;top:10px;padding:3px 10px;border-radius:999px;background:rgba(14,40,48,.85);color:var(--spirit);font-size:12px;font-weight:700">업경에 비친 장면 · ${esc(cs[0])}</span></div>
   <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">
@@ -254,6 +268,7 @@ const bindThink = () => {
   document.querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const j = +b.dataset.j;
     if (q.type === 'multi') a.pick = a.pick.includes(j) ? a.pick.filter(x => x !== j) : a.pick.concat(j); else a.pick = [j];
+    justSel = 'q' + i + '-' + j;
     saveDraft(); render();
   });
   const etc = document.getElementById('etc'), txt = document.getElementById('txt');
@@ -273,12 +288,12 @@ S.verdict = () => {
   return `<div class="screen">${top2('think', 3, '최종 판결 내리기')}
   <div style="display:flex;align-items:flex-end;gap:10px"><img src="img/judge.png" alt="망치를 든 어린이 판사" style="width:120px;flex:none"><div style="display:flex;flex-direction:column;gap:6px;padding-bottom:6px"><span style="font-family:'Black Han Sans';font-size:30px;color:#FF8A6A;text-shadow:0 0 14px rgba(255,106,61,.6);transform:rotate(-4deg)">탕! 탕! 탕!</span><h1 style="font-family:'Jua';font-size:21px;text-shadow:none">판사여, 이제 판결을 내릴 시간이다</h1></div></div>
   <div style="display:flex;align-items:center;gap:8px"><img src="img/${k.id}.png" alt="" style="width:34px;height:46px;object-fit:contain;object-position:top"><span style="font-family:'Jua';font-size:19px">나는 ${k.short}에게…</span></div>
-  ${V.map((v, j) => `<button type="button" class="opt vd ${draft.verdict === j ? 'on' : ''}" data-j="${j}" aria-pressed="${draft.verdict === j}" style="min-height:60px;font-size:16px;font-weight:700;background:${draft.verdict === j ? '#FFF3B8' : 'var(--paper)'};border-color:${draft.verdict === j ? 'var(--red)' : 'var(--line)'}"><span class="box">${draft.verdict === j ? '✓' : ''}</span><span style="flex:1">${v}</span>${draft.verdict === j ? '<span style="padding:3px 7px;border:2.5px solid var(--red);border-radius:8px;color:var(--red);font-family:\'Black Han Sans\';transform:rotate(-10deg)">판결</span>' : ''}</button>`).join('')}
+  ${V.map((v, j) => `<button type="button" class="opt vd ${draft.verdict === j ? 'on' : ''} ${justSel === 'v' + j ? 'just' : ''}" data-j="${j}" aria-pressed="${draft.verdict === j}" style="min-height:60px;font-size:16px;font-weight:700;background:${draft.verdict === j ? '#FFF3B8' : 'var(--paper)'};border-color:${draft.verdict === j ? 'var(--red)' : 'var(--line)'}"><span class="box">${draft.verdict === j ? '✓' : ''}</span><span style="flex:1">${v}</span>${draft.verdict === j ? '<span class="seal" style="padding:3px 7px;border:2.5px solid var(--red);border-radius:8px;color:var(--red);font-family:\'Black Han Sans\'">판결</span>' : ''}</button>`).join('')}
   <div class="spirit" style="display:flex;gap:8px;align-items:flex-start"><img src="img/yeomra.png" alt="" style="width:34px;flex:none"><span>“판결에는 정해진 답이 없다. <b style="color:var(--yellow)">어떤 증거와 이유로</b> 판단했는지가 가장 중요하니라.”</span></div>
   <div class="grow"></div><button class="btn" id="vnext" type="button" ${draft.verdict < 0 ? 'disabled' : ''}>${draft.verdict < 0 ? '판결을 하나 골라 주세요' : '판결 이유 쓰러 가기'}</button></div>`;
 };
 const bindVerdict = () => {
-  document.querySelectorAll('.vd').forEach(b => b.onclick = () => { draft.verdict = +b.dataset.j; saveDraft(); render(); });
+  document.querySelectorAll('.vd').forEach(b => b.onclick = () => { draft.verdict = +b.dataset.j; justSel = 'v' + draft.verdict; saveDraft(); render(); bang('탕!'); });
   const n = document.getElementById('vnext'); if (n) n.onclick = () => go('write');
 };
 
@@ -326,7 +341,7 @@ let checks = { a: false, b: false }, sending = false;
 S.confirm = () => {
   const n = needDraft(); if (n !== null) return n;
   if (draft.reason.trim().length < 50 || !draft.nick || !draft.grade) { setTimeout(() => go('write')); return ''; }
-  const k = KB[draft.king], ck = (id, on, t) => `<button type="button" class="opt ck" data-c="${id}" aria-pressed="${on}" style="min-height:54px;font-weight:700;background:${on ? '#FFF3B8' : 'var(--paper)'};border-color:${on ? 'var(--red)' : 'var(--line)'}"><span class="box">${on ? '✓' : ''}</span><span>${t}</span></button>`;
+  const k = KB[draft.king], ck = (id, on, t) => `<button type="button" class="opt ck ${justSel === 'c' + id ? 'just' : ''}" data-c="${id}" aria-pressed="${on}" style="min-height:54px;font-weight:700;background:${on ? '#FFF3B8' : 'var(--paper)'};border-color:${on ? 'var(--red)' : 'var(--line)'}"><span class="box">${on ? '✓' : ''}</span><span>${t}</span></button>`;
   return `<div class="screen">${top2('write', 4, '제출 전 마지막 확인')}
   ${bubble('망치를 내리치면 되돌릴 수 없다. 이대로 판결하겠느냐?', 'yeomra', 84)}
   <div class="paper" style="background:#fff;display:flex;flex-direction:column;gap:8px">
@@ -340,7 +355,7 @@ S.confirm = () => {
   <div class="row2"><a class="btn2" href="#write">고치기</a><button class="btn ${checks.a && checks.b ? 'pulse' : ''}" id="send" type="button" ${checks.a && checks.b && !sending ? '' : 'disabled'}>${sending ? '접수하는 중…' : checks.a && checks.b ? '탕! 판결하기' : '두 가지를 확인해 주세요'}</button></div></div>`;
 };
 const bindConfirm = () => {
-  document.querySelectorAll('.ck').forEach(b => b.onclick = () => { checks[b.dataset.c] = !checks[b.dataset.c]; render(); });
+  document.querySelectorAll('.ck').forEach(b => b.onclick = () => { checks[b.dataset.c] = !checks[b.dataset.c]; justSel = 'c' + b.dataset.c; render(); });
   const s = document.getElementById('send'); if (!s) return;
   s.onclick = async () => {
     if (sending) return; sending = true; render();
@@ -350,7 +365,7 @@ const bindConfirm = () => {
       const r = await api.submit({ king: draft.king, verdict: draft.verdict, answers, reason: draft.reason.trim(), last: draft.last.trim(), nick: draft.nick.trim(), grade: draft.grade, device });
       const mine = LS.get('mine', []); mine.unshift({ receipt: r.receipt, pin: r.pin, king: draft.king, verdict: draft.verdict, nick: draft.nick.trim(), grade: draft.grade, time: Date.now() });
       LS.set('mine', mine.slice(0, 20)); LS.del('draft'); draft = null; checks = { a: false, b: false }; sending = false;
-      go('cert');
+      bang('탕! 탕! 탕!'); setTimeout(() => go('cert'), 800);
     } catch (x) { sending = false; render(); const E = document.getElementById('cE'); if (E) E.textContent = '접수하지 못했어요: ' + x.message + ' 잠시 뒤 다시 눌러 주세요.'; }
   };
 };
@@ -450,7 +465,7 @@ const loadGallery = async () => {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><button type="button" class="btn2 pg" data-p="${r.page - 1}" ${r.page <= 1 ? 'disabled style="opacity:.4"' : ''} style="font-size:14px;min-height:44px">이전 3장</button><small style="font-weight:700">${r.page} / ${r.pages}쪽 · 공감은 한 번씩</small><button type="button" class="btn2 pg" data-p="${r.page + 1}" ${r.page >= r.pages ? 'disabled style="opacity:.4"' : ''} style="font-size:14px;min-height:44px">다음 3장</button></div></div>`;
     el.querySelectorAll('.more').forEach(b => b.onclick = () => { const p = b.closest('article').querySelector('.rx'); const open = p.style.webkitLineClamp === 'unset'; p.style.webkitLineClamp = open ? '3' : 'unset'; b.textContent = open ? '전체 읽기' : '접기'; });
     el.querySelectorAll('.pg').forEach(b => b.onclick = () => { if (b.disabled) return; gal.page = +b.dataset.p; loadGallery(); });
-    el.querySelectorAll('.lk').forEach(b => b.onclick = async () => { if (b.getAttribute('aria-pressed') === 'true') return toast('이미 공감 망치를 두드렸어요.'); try { await api.like(b.dataset.id); toast('탕! 공감 망치를 두드렸다.'); loadGallery(); } catch (x) { toast(x.message); } });
+    el.querySelectorAll('.lk').forEach(b => b.onclick = async () => { if (b.getAttribute('aria-pressed') === 'true') return toast('이미 공감 망치를 두드렸어요.'); try { await api.like(b.dataset.id); b.classList.add('just'); bang('탕!', false); setTimeout(loadGallery, 500); } catch (x) { toast(x.message); } });
     el.querySelectorAll('.rp').forEach(b => b.onclick = async () => { try { await api.report(b.dataset.id); toast('신고가 접수됐어요. 선생님이 확인할게요.'); } catch (x) { toast(x.message); } });
   } catch (x) { el.innerHTML = `<p class="err">${esc(x.message)}</p>`; }
 };
@@ -504,6 +519,7 @@ function render() {
   app.innerHTML = S[name]();
   document.title = titles[name] + ' · 『왕을 심판하라』 판결문 공모전';
   if (binders[name]) binders[name]();
+  justSel = null;
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
 
@@ -515,24 +531,17 @@ function demoBar() {
   document.getElementById('dp').onchange = e => { LS.set('demo_phase', e.target.value); CFG.phase = e.target.value; go('home'); };
 }
 
-/* ============ 저승 배경 소리 (브라우저에서 직접 만드는 소리, 저작권 없음) ============ */
-const snd = document.getElementById('snd'); let actx = null, bellT = null;
+/* ============ 저승 배경음악 (직접 작곡한 국악풍 곡, 저작권 걱정 없음) ============ */
+const snd = document.getElementById('snd'); const bgm = new Audio('bgm.mp3'); bgm.loop = true; bgm.preload = 'none'; bgm.volume = 0; let fadeT = null;
 const ico = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on ? '<path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/>' : '<path d="M17 9l5 6"/><path d="M22 9l-5 6"/>'}</svg>`;
-snd.innerHTML = ico(false);
-function soundOn() {
-  const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return false;
-  const c = new AC(); actx = c; const m = c.createGain(); m.gain.setValueAtTime(0, c.currentTime); m.gain.linearRampToValueAtTime(.45, c.currentTime + 3); m.connect(c.destination);
-  [55, 82.4, 110.6].forEach((f, i) => { const o = c.createOscillator(); o.type = i === 2 ? 'triangle' : 'sine'; o.frequency.value = f; const g = c.createGain(); g.gain.value = i === 2 ? .04 : .1; const l = c.createOscillator(); l.frequency.value = .06 + i * .03; const lg = c.createGain(); lg.gain.value = .05; l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(m); o.start(); l.start(); });
-  const n = c.sampleRate * 2, b = c.createBuffer(1, n, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
-  const s = c.createBufferSource(); s.buffer = b; s.loop = true; const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 450; bp.Q.value = .9;
-  const w = c.createOscillator(); w.frequency.value = .08; const wg = c.createGain(); wg.gain.value = 280; w.connect(wg); wg.connect(bp.frequency); const ng = c.createGain(); ng.gain.value = .05; s.connect(bp); bp.connect(ng); ng.connect(m); s.start(); w.start();
-  const ring = () => { const t = c.currentTime; [392, 587.3, 784.6].forEach((f, i) => { const o = c.createOscillator(); o.frequency.value = f; const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.1 / (i + 1), t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + 4.5); o.connect(g); g.connect(m); o.start(t); o.stop(t + 4.6); }); };
-  setTimeout(ring, 1500); bellT = setInterval(ring, 9000); return true;
-}
-snd.onclick = () => {
-  if (actx) { clearInterval(bellT); try { actx.close(); } catch (e) {} actx = null; } else if (!soundOn()) return toast('이 기기에서는 소리를 낼 수 없어요.');
-  const on = !!actx; snd.classList.toggle('on', on); snd.setAttribute('aria-pressed', on); snd.innerHTML = ico(on); LS.set('sound', on);
-};
+const setIcon = on => { snd.classList.toggle('on', on); snd.setAttribute('aria-pressed', on); snd.innerHTML = ico(on); };
+setIcon(false);
+const fadeTo = (v, done) => { clearInterval(fadeT); fadeT = setInterval(() => { const d = v - bgm.volume; if (Math.abs(d) < .03) { bgm.volume = v; clearInterval(fadeT); if (done) done(); } else bgm.volume = Math.min(1, Math.max(0, bgm.volume + Math.sign(d) * .03)); }, 60); };
+const musicOn = () => bgm.play().then(() => { fadeTo(.5); setIcon(true); LS.set('sound', true); }).catch(() => toast('이 기기에서는 음악을 틀 수 없어요.'));
+const musicOff = () => { setIcon(false); LS.set('sound', false); fadeTo(0, () => bgm.pause()); };
+snd.onclick = () => (bgm.paused || !snd.classList.contains('on') ? musicOn() : musicOff());
+// 전에 음악을 켜 두었다면, 첫 터치 때 다시 켭니다 (브라우저는 누르기 전 자동 재생을 막습니다)
+document.addEventListener('pointerdown', function once(e) { document.removeEventListener('pointerdown', once); if (LS.get('sound', false) && e.target !== snd && bgm.paused) musicOn(); });
 
 /* ============ 시작 ============ */
 (async () => {
