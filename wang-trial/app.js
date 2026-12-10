@@ -519,17 +519,26 @@ function demoBar() {
   document.getElementById('dp').onchange = e => { LS.set('demo_phase', e.target.value); CFG.phase = e.target.value; go('home'); };
 }
 
-/* ============ 저승 배경음악 (직접 작곡한 국악풍 곡, 저작권 걱정 없음) ============ */
-const snd = document.getElementById('snd'); const bgm = new Audio('bgm.mp3'); bgm.loop = true; bgm.preload = 'none'; bgm.volume = 0; let fadeT = null;
+/* ============ 저승 배경음악 (Pixabay 무료 음원: Koto Dark Asian Ambient) ============ */
+// 기본은 켜짐. 들어오자마자 재생을 시도하고, 브라우저가 막으면 첫 터치·클릭·키 입력 때 바로 시작합니다.
+// 음소거를 누르면 그 기기에서는 다음에 와도 꺼진 채로 둡니다.
+const snd = document.getElementById('snd'); const bgm = new Audio('bgm.mp3'); bgm.loop = true; bgm.preload = 'auto'; bgm.volume = 0; let fadeT = null;
 const ico = on => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z"/>${on ? '<path d="M16 9a4 4 0 0 1 0 6"/><path d="M19 6a8 8 0 0 1 0 12"/>' : '<path d="M17 9l5 6"/><path d="M22 9l-5 6"/>'}</svg>`;
-const setIcon = on => { snd.classList.toggle('on', on); snd.setAttribute('aria-pressed', on); snd.innerHTML = ico(on); };
-setIcon(false);
+const setIcon = on => { snd.classList.toggle('on', on); snd.setAttribute('aria-pressed', on); snd.setAttribute('aria-label', on ? '배경음악 끄기(음소거)' : '배경음악 켜기'); snd.title = on ? '음소거' : '음악 켜기'; snd.innerHTML = ico(on); };
 const fadeTo = (v, done) => { clearInterval(fadeT); fadeT = setInterval(() => { const d = v - bgm.volume; if (Math.abs(d) < .03) { bgm.volume = v; clearInterval(fadeT); if (done) done(); } else bgm.volume = Math.min(1, Math.max(0, bgm.volume + Math.sign(d) * .03)); }, 60); };
-const musicOn = () => bgm.play().then(() => { fadeTo(.5); setIcon(true); LS.set('sound', true); }).catch(() => toast('이 기기에서는 음악을 틀 수 없어요.'));
-const musicOff = () => { setIcon(false); LS.set('sound', false); fadeTo(0, () => bgm.pause()); };
-snd.onclick = () => (bgm.paused || !snd.classList.contains('on') ? musicOn() : musicOff());
-// 전에 음악을 켜 두었다면, 첫 터치 때 다시 켭니다 (브라우저는 누르기 전 자동 재생을 막습니다)
-document.addEventListener('pointerdown', function once(e) { document.removeEventListener('pointerdown', once); if (LS.get('sound', false) && e.target !== snd && bgm.paused) musicOn(); });
+let wantMusic = LS.get('sound', true);
+const tryPlay = () => bgm.play().then(() => { fadeTo(.5); return true; }).catch(() => false);
+const musicOn = () => { wantMusic = true; LS.set('sound', true); setIcon(true); tryPlay(); };
+const musicOff = () => { wantMusic = false; LS.set('sound', false); setIcon(false); fadeTo(0, () => bgm.pause()); };
+snd.onclick = () => (wantMusic ? musicOff() : musicOn());
+setIcon(wantMusic);
+if (wantMusic) tryPlay().then(ok => {
+  if (ok) return;
+  const evs = ['pointerdown', 'keydown', 'touchstart'];
+  const kick = e => { if (e.target && e.target.closest && e.target.closest('#snd')) return; evs.forEach(n => document.removeEventListener(n, kick, true)); if (wantMusic && bgm.paused) tryPlay(); };
+  evs.forEach(n => document.addEventListener(n, kick, true));
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.pause(); else if (wantMusic && bgm.paused && bgm.currentTime > 0) tryPlay(); });
 
 /* ============ 시작 ============ */
 (async () => {
