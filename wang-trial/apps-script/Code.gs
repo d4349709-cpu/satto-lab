@@ -5,7 +5,8 @@
  * 그다음 [배포 > 새 배포 > 웹 앱], 실행 사용자 '나', 액세스 '모든 사용자'로 배포하고
  * 받은 주소(…/exec)를 웹앱의 config.js API_URL에 붙여 넣으세요.
  *
- * 학생 개인정보는 받지 않습니다. 닉네임·학년·판결 내용과 기기 무작위 번호만 저장합니다.
+ * 학생 개인정보는 받지 않습니다. 닉네임·학년·판결·판결문 사진과 기기 무작위 번호만 저장합니다.
+ * 판결문 사진은 내 구글 드라이브의 '왕을 심판하라 판결문 사진' 폴더에 저장됩니다.
  */
 
 // 시트를 따로 연결할 때 시트 주소의 /d/ 와 /edit 사이 값을 넣습니다. (시트 메뉴에서 연 스크립트라면 비워 둬도 됩니다)
@@ -14,7 +15,7 @@ const book = () => (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetAp
 
 const KINGS = { taejo: '태조', taejong: '태종', sejong: '세종', munjong: '문종', danjong: '단종', sejo: '세조', seongjong: '성종' };
 const GRADES = ['초3', '초4', '초5', '초6', '중1', '중2', '중3'];
-const H = ['접수시각', '접수번호', '비밀번호확인값', '왕', '판결(0큰죄 1일부잘못 2죄없음)', '판결 이유', '질문1', '질문2', '질문3', '질문4', '마지막 질문', '판사 이름', '학년', '상태', '공감 수', '신고 수', '기기'];
+const H = ['접수시각', '접수번호', '비밀번호확인값', '왕', '판결(0큰죄 1일부잘못 2죄없음)', '판결 이유', '질문1', '질문2', '질문3', '질문4', '마지막 질문', '판사 이름', '학년', '상태', '공감 수', '신고 수', '기기', '사진'];
 const COL = Object.fromEntries(H.map((h, i) => [h, i]));
 const C_STATUS = 13, C_LIKES = 14, C_REPORTS = 15;
 const STATUS = { '대기': 'pending', '승인': 'approved', '반려': 'rejected', '보류': 'pending' };
@@ -51,7 +52,14 @@ function settings() {
 const phaseOf = s => (['open', 'vote', 'result', 'closed'].includes(s['단계']) ? s['단계'] : 'open');
 const hash = s => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
 const rows = () => { const s = sheet('판결문'); const n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, H.length).getValues(); };
-const pub = r => ({ id: r[1], receipt: r[1], king: r[3], verdict: Number(r[4]), reason: r[5], nick: r[11], grade: r[12], likes: Number(r[14]) || 0, time: new Date(r[0]).getTime() });
+const photoId = v => { const m = String(v || '').match(/[-\w]{25,}/); return m ? m[0] : ''; };
+const pub = r => ({ id: r[1], receipt: r[1], king: r[3], verdict: Number(r[4]), reason: r[5], nick: r[11], grade: r[12], likes: Number(r[14]) || 0, time: new Date(r[0]).getTime(), photo: photoId(r[17]) });
+// 사진 폴더 (처음 한 번 만들고 기억)
+function photoFolder() {
+  const P = PropertiesService.getScriptProperties(); let id = P.getProperty('PHOTO_FOLDER');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (e) {} }
+  const f = DriveApp.createFolder('왕을 심판하라 판결문 사진'); P.setProperty('PHOTO_FOLDER', f.getId()); return f;
+}
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f]/g, ' ').slice(0, n);
 const asText = s => (/^[=+\-@]/.test(s) ? "'" + s : s); // 시트 수식 주입 방지
 
@@ -99,8 +107,9 @@ function doPost(e) {
 
     if (b.action === 'submit') {
       if (phase !== 'open') return out({ error: '지금은 판결을 받지 않아요.' });
-      const king = String(b.king), v = Number(b.verdict), reason = clean(b.reason, 3000).trim(), nick = clean(b.nick, 12).trim(), grade = String(b.grade), dev = clean(b.device, 60);
-      if (!KINGS[king] || ![0, 1, 2].includes(v) || reason.length < 50 || nick.length < 2 || !GRADES.includes(grade)) return out({ error: '판결문 내용을 다시 확인해 주세요.' });
+      const king = String(b.king), v = Number(b.verdict), reason = clean(b.reason, 200).trim(), photo = String(b.photo || ''), nick = clean(b.nick, 12).trim(), grade = String(b.grade), dev = clean(b.device, 60);
+      if (!KINGS[king] || ![0, 1, 2].includes(v) || nick.length < 2 || !GRADES.includes(grade)) return out({ error: '판결문 내용을 다시 확인해 주세요.' });
+      if (photo.length < 2000 || photo.length > 4000000 || !/^[A-Za-z0-9+/=]+$/.test(photo)) return out({ error: '판결문 사진을 다시 올려 주세요.' });
       lock.waitLock(20000);
       const all = rows();
       if (dev && all.some(r => r[16] === dev && r[3] === king)) return out({ error: '이 기기에서 이미 ' + KINGS[king] + ' 판결문을 냈어요. 왕마다 한 편씩만 낼 수 있어요.' });
@@ -108,7 +117,10 @@ function doPost(e) {
       const receipt = KINGS[king] + '-' + (1001 + n), pin = String(Math.floor(1000 + Math.random() * 9000));
       const ans = (b.answers || []).slice(0, 4).map(a => asText(clean(a, 800)));
       while (ans.length < 4) ans.push('');
-      sheet('판결문').appendRow([new Date(), receipt, hash(receipt + pin), king, v, asText(reason), ...ans, asText(clean(b.last, 1000)), asText(nick), grade, s['자동 승인'] === '예' ? '승인' : '대기', 0, 0, dev]);
+      const sh = sheet('판결문'); if (sh.getRange(1, H.length).getValue() !== '사진') sh.getRange(1, H.length).setValue('사진').setFontWeight('bold');
+      const file = photoFolder().createFile(Utilities.newBlob(Utilities.base64Decode(photo), 'image/jpeg', receipt + '.jpg'));
+      try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}   // 공개 기간에 승인된 것만 화면에 보여 줌
+      sh.appendRow([new Date(), receipt, hash(receipt + pin), king, v, asText(reason), ...ans, asText(clean(b.last, 1000)), asText(nick), grade, s['자동 승인'] === '예' ? '승인' : '대기', 0, 0, dev, file.getUrl()]);
       CacheService.getScriptCache().remove('stats');
       return out({ receipt, pin });
     }

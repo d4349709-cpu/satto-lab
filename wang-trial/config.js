@@ -14,7 +14,7 @@ window.CONTEST_CONFIG = {
 
   // 일정 (안내 문구용)
   DATES: {
-    open: "○월 ○일 ~ ○월 ○일",
+    open: "3월 1일 ~ 3월 31일",
     vote: "○월 ○일 ~ ○월 ○일",
     result: "○월 ○일"
   },
