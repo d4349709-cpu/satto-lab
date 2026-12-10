@@ -410,8 +410,15 @@ S.cert = () => {
 const loadImg = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
 const drawCert = async m => {
   const k = KB[m.king], W = 1080, H = 1350, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
-  const BH = '"Black Han Sans", "Noto Sans KR", sans-serif', JU = 'Jua, "Noto Sans KR", sans-serif', NS = '"Noto Sans KR", sans-serif';
-  try { await Promise.all([document.fonts.load('100px "Black Han Sans"', '판사임명장'), document.fonts.load('40px Jua', '판사피고'), document.fonts.load('700 30px "Noto Sans KR"', '판결')]); await document.fonts.ready; } catch (e) {}
+  const BH = '"Black Han Sans", "Noto Sans KR", sans-serif', JU = 'Jua, "Noto Sans KR", sans-serif', NS = '"Noto Sans KR", sans-serif', MJ = '"Nanum Myeongjo", serif';
+  const vs = VS[m.verdict] || '', lab = '피고  ' + k.no + ' 왕 ' + k.name;
+  // 구글 글꼴은 글자 묶음별로 나눠 받기 때문에, 그림에 쓸 글자를 미리 모두 불러와야 글씨가 깨지지 않아요
+  try { await Promise.race([Promise.all([
+    document.fonts.load('100px "Black Han Sans"', '판사 임명장' + vs + '!염라대왕'),
+    document.fonts.load('40px Jua', lab + '위 사건을 맡은 판사' + m.grade + '너도 저승 법정의 판사가 되어 봐!'),
+    document.fonts.load('800 90px "Nanum Myeongjo"', m.nick),
+    document.fonts.load('700 30px "Noto Sans KR"', '저승 법정 · 특별 판사 모집 내 판결은 바로'),
+    document.fonts.load('500 30px "Noto Sans KR"', '『왕을 심판하라』 역사 판결문 공모전 접수번호 ' + m.receipt)]), new Promise(r => setTimeout(r, 4000))]); } catch (e) {}
   const [mist, king, scene, yeomra] = await Promise.all([loadImg('img/mist.jpg'), loadImg('img/' + k.id + '.png'), loadImg('img/scene_' + k.id + '.jpg'), loadImg('img/yeomra.png')]);
   let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const fit = (t, font, size, max) => { let s = size; do { x.font = font.replace('#', s); s -= 2; } while (x.measureText(t).width > max && s > 20); };
@@ -454,16 +461,18 @@ const drawCert = async m => {
   x.restore();
   g = x.createLinearGradient(MX - MR, MY - MR, MX + MR, MY + MR); g.addColorStop(0, '#FFE9A0'); g.addColorStop(.5, '#C8902E'); g.addColorStop(1, '#FFE29A'); x.strokeStyle = g; x.lineWidth = 12; x.beginPath(); x.arc(MX, MY, MR + 4, 0, 7); x.stroke();
   x.strokeStyle = '#7A4A12'; x.lineWidth = 2.5; x.beginPath(); x.arc(MX, MY, MR + 11, 0, 7); x.stroke();
-  const lab = '피고  ' + k.no + ' ' + k.name; x.font = '38px ' + JU; const lw = x.measureText(lab).width + 60;
-  rr(MX - lw / 2, MY + MR - 10, lw, 60, 30); x.fillStyle = '#2A1E14'; x.fill(); x.fillStyle = '#FFE08A'; x.fillText(lab, MX, MY + MR + 33);
+  x.font = '38px ' + JU; const lw = x.measureText(lab).width + 64, ly = MY + MR - 8;   // 책 속 왕 이름표처럼 노란 띠
+  rr(MX - lw / 2 + 5, ly + 6, lw, 58, 8); x.fillStyle = '#2A1E14'; x.fill();
+  rr(MX - lw / 2, ly, lw, 58, 8); g = x.createLinearGradient(0, ly, 0, ly + 58); g.addColorStop(0, '#FFE07A'); g.addColorStop(1, '#F2B93B'); x.fillStyle = g; x.fill(); x.strokeStyle = '#2A1E14'; x.lineWidth = 3.5; x.stroke();
+  x.fillStyle = '#2A1E14'; x.fillText(lab, MX, ly + 42);
 
   /* 5. 판사 이름 */
   x.fillStyle = '#8A5A2B'; x.font = '34px ' + JU; x.fillText('위 사건을 맡은 판사', 540, PY + 404);
-  x.fillStyle = '#2A1E14'; fit(m.nick, '#px ' + BH, 96, 560); x.fillText(m.nick, 540, PY + 500);
+  x.fillStyle = '#2A1E14'; fit(m.nick, '800 #px ' + MJ, 92, 560); x.fillText(m.nick, 540, PY + 500);
   x.fillStyle = '#B5332A'; x.font = '36px ' + JU; x.fillText(m.grade + ' 판사', 540, PY + 550);
 
   /* 6. 판결 도장 */
-  const vs = VS[m.verdict] || '', col = ['#C8261E', '#D9661A', '#1C7F86'][m.verdict] || '#C8261E';
+  const col = ['#C8261E', '#D9661A', '#1C7F86'][m.verdict] || '#C8261E';
   x.fillStyle = '#5A3A1C'; x.font = '700 30px ' + NS; x.fillText('내 판결은 바로', 540, PY + 608);
   x.save(); x.translate(540, PY + 684); x.rotate(-.06);
   x.font = '74px ' + BH; const sw = Math.max(320, x.measureText(vs + '!').width + 90);
