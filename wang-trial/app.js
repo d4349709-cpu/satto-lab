@@ -699,7 +699,7 @@ const SFX = (() => {
   const viaTag = vol => { const x = pool[pi++ % pool.length]; try { x.currentTime = 0; } catch (e) {} x.volume = vol; const p = x.play(); if (p && p.catch) p.catch(() => thud(0, vol)); };
   const strike = (when = 0, vol = .9) => {
     const c = ac;
-    if (c && gavel && c.state !== 'closed') { if (c.state !== 'running') c.resume(); const src = c.createBufferSource(), g = c.createGain(); src.buffer = gavel; g.gain.value = vol; src.connect(g).connect(c.destination); src.start(c.currentTime + when); return; }
+    if (c && gavel && c.state === 'running') { const src = c.createBufferSource(), g = c.createGain(); src.buffer = gavel; g.gain.value = vol; src.connect(g).connect(c.destination); src.start(c.currentTime + when); return; }
     if (when === 0) viaTag(vol); else setTimeout(() => viaTag(vol), when * 1000);   // 첫 타는 누른 그 순간 바로 (웹뷰는 터치 순간에만 소리 허용)
   };
   return {
