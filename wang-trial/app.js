@@ -16,7 +16,7 @@ const flame = (w = 18, d = 0) => `<svg class="flame" style="animation-delay:${d}
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? a : b); };
 const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
 let justSel = null;
-const bang = (t, quake = true) => { const o = document.createElement('div'); o.className = 'bang'; o.innerHTML = '<span></span>'; o.firstChild.textContent = t; document.body.appendChild(o); if (quake) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 400); } setTimeout(() => o.remove(), 950); };
+const bang = (t, quake = true) => { const o = document.createElement('div'); o.className = 'bang'; o.innerHTML = '<span></span>'; o.firstChild.textContent = t; o.firstChild.style.fontSize = `min(120px, ${Math.floor(86 / Math.max(t.length, 3))}vw)`; document.body.appendChild(o); if (quake) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 400); } setTimeout(() => o.remove(), 950); };
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
 const now = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const top2 = (back, step, label) => `<div class="top2"><a class="back" href="#${back}" aria-label="뒤로">‹</a><div class="steps"><b>${step ? step + '단계 / 4단계 · ' : ''}${label}</b>${step ? `<div class="bar">${[1, 2, 3, 4].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div></div>`;
@@ -151,42 +151,30 @@ S.closed = () => `<div class="screen">
   <a class="btn" href="#awards">지난 시상식 보기</a><a class="btn2" href="#stats">판결 현황 보기</a>
 </div><style>@keyframes bob{50%{transform:translateY(-10px)}}</style>`;
 
-let gq = null;
-const newQuiz = () => { const idx = QUIZ.map((_, i) => i).sort(() => Math.random() - .5).slice(0, 3); gq = { idx, i: 0, score: 0, picked: -1 }; };
 S.gate = () => {
   if (CFG.phase !== 'open') return S.notOpen();
   if (LS.get('gate', false)) { setTimeout(() => go('kings')); return ''; }
-  if (!gq) newQuiz();
-  if (gq.i >= 3) {
-    const ok = gq.score >= 2;
-    return `<div class="screen">${top2('home', 0, '판사 출입 심사')}<h1>${ok ? '출입을 허가한다!' : '아직 문을 열 수 없다'}</h1>
-    ${bubble(ok ? `${gq.score}문제를 맞혔구나. 책을 제대로 읽은 판사로다. 어서 들어오거라!` : `${gq.score}문제밖에 맞히지 못했구나. 책을 다시 떠올려 보고 다른 문제에 도전하거라.`)}
-    <div class="grow"></div>${ok ? '<button class="btn pulse" id="gIn" type="button">저승 법정으로 들어가기</button>' : '<button class="btn" id="gRe" type="button">다른 문제로 다시 도전</button>'}</div>`;
-  }
-  const Q = QUIZ[gq.idx[gq.i]], done = gq.picked > -1;
   return `<div class="screen">${top2('home', 0, '판사 출입 심사')}
     <span class="pill">··· 판사 출입 심사 ···</span>
-    <h1 style="text-shadow:0 0 16px rgba(127,227,214,.5)">멈춰라!<br>업경의 물음에 답하라</h1>
-    ${bubble('이 문은 『왕을 심판하라』를 읽은 판사만 지날 수 있다. 세 문제 가운데 두 문제를 맞히면 문을 열어 주마.', 'yeomra', 96)}
-    <div style="display:flex;justify-content:center;gap:8px" aria-label="문제 ${gq.i + 1} / 3">${[0, 1, 2].map(k => `<i style="width:12px;height:12px;border-radius:50%;background:${k < gq.i ? 'var(--spirit)' : k === gq.i ? 'var(--yellow)' : 'rgba(243,238,226,.3)'}"></i>`).join('')}</div>
-    <div class="paper" style="display:flex;flex-direction:column;gap:8px">
-      <small style="font-weight:700;color:#1F6B73">업경이 묻는다 · ${gq.i + 1} / 3</small>
-      <h2 style="margin:0;font-family:'Jua';font-weight:400;font-size:20px;line-height:1.4">${esc(Q.q)}</h2>
-      ${Q.opts.map((o, j) => { const cls = done ? (j === Q.a ? 'right' : j === gq.picked ? 'wrong shake' : '') : ''; return `<button type="button" class="opt qz ${cls}" data-j="${j}" ${done ? 'disabled' : ''}><span class="box" style="${done && j === Q.a ? 'background:#2FA89A;border-color:#2FA89A' : ''}">${done && j === Q.a ? '✓' : ''}</span><span style="flex:1;font-weight:700">${esc(o)}</span>${done && j === Q.a ? '<span class="seal" style="padding:2px 8px;border:2.5px solid #2FA89A;border-radius:8px;color:#1F8A7E;font-family:\'Black Han Sans\'">정답</span>' : ''}</button>`; }).join('')}
-    </div>
+    <h1 style="text-shadow:0 0 16px rgba(127,227,214,.5)">멈춰라!<br>판사 암호를 대라</h1>
+    ${bubble('이 문은 『왕을 심판하라』를 읽은 판사만 지날 수 있다. 머리말 ‘특별 초대장’에 적힌 암호를 말해 보거라.', 'yeomra', 100)}
+    <form id="codeF" class="paper" style="display:flex;flex-direction:column;gap:10px">
+      <label class="lab" for="code" style="color:var(--ink)">판사 암호</label>
+      <input id="code" class="field" autocomplete="off" style="font-family:'Jua';font-size:24px;letter-spacing:.2em;text-align:center;border-color:var(--line)" placeholder="암호 입력">
+      <button class="btn">출입 허가 받기</button>
+      <small style="text-align:center">책 앞쪽 ‘저승 법정 특별 초대장’ 아래에 적혀 있어요.${DEMO ? `<br><b style="color:var(--red)">체험용 암호: ${esc(C.DEMO_JUDGE_CODE)}</b>` : ''}</small>
+      <span class="err" id="codeE" style="color:var(--red);text-align:center"></span>
+    </form>
     <div class="grow"></div></div>`;
 };
-const pass = () => { LS.set('gate', true); gq = null; bang('출입 허가!'); setTimeout(() => go('kings'), 750); };
+const pass = () => { LS.set('gate', true); bang('출입 허가!'); setTimeout(() => go('kings'), 750); };
 const bindGate = () => {
-  const gi = document.getElementById('gIn'), gr = document.getElementById('gRe');
-  if (gi) gi.onclick = pass;
-  if (gr) gr.onclick = () => { newQuiz(); render(); };
-  document.querySelectorAll('.qz').forEach(b => b.onclick = () => {
-    if (gq.picked > -1) return; const Q = QUIZ[gq.idx[gq.i]];
-    gq.picked = +b.dataset.j; if (gq.picked === Q.a) gq.score++;
-    render();
-    setTimeout(() => { gq.i++; gq.picked = -1; render(); }, gq.picked === Q.a ? 900 : 1500);
-  });
+  const f = document.getElementById('codeF'); if (!f) return;
+  f.onsubmit = async e => {
+    e.preventDefault(); const inp = document.getElementById('code'), E = document.getElementById('codeE'); E.textContent = '업경이 암호를 비춰 보는 중…';
+    try { const r = await api.checkCode(inp.value); if (r.ok) { E.textContent = ''; pass(); } else { E.textContent = '암호가 틀렸다! 초대장을 다시 살펴보거라.'; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); } }
+    catch (x) { E.textContent = x.message; }
+  };
 };
 
 S.notOpen = () => `<div class="screen">${top2('home', 0, '판결 접수')}<h1>지금은 판결을 받지 않는다</h1>${bubble(CFG.phase === 'vote' ? '판결 접수는 끝났다. 이제 다른 판사들의 판결문을 읽고 공감 망치를 두드려 보거라.' : '판결 접수가 끝났다. 시상식을 확인해 보거라.')}<div class="grow"></div><a class="btn" href="#${CFG.phase === 'vote' ? 'gallery' : 'awards'}">${CFG.phase === 'vote' ? '판결문 보러 가기' : '시상식 보기'}</a></div>`;
