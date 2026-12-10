@@ -110,34 +110,46 @@ S.home = () => {
     : `<a class="btn pulse" href="#awards">저승 법정 시상식 보기</a><a class="btn2" href="#gallery">판결문 보기</a>`;
   const st = [['open', '① 판결 접수', D.open], ['vote', '② 공개·공감', D.vote], ['result', '③ 최고 판결', D.result]];
   return `<style>
-  .home{max-width:600px;margin:0 auto;padding:16px 18px 28px;display:flex;flex-direction:column;gap:14px;min-height:calc(100dvh - 65px)}
-  .home .news{width:100%;aspect-ratio:1264/560;object-fit:cover;object-position:top;border-radius:6px;border:2px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.45);animation:paperIn 1.1s cubic-bezier(.2,.8,.3,1) both}
-  @keyframes paperIn{0%{transform:translateY(-60px) rotate(-12deg);opacity:0}65%{transform:translateY(6px) rotate(1deg);opacity:1}100%{transform:rotate(-1.5deg)}}
-  .home h1{font-size:clamp(34px,9vw,52px);line-height:1.12}
-  .court{position:relative;align-self:center;width:min(320px,82vw)}
-  .court img{width:100%;animation:bob 3.2s ease-in-out infinite}
-  @keyframes bob{50%{transform:translateY(-10px) rotate(-1.5deg)}}
+  /* 홈은 스크롤 없이 한 화면: 높이를 화면에 맞추고, 그림 칸(stage)이 남는 공간만큼 줄었다 늘었다 합니다 */
+  .home{--hh:var(--header-h,62px);max-width:600px;margin:0 auto;padding:clamp(8px,1.6vh,16px) 18px clamp(10px,2vh,22px);height:calc(100dvh - var(--hh));min-height:540px;box-sizing:border-box;display:flex;flex-direction:column;gap:clamp(6px,1.3vh,12px);overflow:hidden}
+  .home .top{display:flex;align-items:center;justify-content:space-between}
+  .home h1{font-size:clamp(28px,min(8.6vw,5.4vh),52px);line-height:1.1;margin:0}
+  .home .lead{margin:0;font-size:clamp(13px,1.9vh,16px);line-height:1.5;color:#D8E6E3}
+  .stage{position:relative;flex:1 1 0;min-height:150px}
+  .stage .news{position:absolute;left:0;top:0;width:min(48%,330px);max-height:58%;object-fit:cover;object-position:top;border-radius:6px;border:2px solid var(--line);box-shadow:0 10px 24px rgba(0,0,0,.45);z-index:1;animation:paperIn 1.1s cubic-bezier(.2,.8,.3,1) both}
+  @keyframes paperIn{0%{transform:translateY(-60px) rotate(-12deg);opacity:0}65%{transform:translateY(6px) rotate(1deg);opacity:1}100%{transform:rotate(-4deg)}}
+  .stage .court{position:absolute;right:0;top:4%;bottom:68px;width:72%;display:flex;justify-content:flex-end;align-items:flex-end}
+  .stage .court img{max-width:100%;max-height:100%;object-fit:contain;animation:bob 3.2s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-8px) rotate(-1.5deg)}}
   .rise{position:absolute;animation:rise 5s ease-in infinite;opacity:0}
-  @keyframes rise{0%{transform:translateY(0) scale(.7);opacity:0}20%{opacity:.9}100%{transform:translateY(-240px) scale(1.1);opacity:0}}
+  @keyframes rise{0%{transform:translateY(0) scale(.7);opacity:0}20%{opacity:.9}100%{transform:translateY(-200px) scale(1.1);opacity:0}}
+  .stage .say{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:8px 12px}
+  .stage .say p{margin:1px 0 0;font-family:'Jua';font-size:clamp(15px,2.2vh,18px);line-height:1.35}
   .pop{animation:pop .6s .9s ease-out both}@keyframes pop{0%{transform:scale(.85);opacity:0}}
   .ph{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-  .ph div{border-radius:12px;background:var(--paper);color:var(--ink);border:2px solid var(--line);padding:8px;display:flex;flex-direction:column;gap:1px}
-  .ph div.on{background:var(--yellow)}.ph small{font-size:11px;font-weight:700;color:#8E2119}.ph b{font-family:'Jua';font-weight:400;font-size:15px}
-  @media(min-width:900px){.home{max-width:1140px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);column-gap:56px;align-content:center}.home .l,.home .r{display:flex;flex-direction:column;gap:16px}.home .l p{font-size:18px}}
+  .ph div{border-radius:12px;background:var(--paper);color:var(--ink);border:2px solid var(--line);padding:clamp(4px,.8vh,8px) 8px;display:flex;flex-direction:column;gap:0}
+  .ph div.on{background:var(--yellow)}.ph small{font-size:11px;font-weight:700;color:#8E2119;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ph b{font-family:'Jua';font-weight:400;font-size:15px}
+  .home .btn{min-height:clamp(48px,6.6vh,58px)}.home .btn2{min-height:clamp(42px,5.6vh,50px)}
+  .home .cta{display:flex;flex-direction:column;gap:clamp(6px,1.1vh,10px)}
+  @media(min-width:900px){
+    .home{max-width:1180px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-rows:1fr auto auto auto auto auto 1fr;column-gap:56px;row-gap:clamp(12px,2.2vh,22px);padding-top:clamp(16px,3vh,40px);padding-bottom:clamp(16px,3vh,40px)}
+    .home>.top,.home>h1,.home>.lead,.home>.ph,.home>.cta{grid-column:1}
+    .home>.top{grid-row:2}.home>h1{grid-row:3;font-size:clamp(44px,7.4vh,76px)}.home>.lead{grid-row:4;font-size:clamp(16px,2.1vh,19px);margin-bottom:clamp(4px,2vh,24px)}.home>.ph{grid-row:5}.home>.cta{grid-row:6}
+    .home>.stage{grid-column:2;grid-row:1/8;min-height:0}
+    .stage .news{width:60%;max-height:46%}.stage .court{width:84%;bottom:80px}.stage .say{padding:12px 16px}
+  }
   </style>
   <div class="home">
-    <div class="l">
-      <div style="display:flex;align-items:center;justify-content:space-between"><span class="pill">··· 저승 법정 특별 판사 모집 ···</span><span>${flame(16)}${flame(22, .4)}${flame(16, .8)}</span></div>
+    <div class="top"><span class="pill">··· 저승 법정 특별 판사 모집 ···</span><span>${flame(16)}${flame(22, .4)}${flame(16, .8)}</span></div>
+    <h1>저승 법정이<br>다시 열렸다!</h1>
+    <p class="lead">염라대왕이 여러분을 특별 판사로 임명합니다. 『왕을 심판하라』 속 조선 왕 7명 중 한 명을 골라 판결을 내려 주세요.</p>
+    <div class="stage">
       <img class="news" src="img/news.jpg" alt="저승일보 긴급 속보: 충격! 조선의 모든 왕들은 재판을 받지 않았다">
-      <h1>저승 법정이<br>다시 열렸다!</h1>
-      <p class="sub" style="font-size:15px;color:#D8E6E3">염라대왕이 여러분을 저승 법정의 특별 판사로 임명합니다. 『왕을 심판하라』 속 조선 왕 7명 가운데 한 명을 골라 판결을 내려 주세요.</p>
+      <div class="court"><span class="rise" style="left:6%;bottom:15%">${flame(18)}</span><span class="rise" style="right:4%;bottom:25%;animation-delay:1.7s">${flame(22)}</span><span class="rise" style="left:30%;bottom:0;animation-delay:3.3s">${flame(14)}</span><img src="img/court.png" alt="신문을 든 염라대왕과 저승 관리들"></div>
+      <div class="paper pop say"><div class="who">염라대왕</div><p>“오늘 감히 왕의 운명을 결정할 사람은… 바로 여러분이다!”</p></div>
     </div>
-    <div class="r">
-      <div class="court"><span class="rise" style="left:4%;bottom:15%">${flame(18)}</span><span class="rise" style="right:4%;bottom:25%;animation-delay:1.7s">${flame(22)}</span><span class="rise" style="left:25%;bottom:0;animation-delay:3.3s">${flame(14)}</span><img src="img/court.png" alt="신문을 든 염라대왕과 저승 관리들"></div>
-      <div class="paper pop"><div class="who">염라대왕</div><p style="margin:2px 0 0;font-family:'Jua';font-size:18px;line-height:1.45">“오늘 감히 왕의 운명을 결정할 사람은… 바로 여러분이다!”</p></div>
-      <div class="ph">${st.map(([k, t, d]) => `<div class="${k === p ? 'on' : ''}"><small>${k === p ? '지금' : esc(d || '')}</small><b>${t}</b></div>`).join('')}</div>
-      ${cta}
-    </div>
+    <div class="ph">${st.map(([k, t, d]) => `<div class="${k === p ? 'on' : ''}"><small>${k === p ? '지금' : esc(d || '')}</small><b>${t}</b></div>`).join('')}</div>
+    <div class="cta">${cta}</div>
   </div>`;
 };
 
@@ -167,13 +179,18 @@ S.gate = () => {
     </form>
     <div class="grow"></div></div>`;
 };
-const pass = () => { LS.set('gate', true); bang('출입 허가!'); setTimeout(() => go('kings'), 750); };
+let passing = false;
+const pass = () => { if (passing) return; passing = true; LS.set('gate', true); bang('출입 허가!'); setTimeout(() => { passing = false; go('kings'); }, 900); };
 const bindGate = () => {
   const f = document.getElementById('codeF'); if (!f) return;
+  const btn = f.querySelector('button'); let busy = false;
   f.onsubmit = async e => {
-    e.preventDefault(); const inp = document.getElementById('code'), E = document.getElementById('codeE'); E.textContent = '업경이 암호를 비춰 보는 중…';
-    try { const r = await api.checkCode(inp.value); if (r.ok) { E.textContent = ''; pass(); } else { E.textContent = '암호가 틀렸다! 초대장을 다시 살펴보거라.'; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); } }
+    e.preventDefault(); if (busy || passing) return;   // 확인 중에 버튼을 또 눌러도 한 번만 처리
+    busy = true; btn.disabled = true; btn.style.opacity = '.6';
+    const inp = document.getElementById('code'), E = document.getElementById('codeE'); E.textContent = '업경이 암호를 비춰 보는 중…';
+    try { const r = await api.checkCode(inp.value); if (r.ok) { E.textContent = ''; pass(); return; } E.textContent = '암호가 틀렸다! 초대장을 다시 살펴보거라.'; f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake'); }
     catch (x) { E.textContent = x.message; }
+    busy = false; btn.disabled = false; btn.style.opacity = '';
   };
 };
 
@@ -597,7 +614,7 @@ const bindFind = () => {
 
 /* ============ 라우터 ============ */
 const binders = { gate: bindGate, kings: bindKings, think: bindThink, verdict: bindVerdict, write: bindWrite, confirm: bindConfirm, cert: bindCert, stats: loadStats, gallery: loadGallery, awards: loadAwards, find: bindFind };
-const titles = { home: '저승 법정 특별 판사 모집', gate: '판사 출입 심사', info: '저승 법정 공고', rules: '심사 기준과 유의사항', kings: '피고 소환하기', think: '생각 정리하기', verdict: '최종 판결', write: '판결문 쓰기', confirm: '제출 전 확인', cert: '판사 임명장', stats: '판결 현황', gallery: '판결문 공감 투표', awards: '저승 법정 시상식', find: '내 판결 찾기', closed: '휴정 중' };
+const titles = { home: '저승 법정 특별 판사 모집', gate: '판사 출입 심사', info: '저승 법정 공고', rules: '심사 기준과 유의사항', kings: '피고 소환하기', think: '생각 정리하기', verdict: '최종 판결', write: '판결문 쓰기', confirm: '제출 전 확인', cert: '판사 임명장', stats: '판결 현황', gallery: '판결문 공감 투표', awards: '저승 법정 시상식', find: '내 판결 찾기', closed: '휴정 중', privacy: '개인정보 처리방침', teacher: '선생님용 안내 자료' };
 function render() {
   const r = (location.hash || '#home').slice(1);
   const name = S[r] ? r : 'home';
@@ -607,6 +624,9 @@ function render() {
   justSel = null;
 }
 window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); });
+// 홈을 한 화면에 맞추려고 위쪽 머리띠(헤더·체험 띠) 높이를 잽니다
+const measureTop = () => { const h = ['top', 'demo'].reduce((t, id) => { const e = document.getElementById(id); return t + (e && !e.hidden ? e.offsetHeight : 0); }, 0); document.documentElement.style.setProperty('--header-h', h + 'px'); };
+window.addEventListener('resize', measureTop); window.addEventListener('load', measureTop);
 
 /* ============ 체험 모드 띠 ============ */
 function demoBar() {
@@ -661,6 +681,6 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.p
 (async () => {
   try { const c = await Promise.race([api.config(), new Promise((_, j) => setTimeout(() => j(new Error('timeout')), 10000))]); CFG = { ...CFG, ...c }; }
   catch (e) { toast('저승 법정과 연결이 느려요. 잠시 뒤 새로고침해 주세요.'); }
-  demoBar(); render();
+  demoBar(); measureTop(); render();
 })();
 }
