@@ -16,7 +16,7 @@ const flame = (w = 18, d = 0) => `<svg class="flame" style="animation-delay:${d}
 const jo = (w, a, b) => { const c = w.charCodeAt(w.length - 1) - 0xAC00; return w + (c >= 0 && c <= 11171 && c % 28 ? a : b); };
 const toast = msg => { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
 let justSel = null;
-const bang = (t, quake = true) => { const o = document.createElement('div'); o.className = 'bang'; o.innerHTML = '<span></span>'; o.firstChild.textContent = t; o.firstChild.style.fontSize = `min(120px, ${Math.floor(86 / Math.max(t.length, 3))}vw)`; document.body.appendChild(o); if (quake) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 400); } setTimeout(() => o.remove(), 950); };
+const bang = (t, quake = true) => { try { SFX.bang(t); } catch (e) {} const o = document.createElement('div'); o.className = 'bang'; o.innerHTML = '<span></span>'; o.firstChild.textContent = t; o.firstChild.style.fontSize = `min(120px, ${Math.floor(86 / Math.max(t.length, 3))}vw)`; document.body.appendChild(o); if (quake) { document.body.classList.add('quake'); setTimeout(() => document.body.classList.remove('quake'), 400); } setTimeout(() => o.remove(), 950); };
 const go = h => { if (location.hash === '#' + h) render(); else location.hash = h; };
 const now = () => { const d = new Date(); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const top2 = (back, step, label) => `<div class="top2"><a class="back" href="#${back}" aria-label="뒤로">‹</a><div class="steps"><b>${step ? step + '단계 / 4단계 · ' : ''}${label}</b>${step ? `<div class="bar">${[1, 2, 3, 4].map(i => `<i class="${i <= step ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div></div>`;
@@ -676,6 +676,39 @@ if (wantMusic) tryPlay().then(ok => {
   evs.forEach(n => document.addEventListener(n, kick, true));
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.pause(); else if (wantMusic && bgm.paused && bgm.currentTime > 0) tryPlay(); });
+
+/* ============ 효과음: 고르기(딸깍), 소환(도장), 판결(법봉 탕!) — 음소거하면 모두 꺼짐 ============ */
+const SFX = (() => {
+  let ac = null, gavel = null, loading = null;
+  const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; };
+  const on = () => wantMusic;
+  const load = () => loading || (loading = fetch('gavel.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((res, rej) => ctx().decodeAudioData(b, res, rej))).then(b => (gavel = b)).catch(() => null));
+  const noise = (c, dur) => { const b = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; return n; };
+  // 나무를 톡 치는 소리 (선택)
+  const tick = (vol = .22, f = 1700) => { const c = ctx(); if (!c || !on()) return; const t = c.currentTime;
+    const n = noise(c, .05), bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 6; const g = c.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); n.connect(bp).connect(g).connect(c.destination); n.start(t);
+    const o = c.createOscillator(), og = c.createGain(); o.frequency.setValueAtTime(f * .55, t); o.frequency.exponentialRampToValueAtTime(f * .35, t + .06); og.gain.setValueAtTime(vol * .6, t); og.gain.exponentialRampToValueAtTime(.001, t + .07); o.connect(og).connect(c.destination); o.start(t); o.stop(t + .08); };
+  // 둔탁한 나무 쿵 (도장·법봉 대신)
+  const thud = (when = 0, vol = .7) => { const c = ctx(); if (!c) return; const t = c.currentTime + when;
+    const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + .16); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .25);
+    const n = noise(c, .08), lp = c.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = 900; lp.Q.value = 1.2; const ng = c.createGain(); ng.gain.setValueAtTime(vol * .9, t); ng.gain.exponentialRampToValueAtTime(.001, t + .08); n.connect(lp).connect(ng).connect(c.destination); n.start(t); };
+  const strike = (when = 0, vol = .9) => { const c = ctx(); if (!c) return; if (!gavel) return thud(when, vol); const s = c.createBufferSource(), g = c.createGain(); s.buffer = gavel; g.gain.value = vol; s.connect(g).connect(c.destination); s.start(c.currentTime + when); };
+  return {
+    tick, stamp: () => on() && thud(0, .55),
+    bang: t => { if (!on()) return; const n = Math.max(1, (t.match(/탕/g) || []).length); const go = () => { for (let i = 0; i < n; i++) strike(i * .2, i === n - 1 ? 1 : .8); }; gavel ? go() : load().then(go); },
+    warm: () => { if (on()) { ctx(); load(); } }
+  };
+})();
+// 첫 터치 때 소리 준비, 선택 버튼마다 딸깍
+document.addEventListener('pointerdown', () => SFX.warm(), { once: true, capture: true });
+document.addEventListener('click', e => {
+  const el = e.target.closest && e.target.closest('.kc,.opt,.ck,.gk,.gs,.st,.mf,.btn,.btn2,.pg,.more,.back,nav a');
+  if (!el || el.disabled || el.classList.contains('vd')) return;   // 판결 고르기는 법봉 소리만
+  if (el.classList.contains('kc')) SFX.stamp();
+  else if (el.matches('.btn,.btn2')) SFX.tick(.18, 1100);
+  else SFX.tick();
+}, true);
+
 
 /* ============ 첫 입장: 궁궐 대문이 열리는 장면 (세션당 1회, 누르면 바로 열림) ============ */
 /* 책 그림체에 맞춰: 굵은 먹선 + 평평한 색 + 단순한 명암 (그라데이션·사실 질감 없이) */
