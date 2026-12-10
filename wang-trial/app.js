@@ -718,26 +718,27 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.p
   o.innerHTML = `<style>
     #palace{position:fixed;inset:0;z-index:60;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
       background:linear-gradient(rgba(6,20,24,.55),rgba(4,12,14,.88)),url(img/mist.jpg) center/cover #0B1F26}
-    #palace .wrap{position:relative;width:min(92vw,calc(80vh*600/760));aspect-ratio:600/760;transform-origin:50% 64%;perspective:1100px}
-    #palace .frame{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+    #palace .wrap{position:relative;width:min(92vw,calc(80vh*600/760));aspect-ratio:600/760;transform-origin:50% 64%;perspective:1600px;will-change:transform,opacity}
+    #palace .shadow{position:absolute;left:4%;right:4%;bottom:-3%;height:8%;border-radius:50%;background:rgba(0,0,0,.55);filter:blur(10px);z-index:0}
+    #palace .frame{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
     #palace .hole{position:absolute;left:14%;right:14%;top:26.8%;bottom:2.1%;z-index:1;background:#08181B;overflow:hidden}
-    #palace .hole i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#FFF4D6 0 18%,#9BE8D8 45%,#123236 78%);opacity:0}
+    #palace .hole i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#FFF4D6 0 18%,#9BE8D8 45%,#123236 78%);opacity:0;will-change:opacity}
     #palace .doors{position:absolute;left:14%;right:14%;top:26.8%;bottom:2.1%;z-index:3;display:flex;transform-style:preserve-3d}
-    #palace .dr{width:50%;height:100%;transform-style:preserve-3d}#palace .dr svg{width:100%;height:100%;display:block}
+    #palace .dr{width:50%;height:100%;will-change:transform;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(0)}#palace .dr svg{width:100%;height:100%;display:block}
     #palace .L{transform-origin:left center}#palace .R{transform-origin:right center}
     #palace .fl{position:absolute;z-index:4;animation:flk 1.6s ease-in-out infinite}@keyframes flk{50%{transform:translateY(-6px) scale(1.06)}}
     #palace .hint{position:absolute;left:0;right:0;bottom:clamp(14px,4vh,40px);z-index:5;text-align:center;font-family:Jua,sans-serif;font-size:clamp(17px,2.4vh,22px);color:#FFF4DC;text-shadow:0 2px 0 ${INK},0 0 12px #000;animation:hintB 1.4s ease-in-out infinite}
     @keyframes hintB{50%{opacity:.4}}
-    #palace.open .L{animation:openL 1.4s cubic-bezier(.55,.05,.35,1) forwards}#palace.open .R{animation:openR 1.4s cubic-bezier(.55,.05,.35,1) forwards}
-    @keyframes openL{0%{transform:rotateY(0)}12%{transform:rotateY(5deg)}100%{transform:rotateY(-98deg)}}
-    @keyframes openR{0%{transform:rotateY(0)}12%{transform:rotateY(-5deg)}100%{transform:rotateY(98deg)}}
-    #palace.open .hole i{animation:lit 1.2s .25s ease-out forwards}@keyframes lit{to{opacity:1}}
-    #palace.open .wrap{animation:through 1.1s 1s cubic-bezier(.5,0,.8,.4) forwards}@keyframes through{to{transform:scale(4.2);opacity:0}}
-    #palace.open .hint,#palace.open .fl{opacity:0;transition:opacity .3s}
-    #palace.done{opacity:0;transition:opacity .45s ease}
-    #palace.knock .wrap{animation:knock .25s}@keyframes knock{30%{transform:translateX(-5px) rotate(-.4deg)}70%{transform:translateX(5px) rotate(.4deg)}}
+    #palace.open .L{animation:openL 1.7s cubic-bezier(.42,0,.22,1) forwards}#palace.open .R{animation:openR 1.7s cubic-bezier(.42,0,.22,1) forwards}
+    @keyframes openL{from{transform:rotateY(0)}to{transform:rotateY(-96deg)}}
+    @keyframes openR{from{transform:rotateY(0)}to{transform:rotateY(96deg)}}
+    #palace.open .hole i{animation:lit 1.3s .15s ease-in-out forwards}@keyframes lit{to{opacity:1}}
+    #palace.open .wrap{animation:through 1.2s 1.05s cubic-bezier(.55,0,.75,.35) forwards}@keyframes through{0%{transform:scale(1);opacity:1}70%{opacity:1}100%{transform:scale(3.6);opacity:0}}
+    #palace.open .hint,#palace.open .fl{animation:none;opacity:0;transition:opacity .25s}
+    #palace{will-change:opacity}#palace.done{opacity:0;transition:opacity .4s ease}
+    #palace.knock .doors{animation:knock .22s ease-out}@keyframes knock{40%{transform:translateY(2px) scale(.995)}}
   </style>
-  <div class="wrap"><div class="hole"><i></i></div><div class="doors"><div class="dr L">${door('L')}</div><div class="dr R">${door('R')}</div></div>${frame}
+  <div class="wrap"><div class="shadow"></div><div class="hole"><i></i></div><div class="doors"><div class="dr L">${door('L')}</div><div class="dr R">${door('R')}</div></div>${frame}
     <span class="fl" style="left:-2%;top:22%">${flame(30)}</span><span class="fl" style="right:-2%;top:22%;animation-delay:.6s">${flame(30)}</span></div>
   <div class="hint">문을 눌러 들어가기</div>`;
   document.body.appendChild(o);
@@ -748,9 +749,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.p
     if (byTap && wantMusic && bgm.paused) tryPlay();
     if (byTap && wantMusic) { try { creak.currentTime = 0; creak.play().catch(() => {}); } catch (e) {} }   // 음소거해 둔 사람은 문소리도 끔
     if (reduce) { o.classList.add('done'); setTimeout(() => o.remove(), 500); return; }
-    o.classList.add('knock'); setTimeout(() => { o.classList.remove('knock'); o.classList.add('open'); }, 250);
-    setTimeout(() => o.classList.add('done'), 2000);
-    setTimeout(() => o.remove(), 2500);
+    o.classList.add('knock'); setTimeout(() => { o.classList.remove('knock'); o.classList.add('open'); }, 200);
+    setTimeout(() => o.classList.add('done'), 2150);
+    setTimeout(() => o.remove(), 2600);
   };
   o.addEventListener('click', () => open(true));
   o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(true); });
