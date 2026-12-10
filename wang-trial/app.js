@@ -679,10 +679,9 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.p
 
 /* ============ 효과음: 고르기(딸깍), 소환(도장), 판결(법봉 탕!) — 음소거하면 모두 꺼짐 ============ */
 const SFX = (() => {
-  let ac = null, gavel = null, loading = null;
+  let ac = null;
   const ctx = () => { if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); } if (ac.state === 'suspended') ac.resume(); return ac; };
   const on = () => wantMusic;
-  const load = () => loading || (loading = fetch('gavel.mp3').then(r => r.ok ? r.arrayBuffer() : Promise.reject()).then(b => new Promise((res, rej) => ctx().decodeAudioData(b, res, rej))).then(b => (gavel = b)).catch(() => null));
   const noise = (c, dur) => { const b = c.createBuffer(1, Math.floor(c.sampleRate * dur), c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; const n = c.createBufferSource(); n.buffer = b; return n; };
   // 나무를 톡 치는 소리 (선택)
   const tick = (vol = .22, f = 1700) => { const c = ctx(); if (!c || !on()) return; const t = c.currentTime;
@@ -692,11 +691,18 @@ const SFX = (() => {
   const thud = (when = 0, vol = .7) => { const c = ctx(); if (!c) return; const t = c.currentTime + when;
     const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(190, t); o.frequency.exponentialRampToValueAtTime(70, t + .16); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g).connect(c.destination); o.start(t); o.stop(t + .25);
     const n = noise(c, .08), lp = c.createBiquadFilter(); lp.type = 'bandpass'; lp.frequency.value = 900; lp.Q.value = 1.2; const ng = c.createGain(); ng.gain.setValueAtTime(vol * .9, t); ng.gain.exponentialRampToValueAtTime(.001, t + .08); n.connect(lp).connect(ng).connect(c.destination); n.start(t); };
-  const strike = (when = 0, vol = .9) => { const c = ctx(); if (!c) return; if (!gavel) return thud(when, vol); const s = c.createBufferSource(), g = c.createGain(); s.buffer = gavel; g.gain.value = vol; s.connect(g).connect(c.destination); s.start(c.currentTime + when); };
+  // 법봉은 문소리처럼 <audio>로 재생 (아이폰 무음 모드·웹오디오 막힘에도 잘 들리도록). 여러 번 칠 수 있게 3개 준비
+  const pool = [0, 1, 2].map(() => { const x = new Audio('gavel.mp3'); x.preload = 'auto'; return x; }); let pi = 0, poolOk = true;
+  pool[0].addEventListener('error', () => { poolOk = false; });
+  const strike = (when = 0, vol = .9) => setTimeout(() => {
+    if (poolOk) { const x = pool[pi++ % pool.length]; try { x.currentTime = 0; } catch (e) {} x.volume = vol; const p = x.play(); if (p && p.catch) p.catch(() => thud(0, vol)); }
+    else thud(0, vol);
+  }, when * 1000);
   return {
     tick, stamp: () => on() && thud(0, .55),
-    bang: t => { if (!on()) return; const n = Math.max(1, (t.match(/탕/g) || []).length); const go = () => { for (let i = 0; i < n; i++) strike(i * .2, i === n - 1 ? 1 : .8); }; gavel ? go() : load().then(go); },
-    warm: () => { if (on()) { ctx(); load(); } }
+    bang: t => { if (!on()) return; const n = Math.max(1, (t.match(/탕/g) || []).length); for (let i = 0; i < n; i++) strike(i * .2, i === n - 1 ? 1 : .8); },
+    // 첫 터치 때: 소리 장치 깨우기 + 법봉 소리를 소리 없이 한 번 재생해 두기(아이폰은 이렇게 해야 나중에 바로 남)
+    warm: () => { try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {} if (!on()) return; ctx(); pool.forEach(x => { x.muted = true; const p = x.play(); if (p && p.then) p.then(() => { x.pause(); x.currentTime = 0; x.muted = false; }).catch(() => { x.muted = false; }); else x.muted = false; }); }
   };
 })();
 // 첫 터치 때 소리 준비, 선택 버튼마다 딸깍
