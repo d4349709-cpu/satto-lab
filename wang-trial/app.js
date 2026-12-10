@@ -677,76 +677,83 @@ if (wantMusic) tryPlay().then(ok => {
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) bgm.pause(); else if (wantMusic && bgm.paused && bgm.currentTime > 0) tryPlay(); });
 
-/* ============ 첫 입장: 궁궐 대문이 열리는 장면 (한 번 볼 때마다 세션당 1회, 누르면 바로 열림) ============ */
+/* ============ 첫 입장: 궁궐 대문이 열리는 장면 (세션당 1회, 누르면 바로 열림) ============ */
+/* 책 그림체에 맞춰: 굵은 먹선 + 평평한 색 + 단순한 명암 (그라데이션·사실 질감 없이) */
 (function palaceGate() {
   const h = (location.hash || '#home').slice(1);
   let seen = false; try { seen = sessionStorage.getItem('wsh_gate_seen') === '1'; } catch (e) {}
   if (seen || (h && h !== 'home')) return;
   try { sessionStorage.setItem('wsh_gate_seen', '1'); } catch (e) {}
   const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // 문짝 한 쪽: 붉은 옻칠 판 + 금색 문정(징) + 띠장 + 문고리
+  const INK = '#2A1E14';
   const door = side => {
-    const studs = []; for (let r = 0; r < 9; r++) for (let c = 0; c < 4; c++) studs.push(`<circle cx="${52 + c * 66}" cy="${78 + r * 62}" r="9.5" fill="url(#st)"/><circle cx="${49 + c * 66}" cy="${75 + r * 62}" r="3" fill="#FFF3C4" opacity=".8"/>`);
-    const ringX = side === 'L' ? 268 : 32;
-    return `<svg viewBox="0 0 300 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs>
-      <linearGradient id="wd${side}" x1="0" x2="1"><stop offset="0" stop-color="${side === 'L' ? '#5E120C' : '#9E2A20'}"/><stop offset=".5" stop-color="#B3342A"/><stop offset="1" stop-color="${side === 'L' ? '#9E2A20' : '#5E120C'}"/></linearGradient>
-      <radialGradient id="st" cx=".35" cy=".35"><stop offset="0" stop-color="#FFE9A8"/><stop offset=".55" stop-color="#D9A23C"/><stop offset="1" stop-color="#6B4410"/></radialGradient></defs>
-      <rect width="300" height="640" fill="url(#wd${side})"/>
-      <g stroke="#3A0B07" stroke-width="3" fill="none" opacity=".55">${[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(i => `<line x1="${i * 30}" y1="0" x2="${i * 30}" y2="640" opacity=".25"/>`).join('')}</g>
-      <rect x="0" y="44" width="300" height="12" fill="#3A0B07" opacity=".55"/><rect x="0" y="590" width="300" height="12" fill="#3A0B07" opacity=".55"/>
-      <rect x="0" y="300" width="300" height="34" fill="#4A0E09"/><rect x="0" y="304" width="300" height="26" fill="url(#st)" opacity=".85"/>
+    const studs = []; for (let r = 0; r < 6; r++) for (let c = 0; c < 3; c++) { const x = 45 + c * 60, y = 70 + r * 78 + (r > 2 ? 26 : 0); studs.push(`<circle cx="${x}" cy="${y}" r="10" fill="#F2B93B" stroke="${INK}" stroke-width="3.5"/><circle cx="${x - 3}" cy="${y - 3}" r="3" fill="#FFF4C8"/>`); }
+    const edge = side === 'L' ? 'x="0"' : 'x="174"', rx = side === 'L' ? 186 : 24;
+    return `<svg viewBox="0 0 210 540" preserveAspectRatio="none" aria-hidden="true">
+      <rect x="3" y="3" width="204" height="534" fill="#C8372D" stroke="${INK}" stroke-width="6"/>
+      <rect ${edge} y="3" width="33" height="534" fill="#9E2A20"/>
+      <g stroke="${INK}" stroke-width="2.5" opacity=".55">${[52, 105, 158].map(x => `<line x1="${x}" y1="6" x2="${x}" y2="534"/>`).join('')}</g>
+      <rect x="3" y="228" width="204" height="30" fill="#F2B93B" stroke="${INK}" stroke-width="4"/>
+      <rect x="3" y="40" width="204" height="14" fill="#7A1C14" stroke="${INK}" stroke-width="3"/><rect x="3" y="486" width="204" height="14" fill="#7A1C14" stroke="${INK}" stroke-width="3"/>
       ${studs.join('')}
-      <circle cx="${ringX}" cy="360" r="20" fill="none" stroke="url(#st)" stroke-width="7"/><circle cx="${ringX}" cy="338" r="9" fill="url(#st)"/>
-      <rect x="${side === 'L' ? 292 : 0}" y="0" width="8" height="640" fill="#2A0704"/></svg>`;
+      <circle cx="${rx}" cy="300" r="17" fill="none" stroke="${INK}" stroke-width="9"/><circle cx="${rx}" cy="300" r="17" fill="none" stroke="#F2B93B" stroke-width="4.5"/>
+      <circle cx="${rx}" cy="281" r="9" fill="#F2B93B" stroke="${INK}" stroke-width="3.5"/>
+      <rect x="3" y="3" width="204" height="534" fill="none" stroke="${INK}" stroke-width="6"/></svg>`;
   };
-  const o = document.createElement('div'); o.id = 'palace'; o.setAttribute('role', 'button'); o.setAttribute('aria-label', '저승 법정 문 열기');
+  const tiles = Array.from({ length: 23 }, (_, i) => `<line x1="${28 + i * 25}" y1="40" x2="${20 + i * 25.6}" y2="112" stroke="${INK}" stroke-width="3"/>`).join('');
+  const frame = `<svg class="frame" viewBox="0 0 600 760" aria-hidden="true">
+    <rect x="18" y="196" width="66" height="552" fill="#B8322A" stroke="${INK}" stroke-width="6"/><rect x="18" y="196" width="18" height="552" fill="#8E2119"/>
+    <rect x="516" y="196" width="66" height="552" fill="#B8322A" stroke="${INK}" stroke-width="6"/><rect x="564" y="196" width="18" height="552" fill="#8E2119"/>
+    <path d="M6 118 Q300 96 594 118 L594 204 L6 204 Z" fill="#2C8C7A" stroke="${INK}" stroke-width="6"/>
+    <g stroke="${INK}" stroke-width="3">${[60, 150, 450, 540].map(x => `<circle cx="${x}" cy="160" r="18" fill="#F2B93B"/><circle cx="${x}" cy="160" r="8" fill="#C8372D"/>`).join('')}
+      <rect x="6" y="186" width="588" height="18" fill="#C8372D"/></g>
+    <path d="M-10 118 Q40 70 70 52 L530 52 Q560 70 610 118 Q300 92 -10 118 Z" fill="#3B3F46" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/>
+    <g opacity=".7">${tiles}</g>
+    <path d="M60 52 Q300 26 540 52" fill="none" stroke="${INK}" stroke-width="10" stroke-linecap="round"/>
+    <path d="M-10 118 Q-18 96 -2 90" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/><path d="M610 118 Q618 96 602 90" fill="none" stroke="${INK}" stroke-width="6" stroke-linecap="round"/>
+    <g transform="translate(300 150)"><rect x="-108" y="-44" width="216" height="84" rx="6" fill="${INK}" stroke="#F2B93B" stroke-width="6"/>
+      <text x="0" y="14" text-anchor="middle" font-family="Black Han Sans, sans-serif" font-size="44" letter-spacing="6" fill="#F6D06A">저승법정</text></g>
+    <rect x="0" y="744" width="600" height="16" fill="#6E6A62" stroke="${INK}" stroke-width="5"/></svg>`;
+  const o = document.createElement('div'); o.id = 'palace'; o.setAttribute('role', 'button'); o.setAttribute('aria-label', '저승 법정 문 열기'); o.tabIndex = 0;
   o.innerHTML = `<style>
-    #palace{position:fixed;inset:0;z-index:60;overflow:hidden;background:#05100F;perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-    #palace .glow{position:absolute;left:50%;top:50%;width:12px;height:120%;transform:translate(-50%,-50%);background:radial-gradient(ellipse at center,rgba(255,246,216,.95) 0%,rgba(255,214,130,.75) 22%,rgba(120,230,210,.45) 48%,rgba(120,230,210,0) 72%);filter:blur(8px);opacity:.0;transition:none}
-    #palace .gate{position:absolute;inset:0;display:flex;transform-style:preserve-3d}
-    #palace .dr{position:relative;width:50%;height:100%;transform-style:preserve-3d;box-shadow:inset 0 0 60px rgba(0,0,0,.55)}
-    #palace .dr svg{position:absolute;inset:0;width:100%;height:100%}
+    #palace{position:fixed;inset:0;z-index:60;overflow:hidden;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
+      background:linear-gradient(rgba(6,20,24,.55),rgba(4,12,14,.88)),url(img/mist.jpg) center/cover #0B1F26}
+    #palace .wrap{position:relative;width:min(92vw,calc(80vh*600/760));aspect-ratio:600/760;transform-origin:50% 64%;perspective:1100px}
+    #palace .frame{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;filter:drop-shadow(0 18px 30px rgba(0,0,0,.6))}
+    #palace .hole{position:absolute;left:14%;right:14%;top:26.8%;bottom:2.1%;z-index:1;background:#08181B;overflow:hidden}
+    #palace .hole i{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 60%,#FFF4D6 0 18%,#9BE8D8 45%,#123236 78%);opacity:0}
+    #palace .doors{position:absolute;left:14%;right:14%;top:26.8%;bottom:2.1%;z-index:3;display:flex;transform-style:preserve-3d}
+    #palace .dr{width:50%;height:100%;transform-style:preserve-3d}#palace .dr svg{width:100%;height:100%;display:block}
     #palace .L{transform-origin:left center}#palace .R{transform-origin:right center}
-    #palace .lintel{position:absolute;left:0;right:0;top:0;height:clamp(54px,9vh,90px);background:linear-gradient(#1A3B36,#0E2420);border-bottom:6px solid #2A0704;box-shadow:0 8px 24px rgba(0,0,0,.6);z-index:3;
-      background-image:repeating-linear-gradient(90deg,#1F6B5E 0 18px,#C8372D 18px 22px,#F2D27A 22px 26px,#2C8C7A 26px 44px,#0E2420 44px 48px)}
-    #palace .plaque{position:absolute;left:50%;top:clamp(20px,4vh,46px);transform:translateX(-50%);z-index:4;padding:clamp(8px,1.4vh,14px) clamp(18px,4vw,34px);background:#14100C;border:5px solid #C8902E;outline:3px solid #14100C;border-radius:4px;box-shadow:0 10px 30px rgba(0,0,0,.7);
-      font-family:'Black Han Sans',sans-serif;font-size:clamp(28px,7vw,52px);letter-spacing:.18em;color:#F6D06A;text-shadow:0 0 18px rgba(246,208,106,.6);white-space:nowrap}
-    #palace .hint{position:absolute;left:0;right:0;bottom:clamp(24px,7vh,70px);z-index:4;text-align:center;font-family:Jua,sans-serif;font-size:clamp(17px,2.4vh,22px);color:#FFF4DC;text-shadow:0 2px 8px #000;animation:hintB 1.4s ease-in-out infinite}
-    @keyframes hintB{50%{opacity:.35}}
-    #palace .mist{position:absolute;left:-10%;right:-10%;bottom:-6%;height:34%;z-index:2;background:radial-gradient(ellipse at 30% 80%,rgba(190,240,230,.35),transparent 60%),radial-gradient(ellipse at 75% 90%,rgba(190,240,230,.3),transparent 60%);filter:blur(10px);animation:mistM 6s ease-in-out infinite alternate}
-    @keyframes mistM{to{transform:translateX(4%)}}
-    #palace.open{cursor:default}
-    #palace.open .L{animation:openL 1.5s cubic-bezier(.55,.05,.35,1) forwards}#palace.open .R{animation:openR 1.5s cubic-bezier(.55,.05,.35,1) forwards}
-    @keyframes openL{0%{transform:rotateY(0)}12%{transform:rotateY(4deg)}100%{transform:rotateY(-104deg)}}
-    @keyframes openR{0%{transform:rotateY(0)}12%{transform:rotateY(-4deg)}100%{transform:rotateY(104deg)}}
-    #palace.open .glow{animation:glowO 1.6s ease-in forwards}
-    @keyframes glowO{0%{opacity:0;width:6px}20%{opacity:1;width:24px}100%{opacity:1;width:240%}}
-    #palace.open .gate{animation:zoomIn 1.7s .2s ease-in forwards}@keyframes zoomIn{to{transform:scale(1.25)}}
-    #palace.open .plaque,#palace.open .lintel{animation:upOut 1s .7s ease-in forwards}@keyframes upOut{to{transform:translate(-50%,-160%);opacity:0}}
-    #palace.open .lintel{animation-name:upOut2}@keyframes upOut2{to{transform:translateY(-120%);opacity:0}}
-    #palace.open .hint{animation:none;opacity:0;transition:opacity .3s}
-    #palace.done{opacity:0;transition:opacity .55s ease}
-    body.knock #palace .gate{animation:knock .25s}@keyframes knock{30%{transform:translateX(-4px)}60%{transform:translateX(4px)}}
+    #palace .fl{position:absolute;z-index:4;animation:flk 1.6s ease-in-out infinite}@keyframes flk{50%{transform:translateY(-6px) scale(1.06)}}
+    #palace .hint{position:absolute;left:0;right:0;bottom:clamp(14px,4vh,40px);z-index:5;text-align:center;font-family:Jua,sans-serif;font-size:clamp(17px,2.4vh,22px);color:#FFF4DC;text-shadow:0 2px 0 ${INK},0 0 12px #000;animation:hintB 1.4s ease-in-out infinite}
+    @keyframes hintB{50%{opacity:.4}}
+    #palace.open .L{animation:openL 1.4s cubic-bezier(.55,.05,.35,1) forwards}#palace.open .R{animation:openR 1.4s cubic-bezier(.55,.05,.35,1) forwards}
+    @keyframes openL{0%{transform:rotateY(0)}12%{transform:rotateY(5deg)}100%{transform:rotateY(-98deg)}}
+    @keyframes openR{0%{transform:rotateY(0)}12%{transform:rotateY(-5deg)}100%{transform:rotateY(98deg)}}
+    #palace.open .hole i{animation:lit 1.2s .25s ease-out forwards}@keyframes lit{to{opacity:1}}
+    #palace.open .wrap{animation:through 1.1s 1s cubic-bezier(.5,0,.8,.4) forwards}@keyframes through{to{transform:scale(4.2);opacity:0}}
+    #palace.open .hint,#palace.open .fl{opacity:0;transition:opacity .3s}
+    #palace.done{opacity:0;transition:opacity .45s ease}
+    #palace.knock .wrap{animation:knock .25s}@keyframes knock{30%{transform:translateX(-5px) rotate(-.4deg)}70%{transform:translateX(5px) rotate(.4deg)}}
   </style>
-  <div class="glow"></div>
-  <div class="gate"><div class="dr L">${door('L')}</div><div class="dr R">${door('R')}</div></div>
-  <div class="lintel"></div><div class="plaque">저승법정</div><div class="mist"></div>
+  <div class="wrap"><div class="hole"><i></i></div><div class="doors"><div class="dr L">${door('L')}</div><div class="dr R">${door('R')}</div></div>${frame}
+    <span class="fl" style="left:-2%;top:22%">${flame(30)}</span><span class="fl" style="right:-2%;top:22%;animation-delay:.6s">${flame(30)}</span></div>
   <div class="hint">문을 눌러 들어가기</div>`;
   document.body.appendChild(o);
   let opened = false;
   const open = byTap => {
     if (opened) return; opened = true;
-    if (byTap && typeof wantMusic !== 'undefined' && wantMusic && bgm.paused) tryPlay();
-    if (reduce) { o.classList.add('done'); setTimeout(() => o.remove(), 600); return; }
-    document.body.classList.add('knock'); setTimeout(() => document.body.classList.remove('knock'), 260);
-    setTimeout(() => o.classList.add('open'), 240);
-    setTimeout(() => o.classList.add('done'), 1700);
-    setTimeout(() => o.remove(), 2300);
+    if (byTap && wantMusic && bgm.paused) tryPlay();
+    if (byTap) { try { const c = new Audio('door.mp3'); c.volume = .8; c.play().catch(() => {}); } catch (e) {} }
+    if (reduce) { o.classList.add('done'); setTimeout(() => o.remove(), 500); return; }
+    o.classList.add('knock'); setTimeout(() => { o.classList.remove('knock'); o.classList.add('open'); }, 250);
+    setTimeout(() => o.classList.add('done'), 2000);
+    setTimeout(() => o.remove(), 2500);
   };
   o.addEventListener('click', () => open(true));
   o.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') open(true); });
-  o.tabIndex = 0;
-  setTimeout(() => open(false), 2600);   // 안 눌러도 잠시 뒤 저절로 열림
+  setTimeout(() => open(false), 3200);   // 안 눌러도 잠시 뒤 저절로 열림 (소리는 누를 때만)
 })();
 
 /* ============ 시작 ============ */
