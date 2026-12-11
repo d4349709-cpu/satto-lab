@@ -87,7 +87,7 @@ function demoApi() {
     awards: () => {
       if (!['result', 'closed'].includes(phase())) return Promise.reject(new Error('시상식은 발표일에 열려요.'));
       const pick = i => { const e = S[i]; return { nick: e.nick, grade: e.grade, king: e.king, receipt: e.receipt, reason: e.reason }; };
-      return wait({ grand: pick(0), best: [pick(3), pick(7)], mirror: [pick(6), pick(5), pick(4)], lottery: ['침묵깨기', '업경도령', '판결왕', '저울지기'].map(n => ({ nick: n })), sample: true });
+      return wait({ grand: pick(0), best: [pick(3), pick(7)], mirror: [pick(6), pick(5)], sample: true });
     }
   };
 }
@@ -201,14 +201,14 @@ S.notOpen = () => `<div class="screen">${top2('home', 0, '판결 접수')}<h1>�
 
 S.info = () => {
   const D = CFG.dates || {};
-  const P = [['yeomra', '염라대왕상', '대상 1명', '소정의 상품'], ['judge', '명판관상', '최우수 2명', '소정의 상품'], ['lawyer', '업경상', '저자 선정 3명', '소정의 상품'], ['siwang', '시왕상', '참가자 추첨 4명', '소정의 상품']];
+  const P = [['yeomra', '염라대왕상', '대상 1명', '소정의 상품'], ['judge', '명판관상', '최우수 2명', '소정의 상품'], ['lawyer', '업경상', '저자 선정 2명', '소정의 상품']];
   return `<div class="screen">${top2('home', 0, '저승 법정 공고문')}
   <h1>저승 법정 공고</h1>
   <div class="paper" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px">
     <b>판결 접수</b><span>${esc(D.open || '')}</span><b>저자 심사</b><span>${esc(D.vote || '')}</span><b>최고 판결 발표</b><span>${esc(D.result || '')}</span>
     <b>누가?</b><span>『왕을 심판하라』를 읽은 초3~중3 학생 누구나</span><b>어떻게?</b><span>책에 직접 쓴 판결문을 사진으로 찍어 올려요. 판사 이름(닉네임)으로만 응모하고, 이름·연락처는 받지 않아요.</span>
   </div>
-  <b style="font-family:'Jua';font-weight:400;font-size:17px;color:var(--spirit)">염라대왕이 내리는 상 · 모두 10명</b>
+  <b style="font-family:'Jua';font-weight:400;font-size:17px;color:var(--spirit)">염라대왕이 내리는 상 · 모두 5명</b>
   ${P.map(([i, n, c, p]) => `<div class="paper" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#D5EEF0;overflow:hidden;display:flex;justify-content:center"><img src="img/${i}.png" alt="" style="width:52px;height:auto"></span><span><b style="font-family:'Jua';font-weight:400;font-size:17px">${n}</b> <small style="color:var(--red);font-weight:700">${c}</small><br><span style="font-size:13px">${p}</span></span></div>`).join('')}
   <p class="sub">수상자는 판사 이름과 접수번호로만 발표하고, 상품은 보호자 확인 뒤 보내 드려요.</p>
   <a class="btn2" href="#rules">심사 기준 · 유의사항 보기 ›</a>
@@ -607,8 +607,7 @@ const loadAwards = async () => {
     const g = r.grand;
     el.innerHTML = (g ? `<div class="paper" style="background:var(--yellow);box-shadow:0 0 26px rgba(246,227,90,.45);display:flex;flex-direction:column;gap:6px"><div style="display:flex;align-items:flex-end;gap:10px"><img src="img/yeomra.png" alt="염라대왕" style="width:78px"><div><small style="font-weight:700;color:#8E2119">대상 · 염라대왕상</small><div style="font-family:'Jua';font-size:22px">${esc(g.nick)} 판사</div><small>${esc(g.grade || '')} · ${KB[g.king] ? KB[g.king].short : ''} 재판 · 접수번호 ${esc(g.receipt || '')}</small></div></div>${photoUrl(g) ? `<img src="${esc(photoUrl(g))}" alt="대상 판결문 사진" style="width:100%;max-height:60vh;object-fit:contain;border-radius:10px;background:#fff">` : ''}${g.reason ? `<p style="margin:0;font-size:14px;line-height:1.55">“${esc(g.reason)}”</p>` : ''}</div>` : '')
       + head('명판관상 · 최우수 2명', '소정의 상품') + `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px">${(r.best || []).map(cell).join('')}</div>`
-      + head('업경상 · 저자 선정 3명', '소정의 상품') + `<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:6px">${(r.mirror || []).map(cell).join('')}</div>`
-      + head('시왕상 · 참가자 추첨 4명', '소정의 상품') + `<div class="glass" style="margin-top:6px;text-align:center;font-family:'Jua';font-size:16px">${(r.lottery || []).map(e => esc(e.nick)).join(' · ')}</div>`
+      + head('업경상 · 저자 선정 2명', '소정의 상품') + `<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin-top:6px">${(r.mirror || []).map(cell).join('')}</div>`
       + `<p class="sub" style="margin-top:12px">수상자는 판사 이름과 접수번호로만 발표해요. ‘내 판결 찾기’에서 접수번호와 비밀번호를 넣으면 상품 받는 방법을 알려 드려요.${r.sample ? ' (체험용 예시 발표)' : ''}</p><a class="btn" href="#find" style="margin-top:10px;font-size:18px">내 접수번호로 수상 확인하기</a>`;
   } catch (x) { el.innerHTML = bubble(esc(x.message) + ' 발표일(' + esc((CFG.dates || {}).result || '') + ')에 다시 오거라.'); }
 };
