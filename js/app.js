@@ -147,7 +147,7 @@
   };
   function nav(cur) {
     if (cur === 'trend') cur = 'stats';
-    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '통계', ICON.stats], ['design', '설계실', ICON.design], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
+    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수업 통계', ICON.stats], ['design', '수업 설계', ICON.design], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
     $('#nav').innerHTML = items.map(i => `<a href="#/${i[0]}" class="${cur === i[0] ? 'on' : ''}" ${cur === i[0] ? 'aria-current="page"' : ''}>${i[2]}<span>${i[1]}</span></a>`).join('');
   }
   function levelSeg(cur, act, levels) {
@@ -216,10 +216,9 @@
         <div class="pl-sec"><b>준비 중인 기능 5가지</b><span class="pl-lg"><i class="s3"></i>거의 완성 <i class="s2"></i>다듬는 중 <i class="s1"></i>시험 중</span></div>
         <div class="pl-mini">${PL_SHAPE.map((s, i) => { const l = PL_STATE[i]; return `<div class="pl-mc l${l}"><div class="pl-mv"><div class="bl" aria-hidden="true">${s}</div>${PL_LOCK}</div><div class="pl-seg" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= l ? 'f' : ''}"></i>`).join('')}</div><small>${st[l]}</small></div>`; }).join('')}</div>
         <div class="pl-sec"><b>그 전에 이런 기능 써 보세요</b></div>
-        <div class="pl-now"><a href="#/search" class="pri"><b>제목 분석 ›</b><small>내 연구 제목 점검</small></a><a href="#/stats"><b>통계 ›</b><small>수상작 통계 · 관심 키워드</small></a></div>
-        <div class="pl-hook"><div class="hk"><b>홈 화면에 추가해 두세요</b><small>공개되는 날 앱처럼 바로 열려요</small></div><button type="button" data-act="pl-how" aria-expanded="false">추가하는 법</button>
-          <p class="pl-how" id="pl-how" hidden>아이폰: 사파리 <b>공유</b> → <b>홈 화면에 추가</b><br>안드로이드: 크롬 <b>⋮</b> → <b>홈 화면에 추가</b></p>
-          <div class="pl-sns"><span>공개 소식은 블로그·인스타에서 가장 먼저 전해요</span><a href="https://blog.naver.com/ssattosam" target="_blank" rel="noopener">블로그</a><a href="https://www.instagram.com/ssattosam/" target="_blank" rel="noopener">인스타</a></div></div>
+        <div class="pl-now"><a href="#/search" class="pri"><b>제목 분석 ›</b><small>내 연구 제목 점검</small></a><a href="#/stats"><b>수업 통계 ›</b><small>수상작 통계 · 관심 키워드</small></a></div>
+        <div class="pl-hook"><b class="hk2">공개 소식은 블로그·인스타에서 가장 먼저 전해요</b>
+          <div class="pl-sns"><a href="https://blog.naver.com/ssattosam" target="_blank" rel="noopener"><span class="ic ic-bl sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span><span><b>네이버 블로그</b><small>이웃추가</small></span></a><a href="https://www.instagram.com/ssattosam/" target="_blank" rel="noopener"><span class="ic ic-ig sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span><span><b>인스타그램</b><small>@ssattosam</small></span></a></div></div>
         <div class="pl-code"><button type="button" class="pl-tl" data-act="pl-tester" aria-expanded="false">테스터 코드가 있나요?</button>
           <div id="pl-tbox" hidden><div class="row"><input class="inp" id="ds-code" data-dscode autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스터 코드" aria-label="테스터 코드"><button class="btn" style="width:auto;padding:0 22px" type="button" data-act="ds-enter">입장</button></div><div class="cerr" id="ds-err"></div></div></div>
       </div></div>`;
@@ -742,11 +741,11 @@
       <section class="sec stack">
         <h2 style="margin:0">코드 받는 곳</h2><div class="small mute">편한 곳 한 군데만 들러 주세요.</div>
         <div class="notice">${ICON.shield}<span>${esc(s['코드 안내 문구'] || '통계의 신뢰도를 위해 코드는 주기적으로 바뀌어요. 받으신 코드는 다른 분과 공유하지 말아 주세요. 한 번 넣으면 이 기기에서는 계속 쓸 수 있어요.')}</span></div>
-        <div class="card stack" style="gap:10px"><b>인스타그램 @ssattosam</b>
+        <div class="card stack" style="gap:10px"><b class="row" style="gap:10px"><span class="ic ic-ig sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span>인스타그램 @ssattosam</b>
           <div class="row small"><span class="step">1</span><span>아래 게시물에 <b>좋아요</b>를 누르고 <b>'코드'로 댓글</b>을 달아 주세요</span></div>
           <div class="row small"><span class="step">2</span><span>사또샘이 <b>DM으로 코드</b>를 보내 드려요</span></div>
           <a class="link" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener">댓글 달 게시물 열기 ›</a></div>
-        <div class="card stack" style="gap:10px"><b>네이버 블로그</b>
+        <div class="card stack" style="gap:10px"><b class="row" style="gap:10px"><span class="ic ic-bl sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span>네이버 블로그</b>
           <div class="row small"><span class="step">1</span><span>블로그를 <b>이웃추가</b>하고 <b>아래 글에 댓글</b>을 남겨 주세요</span></div>
           <div class="row small"><span class="step">2</span><span>사또샘이 확인하고 <b>코드</b>를 보내 드려요</span></div>
           <a class="link" href="${esc(CODE_POST)}" target="_blank" rel="noopener">댓글 남길 글 열기 ›</a></div>
@@ -895,7 +894,7 @@
     const pairs = (d.pairs || []).slice(0, 4);
     const pm = pairs.find(p => mine.indexOf(p.a) >= 0 || mine.indexOf(p.b) >= 0);
     const c1b = pairs.length ? sCard('plain', '함께 쓴 짝꿍 키워드', `<em>1등급 ${fmt(d.g1)}편 중</em>`, '',
-      `<div>${pairs.map(p => `<div class="st-pair"><span class="k${mine.indexOf(p.a) >= 0 ? ' me' : ''}">${esc(p.a)}</span><span class="pl">+</span><span class="k${mine.indexOf(p.b) >= 0 ? ' me' : ''}">${esc(p.b)}</span><span class="v">${p.n}편<small>${p.pct}%</small></span></div>`).join('')}</div>`,
+      `<div>${pairs.map(p => `<div class="st-pair"><span class="k${mine.indexOf(p.a) >= 0 ? ' me' : ''}">${esc(p.a)}</span><span class="pp">+</span><span class="k${mine.indexOf(p.b) >= 0 ? ' me' : ''}">${esc(p.b)}</span><span class="v">${p.n}편<small>${p.pct}%</small></span></div>`).join('')}</div>`,
       pm ? (() => { const x = mine.indexOf(pm.a) >= 0 ? pm.a : pm.b, y = x === pm.a ? pm.b : pm.a; return readLine('내 제목에는', `'${esc(x)}'${jo(x, '은', '는')} '${esc(y)}'${jo(y, '과', '와')} 가장 자주 짝지었어요.`, true); })()
         : readLine('읽는 법', `한 제목에 두 말이 함께 들어간 1등급 편수예요. '${esc(pairs[0].a)}'+'${esc(pairs[0].b)}' 조합이 가장 많아요.`)) : '';
     // 02 쓰는 법
@@ -1121,8 +1120,8 @@
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
         <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
       <section class="sec"><h2>입장 코드 받는 곳</h2><p class="small mute" style="margin:0 0 6px">코드는 '관심 키워드' 통계를 믿을 수 있게 하려는 거예요. 편한 곳에서 받아 가세요.</p><div class="card">
-        <a class="ch" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener"><span class="ic">IG</span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">이 게시물에 좋아요 누르고 '코드'로 댓글 달아 주세요</span></span></a>
-        <a class="ch" href="${esc(CODE_POST)}" target="_blank" rel="noopener"><span class="ic">B</span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃추가하고 이 글에 댓글 남겨 주세요</span></span></a>
+        <a class="ch" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener"><span class="ic ic-ig" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">이 게시물에 좋아요 누르고 '코드'로 댓글 달아 주세요</span></span></a>
+        <a class="ch" href="${esc(CODE_POST)}" target="_blank" rel="noopener"><span class="ic ic-bl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃추가하고 이 글에 댓글 남겨 주세요</span></span></a>
       </div></section>
       ${reviewsBlock(S.boot && S.boot.reviews)}
 
