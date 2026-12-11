@@ -29,10 +29,10 @@ function setup() {
   const st = make('설정', ['항목', '값', '설명']);
   if (st.getLastRow() === 1) {
     st.getRange(2, 1, 6, 3).setValues([
-      ['단계', 'open', 'open(판결 접수) · vote(공개·공감 투표) · result(시상 발표) · closed(휴정)'],
+      ['단계', 'open', 'open(판결 접수) · review(저자 심사 중) · result(시상 발표) · closed(휴정)'],
       ['판사 암호', '업경탕탕탕', '책 머리말 특별 초대장에 인쇄한 암호 (띄어쓰기 무시)'],
       ['접수 기간', '○월 ○일 ~ ○월 ○일', '화면 안내 문구'],
-      ['공개 기간', '○월 ○일 ~ ○월 ○일', '화면 안내 문구'],
+      ['공개 기간', '접수 마감 뒤 안내', '저자 심사 기간 (화면 안내 문구)'],
       ['발표일', '○월 ○일', '화면 안내 문구'],
       ['자동 승인', '아니오', '예로 바꾸면 검수 없이 바로 공개 (권장하지 않음)']
     ]);
@@ -49,7 +49,7 @@ function settings() {
   v.forEach(r => m[r[0]] = String(r[1]).trim());
   return m;
 }
-const phaseOf = s => (['open', 'vote', 'result', 'closed'].includes(s['단계']) ? s['단계'] : 'open');
+const phaseOf = s => (['open', 'review', 'vote', 'result', 'closed'].includes(s['단계']) ? s['단계'] : 'open');   // review = 저자 심사 중
 const hash = s => Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, s, Utilities.Charset.UTF_8).map(b => ((b + 256) % 256).toString(16).padStart(2, '0')).join('');
 const rows = () => { const s = sheet('판결문'); const n = s.getLastRow(); return n < 2 ? [] : s.getRange(2, 1, n - 1, H.length).getValues(); };
 const photoId = v => { const m = String(v || '').match(/[-\w]{25,}/); return m ? m[0] : ''; };
@@ -75,7 +75,7 @@ function doGet(e) {
       const res = { kings, grades }; cache.put('stats', JSON.stringify(res), 60); return out(res);
     }
     if (p.action === 'list') {
-      if (phase === 'open') return out({ error: '판결문은 공개 기간에 열려요.' });
+      return out({ error: '판결문은 공개하지 않아요. 저자들이 심사해 시상식에서 발표해요.' });   // 공개 게시판 없음 (사진 보호)
       const king = p.king, dev = String(p.device || ''), page = Math.max(1, Number(p.page) || 1);
       const liked = new Set(); const lk = sheet('공감'); if (lk.getLastRow() > 1) lk.getRange(2, 2, lk.getLastRow() - 1, 2).getValues().forEach(r => { if (r[1] === dev) liked.add(r[0]); });
       let items = rows().filter(r => r[3] === king && r[C_STATUS] === '승인').map(r => ({ ...pub(r), liked: liked.has(r[1]) }));
@@ -127,7 +127,7 @@ function doPost(e) {
 
     if (b.action === 'like' || b.action === 'report') {
       const id = String(b.id), dev = clean(b.device, 60);
-      if (b.action === 'like' && phase !== 'vote') return out({ error: '공감 투표 기간이 아니에요.' });
+      if (b.action === 'like') return out({ error: '공감 투표는 하지 않아요.' });
       lock.waitLock(20000);
       const s1 = sheet('판결문'), all = rows(), i = all.findIndex(r => r[1] === id);
       if (i < 0 || all[i][C_STATUS] !== '승인') return out({ error: '판결문을 찾을 수 없어요.' });
