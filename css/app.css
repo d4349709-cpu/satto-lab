@@ -900,3 +900,9 @@ body{letter-spacing:-.01em}
   .pl-now a{min-height:96px}
 }
 @media (prefers-reduced-motion:reduce){.pl-stamp{animation:none}}
+/* 내 기록 › 내 설계도 */
+.dsv{display:flex;flex-direction:column;gap:10px}
+.dsv-new{display:inline-block;background:var(--yellow);border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;vertical-align:1px}
+.dsv-dots{display:flex;gap:3px}.dsv-dots i{width:14px;height:14px;border-radius:7px;display:block;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.dsv-act{display:flex;gap:8px;align-items:center}.dsv-act .btn{flex:1;min-height:40px}
+.dsv-del{border:0;background:none;color:var(--mute);font-weight:800;font-size:13px;text-decoration:underline;cursor:pointer;padding:0 4px}

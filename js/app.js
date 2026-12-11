@@ -754,6 +754,25 @@
       ${foot()}`;
   }
 
+  // 내 기록 › 내 설계도 (설계실에서 확정한 것, 이 기기에만)
+  function dsSaved() { try { const l = JSON.parse(localStorage.getItem('satto_dsSaved') || '[]'); return Array.isArray(l) ? l : []; } catch (_) { return []; } }
+  function dsSavedHtml() {
+    if (!store.get('dsCode', null)) return '';
+    const l = dsSaved();
+    return `<section class="sec stack"><h3>내 설계도</h3>
+      ${l.length ? l.map((s, i) => { const d = new Date(s.at); return `<div class="card dsv"><div class="between"><span><b>${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 확정</b>${i === 0 ? ' <span class="dsv-new">최근</span>' : ''}<br><span class="tiny mute">${s.total}쪽 · ${esc(({ 보색: '보색', 유사색: '유사색', 명암: '흑백 명암' })[s.scheme] || '')} ${s.n}색</span></span><span class="dsv-dots">${(s.colors || []).map(c => `<i style="background:${esc(c)}"></i>`).join('')}</span></div>
+        <div class="dsv-act"><button type="button" class="btn line" data-act="dsv-open" data-i="${i}">열기</button><button type="button" class="btn line" data-act="dsv-down" data-i="${i}">내려받기</button><button type="button" class="dsv-del" data-act="dsv-del" data-i="${i}" aria-label="지우기">지우기</button></div></div>`; }).join('')
+        : '<p class="small mute">설계실 미리보기에서 [이 설계로 확정하기]를 누르면 여기에 담겨요.</p>'}
+      <p class="tiny mute" style="margin:0">최근 5개까지 이 기기에만 저장돼요.</p></section>`;
+  }
+  function dsvLoad(i, v) {
+    const s = dsSaved()[i]; if (!s) return;
+    const cur = JSON.parse(localStorage.getItem('satto_ds') || 'null');
+    if (cur && cur.at && cur.at > s.at && !confirm('지금 설계실에 있는 설계를 이 설계로 바꿀까요?')) return;
+    localStorage.setItem('satto_ds', JSON.stringify(s.data));
+    if (window.SattoDesign) delete window.SattoDesign;
+    location.hash = '#/design?v=' + v;
+  }
   // ---------- 내 기록 ----------
   async function records() {
     nav('search');
@@ -767,6 +786,7 @@
       <section class="sec stack"><h3>지난 검색</h3>
         ${h.length ? h.map((x, i) => `<button type="button" class="card between" style="width:100%;text-align:left;background:#fff;cursor:pointer" data-act="replay" data-i="${i}"><span><b>${esc([x.params.C, x.params.A, x.params.B].filter(Boolean).join(' · '))}</b><br><span class="tiny mute">${x.params.contest && x.params.contest !== '수업혁신' ? esc(x.params.contest) + ' · ' : ''}${esc(x.params.level)}${x.params.area ? ' · ' + esc(x.params.area) : ''}</span></span><span class="blue b small">다시 보기 ›</span></button>`).join('') : '<p class="small mute">아직 검색 기록이 없어요.</p>'}
 </section>
+      ${dsSavedHtml()}
       <section class="sec stack"><h3>내 제목 초안</h3>
         ${drafts.length ? drafts.map((d, i) => `<div class="card between"><span><b>${esc(d.title)}</b><br><span class="tiny mute">v${drafts.length - i} · ${d.title.length}자</span></span></div>`).join('') : '<p class="small mute">제목 초안을 적어 분석하면 이 기기에 저장돼요.</p>'}
         <p class="tiny mute" style="margin:0">초안은 이 기기에만 저장되고 서버로 보내지 않아요.</p></section>
@@ -1364,6 +1384,9 @@
     if (a === 'share') return share();
     if (a === 'redeem') return redeem(v);
     if (a === 'replay') return replay(Number(el.dataset.i));
+    if (a === 'dsv-open') return dsvLoad(Number(el.dataset.i), 'hub');
+    if (a === 'dsv-down') return dsvLoad(Number(el.dataset.i), 'export');
+    if (a === 'dsv-del') { if (!confirm('이 설계도를 내 기록에서 지울까요? 되돌릴 수 없어요.')) return; const l = dsSaved(); l.splice(Number(el.dataset.i), 1); localStorage.setItem('satto_dsSaved', JSON.stringify(l)); return records(); }
     if (a === 'stats-level' || a === 'stats-area') { const st = store.get('statsF', { level: S.level, area: '' }); st[a === 'stats-level' ? 'level' : 'area'] = v; store.set('statsF', st); return stats(); }
     if (a === 'trend-level') { const tf = store.get('trendF', { level: S.level, includeWC: false }); tf.level = v; store.set('trendF', tf); return trend(); }
     if (a === 'notify') return notifySheet(v);
