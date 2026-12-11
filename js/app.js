@@ -93,6 +93,7 @@
       if (!r || !r.id) r = await api('enter', { code: code });
       S.id = r.id; store.set('id', r.id); store.set('dev', r.id); S.liveFull = null;
       closeSheet();
+      dsTry(code);
       await loadMe();
       toast('입장했어요. 이 기기에서는 다음부터 바로 열려요.');
       const f = S.afterLogin; S.afterLogin = null;
@@ -279,6 +280,14 @@
     try { const pkg = await dsPkg(); if (pkg.v === cached.ver) return; const js = await dsUnlock(code, pkg); store.set('dsBundle', { ver: pkg.v, js: js }); }
     catch (e) { if (e.code === 'BADCODE') { store.del('dsCode'); store.del('dsBundle'); } }
   }
+  // 책 코드는 코드 입장·설계실 어디에 넣어도 둘 다 열려요 (맞는 코드일 때만 조용히 열림)
+  async function dsTry(code) {
+    try { const pkg = await dsPkg(), js = await dsUnlock(code, pkg); store.set('dsCode', code.replace(/\s+/g, '').toUpperCase()); store.set('dsBundle', { ver: pkg.v, js: js }); } catch (_) {}
+  }
+  async function enterTry(code) {
+    if (validCred()) return;
+    try { const dev = store.get('dev', null); let r = null; if (dev) { try { r = await api('restore', { id: dev }); } catch (_) { r = null; } } if (!r || !r.id) r = await api('enter', { code: code }); if (r && r.id) { S.id = r.id; store.set('id', r.id); store.set('dev', r.id); loadMe(); } } catch (_) {}
+  }
   async function dsEnter() {
     const inp = $('#ds-code'), err = $('#ds-err'), code = inp ? inp.value.trim() : '';
     if (!code) { inp && inp.focus(); return; }
@@ -288,7 +297,7 @@
       if (S.dsTries > 8 && Date.now() - S.dsT0 < 6e5) throw { msg: '잠시 뒤에 다시 넣어 주세요.' };
       if (!S.dsT0 || Date.now() - S.dsT0 > 6e5) { S.dsT0 = Date.now(); S.dsTries = 0; } S.dsTries++;
       const pkg = await dsPkg(), js = await dsUnlock(code, pkg), b = { ver: pkg.v, js: js };
-      store.set('dsCode', code.replace(/\s+/g, '').toUpperCase()); store.set('dsBundle', b);
+      store.set('dsCode', code.replace(/\s+/g, '').toUpperCase()); store.set('dsBundle', b); enterTry(code);
       if (!dsMount(b)) throw { msg: '설계실을 여는 중에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.' };
     } catch (e) {
       if (err) err.innerHTML = `<div class="err">${esc(e.msg || '잠시 뒤 다시 해 주세요.')}</div>`;
