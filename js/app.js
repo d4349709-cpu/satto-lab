@@ -1127,6 +1127,7 @@
 
       ${course ? `<section class="sec"><a class="link" href="${esc(s['연수 링크'])}" target="_blank" rel="noopener">연수 신청하기 ›</a></section>` : ''}
       ${foot(true)}`;
+    rvRowBind();
     if (S.goReviews) { S.goReviews = false; const t = $('#reviews'); if (t) setTimeout(() => window.scrollTo({ top: t.getBoundingClientRect().top + scrollY - 80, behavior: 'smooth' }), 60); }
   }
   // ---------- 기능 제안 ----------
@@ -1208,6 +1209,23 @@
     const k = Math.round(Number(n) || 0);
     return `<span class="stars ${cls || ''}" role="img" aria-label="별점 5점 중 ${k}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}">★</i>`).join('')}</span>`;
   }
+  // 후기 줄: 마우스 휠(세로)로도 옆으로 넘기고, 끌어서 넘기고, 양옆 화살표로 넘김
+  function rvRowBind() {
+    const row = $('.rv-row'); if (!row) return;
+    const wrap = row.parentNode, upd = () => { wrap.classList.toggle('at-s', row.scrollLeft < 4); wrap.classList.toggle('at-e', row.scrollLeft + row.clientWidth > row.scrollWidth - 4); };
+    row.addEventListener('scroll', upd, { passive: true }); upd();
+    row.addEventListener('wheel', e => {
+      if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+      const max = row.scrollWidth - row.clientWidth, d = e.deltaY;
+      if ((d > 0 && row.scrollLeft < max - 2) || (d < 0 && row.scrollLeft > 2)) { e.preventDefault(); row.scrollLeft += d; }
+    }, { passive: false });
+    let sx = 0, sl = 0, drag = false, moved = false;
+    row.addEventListener('mousedown', e => { if (e.button) return; drag = true; moved = false; sx = e.clientX; sl = row.scrollLeft; row.classList.add('drag'); });
+    window.addEventListener('mousemove', e => { if (!drag) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; row.scrollLeft = sl - dx; });
+    window.addEventListener('mouseup', () => { if (!drag) return; drag = false; row.classList.remove('drag'); });
+    row.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
+    wrap.querySelectorAll('[data-rvar]').forEach(b => b.addEventListener('click', () => { const c = row.querySelector('.rv'); row.scrollBy({ left: Number(b.dataset.rvar) * ((c ? c.offsetWidth : 300) + 12), behavior: 'smooth' }); }));
+  }
   function reviewsBlock(r) {
     r = r || { total: 0, avg: 0, top: [] };
     const list = r.top.length ? r.top.map(x => `<article class="rv"><div class="between">${stars(x.stars)}<span class="tiny mute">${esc(x.when)}</span></div>
@@ -1216,7 +1234,7 @@
     return `<section class="sec stack" id="reviews" style="gap:12px">
       <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><span class="small mute b">총 ${fmt(r.total)}건</span></div>
       ${r.total ? `<div class="rv-sum">${stars(r.avg, 'lg')}<b>${Number(r.avg).toFixed(1)}</b><span class="small mute">/ 5</span></div>` : ''}
-      ${r.top.length ? `<div class="rv-row">${list}</div>` : list}
+      ${r.top.length ? `<div class="rv-wrap"><button type="button" class="rv-ar l" data-rvar="-1" aria-label="이전 후기">‹</button><div class="rv-row">${list}</div><button type="button" class="rv-ar r" data-rvar="1" aria-label="다음 후기">›</button></div>` : list}
       ${(() => { const bs = (S.boot && S.boot.settings) || {}; return `<div class="gift gift-book"><img src="img/book.jpg?v=2" width="64" alt="『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 표지"><div class="gift-in"><b>고마운 마음을 담아</b><span class="small">후기를 남겨 주신 선생님들 가운데 몇 분을 골라, 곧 나올 연구대회 책 『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』을 보내 드려요.</span><span class="tiny mute">고른 분께는 후기에 남겨 주신 메일로 연락드릴게요.</span>${bs['책 링크'] ? `<a class="link small" href="${esc(bs['책 링크'])}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}</div></div>`; })()}
       <button class="btn line" type="button" data-act="review">후기 남기기</button></section>`;
   }
