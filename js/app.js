@@ -141,10 +141,12 @@
     trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    design: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     shield: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#0B5A9C" stroke-width="2.2" stroke-linejoin="round"/></svg>'
   };
   function nav(cur) {
-    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수상작 통계', ICON.stats], ['trend', '관심 키워드', ICON.trend], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
+    if (cur === 'trend') cur = 'stats';
+    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '통계', ICON.stats], ['design', '설계실', ICON.design], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
     $('#nav').innerHTML = items.map(i => `<a href="#/${i[0]}" class="${cur === i[0] ? 'on' : ''}" ${cur === i[0] ? 'aria-current="page"' : ''}>${i[2]}<span>${i[1]}</span></a>`).join('');
   }
   function levelSeg(cur, act, levels) {
@@ -179,6 +181,120 @@
     const f = $('input,button:not(.x),a', bg); f && f.focus({ preventScroll: true });
   }
   function closeSheet() { const b = $('.sheet-bg'); b && b.remove(); }
+
+
+  // ---------- 보고서 설계실 ----------
+  // 화면 코드는 공개 저장소에 두지 않고, 책 코드가 맞을 때 서버에서 받아 와요.
+  const DS_OPEN = new Date('2027-03-01T00:00:00+09:00').getTime();
+  const DS_NEW_END = new Date('2027-03-15T00:00:00+09:00').getTime();
+  function dsDays() { return Math.max(0, Math.ceil((DS_OPEN - Date.now()) / 864e5)); }
+  function designBand() {
+    const now = Date.now();
+    if (now >= DS_NEW_END) return '';
+    if (now >= DS_OPEN) return `<a class="ds-band new" href="#/design"><span class="dp">NEW</span><span class="dt"><b>보고서 설계실이 열렸어요</b><small>내 보고서를 설계해요</small></span><span class="ar" aria-hidden="true">›</span></a>`;
+    return `<a class="ds-band" href="#/design"><span class="dp">D-${dsDays()}</span><span class="dt"><b>보고서 설계실 오픈</b><small>내 보고서를 설계해요 · 3월 1일</small></span><span class="ar" aria-hidden="true">›</span></a>`;
+  }
+  const PL_SPREAD = `<svg viewBox="0 0 220 150" width="200" height="136" aria-hidden="true"><rect x="4" y="4" width="104" height="142" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.6"/><rect x="112" y="4" width="104" height="142" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.6"/><rect x="12" y="12" width="88" height="12" rx="2" fill="#0B5A9C"/><rect x="12" y="29" width="42" height="17" rx="7" fill="#FFE3B8" stroke="#F28C28" stroke-width="1.3"/><rect x="58" y="29" width="42" height="17" rx="7" fill="#FFE3B8" stroke="#F28C28" stroke-width="1.3"/><rect x="12" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#0B5A9C" stroke-width="1.4"/><rect x="42.5" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#0B5A9C" stroke-width="1.4"/><rect x="73" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#0B5A9C" stroke-width="1.4"/><rect x="12" y="118" width="88" height="12" rx="2" fill="#1B2B3A"/><rect x="120" y="12" width="88" height="12" rx="2" fill="#0B5A9C"/><rect x="120" y="29" width="88" height="11" rx="2" fill="#EAF1F8"/><rect x="120" y="43" width="88" height="11" rx="2" fill="#EAF1F8"/><rect x="120" y="57" width="88" height="11" rx="2" fill="#EAF1F8"/><rect x="120" y="74" width="88" height="56" rx="2" fill="none" stroke="#100D0D" stroke-width="1.3" stroke-dasharray="4 3"/><g transform="translate(146 88) rotate(-8)"><rect width="58" height="26" rx="4" fill="#FFCF00" stroke="#100D0D" stroke-width="2"/><text x="8" y="17" font-size="10" font-weight="900">모형 그림</text></g></svg>`;
+  const PL_LOCK = '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="#100D0D"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#100D0D" stroke-width="2.4"/><circle cx="12" cy="15.5" r="1.6" fill="#FFCF00"/></svg>';
+  const PL_SHAPE = [
+    '<svg viewBox="14 10 98 40"><circle cx="30" cy="30" r="11" fill="#0B5A9C"/><circle cx="52" cy="30" r="11" fill="#F28C28"/><circle cx="74" cy="30" r="11" fill="#FFE3B8"/><circle cx="96" cy="30" r="11" fill="#1B2B3A"/></svg>',
+    '<svg viewBox="28 2 64 58"><rect x="34" y="6" width="52" height="50" rx="3" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="39" y="11" width="42" height="7" fill="#0B5A9C"/><rect x="39" y="22" width="20" height="9" rx="4" fill="#FFE3B8"/><rect x="61" y="22" width="20" height="9" rx="4" fill="#FFE3B8"/><rect x="39" y="35" width="42" height="15" fill="none" stroke="#0B5A9C" stroke-width="1.3"/></svg>',
+    '<svg viewBox="36 2 58 56"><rect x="42" y="6" width="38" height="48" rx="3" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="47" y="13" width="28" height="4" fill="#100D0D"/><rect x="47" y="21" width="22" height="3" fill="#9A9A9A"/><rect x="58" y="36" width="30" height="14" rx="3" fill="#0B5A9C"/></svg>',
+    '<svg viewBox="24 6 80 50"><rect x="30" y="30" width="10" height="22" fill="#100D0D"/><rect x="42" y="18" width="10" height="34" fill="#8A8A8A"/><rect x="58" y="34" width="10" height="18" fill="#100D0D"/><rect x="70" y="12" width="10" height="40" fill="#8A8A8A"/></svg>',
+    '<svg viewBox="30 2 60 56"><circle cx="60" cy="30" r="25" fill="#fff" stroke="#100D0D" stroke-width="1.2"/><rect x="44" y="24" width="30" height="10" rx="3" fill="#0B5A9C"/><rect x="48" y="14" width="16" height="5" fill="#555"/><rect x="62" y="38" width="16" height="6" fill="#C3121B"/></svg>'];
+  const PL_STATE = [3, 2, 1, 2, 1];
+  function prelaunch() {
+    nav('design');
+    const st = { 3: '거의 완성', 2: '다듬는 중', 1: '시험 중' };
+    view.innerHTML = `<div class="pl">
+      <div class="pl-hero"><div class="pl-dday"><small>공개까지</small><b>D-${dsDays()}</b><span>2027. 3. 1.</span></div><div class="pl-spread">${PL_SPREAD}</div><span class="pl-stamp">시험 중</span>
+        <p class="pl-side">공개일이 되면 이 화면이<br>저절로 설계실 입구로 바뀌어요.</p></div>
+      <div class="pl-card">
+        <h2>보고서 설계실,<br>곧 <em>문을 열어요</em></h2>
+        <p class="pl-lead">테스터 선생님들이 먼저 써 보며 다듬고 있어요</p>
+        <div class="pl-sec"><b>준비 중인 기능 5가지</b><span class="pl-lg"><i class="s3"></i>거의 완성 <i class="s2"></i>다듬는 중 <i class="s1"></i>시험 중</span></div>
+        <div class="pl-mini">${PL_SHAPE.map((s, i) => { const l = PL_STATE[i]; return `<div class="pl-mc l${l}"><div class="pl-mv"><div class="bl" aria-hidden="true">${s}</div>${PL_LOCK}</div><div class="pl-seg" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= l ? 'f' : ''}"></i>`).join('')}</div><small>${st[l]}</small></div>`; }).join('')}</div>
+        <div class="pl-sec"><b>그 전에 이런 기능 써 보세요</b></div>
+        <div class="pl-now"><a href="#/search" class="pri"><b>제목 분석 ›</b><small>내 연구 제목 점검</small></a><a href="#/stats"><b>통계 ›</b><small>수상작 통계 · 관심 키워드</small></a></div>
+        <div class="pl-hook"><div class="hk"><b>홈 화면에 추가해 두세요</b><small>공개되는 날 앱처럼 바로 열려요</small></div><button type="button" data-act="pl-how" aria-expanded="false">추가하는 법</button>
+          <p class="pl-how" id="pl-how" hidden>아이폰: 사파리 <b>공유</b> → <b>홈 화면에 추가</b><br>안드로이드: 크롬 <b>⋮</b> → <b>홈 화면에 추가</b></p>
+          <div class="pl-sns"><span>공개 소식은 블로그·인스타에서 가장 먼저 전해요</span><a href="https://blog.naver.com/ssattosam" target="_blank" rel="noopener">블로그</a><a href="https://www.instagram.com/ssattosam/" target="_blank" rel="noopener">인스타</a></div></div>
+        <div class="pl-code"><button type="button" class="pl-tl" data-act="pl-tester" aria-expanded="false">테스터 코드가 있나요?</button>
+          <div id="pl-tbox" hidden><div class="row"><input class="inp" id="ds-code" data-dscode autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스터 코드" aria-label="테스터 코드"><button class="btn" style="width:auto;padding:0 22px" type="button" data-act="ds-enter">입장</button></div><div class="cerr" id="ds-err"></div></div></div>
+      </div></div>`;
+  }
+  async function designDoor() {
+    nav('design');
+    view.innerHTML = loading(3);
+    let html = null;
+    try {
+      const r = await api('door');
+      if (r && r.open && r.key) {
+        const pkg = await (await fetch('data/door.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' })).json();
+        const key = await crypto.subtle.importKey('raw', b64d(r.key), 'AES-GCM', false, ['decrypt']);
+        const buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(pkg.iv) }, key, b64d(pkg.ct));
+        html = pkg.z ? await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text() : new TextDecoder().decode(buf);
+      }
+    } catch (_) { html = null; }
+    if (!html) return prelaunch();
+    view.innerHTML = html;
+  }
+  // 화면 코드는 책 코드로 잠가 data/ds.json에 둠 → 맞는 코드로만 풀려요
+  const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+  async function dsPkg() { const r = await fetch('data/ds.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' }); if (!r.ok) throw { msg: '설계실을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; return r.json(); }
+  async function dsUnlock(code, pkg) {
+    if (!window.crypto || !crypto.subtle) throw { msg: '이 브라우저에서는 설계실을 열 수 없어요. 크롬·사파리 최신판에서 열어 주세요.' };
+    const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(code).replace(/\s+/g, '').toUpperCase()), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(pkg.salt), iterations: pkg.it, hash: 'SHA-256' }, raw, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    let buf;
+    try { buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(pkg.iv) }, key, b64d(pkg.ct)); } catch (_) { throw { msg: '코드가 맞지 않아요. 책 부록 장의 코드를 확인해 주세요.', code: 'BADCODE' }; }
+    if (pkg.z) { if (!window.DecompressionStream) throw { msg: '이 브라우저에서는 설계실을 열 수 없어요. 크롬·사파리 최신판에서 열어 주세요.' }; return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+    return new TextDecoder().decode(buf);
+  }
+  function dsBundle() { return store.get('dsBundle', null); }
+  function dsCtx() {
+    return { store, toast, sheet, closeSheet, esc, nav, api, view, leave: () => { store.del('dsCode'); store.del('dsBundle'); route(); } };
+  }
+  function dsMount(b) {
+    try {
+      if (!window.SattoDesign || window.SattoDesign.ver !== b.ver) { delete window.SattoDesign; (new Function(b.js))(); }
+      window.SattoDesign.mount(dsCtx());
+      return true;
+    } catch (e) { console.error(e); return false; }
+  }
+  async function design() {
+    nav('design');
+    const code = store.get('dsCode', null), cached = dsBundle();
+    if (code) {
+      if (cached && dsMount(cached)) { dsRefresh(code, cached); return; }
+      view.innerHTML = loading(3);
+      try { const pkg = await dsPkg(); const js = await dsUnlock(code, pkg); const b = { ver: pkg.v, js: js }; store.set('dsBundle', b); if (dsMount(b)) return; }
+      catch (e) { if (e.code === 'BADCODE') { store.del('dsCode'); store.del('dsBundle'); } else { view.innerHTML = errBox(e.msg || '설계실을 불러오지 못했어요.', 'reload'); return; } }
+    }
+    if (Date.now() < DS_OPEN) return prelaunch();
+    return designDoor();
+  }
+  // 새 판이 올라왔으면 받아 두고, 다음에 열 때 바뀌어요
+  async function dsRefresh(code, cached) {
+    try { const pkg = await dsPkg(); if (pkg.v === cached.ver) return; const js = await dsUnlock(code, pkg); store.set('dsBundle', { ver: pkg.v, js: js }); }
+    catch (e) { if (e.code === 'BADCODE') { store.del('dsCode'); store.del('dsBundle'); } }
+  }
+  async function dsEnter() {
+    const inp = $('#ds-code'), err = $('#ds-err'), code = inp ? inp.value.trim() : '';
+    if (!code) { inp && inp.focus(); return; }
+    if (S.dsBusy) return; S.dsBusy = true;
+    const btn = $('[data-act=ds-enter]'); if (btn) btn.disabled = true;
+    try {
+      if (S.dsTries > 8 && Date.now() - S.dsT0 < 6e5) throw { msg: '잠시 뒤에 다시 넣어 주세요.' };
+      if (!S.dsT0 || Date.now() - S.dsT0 > 6e5) { S.dsT0 = Date.now(); S.dsTries = 0; } S.dsTries++;
+      const pkg = await dsPkg(), js = await dsUnlock(code, pkg), b = { ver: pkg.v, js: js };
+      store.set('dsCode', code.replace(/\s+/g, '').toUpperCase()); store.set('dsBundle', b);
+      if (!dsMount(b)) throw { msg: '설계실을 여는 중에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.' };
+    } catch (e) {
+      if (err) err.innerHTML = `<div class="err">${esc(e.msg || '잠시 뒤 다시 해 주세요.')}</div>`;
+      const row = inp && inp.closest('.row'); if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
+    } finally { S.dsBusy = false; const b2 = $('[data-act=ds-enter]'); if (b2) b2.disabled = false; }
+  }
 
   // ---------- 첫 화면 ----------
   async function ensureBoot() {
@@ -420,6 +536,7 @@
     view.innerHTML = `<div class="home">
       <div class="home-top">
         <section class="sec stack hero">
+          ${designBand()}
           ${(tk = tickerHtml(b.recent)) ? '' : `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
@@ -655,6 +772,10 @@
   }
 
   // ---------- 수상작 통계 ----------
+  // 통계 메뉴 안에서 수상작 통계 ↔ 관심 키워드
+  function statSwitch(cur) {
+    return `<div class="stat-switch" role="tablist" aria-label="통계 고르기"><a role="tab" href="#/stats" class="${cur === 'stats' ? 'on' : ''}" aria-selected="${cur === 'stats'}">수상작 통계</a><a role="tab" href="#/trend" class="${cur === 'trend' ? 'on' : ''}" aria-selected="${cur === 'trend'}">관심 키워드</a></div>`;
+  }
   async function stats() {
     nav('stats');
     try { await ensureBoot(); } catch (_) { }
@@ -662,7 +783,7 @@
     st.contest = contestNow(st.contest || '수업혁신'); st.level = fixLevel(st.level || S.level, st.contest);
     if (st.contest !== '수업혁신') st.area = '';
     store.set('statsF', st);
-    view.innerHTML = `<section class="sec stack">${contestBar(st.contest, 'stats-contest')}<div class="between"><h2 style="margin:0">수상작 통계</h2>${levelSeg(st.level, 'stats-level', levelsOf(st.contest))}</div>
+    view.innerHTML = `${statSwitch('stats')}<section class="sec stack">${contestBar(st.contest, 'stats-contest')}<div class="between"><h2 style="margin:0">수상작 통계</h2>${levelSeg(st.level, 'stats-level', levelsOf(st.contest))}</div>
       ${st.contest === '수업혁신' ? `<div class="chips">${['', '교과', '융합', '창체'].map(a => `<button type="button" class="chip s ${st.area === a ? 'on' : ''}" data-act="stats-area" data-v="${a}">${a || '전체'}</button>`).join('')}</div>` : `<div class="tiny mute">${esc(CONTEST_FULL[st.contest])}${st.level === '중등' ? ' · 중등에는 고등·특수학교도 함께 담았어요' : ''}</div>`}</section><div id="sbody">${loading(4)}</div>`;
     let d;
     try { d = await api('stats', Object.assign({}, st, validCred() ? { token: S.id } : {})); } catch (e) { $('#sbody').innerHTML = errBox(e.msg, 'reload'); return; }
@@ -878,7 +999,7 @@
     try { await ensureBoot(); } catch (_) { }
     const tf = store.get('trendF', { level: S.level }); tf.includeWC = true;
     tf.contest = contestNow(tf.contest); tf.level = fixLevel(tf.level || S.level, tf.contest);
-    view.innerHTML = `<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level', levelsOf(tf.contest))}</div>
+    view.innerHTML = `${statSwitch('trend')}<section class="sec stack"><div class="between"><h2 style="margin:0">관심 키워드</h2>${levelSeg(tf.level, 'trend-level', levelsOf(tf.contest))}</div>
       ${contestBar(tf.contest, 'trend-contest')}
       <div class="small mute"><b style="color:var(--ink)">${esc(CONTEST_FULL[tf.contest] || tf.contest)} · ${esc(tf.level)}</b> · 이 대회를 준비하는 선생님들이 고른 키워드만 모았어요.</div></section><div id="tbody">${loading(4)}</div>`;
     let d;
@@ -1204,6 +1325,9 @@
     const a = el.dataset.act, v = el.dataset.v;
     if (a === 'close') return closeSheet();
     if (a === 'login') return openLogin();
+    if (a === 'ds-enter') return dsEnter();
+    if (a === 'pl-how') { const h = $('#pl-how'); if (h) { h.hidden = !h.hidden; el.setAttribute('aria-expanded', String(!h.hidden)); } return; }
+    if (a === 'pl-tester') { const b = $('#pl-tbox'); if (b) { b.hidden = !b.hidden; el.setAttribute('aria-expanded', String(!b.hidden)); const hk = $('.pl-hook'); if (hk && innerWidth < 820) hk.hidden = !b.hidden; if (!b.hidden) { const i = $('#ds-code'); i && i.focus(); } } return; }
     if (a === 'inapp') return openInApp();
     if (a === 'copy-url') return copy(location.href);
     if (a === 'logout') return logout();
@@ -1263,10 +1387,10 @@
       catch (x) { el.checked = !el.checked; toast(x.msg); }
     }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.code !== undefined) redeem(e.target.id.replace('code-', '')); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.code !== undefined) redeem(e.target.id.replace('code-', '')); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.dscode !== undefined) dsEnter(); });
 
   // ---------- 길 찾기 ----------
-  const ROUTES = { '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
+  const ROUTES = { design: design, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
   function route() {
     closeSheet();
     const k = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
