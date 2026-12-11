@@ -870,7 +870,23 @@ body{letter-spacing:-.01em}
 .pl-tl{background:none;border:0;font-weight:800;font-size:13px;color:var(--ink2);text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px;min-height:36px}
 .shake{animation:dsShake .3s}@keyframes dsShake{25%{transform:translateX(5px)}50%{transform:translateX(-5px)}75%{transform:translateX(3px)}}
 @media (max-height:830px) and (max-width:819px){.pl-mv{height:58px}.pl-now a{min-height:62px}.pl-hero{height:150px}.pl-card{gap:8px}}
-@media (max-height:740px) and (max-width:819px){.pl{min-height:0}}
+/* 휴대폰 브라우저 주소창까지 생각한 실제 높이: 스크롤 없이 한 화면 */
+@media (max-height:790px) and (max-width:819px){
+  .pl{min-height:calc(100vh - 145px);min-height:calc(100dvh - 145px)}
+  .pl-hero{height:118px}.pl-dday{top:14px;padding:9px 12px 8px}.pl-dday b{font-size:28px}.pl-dday small,.pl-dday span{font-size:11px}
+  .pl-spread{top:4px;transform:rotate(3deg) scale(.8);transform-origin:right top}.pl-stamp{top:72px;right:96px;font-size:15px}
+  .pl-card{padding:13px 14px 10px;gap:7px;margin-top:-18px}.pl-card h2{font-size:19px}.pl-lead{font-size:13px;margin-top:-4px}
+  .pl-sec b{font-size:14px}.pl-mv{height:46px;padding:6px}.pl-mv svg.lk{width:22px;height:22px}.pl-seg{padding:5px 6px 0}.pl-mc small{font-size:11px;padding:3px 1px 5px}
+  .pl-now a{min-height:50px;padding:8px 12px}.pl-now b{font-size:15px}
+  .pl-hook{padding:9px 12px;gap:5px 8px}.pl-hook .hk small{display:none}.pl-sns{padding-top:7px}
+  .pl-tl{min-height:30px;padding:3px}
+}
+@media (max-height:700px) and (max-width:819px){
+  .pl-hero{height:96px}.pl-dday{top:8px;transform:rotate(-4deg) scale(.85);transform-origin:left top}.pl-spread{transform:rotate(3deg) scale(.62)}.pl-stamp{top:50px;right:78px;font-size:13px;padding:1px 7px}
+  .pl-card h2 br{display:none}.pl-card h2{font-size:18px}.pl-lg{display:none}.pl-mv{height:38px}.pl-now small{display:none}.pl-now a{min-height:42px}
+  .pl-sns span{font-size:12px}
+}
+@media (max-height:600px) and (max-width:819px){.pl{min-height:0}}
 @media (min-width:820px){
   .pl{display:grid;grid-template-columns:380px 1fr;gap:30px;padding:26px 32px 30px;min-height:calc(100vh - 69px);background:linear-gradient(90deg,var(--yellow-soft) 0,var(--yellow-soft) 412px,#fff 412px)}
   .pl-hero{height:auto;min-height:420px;margin:0}
