@@ -989,3 +989,201 @@ a:not(.on):not(.btn):not(.ds-band):not(.ds-band *),.hrv-go,.rv-more,.lnk-sm,.st-
 /* 주인공 카드: 화면당 하나 (홈 160명, 통계 한눈에 읽기, 사또샘 고마운 마음) */
 .hero>.tc-card,.st-sum,.gift.gift-book{background:var(--yellow-soft)!important;border:1px solid var(--ink)!important;box-shadow:5px 5px 0 var(--yellow)!important}
 .gift.gift-book+.btn{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
+
+/* ===== 수업 설계 공개 전: 톤 통일 (2026-12) ===== */
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pl{background:#fff!important;padding:12px 16px 14px}
+.pl-hero{margin:0;height:150px;background:var(--yellow-soft);border:1px solid var(--ink);border-radius:18px;box-shadow:5px 5px 0 var(--yellow);overflow:hidden}
+.pl-dday{box-shadow:none}
+.pl-spread{filter:none}
+.pl-card{margin-top:14px;box-shadow:none;padding:0;border-radius:0;gap:10px}
+.pl-mc{border-width:1px}
+.pl-mv{background:var(--soft);border-bottom-width:1px}
+.pl-mc .pl-nm{display:block;text-align:center;font-size:12.5px;font-weight:900;padding:5px 2px 8px;white-space:nowrap;letter-spacing:-.02em}
+.pl-lg{font-size:12px}
+.pl-now a,.pl-now a.pri{background:#fff;border-width:1px;box-shadow:none}
+.pl-hook{background:#fff;border:1px solid var(--ink);border-radius:16px}
+.pl-hook .pl-sns a{border-width:1px}
+.pl-code{margin-top:0}
+.pl-tl{color:var(--ink)}
+@media (max-height:830px) and (max-width:819px){.pl-hero{height:140px}}
+@media (max-height:760px) and (max-width:819px){.pl-hero{height:112px}.pl-card{margin-top:12px}}
+@media (max-height:700px) and (max-width:819px){.pl-hero{height:84px}.pl-card{margin-top:10px;gap:8px}.pl-mc .pl-nm{font-size:11.5px;padding:3px 1px 5px}}
+@media (min-width:820px){
+  .pl{background:#fff!important;padding:26px 32px 30px;align-items:stretch;min-height:0!important}
+  .pl-hero{min-height:470px;height:auto;align-self:stretch}
+  .pl-dday{left:22px;top:22px}
+  .pl-spread{left:40px;top:calc(50% - 75px)}
+  .pl-stamp{left:150px;top:calc(50% + 75px)}
+  .pl-side{left:22px;right:22px;bottom:18px}
+  .pl-card{margin-top:0;gap:16px}
+  .pl-mc .pl-nm{font-size:14px;padding:7px 4px 10px}
+}
+/* 공개 전: 보고서 설계 3단계 + 디자인 도구 6가지, 위 '코드 입장'은 숨김(아래 테스터 코드로) */
+.on-pl #topRight>*{visibility:hidden}
+.pl-mini{grid-template-columns:repeat(3,1fr)!important;gap:8px}
+.pl-n{font-weight:800;color:var(--mute);margin-left:2px}
+.pl-tools{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.pl-tools span{display:flex;align-items:center;justify-content:center;gap:5px;min-height:38px;border:1px solid var(--ink);border-radius:10px;background:#fff;font-size:13px;font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.pl-tools svg.lk{width:13px;height:13px;flex:none}
+@media (max-height:700px) and (max-width:819px){.pl-tools span{min-height:32px;font-size:12.5px}}
+@media (min-width:820px){.pl-tools{gap:10px}.pl-tools span{min-height:52px;font-size:15px;border-radius:12px}.pl-tools svg.lk{width:16px;height:16px}}
+@media (max-height:700px) and (max-width:819px){.pl-mv{height:32px!important}.pl-tools{gap:5px}.pl-tools span{min-height:30px}.pl-card{gap:7px}}
+@media (max-height:700px) and (max-width:819px){.pl{padding-bottom:8px}.pl-hero{height:80px}}
+@media (min-width:820px) and (max-width:1099px){.pl-tools span{font-size:14px;gap:4px}}
+/* 공개 전: 수업 설계 안쪽과 같은 그림 카드 (보고서 설계 3 + 디자인 도구 6) */
+.pl-sec span{font-size:12.5px;font-weight:700;color:var(--mute)}
+.pl-flow{display:grid;grid-template-columns:minmax(0,1fr) 12px minmax(0,1fr) 12px minmax(0,1fr);align-items:center;gap:2px}
+.pl-arr{text-align:center;font-weight:900;font-size:18px}
+.pl-grid6{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pl-c{border:1px solid var(--ink);border-radius:14px;background:#fff;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.pl-c .pv{position:relative;height:var(--pvh,76px);display:flex;align-items:center;justify-content:center;background:#FAFAF7;border-bottom:1px solid #EDEDEA;padding:7px;overflow:hidden}
+.pl-c>b{font-size:13.5px;font-weight:900;text-align:center;padding:7px 4px 8px;white-space:nowrap;letter-spacing:-.02em}
+.pl-c .no{position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:var(--yellow);font-size:11.5px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.pl-c svg.lk{position:absolute;right:6px;top:6px;width:22px;height:22px;background:#fff;border:1px solid var(--ink);border-radius:50%;padding:3px}
+.pl .pv-svg,.pl .pv-ph{max-height:100%;max-width:100%;width:auto;height:100%}
+.pl .pv-img{max-height:100%;max-width:100%;object-fit:contain}
+.pl .pv-wcimg{border-radius:50%;mix-blend-mode:multiply;height:100%;width:auto}
+.pl .pv-md{height:100%;display:flex;align-items:center;justify-content:center;max-width:100%}
+.pl .pv-md svg{height:100%;max-width:100%;width:auto;display:block}
+.pl .em-pv{display:flex;gap:3px}
+.pl .em-pv i{font-style:normal;font-weight:900;display:inline-flex;align-items:center;justify-content:center;width:21px;height:26px;font-size:14px;border-radius:6px;color:#fff}
+.pl .pv-pg{display:flex;align-items:center;gap:5px}
+.pl .pv-pg i{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.pl .pv-pg i svg{width:17px;height:17px}
+.pl .pv-pg i.sq{border-radius:9px}
+.pl .pv-pg i.ring{border:2px solid;background:#fff}
+/* 휴대폰: 위 카드는 D-day 띠로 줄이고 그림 카드에 자리를 줌 */
+@media (max-width:819px){
+  .pl-hero{height:auto!important;display:flex;align-items:center;gap:14px;padding:12px 14px}
+  .pl-hero .pl-dday{position:static;transform:none;flex:none;padding:8px 12px 7px}
+  .pl-hero .pl-dday b{font-size:26px}
+  .pl-spread,.pl-stamp{display:none}
+  .pl-side{display:block;position:static;margin:0;font-size:13.5px;font-weight:800;color:var(--ink2);line-height:1.5}
+  .pl-card{margin-top:14px!important}
+  .pl-card h2 br{display:none}.pl-card h2{font-size:21px}
+  .pl{--pvh:64px}
+}
+@media (max-height:760px) and (max-width:819px){.pl{--pvh:50px}.pl-c>b{font-size:12.5px;padding:5px 2px 6px}.pl-card{gap:8px!important}.pl-hero{padding:9px 12px}}
+@media (max-height:700px) and (max-width:819px){.pl{--pvh:40px}.pl-hero .pl-dday b{font-size:22px}.pl-lead{display:none}.pl-c .no,.pl-c svg.lk{transform:scale(.85);transform-origin:top}}
+@media (min-width:820px){
+  .pl{--pvh:clamp(64px,-180px + 34vh,120px)}
+  .pl-c>b{font-size:14.5px;padding:8px 4px 9px}
+  .pl .em-pv i{width:30px;height:36px;font-size:20px;border-radius:8px}
+  .pl .pv-pg{gap:8px}.pl .pv-pg i{width:44px;height:44px}.pl .pv-pg i svg{width:24px;height:24px}
+  .pl-card{gap:12px!important}
+}
+/* 자물쇠는 이름 앞에, 두 묶음 같은 3칸 격자 */
+.pl-flow{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.pl-c>b{display:flex;align-items:center;justify-content:center;gap:4px}
+.pl-c>b svg.lk{position:static;width:13px;height:13px;flex:none;background:none;border:0;padding:0;border-radius:0}
+.pl-hook{padding:9px 12px}
+@media (max-width:819px){.pl{--pvh:56px}.pl-hero{padding:10px 12px;gap:12px}.pl-hero .pl-dday{padding:6px 11px 5px}.pl-hero .pl-dday b{font-size:23px}.pl-hero .pl-dday small,.pl-hero .pl-dday span{font-size:11px}.pl-side{font-size:13px}}
+@media (max-height:760px) and (max-width:819px){.pl{--pvh:46px}}
+@media (max-height:700px) and (max-width:819px){
+  .pl{--pvh:36px}
+  .pl-hero{padding:7px 10px}.pl-hero .pl-dday{display:flex;align-items:baseline;gap:6px;padding:5px 10px}.pl-hero .pl-dday small,.pl-hero .pl-dday span{display:none}.pl-hero .pl-dday b{font-size:19px}
+  .pl-side{font-size:12px}.pl-side br{display:none}
+  .pl-card{margin-top:10px!important;gap:6px!important}.pl-card h2{font-size:18px}
+  .pl-hook .hk2{display:none}.pl-hook .pl-sns a{padding:5px 9px}
+  .pl-c>b{padding:4px 2px 5px;font-size:12px}
+}
+@media (min-width:820px){.pl{--pvh:clamp(56px,-210px + 35vh,112px)}.pl-card{gap:10px!important}}
+@media (max-width:819px) and (min-height:761px) and (max-height:860px){.pl{--pvh:52px}}
+/* 실제 휴대폰 화면 높이(주소창 포함)에 맞춰 '테스터 코드'까지 한 화면 */
+@media (max-width:819px) and (min-height:761px) and (max-height:860px){.pl{--pvh:46px}}
+@media (max-height:780px) and (max-width:819px){
+  .pl{--pvh:40px}
+  .pl-hero{padding:7px 10px}.pl-hero .pl-dday{display:flex;align-items:baseline;gap:6px;padding:5px 10px}.pl-hero .pl-dday small,.pl-hero .pl-dday span{display:none}.pl-hero .pl-dday b{font-size:19px}
+  .pl-side{font-size:12px}.pl-side br{display:none}
+  .pl-card{margin-top:10px!important;gap:6px!important}.pl-card h2{font-size:18px}
+  .pl-hook .hk2{display:none}.pl-hook .pl-sns a{padding:5px 9px}
+  .pl-c>b{padding:4px 2px 5px;font-size:12px}
+}
+@media (max-height:700px) and (max-width:819px){.pl{--pvh:36px}}
+@media (max-height:620px) and (max-width:819px){.pl{--pvh:30px}.pl-hero{display:none!important}.pl-sec span{display:none}.pl-card{margin-top:4px!important}}
+@media (min-width:820px) and (max-width:1099px){.pl .em-pv{gap:2px}.pl .em-pv i{width:20px;height:26px;font-size:14px;border-radius:5px}.pl .pv-pg{gap:4px}.pl .pv-pg i{width:28px;height:28px}.pl .pv-pg i svg{width:16px;height:16px}}
+
+/* ===== 색 정리: 브랜드 톤 A (1위·강조=노랑, 나머지=검정→회색 단계, 파랑·빨강은 '실시간' 표시만) 2026-12 ===== */
+:root{--blue:#100D0D;--blue-soft:#EDEDEA;--up:#100D0D;--down:#6B6660}
+b.up,.up{color:#100D0D}b.down,.down{color:#6B6660}
+.tc-faces i[style*="#FFCF00"]{color:#100D0D}
+/* 제목 분석 결과 */
+.trend .col{background:#EDEDEA}
+.trend .last .col{background:var(--yellow);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.bar>i{background:var(--yellow)}
+.bar.y>i{background:#A39E95}
+.title-item .g1,.g1{background:var(--yellow);color:var(--ink)}
+/* 홈 '할 수 있는 것' 보여주기 */
+.sc-big{color:var(--ink)}
+.sc-cols i{background:#EDEDEA}
+.sc-cols>div:last-child i{background:var(--yellow);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.sc-checks span{color:var(--ink);background:var(--soft)}
+.sc-g.g2{background:var(--soft);color:var(--ink)}
+@keyframes scstep{from{color:var(--mute)}to{color:var(--ink)}}
+.sc-ripple{border-color:var(--ink)}
+.sc-open,.tk-k{color:var(--ink)}
+.stack-col .col2,.st-hist i{background:#EDEDEA}
+/* 수업 통계 */
+.st-kw{border-color:var(--ink);color:var(--ink);background:var(--yellow)}
+.st-sum-row b,.st-head b{color:var(--ink);background:linear-gradient(transparent 60%,var(--yellow) 60%)}
+.st-br.me{color:var(--ink)}.st-br.me .t i{background:var(--yellow);box-shadow:inset 0 0 0 1px var(--ink)}
+.st-sub.up{color:var(--ink)}.st-sub.down{color:#6B6660}
+.st-pair .k.me,.st-cmp .k.me{border-color:var(--ink);color:var(--ink);background:var(--yellow)}
+.st-mv.me span:first-child{color:var(--ink);background:linear-gradient(transparent 60%,var(--yellow) 60%)}
+.st-cap em.low:before{background:#A39E95}
+/* 공개 전 화면: 블로그·인스타 아이콘도 검정 한 색 */
+.pl-hook .ic{background:var(--ink)!important}
+.pl-hook .ic-bl svg path{fill:#fff}.pl-hook .ic-bl svg text{fill:var(--ink)}
+/* 수업 통계: 1위·1등급·강조 = 노랑, 나머지 = 회색, 내 키워드 = 검정 막대 + 노란 밑줄 */
+.st-br .t i{background:#A39E95}
+.st-br.tp .t i{background:var(--yellow);box-shadow:inset 0 0 0 1px var(--ink)}
+.st-br.me{color:var(--ink)}.st-br.me .t i{background:var(--ink);box-shadow:none}
+.st-br.me .k{background:linear-gradient(transparent 60%,var(--yellow) 60%)}
+.st-docs i.on{background:var(--yellow);box-shadow:inset 0 0 0 1.5px var(--ink)}
+.st-cmp .c.hi{background:var(--yellow);color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.st-cap em.ok:before{background:var(--ink)}
+.stack-col .col2 i{background:var(--yellow);box-shadow:inset 0 0 0 1px var(--ink)}
+.ok{background:var(--soft);color:var(--ink)}.st-cap em.ok{background:var(--soft);color:var(--ink2);padding:4px 10px;border-radius:999px}
+/* 제목 분석 결과: PC에서 3개 키워드는 3칸, 진단·관심 줄은 이름 옆에 값 */
+@media (min-width:820px){
+  .swipe:has(>:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+  .sec>.card>.kv{display:grid;grid-template-columns:150px 1fr;justify-content:start;text-align:left}
+}
+
+/* ===== 다듬기: 맑은 회색 · 노랑은 테두리 없이 · 카드 선 두 단계 (2026-12) ===== */
+:root{--g-bar:#D6D3CC;--g-track:#F1EFEA;--g-line:#E5E2DA}
+/* 노랑 데이터는 테두리 없이 단색 */
+.trend .last .col,.sc-cols>div:last-child i,.st-docs i.on,.st-cmp .c.hi,.stack-col .col2 i,.st-br.tp .t i{box-shadow:none!important}
+/* 나머지 데이터는 맑은 회색 */
+.st-br .t{background:var(--g-track)}.st-br .t i{background:var(--g-bar)}
+.bar{background:var(--g-track)}.bar.y>i{background:var(--g-bar)}
+.trend{height:132px}.trend .col{background:var(--g-bar);border-radius:6px 6px 2px 2px}
+.sc-cols i{background:var(--g-bar)}
+.st-docs i{background:var(--g-track)}
+.st-cmp .c{background:var(--g-track)}
+/* 제목 길이: 노란 띠 대신 그 구간 막대만 노랑 */
+.st-hist .band{display:none}
+.st-hist i{background:var(--g-bar)!important}
+.st-hist>div.in i{background:var(--yellow)!important}
+/* 카드 선: 강조 카드만 검정, 정보 카드는 연한 선 */
+.card,.rv,.plain-card.st-card,.show-card,.live,.hrv,.hrv-gift,.sc-stage,.card.yellow,.gift-cta,.pl-hook,.st-gift{border-color:var(--g-line)!important}
+.hrv-gift{border:1px solid var(--g-line)}
+/* 사또샘 쪽: 코드 받는 곳 아이콘도 검정 한 색, 폰에서는 후기 화살표 숨김(옆으로 넘기기) */
+.ch .ic.ic-ig,.ch .ic.ic-bl{background:var(--ink)!important}
+.ch .ic-bl svg path{fill:#fff}.ch .ic-bl svg text{fill:var(--ink)}
+@media (max-width:819px){.rv-wrap{padding-bottom:4px}.rv-wrap .rv-ar{display:none!important}}
+/* 공개 전 화면: 잠긴 그림 카드도 정보 카드라 연한 선 */
+.pl-c{border-color:var(--g-line)}
+/* 사또샘 쪽 PC: 프로필과 코드 받는 곳을 나란히, 후기 화살표는 별점 줄 오른쪽 */
+@media (min-width:900px){#view:has(>#reviews){display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);column-gap:28px;align-items:center}#view:has(>#reviews)>*{grid-column:1/-1}#view:has(>#reviews)>.sec.row{grid-column:1}#view:has(>#reviews)>.sec.row+.sec{grid-column:2}}
+@media (min-width:820px){.rv-wrap{overflow:visible!important;padding-bottom:0!important}.rv-wrap .rv-ar{top:-50px!important;bottom:auto!important}}
+.pl-hook .pl-sns a{border-color:var(--g-line)}
+/* 블로그·인스타 아이콘: 흰 바탕 + 검은 선 픽토그램 */
+.pl-hook .ic,.ch .ic.ic-ig,.ch .ic.ic-bl{background:#fff!important;box-shadow:inset 0 0 0 1.5px var(--ink)}
+.pl-hook .ic-ig svg,.ch .ic-ig svg{stroke:var(--ink)!important}
+.pl-hook .ic-ig svg circle[fill],.ch .ic-ig svg circle[fill]{fill:var(--ink)!important}
+.pl-hook .ic-bl svg path,.ch .ic-bl svg path{fill:none!important;stroke:var(--ink);stroke-width:1.6}
+.pl-hook .ic-bl svg text,.ch .ic-bl svg text{fill:var(--ink)!important}
+/* 공개 전 화면: 그림 카드는 수업 설계 안쪽처럼 검은 테두리 유지 */
+.pl-c,.pl-hook .pl-sns a{border-color:var(--ink)!important}

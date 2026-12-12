@@ -143,7 +143,7 @@
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
     design: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
-    shield: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#0B5A9C" stroke-width="2.2" stroke-linejoin="round"/></svg>'
+    shield: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#100D0D" stroke-width="2.2" stroke-linejoin="round"/></svg>'
   };
   function nav(cur) {
     if (cur === 'trend') cur = 'stats';
@@ -192,31 +192,35 @@
   function designBand() {
     const now = Date.now();
     if (now >= DS_NEW_END) return '';
-    if (now >= DS_OPEN) return `<a class="ds-band new" href="#/design"><span class="dp">NEW</span><span class="dt"><b>보고서 설계실이 열렸어요</b><small>내 보고서를 설계해요</small></span><span class="ar" aria-hidden="true">›</span></a>`;
-    return `<a class="ds-band" href="#/design"><span class="dp">D-${dsDays()}</span><span class="dt"><b>보고서 설계실 오픈</b><small>내 보고서를 설계해요 · 3월 1일</small></span><span class="ar" aria-hidden="true">›</span></a>`;
+    if (now >= DS_OPEN) return `<a class="ds-band new" href="#/design"><span class="dp">NEW</span><span class="dt"><b>수업 설계가 열렸어요</b><small>내 보고서를 설계해요</small></span><span class="ar" aria-hidden="true">›</span></a>`;
+    return `<a class="ds-band" href="#/design"><span class="dp">D-${dsDays()}</span><span class="dt"><b>수업 설계 오픈</b><small>내 보고서를 설계해요 · 3월 1일</small></span><span class="ar" aria-hidden="true">›</span></a>`;
   }
-  const PL_SPREAD = `<svg viewBox="0 0 220 150" width="200" height="136" aria-hidden="true"><rect x="4" y="4" width="104" height="142" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.6"/><rect x="112" y="4" width="104" height="142" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.6"/><rect x="12" y="12" width="88" height="12" rx="2" fill="#0B5A9C"/><rect x="12" y="29" width="42" height="17" rx="7" fill="#FFE3B8" stroke="#F28C28" stroke-width="1.3"/><rect x="58" y="29" width="42" height="17" rx="7" fill="#FFE3B8" stroke="#F28C28" stroke-width="1.3"/><rect x="12" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#0B5A9C" stroke-width="1.4"/><rect x="42.5" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#0B5A9C" stroke-width="1.4"/><rect x="73" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#0B5A9C" stroke-width="1.4"/><rect x="12" y="118" width="88" height="12" rx="2" fill="#1B2B3A"/><rect x="120" y="12" width="88" height="12" rx="2" fill="#0B5A9C"/><rect x="120" y="29" width="88" height="11" rx="2" fill="#EAF1F8"/><rect x="120" y="43" width="88" height="11" rx="2" fill="#EAF1F8"/><rect x="120" y="57" width="88" height="11" rx="2" fill="#EAF1F8"/><rect x="120" y="74" width="88" height="56" rx="2" fill="none" stroke="#100D0D" stroke-width="1.3" stroke-dasharray="4 3"/><g transform="translate(146 88) rotate(-8)"><rect width="58" height="26" rx="4" fill="#FFCF00" stroke="#100D0D" stroke-width="2"/><text x="8" y="17" font-size="10" font-weight="900">모형 그림</text></g></svg>`;
+  const PL_SPREAD = `<svg viewBox="0 0 220 150" width="200" height="136" aria-hidden="true"><rect x="4" y="4" width="104" height="142" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.6"/><rect x="112" y="4" width="104" height="142" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.6"/><rect x="12" y="12" width="88" height="12" rx="2" fill="#100D0D"/><rect x="12" y="29" width="42" height="17" rx="7" fill="#FFF6CC" stroke="#100D0D" stroke-width="1.3"/><rect x="58" y="29" width="42" height="17" rx="7" fill="#FFF6CC" stroke="#100D0D" stroke-width="1.3"/><rect x="12" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="42.5" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="73" y="51" width="27" height="62" rx="2" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="12" y="118" width="88" height="12" rx="2" fill="#100D0D"/><rect x="120" y="12" width="88" height="12" rx="2" fill="#100D0D"/><rect x="120" y="29" width="88" height="11" rx="2" fill="#EDEDEA"/><rect x="120" y="43" width="88" height="11" rx="2" fill="#EDEDEA"/><rect x="120" y="57" width="88" height="11" rx="2" fill="#EDEDEA"/><rect x="120" y="74" width="88" height="56" rx="2" fill="none" stroke="#100D0D" stroke-width="1.3" stroke-dasharray="4 3"/><g transform="translate(146 88) rotate(-8)"><rect width="58" height="26" rx="4" fill="#FFCF00" stroke="#100D0D" stroke-width="2"/><text x="8" y="17" font-size="10" font-weight="900">모형 그림</text></g></svg>`;
   const PL_LOCK = '<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="#100D0D"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#100D0D" stroke-width="2.4"/><circle cx="12" cy="15.5" r="1.6" fill="#FFCF00"/></svg>';
   const PL_SHAPE = [
-    '<svg viewBox="14 10 98 40"><circle cx="30" cy="30" r="11" fill="#0B5A9C"/><circle cx="52" cy="30" r="11" fill="#F28C28"/><circle cx="74" cy="30" r="11" fill="#FFE3B8"/><circle cx="96" cy="30" r="11" fill="#1B2B3A"/></svg>',
-    '<svg viewBox="28 2 64 58"><rect x="34" y="6" width="52" height="50" rx="3" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="39" y="11" width="42" height="7" fill="#0B5A9C"/><rect x="39" y="22" width="20" height="9" rx="4" fill="#FFE3B8"/><rect x="61" y="22" width="20" height="9" rx="4" fill="#FFE3B8"/><rect x="39" y="35" width="42" height="15" fill="none" stroke="#0B5A9C" stroke-width="1.3"/></svg>',
-    '<svg viewBox="36 2 58 56"><rect x="42" y="6" width="38" height="48" rx="3" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="47" y="13" width="28" height="4" fill="#100D0D"/><rect x="47" y="21" width="22" height="3" fill="#9A9A9A"/><rect x="58" y="36" width="30" height="14" rx="3" fill="#0B5A9C"/></svg>',
-    '<svg viewBox="24 6 80 50"><rect x="30" y="30" width="10" height="22" fill="#100D0D"/><rect x="42" y="18" width="10" height="34" fill="#8A8A8A"/><rect x="58" y="34" width="10" height="18" fill="#100D0D"/><rect x="70" y="12" width="10" height="40" fill="#8A8A8A"/></svg>',
-    '<svg viewBox="30 2 60 56"><circle cx="60" cy="30" r="25" fill="#fff" stroke="#100D0D" stroke-width="1.2"/><rect x="44" y="24" width="30" height="10" rx="3" fill="#0B5A9C"/><rect x="48" y="14" width="16" height="5" fill="#555"/><rect x="62" y="38" width="16" height="6" fill="#C3121B"/></svg>'];
-  const PL_STATE = [3, 2, 1, 2, 1];
+    '<svg viewBox="14 10 98 40"><circle cx="30" cy="30" r="11" fill="#100D0D"/><circle cx="52" cy="30" r="11" fill="#100D0D"/><circle cx="74" cy="30" r="11" fill="#FFF6CC"/><circle cx="96" cy="30" r="11" fill="#100D0D"/></svg>',
+    '<svg viewBox="28 2 64 58"><rect x="34" y="6" width="52" height="50" rx="3" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="39" y="11" width="42" height="7" fill="#100D0D"/><rect x="39" y="22" width="20" height="9" rx="4" fill="#FFF6CC"/><rect x="61" y="22" width="20" height="9" rx="4" fill="#FFF6CC"/><rect x="39" y="35" width="42" height="15" fill="none" stroke="#100D0D" stroke-width="1.3"/></svg>',
+    '<svg viewBox="36 2 58 56"><rect x="42" y="6" width="38" height="48" rx="3" fill="#fff" stroke="#100D0D" stroke-width="1.4"/><rect x="47" y="13" width="28" height="4" fill="#100D0D"/><rect x="47" y="21" width="22" height="3" fill="#9A9A9A"/><rect x="58" y="36" width="30" height="14" rx="3" fill="#100D0D"/></svg>',
+    '<svg viewBox="24 6 80 50"><rect x="30" y="30" width="10" height="22" fill="#100D0D"/><rect x="42" y="18" width="10" height="34" fill="#FFCF00"/><rect x="58" y="34" width="10" height="18" fill="#100D0D"/><rect x="70" y="12" width="10" height="40" fill="#FFCF00"/></svg>',
+    '<svg viewBox="30 2 60 56"><circle cx="60" cy="30" r="25" fill="#fff" stroke="#100D0D" stroke-width="1.2"/><rect x="44" y="24" width="30" height="10" rx="3" fill="#100D0D"/><rect x="48" y="14" width="16" height="5" fill="#9A9A9A"/><rect x="62" y="38" width="16" height="6" fill="#FFCF00"/></svg>'];
+  const PL_STATE = [3, 2, 1];
+  const PL_NAME = ['톤앤매너', '블록 쌓기', '미리보기'];
+  const PL_TOOLS = ['연구 모형', '그래프', '워드클라우드', '강조 글자', '사진 다듬기', '픽토그램'];
+  const PL_PV = ["<svg viewBox=\"0 0 120 84\" class=\"pv-svg\"><g transform=\"rotate(-12 44 50)\"><rect x=\"22\" y=\"14\" width=\"40\" height=\"58\" rx=\"6\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"2\"></rect><rect x=\"22\" y=\"14\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#D9D6CE\"></rect><rect x=\"22\" y=\"40\" width=\"40\" height=\"8\" fill=\"#D9D6CE\"></rect></g><g transform=\"rotate(-2 62 46)\"><rect x=\"42\" y=\"10\" width=\"40\" height=\"58\" rx=\"6\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"2\"></rect><rect x=\"42\" y=\"10\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#FFCF00\"></rect><rect x=\"42\" y=\"36\" width=\"40\" height=\"8\" fill=\"#FFCF00\"></rect></g><g transform=\"rotate(9 82 46)\"><rect x=\"62\" y=\"12\" width=\"40\" height=\"58\" rx=\"6\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"2\"></rect><rect x=\"62\" y=\"12\" width=\"40\" height=\"34\" rx=\"6\" fill=\"#100D0D\"></rect><rect x=\"62\" y=\"38\" width=\"40\" height=\"8\" fill=\"#100D0D\"></rect><rect x=\"69\" y=\"52\" width=\"20\" height=\"4\" rx=\"2\" fill=\"#100D0D\"></rect><rect x=\"69\" y=\"59\" width=\"13\" height=\"4\" rx=\"2\" fill=\"#D9D6CE\"></rect></g></svg>", "<svg viewBox=\"0 0 120 84\" class=\"pv-svg\"><rect x=\"28\" y=\"4\" width=\"64\" height=\"76\" rx=\"5\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"2\"></rect><rect x=\"34\" y=\"10\" width=\"52\" height=\"9\" rx=\"2.5\" fill=\"#100D0D\"></rect><rect x=\"34\" y=\"23\" width=\"25\" height=\"20\" rx=\"2.5\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1.3\"></rect><rect x=\"61\" y=\"23\" width=\"25\" height=\"20\" rx=\"2.5\" fill=\"#D9D6CE\"></rect><rect x=\"34\" y=\"47\" width=\"52\" height=\"14\" rx=\"2.5\" fill=\"#D9D6CE\"></rect><rect x=\"34\" y=\"65\" width=\"52\" height=\"9\" rx=\"2.5\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"1.3\" stroke-dasharray=\"3 2.5\"></rect><g transform=\"translate(86 50) rotate(8)\"><rect x=\"0\" y=\"0\" width=\"26\" height=\"18\" rx=\"3\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1.8\"></rect><path d=\"M13 5v8M9 9h8\" stroke=\"#100D0D\" stroke-width=\"1.8\" stroke-linecap=\"round\"></path></g></svg>", "<svg viewBox=\"0 0 120 84\" class=\"pv-svg\"><rect x=\"16\" y=\"10\" width=\"44\" height=\"62\" rx=\"4\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"2\"></rect><rect x=\"60\" y=\"10\" width=\"44\" height=\"62\" rx=\"4\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"2\"></rect><rect x=\"22\" y=\"16\" width=\"32\" height=\"7\" rx=\"2\" fill=\"#100D0D\"></rect><rect x=\"22\" y=\"27\" width=\"32\" height=\"16\" rx=\"2\" fill=\"#D9D6CE\"></rect><rect x=\"22\" y=\"47\" width=\"15\" height=\"18\" rx=\"2\" fill=\"#FFCF00\"></rect><rect x=\"39\" y=\"47\" width=\"15\" height=\"18\" rx=\"2\" fill=\"#D9D6CE\"></rect><rect x=\"66\" y=\"16\" width=\"32\" height=\"7\" rx=\"2\" fill=\"#100D0D\"></rect><rect x=\"66\" y=\"27\" width=\"32\" height=\"38\" rx=\"2\" fill=\"#D9D6CE\"></rect><circle cx=\"96\" cy=\"64\" r=\"13\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"2\"></circle><path d=\"M89 64c4-5 10-5 14 0-4 5-10 5-14 0z\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"1.6\"></path><circle cx=\"96\" cy=\"64\" r=\"2.2\" fill=\"#100D0D\"></circle></svg>", "<span class=\"pv-md\"><svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 640 420\" font-family=\"Pretendard,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif\"><rect x=\"20\" y=\"14\" width=\"600\" height=\"40\" rx=\"20\" fill=\"#100D0D\"></rect><text x=\"320\" y=\"34\" font-size=\"17\" font-weight=\"900\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"central\">C.O.R.E. 질문 탐구 수업</text><rect x=\"20\" y=\"74\" width=\"141\" height=\"270\" rx=\"14\" fill=\"#DEDDDD\"></rect><circle cx=\"90.5\" cy=\"116\" r=\"30\" fill=\"#100D0D\"></circle><text x=\"90.5\" y=\"117\" font-size=\"30\" font-weight=\"900\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"central\">C</text><text x=\"90.5\" y=\"170\" font-size=\"16\" font-weight=\"800\" fill=\"#100D0D\" text-anchor=\"middle\" dominant-baseline=\"central\">질문 만들기</text><svg x=\"75.5\" y=\"199\" width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"></path> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"></path> <path d=\"M12 17h.01\"></path></svg><text x=\"90.5\" y=\"302.1875\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">자료를 보고 스스로</text><text x=\"90.5\" y=\"317.8125\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">물음 세우기</text><rect x=\"173\" y=\"74\" width=\"141\" height=\"270\" rx=\"14\" fill=\"#FFF8DB\"></rect><circle cx=\"243.5\" cy=\"116\" r=\"30\" fill=\"#FFCF00\"></circle><text x=\"243.5\" y=\"117\" font-size=\"30\" font-weight=\"900\" fill=\"#100D0D\" text-anchor=\"middle\" dominant-baseline=\"central\">O</text><text x=\"243.5\" y=\"170\" font-size=\"16\" font-weight=\"800\" fill=\"#100D0D\" text-anchor=\"middle\" dominant-baseline=\"central\">함께 탐구</text><svg x=\"228.5\" y=\"199\" width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#FFCF00\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\"></path> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path> <circle cx=\"9\" cy=\"7\" r=\"4\"></circle></svg><text x=\"243.5\" y=\"302.1875\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">모둠별 자료 조사와</text><text x=\"243.5\" y=\"317.8125\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">토의</text><rect x=\"326\" y=\"74\" width=\"141\" height=\"270\" rx=\"14\" fill=\"#DEDDDD\"></rect><circle cx=\"396.5\" cy=\"116\" r=\"30\" fill=\"#100D0D\"></circle><text x=\"396.5\" y=\"117\" font-size=\"30\" font-weight=\"900\" fill=\"#FFFFFF\" text-anchor=\"middle\" dominant-baseline=\"central\">R</text><text x=\"396.5\" y=\"170\" font-size=\"16\" font-weight=\"800\" fill=\"#100D0D\" text-anchor=\"middle\" dominant-baseline=\"central\">생각 표현</text><svg x=\"381.5\" y=\"199\" width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 3h20\"></path> <path d=\"M21 3v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V3\"></path> <path d=\"m7 21 5-5 5 5\"></path></svg><text x=\"396.5\" y=\"302.1875\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">디지털 도구로 결과물</text><text x=\"396.5\" y=\"317.8125\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">만들기</text><rect x=\"479\" y=\"74\" width=\"141\" height=\"270\" rx=\"14\" fill=\"#FFF8DB\"></rect><circle cx=\"549.5\" cy=\"116\" r=\"30\" fill=\"#FFCF00\"></circle><text x=\"549.5\" y=\"117\" font-size=\"30\" font-weight=\"900\" fill=\"#100D0D\" text-anchor=\"middle\" dominant-baseline=\"central\">E</text><text x=\"549.5\" y=\"170\" font-size=\"16\" font-weight=\"800\" fill=\"#100D0D\" text-anchor=\"middle\" dominant-baseline=\"central\">성찰·나눔</text><svg x=\"534.5\" y=\"199\" width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#FFCF00\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M13.4 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7.4\"></path> <path d=\"M2 6h4\"></path> <path d=\"M2 10h4\"></path> <path d=\"M2 14h4\"></path> <path d=\"M2 18h4\"></path> <path d=\"M21.378 5.626a1 1 0 1 0-3.004-3.004l-5.01 5.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z\"></path></svg><text x=\"549.5\" y=\"302.1875\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">배움 일지와 동료</text><text x=\"549.5\" y=\"317.8125\" font-size=\"12.5\" font-weight=\"600\" fill=\"#3A3535\" text-anchor=\"middle\" dominant-baseline=\"central\">피드백</text><path d=\"M306 354l14 12 14-12z\" fill=\"#FFCF00\"></path><rect x=\"20\" y=\"370\" width=\"600\" height=\"38\" rx=\"10\" fill=\"none\" stroke=\"#FFCF00\" stroke-width=\"2.5\"></rect><text x=\"320\" y=\"389\" font-size=\"15\" font-weight=\"900\" fill=\"#FFCF00\" text-anchor=\"middle\" dominant-baseline=\"central\">스스로 묻고 함께 답하는 학습자 주도성</text></svg></span>", "<svg viewBox=\"0 0 120 84\" class=\"pv-svg\"><path d=\"M12 6V72H114\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2\" stroke-linecap=\"round\"></path><rect x=\"24\" y=\"41.199999999999996\" width=\"10\" height=\"30.800000000000004\" rx=\"2\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1.5\"></rect><rect x=\"36\" y=\"21.6\" width=\"10\" height=\"50.4\" rx=\"2\" fill=\"#100D0D\" stroke=\"#100D0D\" stroke-width=\"1.5\"></rect><rect x=\"54\" y=\"34.199999999999996\" width=\"10\" height=\"37.800000000000004\" rx=\"2\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1.5\"></rect><rect x=\"66\" y=\"17.4\" width=\"10\" height=\"54.6\" rx=\"2\" fill=\"#100D0D\" stroke=\"#100D0D\" stroke-width=\"1.5\"></rect><rect x=\"84\" y=\"30\" width=\"10\" height=\"42\" rx=\"2\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1.5\"></rect><rect x=\"96\" y=\"11.800000000000004\" width=\"10\" height=\"60.199999999999996\" rx=\"2\" fill=\"#100D0D\" stroke=\"#100D0D\" stroke-width=\"1.5\"></rect><rect x=\"78\" y=\"4\" width=\"36\" height=\"13\" rx=\"6.5\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"1.3\"></rect><rect x=\"83\" y=\"8\" width=\"5\" height=\"5\" rx=\"1\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1\"></rect><rect x=\"99\" y=\"8\" width=\"5\" height=\"5\" rx=\"1\" fill=\"#100D0D\"></rect></svg>", "<img src=\"img/pl-wc.png\" alt=\"\" class=\"pv-img pv-wcimg\">", "<span class=\"em-pv big\"><i style=\"background:#100D0D;color:#fff;\">C</i><i style=\"background:#FFCF00;color:#100D0D;box-shadow:inset 0 0 0 1.5px #100D0D\">H</i><i style=\"background:#100D0D;color:#fff;\">A</i><i style=\"background:#FFCF00;color:#100D0D;box-shadow:inset 0 0 0 1.5px #100D0D\">N</i></span>", "<svg viewBox=\"0 0 120 84\" class=\"pv-ph\"><rect x=\"10\" y=\"10\" width=\"100\" height=\"66\" rx=\"8\" fill=\"#EFECE4\" stroke=\"#100D0D\" stroke-width=\"2\"></rect><path d=\"M10 62l24-18 18 12 22-16 36 26v2a8 8 0 0 1-8 8H18a8 8 0 0 1-8-8z\" fill=\"#D9D6CE\"></path><circle cx=\"38\" cy=\"36\" r=\"9\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"1.6\"></circle><rect x=\"32\" y=\"30\" width=\"4\" height=\"4\" fill=\"#8F8A80\"></rect><rect x=\"32\" y=\"34\" width=\"4\" height=\"4\" fill=\"#BDB8AE\"></rect><rect x=\"32\" y=\"38\" width=\"4\" height=\"4\" fill=\"#8F8A80\"></rect><rect x=\"36\" y=\"30\" width=\"4\" height=\"4\" fill=\"#BDB8AE\"></rect><rect x=\"36\" y=\"34\" width=\"4\" height=\"4\" fill=\"#8F8A80\"></rect><rect x=\"36\" y=\"38\" width=\"4\" height=\"4\" fill=\"#BDB8AE\"></rect><rect x=\"40\" y=\"30\" width=\"4\" height=\"4\" fill=\"#8F8A80\"></rect><rect x=\"40\" y=\"34\" width=\"4\" height=\"4\" fill=\"#BDB8AE\"></rect><rect x=\"40\" y=\"38\" width=\"4\" height=\"4\" fill=\"#8F8A80\"></rect><path d=\"M29 58c2-7 16-7 18 0\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"1.6\"></path><circle cx=\"74\" cy=\"38\" r=\"8\" fill=\"#fff\" stroke=\"#100D0D\" stroke-width=\"1.6\"></circle><path d=\"M65 58c2-7 16-7 18 0\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"1.6\"></path><rect x=\"78\" y=\"14\" width=\"28\" height=\"13\" rx=\"6.5\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1.4\"></rect><path d=\"M84 27l-3 5 7-5\" fill=\"#FFCF00\" stroke=\"#100D0D\" stroke-width=\"1.4\" stroke-linejoin=\"round\"></path><text x=\"92\" y=\"21\" font-size=\"7.5\" font-weight=\"900\" text-anchor=\"middle\" dominant-baseline=\"central\" fill=\"#100D0D\">왜?</text><path d=\"M4 13V4H13\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2.4\" stroke-linecap=\"round\"></path><path d=\"M116 13V4H107\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2.4\" stroke-linecap=\"round\"></path><path d=\"M4 71V80H13\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2.4\" stroke-linecap=\"round\"></path><path d=\"M116 71V80H107\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2.4\" stroke-linecap=\"round\"></path></svg>", "<span class=\"pv-pg\"><i style=\"background:#FFCF00;box-shadow:inset 0 0 0 1.5px #100D0D\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5\"></path> <path d=\"M9 18h6\"></path> <path d=\"M10 22h4\"></path></svg></i><i class=\"sq\" style=\"background:#100D0D\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#FFCF00\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\"></path> <path d=\"M16 3.128a4 4 0 0 1 0 7.744\"></path> <path d=\"M22 21v-2a4 4 0 0 0-3-3.87\"></path> <circle cx=\"9\" cy=\"7\" r=\"4\"></circle></svg></i><i class=\"ring\" style=\"border-color:#100D0D\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" fill=\"none\" stroke=\"#100D0D\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719\"></path> <path d=\"M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5\"></path> <path d=\"M12 17h.01\"></path></svg></i></span>"];
   function prelaunch() {
     nav('design');
     const st = { 3: '거의 완성', 2: '다듬는 중', 1: '시험 중' };
+    document.body.classList.add('on-pl');
     view.innerHTML = `<div class="pl">
       <div class="pl-hero"><div class="pl-dday"><small>공개까지</small><b>D-${dsDays()}</b><span>2027. 3. 1.</span></div><div class="pl-spread">${PL_SPREAD}</div><span class="pl-stamp">시험 중</span>
-        <p class="pl-side">공개일이 되면 이 화면이<br>저절로 설계실 입구로 바뀌어요.</p></div>
+        <p class="pl-side">공개일이 되면 이 화면이 <br>저절로 수업 설계 입구로 바뀌어요.</p></div>
       <div class="pl-card">
-        <h2>보고서 설계실,<br>곧 <em>문을 열어요</em></h2>
+        <h2>수업 설계, <br>곧 <em>문을 열어요</em></h2>
         <p class="pl-lead">테스터 선생님들이 먼저 써 보며 다듬고 있어요</p>
-        <div class="pl-sec"><b>준비 중인 기능 5가지</b><span class="pl-lg"><i class="s3"></i>거의 완성 <i class="s2"></i>다듬는 중 <i class="s1"></i>시험 중</span></div>
-        <div class="pl-mini">${PL_SHAPE.map((s, i) => { const l = PL_STATE[i]; return `<div class="pl-mc l${l}"><div class="pl-mv"><div class="bl" aria-hidden="true">${s}</div>${PL_LOCK}</div><div class="pl-seg" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= l ? 'f' : ''}"></i>`).join('')}</div><small>${st[l]}</small></div>`; }).join('')}</div>
-        <div class="pl-sec"><b>그 전에 이런 기능 써 보세요</b></div>
-        <div class="pl-now"><a href="#/search" class="pri"><b>제목 분석 ›</b><small>내 연구 제목 점검</small></a><a href="#/stats"><b>수업 통계 ›</b><small>수상작 통계 · 관심 키워드</small></a></div>
+        <div class="pl-sec"><b>보고서 설계</b><span>순서대로 3단계</span></div>
+        <div class="pl-flow">${PL_NAME.map((n, i) => `<div class="pl-c"><span class="pv">${PL_PV[i]}<span class="no">${i + 1}</span></span><b>${PL_LOCK}${n}</b></div>`).join('')}</div>
+        <div class="pl-sec"><b>디자인 도구</b><span>자료 만들기 · 꾸미기 6가지</span></div>
+        <div class="pl-grid6">${PL_TOOLS.map((n, i) => `<div class="pl-c"><span class="pv">${PL_PV[i + 3]}</span><b>${PL_LOCK}${n}</b></div>`).join('')}</div>
         <div class="pl-hook"><b class="hk2">공개 소식은 블로그·인스타에서 가장 먼저 전해요</b>
           <div class="pl-sns"><a href="https://blog.naver.com/ssattosam" target="_blank" rel="noopener"><span class="ic ic-bl sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span><span><b>네이버 블로그</b><small>이웃추가</small></span></a><a href="https://www.instagram.com/ssattosam/" target="_blank" rel="noopener"><span class="ic ic-ig sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span><span><b>인스타그램</b><small>@ssattosam</small></span></a></div></div>
         <div class="pl-code"><button type="button" class="pl-tl" data-act="pl-tester" aria-expanded="false">테스터 코드가 있나요?</button>
@@ -241,14 +245,14 @@
   }
   // 화면 코드는 책 코드로 잠가 data/ds.json에 둠 → 맞는 코드로만 풀려요
   const b64d = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-  async function dsPkg() { const r = await fetch('data/ds.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' }); if (!r.ok) throw { msg: '설계실을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; return r.json(); }
+  async function dsPkg() { const r = await fetch('data/ds.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' }); if (!r.ok) throw { msg: '수업 설계를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; return r.json(); }
   async function dsUnlock(code, pkg) {
-    if (!window.crypto || !crypto.subtle) throw { msg: '이 브라우저에서는 설계실을 열 수 없어요. 크롬·사파리 최신판에서 열어 주세요.' };
+    if (!window.crypto || !crypto.subtle) throw { msg: '이 브라우저에서는 수업 설계를 열 수 없어요. 크롬·사파리 최신판에서 열어 주세요.' };
     const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(String(code).replace(/\s+/g, '').toUpperCase()), 'PBKDF2', false, ['deriveKey']);
     const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(pkg.salt), iterations: pkg.it, hash: 'SHA-256' }, raw, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
     let buf;
     try { buf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64d(pkg.iv) }, key, b64d(pkg.ct)); } catch (_) { throw { msg: '코드가 맞지 않아요. 책 부록 장의 코드를 확인해 주세요.', code: 'BADCODE' }; }
-    if (pkg.z) { if (!window.DecompressionStream) throw { msg: '이 브라우저에서는 설계실을 열 수 없어요. 크롬·사파리 최신판에서 열어 주세요.' }; return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
+    if (pkg.z) { if (!window.DecompressionStream) throw { msg: '이 브라우저에서는 수업 설계를 열 수 없어요. 크롬·사파리 최신판에서 열어 주세요.' }; return await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).text(); }
     return new TextDecoder().decode(buf);
   }
   function dsBundle() { return store.get('dsBundle', null); }
@@ -269,7 +273,7 @@
       if (cached && dsMount(cached)) { dsRefresh(code, cached); return; }
       view.innerHTML = loading(3);
       try { const pkg = await dsPkg(); const js = await dsUnlock(code, pkg); const b = { ver: pkg.v, js: js }; store.set('dsBundle', b); if (dsMount(b)) return; }
-      catch (e) { if (e.code === 'BADCODE') { store.del('dsCode'); store.del('dsBundle'); } else { view.innerHTML = errBox(e.msg || '설계실을 불러오지 못했어요.', 'reload'); return; } }
+      catch (e) { if (e.code === 'BADCODE') { store.del('dsCode'); store.del('dsBundle'); } else { view.innerHTML = errBox(e.msg || '수업 설계를 불러오지 못했어요.', 'reload'); return; } }
     }
     if (Date.now() < DS_OPEN) return prelaunch();
     return designDoor();
@@ -297,7 +301,7 @@
       if (!S.dsT0 || Date.now() - S.dsT0 > 6e5) { S.dsT0 = Date.now(); S.dsTries = 0; } S.dsTries++;
       const pkg = await dsPkg(), js = await dsUnlock(code, pkg), b = { ver: pkg.v, js: js };
       store.set('dsCode', code.replace(/\s+/g, '').toUpperCase()); store.set('dsBundle', b); enterTry(code);
-      if (!dsMount(b)) throw { msg: '설계실을 여는 중에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.' };
+      if (!dsMount(b)) throw { msg: '수업 설계를 여는 중에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.' };
     } catch (e) {
       if (err) err.innerHTML = `<div class="err">${esc(e.msg || '잠시 뒤 다시 해 주세요.')}</div>`;
       const row = inp && inp.closest('.row'); if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
@@ -366,7 +370,7 @@
       <div class="sc-note">제목을 누르면 <b>에듀넷 보고서</b>로 바로 가요${K.n > 1 ? `<br><b>${esc(K.names)}</b> 대회 탭을 골라 찾아요` : ''}</div></div>`;
     return `<div class="sc-p sc-live">${scSteps('대회·학교급 고르기', '올해 화두 순위', 1.2)}<div class="sc-cap"><span class="live-dot">실시간</span></div>
       <div class="sc-q">지금 전국 선생님들은<br><b>무엇을 연구할까요?</b></div>
-      <div class="sc-ring"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${[['#0B5A9C', 0, 90], ['#C3121B', 92, 60], ['#FFCF00', 154, 50], ['#100D0D', 206, 40], ['#E4E0D6', 248, 106]].map(c => `<circle cx="60" cy="60" r="46" fill="none" stroke="${c[0]}" stroke-width="18" stroke-dasharray="${c[2]} 400" stroke-dashoffset="${-c[1]}" transform="rotate(-90 60 60)"/>`).join('')}</svg><span>?</span></div>
+      <div class="sc-ring"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${[['#FFCF00', 0, 90], ['#100D0D', 92, 60], ['#6B6660', 154, 50], ['#A39E95', 206, 40], ['#EDEDEA', 248, 106]].map(c => `<circle cx="60" cy="60" r="46" fill="none" stroke="${c[0]}" stroke-width="18" stroke-dasharray="${c[2]} 400" stroke-dashoffset="${-c[1]}" transform="rotate(-90 60 60)"/>`).join('')}</svg><span>?</span></div>
       <div class="sc-note">${((S.boot && S.boot.counts && S.boot.counts.teachers) || 0) >= 10 ? `<b class="sc-count" data-to="${S.boot.counts.teachers}" data-int="1" data-delay="600">0</b>명의 선생님이 함께 만드는 순위예요` : '선생님이 늘수록 흐름이 더 또렷해져요'}</div></div>`;
   }
   function showcase() {
@@ -403,7 +407,7 @@
     return `<div class="ticker" aria-live="off"><span class="live-dot" id="tk-badge">${ago(S.recent[0].t)}</span><div class="tk-win"><div class="tk-line" id="tk-line">${tickLine(S.recent[0])}</div></div></div>`;
   }
   // 선생님 수 카드: 얼굴 줄 (최근 검색 선생님의 학교급), 숫자 카운트업
-  const FACE_C = ['#0B5A9C', '#C3121B', '#100D0D', '#D99A00', '#0F7A3B'];
+  const FACE_C = ['#100D0D', '#FFCF00', '#6B6660', '#3A3535', '#A39E95'];
   function faceOf(x, i) { const l = String((x && x.lv) || '').charAt(0) || '중'; return `<i style="background:${FACE_C[i % FACE_C.length]}">${esc(l)}</i>`; }
   function tcFaces() {
     const r = S.recent && S.recent.length >= 3 ? S.recent.slice(0, 5) : [{ lv: '초' }, { lv: '중' }, { lv: '중' }, { lv: '초' }, { lv: '중' }];
@@ -685,7 +689,7 @@
         <div class="between"><h3>${esc(k.key)}</h3><span class="tiny mute">${esc(r.level)} 1등급 기준</span></div>
         <div><span class="num">${last}<small>%</small></span> <span class="small mute">${r.year}년 1등급 제목 중${r.g1n ? ` (${r.g1n[r.g1n.length - 1]}편)` : ''}</span></div>
         ${dir ? `<div class="small">${dir}</div>` : ''}
-        <div class="trend" aria-label="연도별 비중">${k.trend.map((t, i) => `<div class="${i === k.trend.length - 1 ? 'last' : ''}"><span class="v">${t.pct}</span><span class="col" style="height:${Math.max(4, t.pct / max * 70)}px"></span><span class="y">${String(t.year).slice(2)}년${r.g1n ? `<br><small>${r.g1n[i]}편</small>` : ''}</span></div>`).join('')}</div>
+        <div class="trend" aria-label="연도별 비중">${k.trend.map((t, i) => `<div class="${i === k.trend.length - 1 ? 'last' : ''}"><span class="v">${t.pct}</span><span class="col" style="height:${Math.max(4, t.pct / max * 92)}px"></span><span class="y">${String(t.year).slice(2)}년${r.g1n ? `<br><small>${r.g1n[i]}편</small>` : ''}</span></div>`).join('')}</div>
         ${r.g1n && Math.min.apply(null, r.g1n) < 20 ? '<div class="tiny mute">해마다 1등급 편수가 적어 한두 편으로도 %가 크게 움직여요. 흐름만 참고해 주세요.</div>' : ''}
         ${r.pooled ? `<div class="tiny mute">아래 등급 비교는 올해 1등급이 적어 4년 합계(${esc(r.baseLabel)})로 봤어요.</div>` : ''}
         <div class="stack" style="gap:6px">${k.grades.map(g => `<div class="row small"><span style="width:44px" class="b">${g.grade}등급</span><div class="bar ${g.grade === 1 ? '' : 'y'}" style="flex:1"><i style="width:${Math.min(100, g.pct)}%"></i></div><span style="width:44px;text-align:right">${g.pct}%</span></div>`).join('')}</div>
@@ -757,13 +761,13 @@
     return `<section class="sec stack"><h3>내 설계도</h3>
       ${l.length ? l.map((s, i) => { const d = new Date(s.at); return `<div class="card dsv"><div class="between"><span><b>${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} 확정</b>${i === 0 ? ' <span class="dsv-new">최근</span>' : ''}<br><span class="tiny mute">${s.total}쪽 · ${esc(({ 보색: '보색', 유사색: '유사색', 명암: '흑백 명암' })[s.scheme] || '')} ${s.n}색</span></span><span class="dsv-dots">${(s.colors || []).map(c => `<i style="background:${esc(c)}"></i>`).join('')}</span></div>
         <div class="dsv-act"><button type="button" class="btn line" data-act="dsv-open" data-i="${i}">열기</button><button type="button" class="btn line" data-act="dsv-down" data-i="${i}">내려받기</button><button type="button" class="dsv-del" data-act="dsv-del" data-i="${i}" aria-label="지우기">지우기</button></div></div>`; }).join('')
-        : '<p class="small mute">설계실 미리보기에서 [이 설계로 확정하기]를 누르면 여기에 담겨요.</p>'}
+        : '<p class="small mute">수업 설계 미리보기에서 [이 설계로 확정하기]를 누르면 여기에 담겨요.</p>'}
       <p class="tiny mute" style="margin:0">최근 5개까지 이 기기에만 저장돼요.</p></section>`;
   }
   function dsvLoad(i, v) {
     const s = dsSaved()[i]; if (!s) return;
     const cur = JSON.parse(localStorage.getItem('satto_ds') || 'null');
-    if (cur && cur.at && cur.at > s.at && !confirm('지금 설계실에 있는 설계를 이 설계로 바꿀까요?')) return;
+    if (cur && cur.at && cur.at > s.at && !confirm('지금 수업 설계에 있는 설계를 이 설계로 바꿀까요?')) return;
     localStorage.setItem('satto_ds', JSON.stringify(s.data));
     if (window.SattoDesign) delete window.SattoDesign;
     location.hash = '#/design?v=' + v;
@@ -816,13 +820,13 @@
     renderStats();
   }
   // ---------- 수상작 통계 조각 ----------
-  const PLACE = { C: ['주제', '#0B5A9C'], A: ['방법', '#100D0D'], B: ['역량', '#C3121B'] };
+  const PLACE = { C: ['주제', '#100D0D'], A: ['방법', '#6B6660'], B: ['역량', '#C99A00'] };
   function ptag(p) { const x = PLACE[p]; return x ? `<span class="ptag" style="color:${x[1]};border-color:${x[1]}">${x[0]}</span>` : ''; }
   function spark(tr) {
     const W = 64, H = 22, mx = Math.max.apply(null, tr.concat([1]));
     const pts = tr.map((v, i) => `${(i * (W - 4) / (tr.length - 1) + 2).toFixed(1)},${(H - 3 - v / mx * (H - 6)).toFixed(1)}`).join(' ');
     const up = tr[tr.length - 1] >= tr[0];
-    return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline fill="none" stroke="${up ? '#C3121B' : '#0B5A9C'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/></svg>`;
+    return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline fill="none" stroke="${up ? '#100D0D' : '#A39E95'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" points="${pts}"/></svg>`;
   }
   function renderStats(keep) {
     const d = S.statsData, box = $('#sbody'); if (!d || !box) return;
@@ -848,7 +852,8 @@
   function hbars(rows, opt) {
     opt = opt || {}; const mine = statMine();
     const max = opt.max || Math.max.apply(null, rows.map(r => r.v).concat([1]));
-    return `<div class="st-bars">${rows.map(r => { const me = mine.indexOf(r.key) >= 0; return `<div class="st-br${me ? ' me' : ''}${r.dim ? ' dim' : ''}"><span class="k">${esc(r.label || r.key)}${me ? ' ●' : ''}</span><span class="t"><i style="width:${Math.max(2, Math.min(100, r.v / max * 100))}%"></i>${opt.avg != null ? `<b class="avg" style="left:${Math.min(100, opt.avg / max * 100)}%"></b>` : ''}</span><span class="v">${r.txt != null ? r.txt : r.v + '%'}</span></div>`; }).join('')}</div>`;
+    const top = Math.max.apply(null, rows.filter(r => !r.dim).map(r => r.v).concat([0]));
+    return `<div class="st-bars">${rows.map(r => { const me = mine.indexOf(r.key) >= 0; return `<div class="st-br${me ? ' me' : ''}${r.dim ? ' dim' : ''}${!r.dim && r.v === top && top > 0 ? ' tp' : ''}"><span class="k">${esc(r.label || r.key)}${me ? ' ●' : ''}</span><span class="t"><i style="width:${Math.max(2, Math.min(100, r.v / max * 100))}%"></i>${opt.avg != null ? `<b class="avg" style="left:${Math.min(100, opt.avg / max * 100)}%"></b>` : ''}</span><span class="v">${r.txt != null ? r.txt : r.v + '%'}</span></div>`; }).join('')}</div>`;
   }
   function statsSummary(d, small) {
     const out = [], ties = d.top.filter(t => t.pct === d.top[0].pct && t.pct > 0).slice(0, 2);
@@ -902,7 +907,7 @@
       const idx = L.bins.map((b, k) => inBin(b) ? k : -1).filter(k => k >= 0);
       c2a = sCard('show', '제목 길이', rel, `1등급 <b>${freq(L.inPct, d.g1, small)}</b>은<br>${L.lo}~${L.hi}자예요`,
         `<div class="st-hist">${idx.length ? `<span class="band" style="left:calc(100% / 7 * ${idx[0]});width:calc(100% / 7 * ${idx.length})"></span>` : ''}${L.bins.map(b => `<div class="${inBin(b) ? 'in' : ''}"><i style="height:${Math.max(3, b.n / mx * 100)}%"></i><span>${b.from}${b.from === 80 ? '+' : ''}자</span></div>`).join('')}</div>`,
-        readLine('읽는 법', `노란 띠가 1등급이 몰린 구간이에요. 평균은 ${L.avg}자${d.avgOthers ? `, 2·3등급은 ${d.avgOthers}자` : ''}예요.`) +
+        readLine('읽는 법', `노란 막대가 1등급이 몰린 구간이에요. 평균은 ${L.avg}자${d.avgOthers ? `, 2·3등급은 ${d.avgOthers}자` : ''}예요.`) +
         (d.shape ? readLine('제목 모양', `부제(:)·따옴표를 쓴 제목은 1등급 ${d.shape.g1}% · 2·3등급 ${d.shape.others}%예요.`) : '') +
         (small ? '' : readLine('내 제목에는', `초안이 ${L.hi}자를 넘으면 꾸밈말을 하나 덜어 보세요.`, true)));
     }
@@ -923,7 +928,7 @@
     const onKeys = mineIn.concat(lineSel.filter(k => mineIn.indexOf(k) < 0)).slice(0, 3);
     const c3b = sCard('plain', '연도별 변화', `<em>말을 눌러 4개까지</em>`, '',
       `<div class="chips" id="lineKeys">${d.top.map(t => `<button type="button" class="chip s ${onKeys.indexOf(t.key) >= 0 ? 'on' : ''}" data-act="line-key" data-v="${esc(t.key)}">${esc(t.key)}</button>`).join('')}</div>
-      <div id="lineChart" class="line-wrap">${preview ? '<svg viewBox="0 0 340 180" width="100%"><polyline fill="none" stroke="#0B5A9C" stroke-width="3" points="30,110 130,100 230,50 330,55"/><polyline fill="none" stroke="#C3121B" stroke-width="3" points="30,160 130,140 230,138 330,90"/></svg>' : ''}</div>`,
+      <div id="lineChart" class="line-wrap">${preview ? '<svg viewBox="0 0 340 180" width="100%"><polyline fill="none" stroke="#100D0D" stroke-width="3" points="30,110 130,100 230,50 330,55"/><polyline fill="none" stroke="#C3121B" stroke-width="3" points="30,160 130,140 230,138 330,90"/></svg>' : ''}</div>`,
       readLine('읽는 법', '해마다 1등급 제목 중 그 말이 들어간 비율(%)이에요.') + (d.byYear.some(y => y.g1 < 10) ? readLine('조심할 점', `해마다 1등급이 ${d.byYear.map(y => y.g1).join('·')}편이라 선이 크게 출렁여요.`) : ''));
     // 04 1등급 비결
     let c4a = '';
@@ -993,12 +998,12 @@
       </div>
       ${foot()}`;
   }
-  const LINE_COLORS = ['#0B5A9C', '#C3121B', '#D99A00', '#100D0D'];
+  const LINE_COLORS = ['#100D0D', '#E0AE00', '#A39E95', '#6B6660'];
   function drawLine() {
     const d = S.statsData, box = $('#lineChart');
     if (!d || !box) return;
     const keys = $$('#lineKeys .chip.on').map(b => b.dataset.v).slice(0, 4);
-    $$('#lineKeys .chip').forEach(b => { const i = keys.indexOf(b.dataset.v); b.style.background = i >= 0 ? LINE_COLORS[i] : ''; b.style.borderColor = i >= 0 ? LINE_COLORS[i] : ''; b.style.color = i === 2 ? '#100D0D' : ''; });
+    $$('#lineKeys .chip').forEach(b => { const i = keys.indexOf(b.dataset.v); b.style.background = i >= 0 ? LINE_COLORS[i] : ''; b.style.borderColor = i >= 0 ? LINE_COLORS[i] : ''; b.style.color = i === 1 || i === 2 ? '#100D0D' : ''; });
     const series = keys.map(k => d.top.find(t => t.key === k)).filter(Boolean);
     if (!series.length) { box.innerHTML = '<p class="small mute">위에서 말을 골라 주세요.</p>'; return; }
     const W = 340, H = 210, L = 34, R = 14, T = 16, B = 30;
@@ -1041,7 +1046,7 @@
     $('#tbody').innerHTML = tabbar('tr', [['share', '비중', shareBlock(d)], ['rank', '순위', rank], ['cloud', '워드클라우드', cloudBlock(d)], ['quiet', '덜 붐비는 주제', quiet]]) + foot();
   }
   // 올해 관심 키워드 비중 (도넛 그래프) — 브랜드 색만 쓰고, 5위까지 + 기타
-  const SHARE_COLORS = ['#0B5A9C', '#C3121B', '#FFCF00', '#100D0D', '#7FA7D1'], ETC = '#E4E0D6';
+  const SHARE_COLORS = ['#FFCF00', '#100D0D', '#6B6660', '#A39E95', '#D9D6CE'], ETC = '#EDEDEA';
   function top5(items) {
     const main = items.filter(x => x.key !== '기타'), rest = items.filter(x => x.key === '기타');
     const head = main.slice(0, 5), tail = main.slice(5).concat(rest);
@@ -1059,7 +1064,7 @@
     return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="관심 키워드 비중">${arcs}
       <text x="100" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#6B6B6B">${label || '올해 1위'}</text>
       <text x="100" y="108" text-anchor="middle" font-size="${String(t.key).length > 4 ? 20 : 26}" font-weight="900" fill="#100D0D">${esc(t.key)}</text>
-      <text x="100" y="134" text-anchor="middle" font-size="18" font-weight="900" fill="#0B5A9C">${t.pct === '' ? '' : Number(t.pct).toFixed(1) + '%'}</text></svg>`;
+      <text x="100" y="134" text-anchor="middle" font-size="18" font-weight="900" fill="#100D0D">${t.pct === '' ? '' : Number(t.pct).toFixed(1) + '%'}</text></svg>`;
   }
   function shareBlock(d) {
     const s = d.share;
@@ -1074,7 +1079,7 @@
       <div class="card share-card"><div class="share-chart">${donut(items, 196)}</div><div class="share-legend">${rows}</div></div></section>`;
   }
   // 주제·방법·역량을 한 화면에 (워드클라우드) — 노랑은 글자색으로 쓰지 않음
-  const CLOUD = { C: ['주제·화두', '#0B5A9C'], A: ['수업 방법', '#100D0D'], B: ['기를 역량·모습', '#C3121B'] };
+  const CLOUD = { C: ['주제·화두', '#100D0D'], A: ['수업 방법', '#6B6660'], B: ['기를 역량·모습', '#C99A00'] };
   function cloudBlock(d) {
     const c = d.cloud;
     if (!c) return '';
@@ -1114,7 +1119,7 @@
     view.innerHTML = `
       <section class="sec row" style="gap:16px"><img src="img/satto.png" width="88" height="88" style="border-radius:44px" alt="사또샘 캐릭터">
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
-        <div class="small"><b>2026 수업혁신사례연구대회 전국 1등급</b><br>연구대회 4년 연속 입상</div></div></section>
+        <div class="small"><b>2026 수업혁신사례연구대회 <span style="white-space:nowrap">전국 1등급</span></b><br>연구대회 4년 연속 입상</div></div></section>
       <section class="sec"><h2>입장 코드 받는 곳</h2><p class="small mute" style="margin:0 0 6px">코드는 '관심 키워드' 통계를 믿을 수 있게 하려는 거예요. 편한 곳에서 받아 가세요.</p><div class="card">
         <a class="ch" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener"><span class="ic ic-ig" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">이 게시물에 좋아요 누르고 '코드'로 댓글 달아 주세요</span></span></a>
         <a class="ch" href="${esc(CODE_POST)}" target="_blank" rel="noopener"><span class="ic ic-bl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃추가하고 이 글에 댓글 남겨 주세요</span></span></a>
@@ -1437,7 +1442,7 @@
   // ---------- 길 찾기 ----------
   const ROUTES = { design: design, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
   function route() {
-    closeSheet();
+    closeSheet(); document.body.classList.remove('on-pl');
     const k = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
     (ROUTES[k] || home)();
     view.focus({ preventScroll: true });
