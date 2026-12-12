@@ -931,3 +931,61 @@ body{letter-spacing:-.01em}
 .home-one{padding:24px 20px 0}
 .home-one>#live-sec>.sec{padding-left:0;padding-right:0;padding-top:0}
 @media (min-width:820px){.home-one{padding:24px 32px 0}}
+
+/* ===== 톤 통일 (수업 설계 기준, 2026-12) ===== */
+:root{--f12:13px}
+/* 1. 노란 그림자: 화면당 하나 (홈 160명 카드, 통계 한눈에 읽기) */
+.hrv,.qz-card,.home .qz-card,.show-card,.sc-stage{box-shadow:none!important;border-width:1px!important}
+.st-sum{background:#fff!important;border:1px solid var(--ink);box-shadow:5px 5px 0 var(--yellow)}
+.tc-card{border-width:1px!important}
+/* 2. 큰 노란 바탕 → 흰 카드 + 얇은 검은 선 (노랑은 선택·지금에만) */
+.live{background:#fff!important;border:1px solid var(--ink);border-radius:16px!important}
+.home-share{background:var(--soft)!important}
+.card.yellow,.gift-cta,.gift,.hrv-gift,.insight{background:#fff!important;border:1px solid var(--ink)!important;border-radius:16px!important}
+.st-read p.tip{background:var(--soft)!important;border-left:3px solid var(--yellow)}
+.badge{background:var(--soft)!important;color:var(--ink)!important}
+/* 3. 파랑은 그래프 안에서만 — 링크·숫자는 검정 */
+a:not(.on):not(.btn):not(.ds-band):not(.ds-band *),.hrv-go,.rv-more,.lnk-sm,.st-add,.blue{color:var(--ink)!important}
+.tc-big b{color:var(--ink)!important;background:linear-gradient(transparent 62%,var(--yellow) 62%)}
+/* 4. 영어 소제목 빼고 한글 머리만 (실시간 표시는 유지) */
+.eyebrow:not(:has(.live-dot)){display:none!important}
+.sec-head h2{font-size:21px!important;font-weight:900}
+/* 5. 작은 글씨 13px 이상, 회색 하나 */
+.ct span,.tiny{font-size:13px!important}
+.small,.mute{color:var(--mute)}
+
+/* ===== 배치 정리 ===== */
+.gift-cta,.st-gift{padding:10px 14px!important}
+.gift-cta img,.st-gift img{width:28px!important;height:38px!important}
+.gift-tx>span,.st-gift div>span{display:none!important}
+.gift-tx b,.st-gift b{font-size:15px!important}
+.rv-wrap{padding-bottom:50px;position:relative;margin-left:0!important;margin-right:0!important;overflow:hidden}
+.rv-wrap>*:not(.rv-ar){margin-left:0!important;margin-right:0!important;padding-left:0!important;padding-right:0!important;scroll-padding:0!important}
+.rv-wrap .rv-ar{top:auto!important;bottom:4px!important;transform:none!important}
+.rv-wrap .rv-ar.l{left:auto!important;right:52px!important}
+.rv-wrap .rv-ar.r{right:4px!important;left:auto!important}
+@media(max-width:899px){#sform>.btn{position:sticky;bottom:70px;z-index:5;box-shadow:0 6px 18px rgba(16,13,13,.25)}}
+@media(min-width:900px){
+.hero{display:grid!important;grid-template-columns:1.05fr 1fr;column-gap:36px;row-gap:12px;align-items:center}
+.hero>.ds-band,.hero>h1,.hero>.lead{grid-column:1;width:auto!important}
+.hero>.tc-card{grid-column:2;grid-row:1/4;align-self:stretch;display:block!important;padding:24px 26px!important}
+.hero>.tc-card .tc-faces{flex-wrap:nowrap!important;margin-bottom:10px}
+.hero>.tc-card .tc-big{font-size:26px!important;line-height:1.35}
+.hero>.tc-card .tc-sub{margin-top:6px;text-align:left!important}
+.hero>.tc-card .tc-live{position:static!important;margin-top:14px;padding-top:12px;border-top:1px dashed #ddd}
+.home-share{grid-template-columns:200px 1fr!important;justify-items:stretch!important;gap:40px!important;padding:22px 32px!important}
+.home-share .share-chart{justify-self:center}
+.home-share .share-legend{width:100%!important;max-width:none!important}
+.home-one+.sec{padding-top:8px!important}
+}
+
+.tk-k,.s2,.sc-open,[style*="color:var(--blue)"]{color:var(--ink)!important}
+.hrv-t{font-size:16px!important;font-weight:500!important;color:var(--ink2)!important;line-height:1.65!important}@media(min-width:900px){.hrv-t{max-width:46em;-webkit-line-clamp:3!important}}
+.plain-card.st-card{border-color:var(--ink)!important}
+@media(min-width:900px){#sform{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:16px}#sform>*{grid-column:1/-1}#sform>.slot-card{grid-column:auto}}
+.card,.rv,.btn.line{border-color:var(--ink)!important}
+.sc-checks span{background:var(--soft)!important;color:var(--ink)!important}
+.home-one+.sec{padding-top:8px!important}
+/* 주인공 카드: 화면당 하나 (홈 160명, 통계 한눈에 읽기, 사또샘 고마운 마음) */
+.hero>.tc-card,.st-sum,.gift.gift-book{background:var(--yellow-soft)!important;border:1px solid var(--ink)!important;box-shadow:5px 5px 0 var(--yellow)!important}
+.gift.gift-book+.btn{background:var(--ink)!important;color:#fff!important;border-color:var(--ink)!important}
