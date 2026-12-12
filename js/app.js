@@ -408,7 +408,7 @@
   }
   // 선생님 수 카드: 얼굴 줄 (최근 검색 선생님의 학교급), 숫자 카운트업
   const FACE_C = ['#100D0D', '#FFCF00', '#6B6660', '#3A3535', '#A39E95'];
-  function faceOf(x, i) { const l = String((x && x.lv) || '').charAt(0) || '중'; return `<i style="background:${FACE_C[i % FACE_C.length]}">${esc(l)}</i>`; }
+  function faceOf(x, i) { const l = String((x && x.lv) || '').charAt(0) || '중'; const c = FACE_C[i % FACE_C.length]; return `<i style="background:${c}${c === '#FFCF00' || c === '#A39E95' ? ';color:#100D0D' : ''}">${esc(l)}</i>`; }
   function tcFaces() {
     const r = S.recent && S.recent.length >= 3 ? S.recent.slice(0, 5) : [{ lv: '초' }, { lv: '중' }, { lv: '중' }, { lv: '초' }, { lv: '중' }];
     S.faceN = r.length;
