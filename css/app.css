@@ -927,3 +927,7 @@ body{letter-spacing:-.01em}
   .rv-ar.l{left:-8px}.rv-ar.r{right:-8px}
   .rv-wrap.at-s .rv-ar.l,.rv-wrap.at-e .rv-ar.r{display:none}
 }
+/* 첫 화면: 관심 키워드 한 장 (퀴즈 뺌) */
+.home-one{padding:24px 20px 0}
+.home-one>#live-sec>.sec{padding-left:0;padding-right:0;padding-top:0}
+@media (min-width:820px){.home-one{padding:24px 32px 0}}

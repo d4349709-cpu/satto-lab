@@ -317,9 +317,9 @@
   function homeLive(live, lv, ct) {
     const sh = secHead('<span class="live-dot">실시간</span>', '지금 전국 선생님들은<br>무엇을 연구할까요?');
     const head = `${contestBar(ct, 'home-contest')}
-      <div class="between live-sub"><div class="lv-meta"><b>${esc(CONTEST_FULL[ct] || ct)} · ${esc(lv)}</b><span>최근 30일 · 1인 1회 기준</span></div>${levelSeg(lv, 'home-level', levelsOf(ct))}</div>`;
+      <div class="between live-sub"><div class="lv-meta"><b>${esc(CONTEST_FULL[ct] || ct)} · ${esc(lv)}</b><span>${Math.max(2027, new Date().getFullYear())}년 모음 · 검색 횟수 기준</span></div>${levelSeg(lv, 'home-level', levelsOf(ct))}</div>`;
     if (!live.length) return `<section class="sec stack live-sec">${sh}<div class="live stack" style="gap:12px">${head}
-      <div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5명 이상이 고른 키워드부터 여기에 보여요.</span></div>
+      <div class="live-item"><span class="w" style="font-weight:700;font-size:15px">검색이 쌓이는 중이에요. 5번 이상 검색된 키워드부터 여기에 보여요.</span></div>
       <a class="link small lv-go" href="#/search">내 주제로 분석하기 ›</a></div></section>`;
     if (!validCred()) {
       const fake = [{ key: '키워드', pct: 27 }, { key: '', pct: 20 }, { key: '', pct: 18 }, { key: '', pct: 14 }, { key: '', pct: 11 }];
@@ -335,7 +335,7 @@
     const items = live.map(x => ({ key: x.key, people: x.people, pct: Math.round(x.people / total * 1000) / 10 }));
     const max = Math.max.apply(null, items.map(x => x.pct).concat([1]));
     const rows = items.map((x, i) => `<div class="sh-row"><span class="sh-n">${i + 1}</span><span class="sh-k"><i style="background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></i>${esc(x.key)}</span>
-      <span class="sh-bar"><b style="width:${Math.max(6, x.pct / max * 100)}%;background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></b></span><span class="sh-p">${fmt(x.people)}명</span></div>`).join('');
+      <span class="sh-bar"><b style="width:${Math.max(6, x.pct / max * 100)}%;background:${SHARE_COLORS[i % SHARE_COLORS.length]}"></b></span><span class="sh-p">${fmt(x.people)}회</span></div>`).join('');
     return `<section class="sec stack live-sec">${sh}<div class="live stack" style="gap:12px">${head}
       <div class="home-share"><div class="share-chart">${donut(items, 170, '지금 1위')}</div><div class="share-legend">${rows}<div class="tiny mute" style="margin-top:6px">비중은 상위 ${items.length}개 말 안에서 계산했어요.</div></div></div>
       <div class="lv-links"><a class="link small" href="#/trend">전체 순위 · 워드클라우드 ›</a><a class="link small" href="#/search">내 주제로 분석하기 ›</a></div></div></section>`;
@@ -364,7 +364,7 @@
     if (i === 2) return `<div class="sc-p sc-rec">${scSteps('내 주제 넣기', '비슷한 수상작 10편', 1.6)}<div class="sc-cap"><span class="sc-tag">비슷한 수상작</span><b>10편 추천</b>${K.n > 1 ? `<span class="sc-sub">${K.n}개 대회 ${K.total}편 중에서</span>` : ''}</div>
       ${[[1, 92, '수업혁신'], [1, 78, '디지털'], [2, 85, '인성']].map((x, k) => `<div class="sc-item${k ? '' : ' sc-tapt sc-hit'}" style="animation-delay:${k * .3}s;--td:1.5s"><span class="sc-g g${x[0]}">${x[0]}등급</span>${K.n > 1 ? `<span class="sc-c">${x[2]}</span>` : ''}<span class="sc-lines"><i style="width:${x[1]}%"></i><i style="width:${x[1] - 30}%"></i></span>${k ? '<span class="sc-arrow">›</span>' : `<span class="sc-open">에듀넷 ↗</span>${HAND}`}</div>`).join('')}
       <div class="sc-note">제목을 누르면 <b>에듀넷 보고서</b>로 바로 가요${K.n > 1 ? `<br><b>${esc(K.names)}</b> 대회 탭을 골라 찾아요` : ''}</div></div>`;
-    return `<div class="sc-p sc-live">${scSteps('대회·학교급 고르기', '이번 달 화두 순위', 1.2)}<div class="sc-cap"><span class="live-dot">실시간</span></div>
+    return `<div class="sc-p sc-live">${scSteps('대회·학교급 고르기', '올해 화두 순위', 1.2)}<div class="sc-cap"><span class="live-dot">실시간</span></div>
       <div class="sc-q">지금 전국 선생님들은<br><b>무엇을 연구할까요?</b></div>
       <div class="sc-ring"><svg viewBox="0 0 120 120" width="120" height="120" aria-hidden="true">${[['#0B5A9C', 0, 90], ['#C3121B', 92, 60], ['#FFCF00', 154, 50], ['#100D0D', 206, 40], ['#E4E0D6', 248, 106]].map(c => `<circle cx="60" cy="60" r="46" fill="none" stroke="${c[0]}" stroke-width="18" stroke-dasharray="${c[2]} 400" stroke-dashoffset="${-c[1]}" transform="rotate(-90 60 60)"/>`).join('')}</svg><span>?</span></div>
       <div class="sc-note">${((S.boot && S.boot.counts && S.boot.counts.teachers) || 0) >= 10 ? `<b class="sc-count" data-to="${S.boot.counts.teachers}" data-int="1" data-delay="600">0</b>명의 선생님이 함께 만드는 순위예요` : '선생님이 늘수록 흐름이 더 또렷해져요'}</div></div>`;
@@ -557,11 +557,7 @@
         </section>
         ${showcase()}
       </div>
-      <div class="home-duo-wrap">${SWIPE_HINT}<div class="home-duo">
-        <div id="live-sec">${liveHtml}</div>
-        ${quizHtml(b.quiz, ct, lv)}
-        <div class="duo-clone" aria-hidden="true" inert></div>
-      </div></div>
+      <div class="home-one"><div id="live-sec">${liveHtml}</div></div>
       ${showRv ? homeReviews(b.reviews) : ''}
       ${foot(showRv)}</div>`;
     startShowcase(); startTicker(); duoLoop(); startRv(); rvReveal(); countUp();
@@ -1035,16 +1031,16 @@
     if (!validCred() || d.masked) return trendLocked(d);
     const total = d.list.reduce((s, x) => s + x.people, 0);
     const ch = x => x.change === 'new' ? '<span class="c up">NEW</span>' : x.change > 0 ? `<span class="c up">▲ ${x.change}</span>` : x.change < 0 ? `<span class="c down">▼ ${-x.change}</span>` : '<span class="c mute">–</span>';
-    const rank = `      <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} · 1인 1회 기준</p>
-        ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}명</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
+    const rank = `      <section class="sec"><h2>작년과 올해 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month)} 모음 · 검색 횟수 기준 · 2026년 검색도 2027년에 넣어 셈</p>
+        ${d.list.length ? `<div>${d.list.map(x => `<div class="rank-row"><span class="n">${x.rank}</span><span class="w">${esc(x.key)}</span><span class="small mute">${fmt(x.people)}회</span>${ch(x)}</div>`).join('')}</div>` : '<div class="empty" style="padding:28px 0">이번 달 검색이 아직 없어요.</div>'}
       </section>`;
     const quiet = `      <section class="sec"><h2>덜 붐비는 주제</h2>
-        ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 이번 달 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${esc(d.contest || '')} ${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
-        : '<div class="card soft small">이번 달 검색이 더 쌓이면 보여 드려요.</div>'}
+        ${total >= 30 && d.quiet.length ? `<p class="small mute" style="margin:0 0 10px">1등급에는 자주 나오는데 올해 찾는 선생님은 적은 말이에요.</p><div class="stack">${d.quiet.map(x => `<div class="card between"><span><b>${esc(x.key)}</b><br><span class="tiny mute">${esc(d.contest || '')} ${d.level} 1등급 ${x.share}% · 이번 달 ${fmt(x.people)}명</span></span></div>`).join('')}</div>`
+        : '<div class="card soft small">올해 검색이 더 쌓이면 보여 드려요.</div>'}
       </section>`;
     $('#tbody').innerHTML = tabbar('tr', [['share', '비중', shareBlock(d)], ['rank', '순위', rank], ['cloud', '워드클라우드', cloudBlock(d)], ['quiet', '덜 붐비는 주제', quiet]]) + foot();
   }
-  // 이번 달 관심 키워드 비중 (도넛 그래프) — 브랜드 색만 쓰고, 5위까지 + 기타
+  // 올해 관심 키워드 비중 (도넛 그래프) — 브랜드 색만 쓰고, 5위까지 + 기타
   const SHARE_COLORS = ['#0B5A9C', '#C3121B', '#FFCF00', '#100D0D', '#7FA7D1'], ETC = '#E4E0D6';
   function top5(items) {
     const main = items.filter(x => x.key !== '기타'), rest = items.filter(x => x.key === '기타');
@@ -1061,7 +1057,7 @@
     }).join('');
     const t = items[0] || { key: '', pct: '' };
     return `<svg viewBox="0 0 200 200" width="${size}" height="${size}" role="img" aria-label="관심 키워드 비중">${arcs}
-      <text x="100" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#6B6B6B">${label || '이번 달 1위'}</text>
+      <text x="100" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#6B6B6B">${label || '올해 1위'}</text>
       <text x="100" y="108" text-anchor="middle" font-size="${String(t.key).length > 4 ? 20 : 26}" font-weight="900" fill="#100D0D">${esc(t.key)}</text>
       <text x="100" y="134" text-anchor="middle" font-size="18" font-weight="900" fill="#0B5A9C">${t.pct === '' ? '' : Number(t.pct).toFixed(1) + '%'}</text></svg>`;
   }
@@ -1074,7 +1070,7 @@
       return `<div class="sh-row${etc ? ' etc' : ''}"><span class="sh-n">${etc ? '' : i + 1}</span><span class="sh-k"><i style="background:${col}"></i>${esc(x.key)}</span>
         <span class="sh-bar">${etc ? '' : `<b style="width:${Math.max(6, x.pct / max * 100)}%;background:${col}"></b>`}</span><span class="sh-p">${Number(x.pct).toFixed(1)}%</span></div>`;
     }).join('');
-    return `<section class="sec"><h2>이번 달 관심 키워드 비중</h2><p class="small mute" style="margin:0 0 10px">${esc(d.month)} · 선생님들이 고른 키워드 ${fmt(s.total)}번 중 차지한 비율</p>
+    return `<section class="sec"><h2>올해 관심 키워드 비중</h2><p class="small mute" style="margin:0 0 10px">${esc(d.month)} · 선생님들이 고른 키워드 ${fmt(s.total)}번 중 차지한 비율</p>
       <div class="card share-card"><div class="share-chart">${donut(items, 196)}</div><div class="share-legend">${rows}</div></div></section>`;
   }
   // 주제·방법·역량을 한 화면에 (워드클라우드) — 노랑은 글자색으로 쓰지 않음
@@ -1090,9 +1086,9 @@
     const n = sorted.length, size = i => Math.round(46 - (n > 1 ? i / (n - 1) : 0) * 30);
     sorted.forEach((x, i) => { x.s = size(i); x.w = i < Math.ceil(n / 3) ? 900 : 700; });
     const arr = []; sorted.forEach((x, i) => i % 2 ? arr.push(x) : arr.unshift(x));
-    const words = arr.map(x => `<span class="cw" style="font-size:${x.s}px;font-weight:${x.w};color:${CLOUD[x.p][1]}" title="${esc(x.key)} · ${fmt(x.people)}명">${esc(x.key)}</span>`).join('');
+    const words = arr.map(x => `<span class="cw" style="font-size:${x.s}px;font-weight:${x.w};color:${CLOUD[x.p][1]}" title="${esc(x.key)} · ${fmt(x.people)}회">${esc(x.key)}</span>`).join('');
     const legend = ['C', 'A', 'B'].map(p => `<span class="cl-chip"><i style="background:${CLOUD[p][1]}"></i>${CLOUD[p][0]}</span>`).join('');
-    return `<section class="sec"><h2>주제 · 방법 · 역량 한눈에</h2><p class="small mute" style="margin:0 0 10px">글자가 클수록 이번 달 많이 찾은 말이에요.</p>
+    return `<section class="sec"><h2>주제 · 방법 · 역량 한눈에</h2><p class="small mute" style="margin:0 0 10px">글자가 클수록 올해 많이 찾은 말이에요.</p>
       <div class="cloud-wrap"><div class="cloud">${words}</div><div class="cl-legend">${legend}</div></div></section>`;
   }
   // 로그인 전: 진짜 순위 대신 자리만 채운 글자를 흐리게 보여 줌
@@ -1101,10 +1097,10 @@
     const n = Math.max(5, Math.min(8, d.rows || 6));
     const rows = Array.from({ length: n }, (_, i) => `<div class="rank-row"><span class="n">${i + 1}</span><span class="w">${fake[i % fake.length]}</span><span class="small mute">${9 - i}명</span><span class="c ${i % 3 ? 'down' : 'up'}">${i % 3 ? '▼ 1' : '▲ 2'}</span></div>`).join('');
     $('#tbody').innerHTML = `
-      <section class="sec"><h2>지난달과 이번 달 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month || '')} · 1인 1회 기준</p>
+      <section class="sec"><h2>작년과 올해 순위</h2><p class="small mute" style="margin:0 0 6px">${esc(d.month || '')} 모음 · 검색 횟수 기준</p>
         <div class="veil"><div class="veil-in" aria-hidden="true"><div class="card share-card" style="margin-bottom:12px">${donut([{ key: '키워드', pct: 28 }, { key: '', pct: 22 }, { key: '', pct: 17 }, { key: '', pct: 13 }, { key: '', pct: 10 }, { key: '기타', pct: 10 }], 150)}</div>${rows}
           <div class="card" style="margin-top:20px"><b>덜 붐비는 주제</b><br><span class="small">1등급에는 많은데 찾는 사람은 적은 말</span></div></div>
-          <div class="veil-over">${gateCard('코드로 입장하면 순위가 보여요', '이번 달 관심 키워드 비중과 순위, 주제·방법·역량 워드클라우드까지 볼 수 있어요.', 'trend')}</div>
+          <div class="veil-over">${gateCard('코드로 입장하면 순위가 보여요', '올해 관심 키워드 비중과 순위, 주제·방법·역량 워드클라우드까지 볼 수 있어요.', 'trend')}</div>
         </div>
       </section>${foot()}`;
   }
