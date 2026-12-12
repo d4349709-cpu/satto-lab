@@ -1186,6 +1186,7 @@
   }
   // 후기 상자가 화면에 들어오면: 살짝 떠오르며 나타나고 별이 왼쪽부터 하나씩 채워짐 (홈에 올 때마다)
   function rvReveal() {
+    return; // 점수 올라가기·도장 효과 없이 처음부터 그대로 보여 줌
     const el = $('#hrv'); if (!el) return;
     if (!('IntersectionObserver' in window) || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
     el.classList.add('pre');
