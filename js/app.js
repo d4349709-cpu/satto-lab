@@ -223,7 +223,7 @@
     nav('design');
     const st = { 3: '거의 완성', 2: '다듬는 중', 1: '시험 중' };
     document.body.classList.add('on-pl');
-    setTimeout(plFit, 0); if (!window._plFitOn) { window._plFitOn = 1; addEventListener('resize', () => { clearTimeout(window._plFitT); window._plFitT = setTimeout(plFit, 120); }); }
+    setTimeout(plFit, 0); setTimeout(plFit, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => plFit()); $$('.pl img').forEach(im => { if (!im.complete) im.addEventListener('load', () => plFit(), { once: true }); }); if (!window._plFitOn) { window._plFitOn = 1; addEventListener('resize', () => { clearTimeout(window._plFitT); window._plFitT = setTimeout(plFit, 120); }); }
     view.innerHTML = `<div class="pl">
       <div class="pl-hero"><div class="pl-dday"><small>공개까지</small><b>D-${dsDays()}</b><span>2027. 3. 1.</span></div><div class="pl-spread">${PL_SPREAD}</div><span class="pl-stamp">시험 중</span>
         <p class="pl-side">공개일이 되면 이 화면이 <br>저절로 수업 설계 입구로 바뀌어요.</p></div>
