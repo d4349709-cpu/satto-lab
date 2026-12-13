@@ -126,11 +126,25 @@ label.lab{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:
 .bang span{font-family:'Black Han Sans';font-size:clamp(56px,16vw,120px);color:#FF6A3D;text-shadow:0 0 30px rgba(255,106,61,.9),0 4px 0 #1E0E0A;animation:bang .9s ease-out forwards;white-space:nowrap}
 @keyframes bang{0%{transform:scale(3);opacity:0}25%{transform:scale(1);opacity:1}75%{opacity:1}100%{transform:scale(1.08);opacity:0}}
 body.quake #app{animation:shake .35s}
+details>summary::-webkit-details-marker{display:none}details[open]>summary span{transform:rotate(45deg)}details>summary span{transition:transform .2s}
+/* 낮은 화면(작은 휴대폰·가로 태블릿)에서도 한 화면에 들어오도록 간격·크기 줄이기 */
+@media (max-height:760px){
+  .screen{gap:9px;padding-top:10px;padding-bottom:14px}
+  h1,.h1{font-size:clamp(22px,6.2vw,28px)}
+  .btn{min-height:48px;font-size:18px}.btn2{min-height:42px;font-size:15px}
+  .bub img{width:60px!important}.bub .say{padding:7px 11px}.say p{font-size:15px}
+  .paper{padding:10px 12px}.glass,.spirit{padding:8px 10px}
+  .opt{min-height:42px;padding:6px 10px;font-size:14px}
+  .top2 .back{width:38px;height:38px}
+}
+/* 아이폰 SE처럼 아주 낮은 화면: 화면 전체를 살짝 줄여서 한 화면에 */
+@media (max-height:800px){ #app .screen{zoom:.9;min-height:calc((100dvh - var(--header-h,62px)) / .9)} }
+@media (max-height:700px){ #app .screen{zoom:.86;min-height:calc((100dvh - var(--header-h,62px)) / .86)} }
 </style>
 <main id="app" aria-live="polite"><div class="screen"><p class="loading">저승 법정 문을 여는 중…</p></div></main>
 
 <script src="config.js"></script>
 <script src="data.js"></script>
-<script src="app.js?v=20261213a"></script>
+<script src="app.js?v=20261213b"></script>
 </body>
 </html>

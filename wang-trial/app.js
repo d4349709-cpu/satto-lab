@@ -207,35 +207,41 @@ S.notOpen = () => `<div class="screen">${top2('home', 0, '판결 접수')}<h1>�
 
 S.info = () => {
   const D = CFG.dates || {};
-  const P = AWARDS.map(([n, rank, many, img]) => [img, n, rank + ' · 부문마다 ' + many + '명', '소정의 상품']);
+  const step = (t, d, on) => `<div style="flex:1;min-width:0;padding:8px 6px;border-radius:12px;text-align:center;${on ? 'background:var(--yellow);color:var(--ink)' : 'background:rgba(243,238,226,.1);border:1.5px solid rgba(243,238,226,.35)'}"><b style="display:block;font-family:'Jua';font-weight:400;font-size:15px">${t}</b><small style="display:block;font-size:12px;line-height:1.3;word-break:keep-all">${esc(d || '')}</small></div>`;
   return `<div class="screen">${top2('home', 0, '저승 법정 공고문')}
   <h1>저승 법정 공고</h1>
-  <div class="paper" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:14px">
-    <b>판결 접수</b><span>${esc(D.open || '')}</span><b>저자 심사</b><span>${esc(D.vote || '')}</span><b>최고 판결 발표</b><span>${esc(D.result || '')}</span>
-    <b>누가?</b><span>『왕을 심판하라』를 읽은 초3~중3 학생 누구나<br><small>초등부(초3~초6)와 중등부(중1~중3)로 나눠 심사해요.</small></span><b>어떻게?</b><span>책에 직접 쓴 판결문을 사진으로 찍어 올려요. 판사 이름(닉네임)으로만 응모하고, 이름·연락처는 받지 않아요.</span>
+  <div style="display:flex;gap:6px">${step('① 접수', D.open, CFG.phase === 'open')}${step('② 저자 심사', D.vote, reviewing())}${step('③ 발표', D.result, CFG.phase === 'result')}</div>
+  <div class="paper" style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;align-items:baseline">
+    <b>누가</b><span>『왕을 심판하라』를 읽은 초3~중3</span>
+    <b>무엇을</b><span>책에 직접 쓴 판결문 사진</span>
+    <b>어떻게</b><span>판사 이름(닉네임)으로만 응모</span>
   </div>
-  <b style="font-family:'Jua';font-weight:400;font-size:17px;color:var(--spirit)">염라대왕이 내리는 상 · 초등부·중등부 따로 6명씩, 모두 12명</b>
-  ${P.map(([i, n, c, p]) => `<div class="paper" style="display:flex;align-items:center;gap:10px;padding:8px 12px;background:#fff"><span style="width:52px;height:52px;flex:none;border-radius:50%;background:#D5EEF0;overflow:hidden;display:flex;justify-content:center"><img src="img/${i}.png" alt="" style="width:52px;height:auto"></span><span><b style="font-family:'Jua';font-weight:400;font-size:17px">${n}</b> <small style="color:var(--red);font-weight:700">${c}</small><br><span style="font-size:13px">${p}</span></span></div>`).join('')}
-  <p class="sub">수상자는 판사 이름과 접수번호로만 발표하고, 상품은 보호자 확인 뒤 보내 드려요. 상품은 출판사에서 정해지는 대로 알려 드려요.</p>
-  <a class="btn2" href="#rules">심사 기준 · 유의사항 보기 ›</a>
-  <div class="grow"></div>${CFG.phase === 'open' ? '<a class="btn" href="#gate">판결하러 가기</a>' : ''}</div>`;
+  <div class="paper" style="padding:10px 12px">
+    <div style="display:grid;grid-template-columns:1fr 64px 64px;align-items:center;gap:6px;font-size:14px">
+      <b style="font-family:'Jua';font-weight:400;font-size:16px">염라대왕이 내리는 상</b><b style="text-align:center;font-size:13px">초등부<br><small style="font-weight:400">초3~초6</small></b><b style="text-align:center;font-size:13px">중등부<br><small style="font-weight:400">중1~중3</small></b>
+      ${AWARDS.map(([n, rank, many, img]) => `<span style="display:flex;align-items:center;gap:8px;border-top:1.5px dashed #D9C9A8;padding-top:6px"><img src="img/${img}.png" alt="" style="width:30px;height:30px;object-fit:contain;object-position:top;flex:none"><span><b>${n}</b> <small style="color:var(--red);font-weight:700">${rank}</small></span></span><b style="text-align:center;border-top:1.5px dashed #D9C9A8;padding-top:6px">${many}명</b><b style="text-align:center;border-top:1.5px dashed #D9C9A8;padding-top:6px">${many}명</b>`).join('')}
+    </div>
+    <small style="display:block;margin-top:8px;color:#6B5A45">상품: 소정의 상품 (출판사에서 정해지면 알려 드려요)</small>
+  </div>
+  <div class="grow"></div>
+  <div class="row2"><a class="btn2" href="#rules" style="font-size:15px">심사 기준</a>${CFG.phase === 'open' ? '<a class="btn" href="#gate">판결하러 가기</a>' : '<a class="btn" href="#stats">판결 현황</a>'}</div></div>`;
 };
 
 S.rules = () => {
   const cr = [['근거가 타당한가', '책 속 증언과 역사적 사실을 근거로 들었나요?', 40], ['생각이 깊은가', '왕의 입장과 백성의 입장을 함께 따져 보았나요?', 35], ['내 말로 썼는가', '자기 생각을 자기 말로 분명하게 썼나요?', 25]];
   const link = (u, h, t) => u ? `<a class="btn2" style="font-size:14px;min-height:46px" href="${esc(u)}" target="_blank" rel="noopener">${t}</a>` : `<a class="btn2" style="font-size:14px;min-height:46px" href="#${h}">${t}</a>`;
   return `<div class="screen">${top2('info', 0, '심사 기준과 유의사항')}
-  <h1>염라대왕은 이렇게 심사한다</h1>
-  <div class="paper" style="display:flex;flex-direction:column;gap:10px">${cr.map(([t, d, v]) => `<div><div style="display:flex;justify-content:space-between;font-family:'Jua';font-size:16px"><span>${t}</span><span style="color:var(--red)">${v}점</span></div><div style="height:10px;border-radius:5px;background:#E3D6BA;overflow:hidden"><div style="width:${v * 2.5}%;height:10px;background:var(--red)"></div></div><small>${d}</small></div>`).join('')}</div>
+  <h1>이렇게 심사한다</h1>
+  <div class="paper" style="display:flex;flex-direction:column;gap:8px;padding:10px 12px">${cr.map(([t, d, v]) => `<div><div style="display:flex;justify-content:space-between;font-family:'Jua';font-size:16px"><span>${t}</span><span style="color:var(--red)">${v}점</span></div><div style="height:7px;border-radius:4px;background:#E3D6BA;overflow:hidden"><div style="width:${v * 2.5}%;height:7px;background:var(--red)"></div></div><small style="font-size:12px">${d}</small></div>`).join('')}</div>
   <div class="glass"><b style="font-family:'Jua';font-weight:400;font-size:16px;color:var(--yellow)">판사가 지켜야 할 법도</b>
-  <ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px"><li>한 판사는 왕마다 판결문 1편씩, 최대 7편까지 낼 수 있어요.</li><li>초등부(초3~초6)와 중등부(중1~중3)를 따로 심사해요.</li><li>상은 한 판사에게 하나만 드려요.</li><li>다른 사람의 글을 베끼거나 AI가 쓴 글은 수상이 취소돼요.</li><li>판결문 사진은 공개 게시판에 올리지 않고, 저자들이 심사에만 써요. 수상작만 시상식에서 소개해요.</li></ul></div>
-  <p class="sub">판결문의 저작권은 판사에게 있어요. 수상작은 책과 홍보에 소개될 수 있어요. 문의: ${esc(C.CONTACT || '')}</p>
-  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${link(C.PRIVACY_URL, 'privacy', '개인정보 처리방침')}${link(C.TEACHER_GUIDE_URL, 'teacher', '선생님용 안내 자료')}</div>
+  <ul style="margin:6px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:3px;font-size:13px"><li>왕마다 1편씩, 최대 7편까지 낼 수 있어요.</li><li>초등부·중등부를 따로 심사하고, 상은 한 사람에게 하나만.</li><li>베끼거나 AI가 쓴 글은 수상이 취소돼요.</li><li>사진은 공개하지 않고 저자 심사에만 써요.</li><li>저작권은 판사에게 있고, 수상작은 책·홍보에 소개될 수 있어요.</li></ul></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${link(C.PRIVACY_URL, 'privacy', '개인정보 처리방침')}${link(C.TEACHER_GUIDE_URL, 'teacher', '선생님용 안내')}</div>
   <div class="grow"></div>${CFG.phase === 'open' ? '<a class="btn" href="#gate">판결하러 가기</a>' : ''}</div>`;
 };
 
 /* 개인정보 처리방침 · 선생님용 안내 (config에 외부 주소를 넣으면 그 주소로, 비워 두면 이 화면으로) */
-const docSec = (t, body) => `<div class="paper" style="display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6"><b style="font-family:'Jua';font-weight:400;font-size:17px">${t}</b>${body}</div>`;
+// 문서 화면은 접었다 펴는 칸으로: 제목만 한눈에, 눌러서 내용 보기 (스크롤 줄이기)
+const docSec = (t, body, open) => `<details class="paper" ${open ? 'open' : ''} style="padding:0;font-size:14px;line-height:1.6"><summary style="list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;min-height:46px;padding:0 14px;font-family:'Jua';font-size:16px">${t}<span aria-hidden="true">＋</span></summary><div style="padding:0 14px 12px;display:flex;flex-direction:column;gap:6px">${body}</div></details>`;
 const ul = a => `<ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px">${a.map(i => `<li>${i}</li>`).join('')}</ul>`;
 S.privacy = () => {
   const D = CFG.dates || {};
@@ -359,20 +365,19 @@ S.write = () => {
   return `<div class="screen">${top2('verdict', 3, '책에 쓴 판결문 올리기')}
   <div class="paper" style="display:flex;flex-direction:column;gap:10px">
     <span style="align-self:flex-start;padding:3px 9px;border-radius:8px;background:#FFF3B8;border:1.5px solid var(--red);font-size:12px;font-weight:700;color:#8E2119">나는 ${k.short}에게 ${esc(V[draft.verdict])}</span>
-    <h1 style="font-family:'Jua';font-size:20px;text-shadow:none">책에 직접 쓴 판결문을 찍어 올려 주세요</h1>
-    <label id="pick" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:${draft.photo ? 0 : 180}px;border-radius:14px;border:2.5px dashed var(--line);background:#FFFDF6;cursor:pointer;overflow:hidden;text-align:center;padding:${draft.photo ? 0 : 16}px">
-      ${draft.photo ? `<img src="${draft.photo}" alt="올린 판결문 사진" style="display:block;width:100%;max-height:60vh;object-fit:contain;background:#fff">` : `<img src="img/judge.png" alt="" style="width:64px"><b style="font-family:'Jua';font-weight:400;font-size:18px">눌러서 사진 찍기 · 고르기</b><small>『왕을 심판하라』의 ‘최종 판결문 작성하기’ 쪽을 밝은 곳에서 반듯하게 찍어 주세요.</small>`}
+    <b style="font-family:'Jua';font-weight:400;font-size:18px">책에 쓴 판결문을 찍어 올려 주세요</b>
+    <label id="pick" style="position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:${draft.photo ? 0 : 150}px;border-radius:14px;border:2.5px dashed var(--line);background:#FFFDF6;cursor:pointer;overflow:hidden;text-align:center;padding:${draft.photo ? 0 : 16}px">
+      ${draft.photo ? `<img src="${draft.photo}" alt="올린 판결문 사진" style="display:block;width:100%;height:min(22vh,190px);object-fit:contain;background:#fff">` : `<img src="img/judge.png" alt="" style="width:64px"><b style="font-family:'Jua';font-weight:400;font-size:18px">눌러서 사진 찍기 · 고르기</b><small>‘최종 판결문 작성하기’ 쪽을 밝은 곳에서 반듯하게</small>`}
       <input id="ph" type="file" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer">
     </label>
     ${draft.photo ? `<div class="row2"><button type="button" class="btn2" id="rot" style="color:var(--ink);border-color:var(--line);font-size:15px;min-height:44px">↻ 돌리기</button><button type="button" class="btn2" id="re" style="color:var(--ink);border-color:var(--line);font-size:15px;min-height:44px">다시 찍기</button></div>` : ''}
-    <small style="color:#8E2119;font-weight:700">⚠ 진짜 이름·학교·얼굴이 사진에 나오면 손이나 종이로 가리고 찍어 주세요.</small>
+    <small style="color:#8E2119;font-weight:700">⚠ 이름·학교·얼굴은 가리고 찍어요.</small>
   </div>
-  <label class="lab">한 줄로 내 판결을 소개해 볼까요? (선택)<input id="one" class="field" maxlength="80" value="${esc(draft.reason)}" placeholder="예: 업적이 커도 억울한 백성을 잊으면 안 돼요" style="background:var(--paper);border-color:var(--line)"></label>
+  <label class="lab">한 줄 소개 (선택)<input id="one" class="field" maxlength="80" value="${esc(draft.reason)}" placeholder="예: 업적이 커도 억울한 백성을 잊으면 안 돼요" style="background:var(--paper);border-color:var(--line)"></label>
   <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px">
     <label class="lab">판사 이름(닉네임)<input id="nk" class="field" maxlength="12" value="${esc(draft.nick)}" placeholder="예: 정의로운망치" style="background:var(--paper);border-color:var(--line)"></label>
     <label class="lab">학년<select id="gr" class="field" style="background:var(--paper);border-color:var(--line)"><option value="">선택</option>${G.map(g => `<option ${draft.grade === g ? 'selected' : ''}>${g}</option>`).join('')}</select></label>
   </div>
-  <p class="sub" style="font-size:12px">실제 이름·학교·연락처는 쓰지 마세요. 판결문 사진은 저자 심사에만 쓰고 공개하지 않아요.</p>
   <span class="err" id="wE"></span>
   <div class="grow"></div><button class="btn" id="wnext" type="button">다 올렸어요, 확인하기</button></div>`;
 };
@@ -400,23 +405,24 @@ const allChecked = () => checks.a && checks.b && checks.c && checks.d;
 S.confirm = () => {
   const n = needDraft(); if (n !== null) return n;
   if (!draft.photo || !draft.nick || !draft.grade) { setTimeout(() => go('write')); return ''; }
-  const k = KB[draft.king], ck = (id, on, t) => `<button type="button" class="opt ck ${on ? 'on' : ''} ${justSel === 'c' + id ? 'just' : ''}" data-c="${id}" aria-pressed="${on}" style="min-height:54px;font-weight:700;background:${on ? '#FFF3B8' : 'var(--paper)'};border-color:${on ? 'var(--red)' : 'var(--line)'}"><span class="box">${on ? CHECK : ''}</span><span>${t}</span></button>`;
+  const k = KB[draft.king], ck = (id, on, t) => `<button type="button" class="opt ck ${on ? 'on' : ''} ${justSel === 'c' + id ? 'just' : ''}" data-c="${id}" aria-pressed="${on}" style="min-height:44px;padding:6px 10px;font-size:14px;font-weight:700;background:${on ? '#FFF3B8' : 'var(--paper)'};border-color:${on ? 'var(--red)' : 'var(--line)'}"><span class="box">${on ? CHECK : ''}</span><span>${t}</span></button>`;
   return `<div class="screen">${top2('write', 4, '제출 전 마지막 확인')}
-  ${bubble('망치를 내리치면 되돌릴 수 없다. 이대로 판결하겠느냐?', 'yeomra', 84)}
-  <div class="paper" style="background:#fff;display:flex;flex-direction:column;gap:8px">
-    <div style="display:grid;grid-template-columns:64px 1fr;row-gap:6px;font-size:14px"><b>피고</b><span style="font-family:'Jua';font-size:16px">${k.no} 왕 ${k.name}</span><b>판결</b><span style="font-family:'Jua';font-size:16px;color:var(--red)">${VS[draft.verdict]}</span><b>판사</b><span style="font-family:'Jua';font-size:16px">${esc(draft.nick)} · ${esc(draft.grade)}</span></div>
-    <img src="${draft.photo}" alt="올릴 판결문 사진" style="width:100%;max-height:46vh;object-fit:contain;border-radius:10px;background:#F7EFE0">${draft.reason.trim() ? `<p style="margin:0;font-size:14px">“${esc(draft.reason.trim())}”</p>` : ''}
+  <div class="paper" style="background:#fff;display:grid;grid-template-columns:84px 1fr;gap:10px;padding:10px;align-items:center">
+    <button type="button" id="cph" style="padding:0;border:none;background:#F7EFE0;border-radius:8px;overflow:hidden;cursor:zoom-in;height:108px"><img src="${draft.photo}" alt="올릴 판결문 사진 (누르면 크게)" style="width:84px;height:108px;object-fit:cover;object-position:top;display:block"></button>
+    <div style="display:grid;grid-template-columns:40px 1fr;row-gap:4px;font-size:13px"><b>피고</b><span style="font-family:'Jua';font-size:16px">${k.no} 왕 ${k.name}</span><b>판결</b><span style="font-family:'Jua';font-size:16px;color:var(--red)">${VS[draft.verdict]}</span><b>판사</b><span style="font-family:'Jua';font-size:16px">${esc(draft.nick)} · ${esc(draft.grade)} <small style="color:#6B5A45">(${divOf(draft.grade)})</small></span></div>
   </div>
-  ${ck('a', checks.a, '책에 내가 직접 생각하고 쓴 판결문이에요. (베끼거나 AI가 쓴 글이 아니에요)')}
+  <b style="font-family:'Jua';font-weight:400;font-size:16px">망치를 내리치기 전에 모두 체크하거라</b>
+  ${ck('a', checks.a, '내가 직접 생각하고 쓴 판결문이에요. (베끼기·AI 금지)')}
   ${ck('c', checks.c, '사진에 진짜 이름·학교·얼굴이 나오지 않아요.')}
-  ${ck('b', checks.b, '상을 받으면 내 판결문이 책이나 홍보에 소개될 수 있어요.')}
-  ${ck('d', checks.d, '보호자(부모님)께 응모 사실을 알리고 허락을 받았어요.')}
+  ${ck('b', checks.b, '상을 받으면 책이나 홍보에 소개될 수 있어요.')}
+  ${ck('d', checks.d, '보호자(부모님)께 알리고 허락을 받았어요.')}
   <span class="err" id="cE"></span>
   <div class="grow"></div>
   <div class="row2"><a class="btn2" href="#write">고치기</a><button class="btn ${allChecked() ? 'pulse' : ''}" id="send" type="button" ${allChecked() && !sending ? '' : 'disabled'}>${sending ? '사진을 보내는 중…' : allChecked() ? '탕! 판결하기' : '네 가지를 모두 체크해 주세요'}</button></div></div>`;
 };
 const bindConfirm = () => {
   document.querySelectorAll('.ck').forEach(b => b.onclick = () => { checks[b.dataset.c] = !checks[b.dataset.c]; justSel = 'c' + b.dataset.c; render(); });
+  const cph = document.getElementById('cph'); if (cph) cph.onclick = () => bigPhoto(draft.photo);
   const s = document.getElementById('send'); if (!s) return;
   s.onclick = async () => {
     if (sending) return; sending = true; render();
@@ -552,7 +558,7 @@ const bindCert = () => {
   };
 };
 
-S.stats = () => `<div class="screen">${top2('home', 0, '저승 법정 판결 현황')}<h1>판사들은 어떻게 판결했을까?</h1><p class="sub">${CFG.phase === 'open' ? '판결문은 공개 기간까지 비밀! 판결 결과만 먼저 보여 줄게요.' : '지금까지 모인 판결 결과예요.'}</p><div id="st"><p class="loading">업경에 판결을 비추는 중…</p></div></div>`;
+S.stats = () => `<div class="screen">${top2('home', 0, '저승 법정 판결 현황')}<h1>판사들은 어떻게 판결했을까?</h1><div id="st"><p class="loading">업경에 판결을 비추는 중…</p></div></div>`;
 const loadStats = async () => {
   const el = document.getElementById('st'); if (!el) return;
   const t = setTimeout(() => { el.innerHTML = '<p class="err">업경이 흐려졌어요. 잠시 뒤 다시 열어 주세요.</p>'; }, 10000);
@@ -562,12 +568,12 @@ const loadStats = async () => {
     const m = LS.get('mine', [])[0]; let mineLine = '';
     if (m && r.kings[m.king]) { const a = r.kings[m.king], s = a.reduce((p, c) => p + c, 0) || 1; mineLine = `<div style="display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--yellow);color:var(--ink);border:2px solid var(--line);margin-bottom:12px"><img src="img/judge.png" alt="" style="width:40px"><span>${KB[m.king].short} 재판에서 <b>나와 같은 판결(${VS[m.verdict]})</b>을 내린 판사는 <b style="font-family:'Jua';font-size:22px;color:var(--red)">${Math.round(a[m.verdict] / s * 100)}%</b></span></div>`; }
     let even = null, ev = 1e9;
-    const rows = K.map(k => { const a = r.kings[k.id] || [0, 0, 0], s = a.reduce((p, c) => p + c, 0); if (s > 5) { const d = Math.max(...a) - Math.min(...a.slice(0, 2)); if (Math.abs(a[0] - a[1]) / s < ev) { ev = Math.abs(a[0] - a[1]) / s; even = k; } } return `<div style="display:flex;align-items:center;gap:8px"><img src="img/${k.id}.png" alt="" style="width:30px;height:40px;object-fit:contain;object-position:top;flex:none"><div style="flex:1"><div style="display:flex;justify-content:space-between;font-size:13px"><b style="font-family:'Jua';font-weight:400;font-size:15px">${k.short}</b><span>판결 ${s.toLocaleString()}건</span></div><div style="display:flex;border-radius:8px;overflow:hidden;background:#E3D6BA;height:24px;${m && m.king === k.id ? 'box-shadow:0 0 0 2.5px var(--red);' : ''}">${s ? a.map((v, j) => { const p = Math.round(v / s * 100); return p ? `<span style="width:${p}%;background:${col[j]};color:${fg[j]};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${p >= 12 ? p + '%' : ''}</span>` : ''; }).join('') : ''}</div></div></div>`; }).join('');
+    const rows = K.map(k => { const a = r.kings[k.id] || [0, 0, 0], s = a.reduce((p, c) => p + c, 0); if (s > 5) { const d = Math.max(...a) - Math.min(...a.slice(0, 2)); if (Math.abs(a[0] - a[1]) / s < ev) { ev = Math.abs(a[0] - a[1]) / s; even = k; } } return `<div style="display:grid;grid-template-columns:26px 34px 1fr 44px;align-items:center;gap:6px"><img src="img/${k.id}.png" alt="" style="width:26px;height:30px;object-fit:contain;object-position:top"><b style="font-family:'Jua';font-weight:400;font-size:15px">${k.short}</b><div style="display:flex;border-radius:7px;overflow:hidden;background:#E3D6BA;height:22px;${m && m.king === k.id ? 'box-shadow:0 0 0 2.5px var(--red);' : ''}">${s ? a.map((v, j) => { const p = Math.round(v / s * 100); return p ? `<span style="width:${p}%;background:${col[j]};color:${fg[j]};display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${p >= 14 ? p + '%' : ''}</span>` : ''; }).join('') : ''}</div><small style="text-align:right;font-size:11px">${s.toLocaleString()}건</small></div>`; }).join('');
     const gs = r.grades || [], gt = gs.reduce((p, c) => p + c, 0) || 1, gmax = Math.max(...gs, 1);
     el.innerHTML = mineLine + `<div class="paper" style="display:flex;flex-direction:column;gap:7px"><div style="display:flex;gap:10px;font-size:12px;font-weight:700;flex-wrap:wrap">${VS.map((v, j) => `<span><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${col[j]};vertical-align:-1px"></i> ${v}</span>`).join('')}${r.sample ? '<span style="margin-left:auto;padding:1px 6px;border-radius:6px;background:#E3D6BA">체험용 예시 숫자</span>' : ''}</div>${rows}</div>
-    <div class="spirit" style="margin-top:12px"><div style="display:flex;justify-content:space-between"><b style="font-family:'Jua';font-weight:400;font-size:16px;color:var(--spirit)">어느 학년 판사가 많을까?</b><small>판사 ${gs.reduce((p, c) => p + c, 0).toLocaleString()}명</small></div>
-    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:110px;margin-top:6px">${G.map((g, j) => { const p = Math.round((gs[j] || 0) / gt * 100); return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%"><small style="font-weight:700">${p}%</small><span style="width:100%;height:${Math.round((gs[j] || 0) / gmax * 60)}px;border-radius:5px 5px 0 0;background:${m && m.grade === g ? 'var(--yellow)' : 'var(--spirit)'}"></span><small style="font-weight:700">${g}</small></div>`; }).join('')}</div></div>
-    ${even ? `<div style="display:flex;align-items:center;gap:8px;margin-top:12px" class="glass"><img src="img/yeomra.png" alt="" style="width:32px;flex:none"><span>“허허, <b style="color:var(--yellow)">${even.short}</b>${jo(even.short, '을', '를').slice(even.short.length)} 두고는 판사들 의견이 팽팽하구나!”</span></div>` : ''}`;
+    <div class="spirit" style="margin-top:8px"><div style="display:flex;justify-content:space-between"><b style="font-family:'Jua';font-weight:400;font-size:16px;color:var(--spirit)">어느 학년 판사가 많을까?</b><small>판사 ${gs.reduce((p, c) => p + c, 0).toLocaleString()}명</small></div>
+    <div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;align-items:end;height:84px;margin-top:4px">${G.map((g, j) => { const p = Math.round((gs[j] || 0) / gt * 100); return `<div style="display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%"><small style="font-weight:700">${p}%</small><span style="width:100%;height:${Math.round((gs[j] || 0) / gmax * 60)}px;border-radius:5px 5px 0 0;background:${m && m.grade === g ? 'var(--yellow)' : 'var(--spirit)'}"></span><small style="font-weight:700">${g}</small></div>`; }).join('')}</div></div>
+    ${even ? `<div style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px" class="glass"><img src="img/yeomra.png" alt="" style="width:28px;flex:none"><span>“허허, <b style="color:var(--yellow)">${even.short}</b>${jo(even.short, '을', '를').slice(even.short.length)} 두고는 판사들 의견이 팽팽하구나!”</span></div>` : ''}`;
   } catch (x) { clearTimeout(t); el.innerHTML = `<p class="err">${esc(x.message)}</p>`; }
 };
 
@@ -606,6 +612,7 @@ const loadGallery = async () => {
 };
 
 S.awards = () => `<div class="screen">${top2('home', 0, '최고의 판결 발표')}<h1 style="text-align:center;text-shadow:0 0 16px rgba(246,227,90,.55)">${flame(18)} 저승 법정 시상식 ${flame(18, .5)}</h1><div id="aw"><p class="loading">시상식장을 꾸미는 중…</p></div></div>`;
+let awDiv = '초등부';
 const loadAwards = async () => {
   const el = document.getElementById('aw'); if (!el) return;
   try {
@@ -615,13 +622,16 @@ const loadAwards = async () => {
     const list = r.list || [];
     const block = dv => {
       const mine = list.filter(e => divOf(e.grade) === dv);
-      return `<div class="glass" style="margin-top:14px;display:flex;flex-direction:column;gap:4px"><b style="font-family:'Black Han Sans';font-weight:400;font-size:22px;color:var(--yellow)">${dv}</b><small>${dv === '초등부' ? '초3~초6' : '중1~중3'} · 저자 심사</small>`
+      return `<div style="display:flex;flex-direction:column;gap:2px"><small style="margin-top:6px">${dv === '초등부' ? '초3~초6' : '중1~중3'} · 저자 심사 · 소정의 상품</small>`
         + AWARDS.map(([n, rank, many]) => { const w = mine.filter(e => e.award === n);
-          if (n === '염라대왕상') { const g = w[0]; return head(n + ' · ' + rank + ' ' + many + '명', '소정의 상품') + (g ? `<div class="paper" style="background:var(--yellow);box-shadow:0 0 22px rgba(246,227,90,.4);display:flex;flex-direction:column;gap:6px;margin-top:6px"><div style="display:flex;align-items:flex-end;gap:10px"><img src="img/yeomra.png" alt="" style="width:64px"><div><div style="font-family:'Jua';font-size:21px">${esc(g.nick)} 판사</div><small>${esc(g.grade || '')} · ${KB[g.king] ? KB[g.king].short : ''} 재판 · 접수번호 ${esc(g.receipt || '')}</small></div></div>${photoUrl(g) ? `<img src="${esc(photoUrl(g))}" alt="대상 판결문 사진" style="width:100%;max-height:50vh;object-fit:contain;border-radius:10px;background:#fff">` : ''}${g.reason ? `<p style="margin:0;font-size:14px;line-height:1.55">“${esc(g.reason)}”</p>` : ''}</div>` : '<small>발표 준비 중</small>'); }
+          if (n === '염라대왕상') { const g = w[0]; return head(n + ' · ' + rank + ' ' + many + '명', '소정의 상품') + (g ? `<div class="paper" style="background:var(--yellow);box-shadow:0 0 22px rgba(246,227,90,.4);display:flex;flex-direction:column;gap:6px;margin-top:6px"><div style="display:flex;align-items:center;gap:10px"><img src="img/yeomra.png" alt="" style="width:52px"><div style="flex:1;min-width:0"><div style="font-family:'Jua';font-size:20px">${esc(g.nick)} 판사</div><small>${esc(g.grade || '')} · ${KB[g.king] ? KB[g.king].short : ''} 재판 · ${esc(g.receipt || '')}</small></div>${photoUrl(g) ? `<button type="button" class="btn2 awp" data-src="${esc(photoUrl(g))}" style="min-height:40px;font-size:14px;color:var(--ink);border-color:var(--line);flex:none">판결문 보기</button>` : ''}</div>${g.reason ? `<p style="margin:0;font-size:13px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">“${esc(g.reason)}”</p>` : ''}</div>` : '<small>발표 준비 중</small>'); }
           return head(n + ' · ' + rank + ' ' + many + '명', '소정의 상품') + `<div style="display:grid;grid-template-columns:repeat(${many},minmax(0,1fr));gap:6px;margin-top:6px">${w.map(cell).join('') || '<small>발표 준비 중</small>'}</div>`; }).join('') + '</div>';
     };
-    el.innerHTML = block('초등부') + block('중등부')
-      + `<p class="sub" style="margin-top:12px">수상자는 판사 이름과 접수번호로만 발표해요. ‘내 판결 찾기’에서 접수번호와 비밀번호를 넣으면 상품 받는 방법을 알려 드려요.${r.sample ? ' (체험용 예시 발표)' : ''}</p><a class="btn" href="#find" style="margin-top:10px;font-size:18px">내 접수번호로 수상 확인하기</a>`;
+    const tabs = `<div style="display:flex;gap:4px;padding:3px;border-radius:12px;border:1.5px solid rgba(243,238,226,.4)">${['초등부', '중등부'].map(d => `<button type="button" class="st adv" data-d="${d}" aria-pressed="${d === awDiv}" style="flex:1;min-height:44px;border-radius:10px;border:none;cursor:pointer;font-family:'Jua';font-size:17px;${d === awDiv ? 'background:var(--yellow);color:var(--ink)' : 'background:transparent;color:var(--cream)'}">${d}</button>`).join('')}</div>`;
+    el.innerHTML = tabs + block(awDiv)
+      + `<p class="sub" style="margin-top:8px;font-size:12px">수상자는 판사 이름과 접수번호로만 발표해요.${r.sample ? ' (체험용 예시)' : ''}</p><a class="btn" href="#find" style="margin-top:6px;font-size:18px;min-height:50px">내 접수번호로 수상 확인</a>`;
+    el.querySelectorAll('.adv').forEach(b => b.onclick = () => { awDiv = b.dataset.d; loadAwards(); });
+    el.querySelectorAll('.awp').forEach(b => b.onclick = () => bigPhoto(b.dataset.src));
   } catch (x) { el.innerHTML = bubble(esc(x.message) + ' 발표일(' + esc((CFG.dates || {}).result || '') + ')에 다시 오거라.'); }
 };
 
