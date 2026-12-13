@@ -1242,7 +1242,7 @@
     wrap.querySelectorAll('[data-rvar]').forEach(b => b.addEventListener('click', () => { const c = row.querySelector('.rv'); row.scrollBy({ left: Number(b.dataset.rvar) * ((c ? c.offsetWidth : 300) + 12), behavior: 'smooth' }); }));
   }
   function reviewsBlock(r) {
-    r = r || { total: 0, avg: 0, top: [] };
+    r = r || { total: 0, avg: 0, top: [] }; if (!Array.isArray(r.top)) r.top = [];
     const list = r.top.length ? r.top.map(x => `<article class="rv"><div class="between">${stars(x.stars)}<span class="tiny mute">${esc(x.when)}</span></div>
       <p class="rv-t">${esc(x.text)}</p>${String(x.text || '').length > 80 ? '<button type="button" class="rv-more" data-act="rv-more">더 보기 ›</button>' : ''}<div class="tiny mute">${[x.level ? esc(x.level) + ' 선생님' : '', esc(x.who || '')].filter(Boolean).join(' · ')}</div></article>`).join('')
       : '<div class="card small mute" style="text-align:center">아직 후기가 없어요. 첫 후기를 들려주세요.</div>';
