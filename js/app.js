@@ -219,25 +219,29 @@
       pl.style.setProperty('--pvh', Math.max(40, Math.min(cur + d / 3, Math.max(210, pv.getBoundingClientRect().width * .8))) + 'px');
     }
   }
-  function prelaunch() {
+  function prelaunch(mode) {
     nav('design');
+    const door = mode === 'door', lr = store.get('lastResult', null), lp = (lr && lr.params) || {}, carry = [lp.C, lp.A, lp.B].filter(Boolean).join(' · ');
+    const BOOK = '『수업혁신사례연구대회 1등급 필승 전략』';
     const st = { 3: '거의 완성', 2: '다듬는 중', 1: '시험 중' };
     document.body.classList.add('on-pl');
     setTimeout(plFit, 0); setTimeout(plFit, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => plFit()); $$('.pl img').forEach(im => { if (!im.complete) im.addEventListener('load', () => plFit(), { once: true }); }); if (!window._plFitOn) { window._plFitOn = 1; addEventListener('resize', () => { clearTimeout(window._plFitT); window._plFitT = setTimeout(plFit, 120); }); }
     view.innerHTML = `<div class="pl">
-      <div class="pl-hero"><div class="pl-dday"><small>공개까지</small><b>D-${dsDays()}</b><span>2027. 3. 1.</span></div><div class="pl-spread">${PL_SPREAD}</div><span class="pl-stamp">시험 중</span>
-        <p class="pl-side">공개일이 되면 이 화면이 <br>저절로 수업 설계 입구로 바뀌어요.</p></div>
+      <div class="pl-hero${door ? ' door' : ''}">${door ? `<div class="pl-dday"><small>책 부록 코드로</small><b>OPEN</b><span>2027. 3. 1.</span></div>` : `<div class="pl-dday"><small>공개까지</small><b>D-${dsDays()}</b><span>2027. 3. 1.</span></div>`}${door ? '<div class="pl-bkwrap"><img class="pl-bookc" src="img/book.jpg?v=2" alt="책 표지"><div class="pl-slip"><div class="sl-h"><span class="sl-k"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="8" cy="12" r="4.2" fill="none" stroke="#100D0D" stroke-width="2.4"/><path d="M12 12h9M18 12v3.5M21 12v2.5" stroke="#100D0D" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>책 코드</b><small>부록 8</small></div><div class="sl-c"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>책에 적힌 7자리를 옆 칸에 넣어요 →</span></div></div>' : ''}<div class="pl-spread">${PL_SPREAD}</div><span class="pl-stamp${door ? ' open' : ''}">${door ? '공개' : '시험 중'}</span>
+        <p class="pl-side">${door ? '책 부록의 코드를 넣으면 <br>바로 쓸 수 있어요.' : '공개일이 되면 이 화면이 <br>책 코드 입구로 바뀌어요.'}</p></div>
       <div class="pl-card">
-        <h2>수업 설계, <br>곧 <em>문을 열어요</em></h2>
-        <p class="pl-lead">테스터 선생님들이 먼저 써 보며 다듬고 있어요</p>
+        <h2>수업 설계, <br>${door ? '<em>문을 열었어요</em>' : '곧 <em>문을 열어요</em>'}</h2>
+        <p class="pl-lead">책 <b>${BOOK}</b><br class="pl-br"> 부록의 코드로 열려요${door ? '' : '<small>지금은 테스터 선생님들이 먼저 써 보며 다듬고 있어요</small>'}</p>
         <div class="pl-sec"><b>보고서 설계</b><span>순서대로 3단계</span></div>
         <div class="pl-flow">${PL_NAME.map((n, i) => `<div class="pl-c"><span class="pv">${PL_PV[i]}<span class="no">${i + 1}</span></span><b>${PL_LOCK}${n}</b></div>`).join('')}</div>
         <div class="pl-sec"><b>디자인 도구</b><span>자료 만들기 · 꾸미기 6가지</span></div>
         <div class="pl-grid6">${PL_TOOLS.map((n, i) => `<div class="pl-c"><span class="pv">${PL_PV[i + 3]}</span><b>${PL_LOCK}${n}</b></div>`).join('')}</div>
-        <div class="pl-hook"><b class="hk2">공개 소식은 블로그·인스타에서 가장 먼저 전해요</b>
+        ${door ? `<div class="pl-hook pl-door"><div class="hk"><b>책 코드 넣기</b><small>코드는 책 부록 8에 있어요 · 한 번 넣으면 이 기기에서 계속 써요</small></div>
+          <div class="pl-in"><input class="inp" id="ds-code" data-dscode autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="책 코드 (영문·숫자 7자리)" aria-label="책 코드"><button class="btn" type="button" data-act="ds-enter">입장</button></div><div class="cerr" id="ds-err"></div>
+          ${carry ? `<p class="pl-carry">분석한 주제가 그대로 이어져요 · <b>${esc(carry)}</b></p>` : ''}</div>` : `<div class="pl-hook"><b class="hk2">공개 소식은 블로그·인스타에서 가장 먼저 전해요</b>
           <div class="pl-sns"><a href="https://blog.naver.com/ssattosam" target="_blank" rel="noopener"><span class="ic ic-bl sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span><span><b>네이버 블로그</b><small>이웃추가</small></span></a><a href="https://www.instagram.com/ssattosam/" target="_blank" rel="noopener"><span class="ic ic-ig sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span><span><b>인스타그램</b><small>@ssattosam</small></span></a></div></div>
-        <div class="pl-code"><button type="button" class="pl-tl" data-act="pl-tester" aria-expanded="false">테스터 코드가 있나요?</button>
-          <div id="pl-tbox" hidden><div class="row"><input class="inp" id="ds-code" data-dscode autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스터 코드" aria-label="테스터 코드"><button class="btn" style="width:auto;padding:0 22px" type="button" data-act="ds-enter">입장</button></div><div class="cerr" id="ds-err"></div></div></div>
+        ${door ? `<div class="pl-code"></div>` : `<div class="pl-code"><button type="button" class="pl-tl" data-act="pl-tester" aria-expanded="false">테스터 코드가 있나요?</button>
+          <div id="pl-tbox" hidden><div class="row"><input class="inp" id="ds-code" data-dscode autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="테스터 코드" aria-label="테스터 코드"><button class="btn" style="width:auto;padding:0 22px" type="button" data-act="ds-enter">입장</button></div><div class="cerr" id="ds-err"></div></div></div>`}`}
       </div></div>`;
   }
   async function designDoor() {
@@ -246,6 +250,7 @@
     let html = null;
     try {
       const r = await api('door');
+      if (r && r.open) return prelaunch('door');
       if (r && r.open && r.key) {
         const pkg = await (await fetch('data/door.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' })).json();
         const key = await crypto.subtle.importKey('raw', b64d(r.key), 'AES-GCM', false, ['decrypt']);
