@@ -212,9 +212,9 @@
     pl.style.removeProperty('--pvh');
     const pv = pl.querySelector('.pl-c .pv'), nav = document.querySelector('.nav'), pad = parseFloat(getComputedStyle(pl).paddingBottom || 0);
     for (let k = 0; k < 4; k++) {
-      const cur = pv.getBoundingClientRect().height, over = document.documentElement.scrollHeight - innerHeight;
+      const cur = pv.getBoundingClientRect().height;
       const nt = nav ? nav.getBoundingClientRect().top : innerHeight, floor = (nt > innerHeight / 2 ? nt : innerHeight) - pad;
-      const d = over > 0 ? -over : floor - last.getBoundingClientRect().bottom;
+      const d = floor - last.getBoundingClientRect().bottom; // 내용 기준 (안드로이드 100vh가 주소창만큼 길어 생기는 가짜 넘침은 무시)
       if (Math.abs(d) <= 3) break;
       pl.style.setProperty('--pvh', Math.max(40, Math.min(cur + d / 3, Math.max(210, pv.getBoundingClientRect().width * .8))) + 'px');
     }
