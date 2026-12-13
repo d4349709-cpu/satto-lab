@@ -362,7 +362,7 @@
     { t: '수상작 분석', go: '#/search', cta: '내 키워드로 분석하기' },
     { t: '주제 디자인', go: '#/search', cta: '내 제목 진단받기' },
     { t: '수상작 추천', go: '#/search', cta: '비슷한 수상작 찾기' },
-    { t: '관심 키워드', go: '#live-sec', cta: '실시간 관심 키워드 보기' }];
+    { t: '관심 키워드', go: '#/trend', cta: '실시간 관심 키워드 보기' }];
   function scContests() {
     const l = contestList();
     return { n: l.length, total: fmt(awardCount()), names: l.map(c => c.key).join('·') };
@@ -570,11 +570,11 @@
             <div class="tc-big"><b id="tc-n" data-n="${Number(b.counts.teachers) || 0}">${fmt(b.counts.teachers)}명</b>의 선생님이 <br>함께 쓰고 있어요</div>
             <div class="tc-sub">분석한 전국 수상작 <b>${fmt(b.counts.awards)}편</b> · ${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</div>
             ${tk ? `<div class="tc-live">${tk}</div>` : ''}
+            ${showRv ? tcReview(b.reviews) : ''}
           </div>
         </section>
         ${showcase()}
       </div>
-      <div class="home-one"><div id="live-sec">${liveHtml}</div></div>
       ${showRv ? homeReviews(b.reviews) : ''}
       ${foot(showRv)}</div>`;
     startShowcase(); startTicker(); duoLoop(); startRv(); rvReveal(); countUp();
@@ -1175,6 +1175,13 @@
   }
   // ---------- 후기 ----------
   // 홈: 별점 크게 + 후기 한 편씩 차례로 (시안 D)
+  // PC 홈: 선생님 수 카드 안에 후기 한 줄 (아래 후기 칸 대신)
+  function tcReview(r) {
+    const t = ((r && r.top) || []).filter(x => x.text)[0], v = Number(r.avg) || 0;
+    return `<div class="tc-rv"><div class="tc-rv-h"><b>★ ${v.toFixed(1)}</b><span>선생님 ${fmt(r.total)}명이 남긴 별점</span><a class="link small" href="#/about" data-act="go-reviews">후기 전체 ›</a></div>
+      ${t ? `<p class="tc-rv-q">“${esc(t.text)}”<small>${t.level ? esc(t.level) + ' 선생님' : ''}</small></p>` : ''}
+      <button type="button" class="tc-rv-go" data-act="review"><img src="img/book.jpg?v=2" alt="">후기 남기면 책 선물 추첨 <b>후기 남기기 ›</b></button></div>`;
+  }
   function homeReviews(r) {
     r = r || { total: 0, avg: 0, top: [] };
     const top = (r.top || []).filter(x => x.text);
