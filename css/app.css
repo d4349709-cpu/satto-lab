@@ -1187,3 +1187,18 @@ b.up,.up{color:#100D0D}b.down,.down{color:#6B6660}
 .pl-hook .ic-bl svg text,.ch .ic-bl svg text{fill:var(--ink)!important}
 /* 공개 전 화면: 그림 카드는 수업 설계 안쪽처럼 검은 테두리 유지 */
 .pl-c,.pl-hook .pl-sns a{border-color:var(--ink)!important}
+/* 코드 입력은 별표(점)로 가림 */
+#ds-code,input[data-code]{-webkit-text-security:disc;text-security:disc}
+@media (max-width:819px){.on-pl .app{padding-bottom:61px}
+  .on-pl .pl{min-height:calc(100vh - 130px);min-height:calc(100dvh - 130px);padding-bottom:10px}}
+/* 태블릿 세로: 위 띠 + 아래 전체 폭 카드 */
+@media (min-width:820px) and (orientation:portrait){
+  .pl{display:flex!important;flex-direction:column;gap:20px;padding:22px 32px 30px}
+  .pl-hero{min-height:0!important;height:auto!important;display:flex;align-items:center;gap:26px;padding:20px 28px;align-self:stretch;flex:none}
+  .pl-hero .pl-dday{position:static;flex:none}
+  .pl-side{display:block;position:static;order:1;flex:1;border:0;padding:0;font-size:17px;line-height:1.55}
+  .pl-spread{position:static;order:2;flex:none;transform:rotate(3deg) scale(.95);transform-origin:center}
+  .pl-stamp{left:auto!important;right:150px;top:auto!important;bottom:18px}
+  .pl-card{flex:1 1 auto;margin-top:0}
+}
+@media (min-width:600px) and (max-width:819px){.on-pl .app{max-width:none}.on-pl .pl{padding-left:28px;padding-right:28px}}
