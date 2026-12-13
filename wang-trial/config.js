@@ -14,7 +14,7 @@ window.CONTEST_CONFIG = {
 
   // 일정 (안내 문구용)
   DATES: {
-    open: "3월 1일 ~ 3월 31일",
+    open: "2027년 3월 1일 ~ 3월 31일",
     vote: "접수 마감 뒤 안내",
     result: "접수 마감 뒤 안내"
   },

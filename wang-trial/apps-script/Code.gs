@@ -15,7 +15,7 @@ const book = () => (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetAp
 
 const KINGS = { taejo: '태조', taejong: '태종', sejong: '세종', munjong: '문종', danjong: '단종', sejo: '세조', seongjong: '성종' };
 const GRADES = ['초3', '초4', '초5', '초6', '중1', '중2', '중3'];
-const H = ['접수시각', '접수번호', '비밀번호확인값', '왕', '판결(0큰죄 1일부잘못 2죄없음)', '판결 이유', '질문1', '질문2', '질문3', '질문4', '마지막 질문', '판사 이름', '학년', '상태', '공감 수', '신고 수', '기기', '사진'];
+const H = ['접수시각', '접수번호', '비밀번호확인값', '왕', '판결(0큰죄 1일부잘못 2죄없음)', '판결 이유', '질문1', '질문2', '질문3', '질문4', '마지막 질문', '판사 이름', '학년', '상태', '공감 수', '신고 수', '기기', '사진', '보호자 동의'];
 const COL = Object.fromEntries(H.map((h, i) => [h, i]));
 const C_STATUS = 13, C_LIKES = 14, C_REPORTS = 15;
 const STATUS = { '대기': 'pending', '승인': 'approved', '반려': 'rejected', '보류': 'pending' };
@@ -37,7 +37,7 @@ function setup() {
       ['자동 승인', '아니오', '예로 바꾸면 검수 없이 바로 공개 (권장하지 않음)']
     ]);
   }
-  const aw = make('수상', ['상(대상·명판관상·업경상)', '접수번호']);
+  const aw = make('수상', ['상(염라대왕상·명판관상·업경상)', '접수번호']);
   if (aw.getLastRow() === 1) aw.getRange(2, 1, 1, 2).setValues([['대상', '']]);
 }
 
@@ -87,12 +87,14 @@ function doGet(e) {
     if (p.action === 'awards') {
       if (!['result', 'closed'].includes(phase)) return out({ error: '시상식은 발표일에 열려요.' });
       const byR = {}; rows().forEach(r => byR[r[1]] = r);
-      const res = { grand: null, best: [], mirror: [], lottery: [] };
+      // 수상 탭: 상 이름(염라대왕상·명판관상·업경상) + 접수번호. 초등부·중등부는 학년으로 저절로 나뉨
+      const NAME = { '대상': '염라대왕상', '최우수상': '명판관상', '우수상': '업경상' };
+      const list = [];
       sheet('수상').getDataRange().getValues().slice(1).forEach(([a, rc]) => {
-        const r = byR[String(rc).trim()]; if (!r) return; const e = pub(r);
-        if (a === '대상') res.grand = e; else if (a === '명판관상') res.best.push(e); else if (a === '업경상') res.mirror.push(e); else if (a === '시왕상') res.lottery.push({ nick: e.nick });
+        const r = byR[String(rc).trim()]; if (!r) return; const aw = NAME[String(a).trim()] || String(a).trim();
+        if (['염라대왕상', '명판관상', '업경상'].includes(aw)) list.push({ ...pub(r), award: aw });
       });
-      return out(res);
+      return out({ list });
     }
     return out({ error: '알 수 없는 요청이에요.' });
   } catch (err) { return out({ error: '저승 법정에 문제가 생겼어요. 잠시 뒤 다시 해 주세요.' }); }
@@ -110,6 +112,7 @@ function doPost(e) {
       const king = String(b.king), v = Number(b.verdict), reason = clean(b.reason, 200).trim(), photo = String(b.photo || ''), nick = clean(b.nick, 12).trim(), grade = String(b.grade), dev = clean(b.device, 60);
       if (!KINGS[king] || ![0, 1, 2].includes(v) || nick.length < 2 || !GRADES.includes(grade)) return out({ error: '판결문 내용을 다시 확인해 주세요.' });
       if (photo.length < 2000 || photo.length > 4000000 || !/^[A-Za-z0-9+/=]+$/.test(photo)) return out({ error: '판결문 사진을 다시 올려 주세요.' });
+      if (b.guardian !== true) return out({ error: '보호자 동의를 체크해 주세요.' });
       lock.waitLock(20000);
       const all = rows();
       if (dev && all.some(r => r[16] === dev && r[3] === king)) return out({ error: '이 기기에서 이미 ' + KINGS[king] + ' 판결문을 냈어요. 왕마다 한 편씩만 낼 수 있어요.' });
@@ -117,10 +120,10 @@ function doPost(e) {
       const receipt = KINGS[king] + '-' + (1001 + n), pin = String(Math.floor(1000 + Math.random() * 9000));
       const ans = (b.answers || []).slice(0, 4).map(a => asText(clean(a, 800)));
       while (ans.length < 4) ans.push('');
-      const sh = sheet('판결문'); if (sh.getRange(1, H.length).getValue() !== '사진') sh.getRange(1, H.length).setValue('사진').setFontWeight('bold');
+      const sh = sheet('판결문'); if (sh.getRange(1, H.length).getValue() !== '보호자 동의') sh.getRange(1, H.length - 1, 1, 2).setValues([['사진', '보호자 동의']]).setFontWeight('bold');
       const file = photoFolder().createFile(Utilities.newBlob(Utilities.base64Decode(photo), 'image/jpeg', receipt + '.jpg'));
       try { file.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (x) {}   // 공개 기간에 승인된 것만 화면에 보여 줌
-      sh.appendRow([new Date(), receipt, hash(receipt + pin), king, v, asText(reason), ...ans, asText(clean(b.last, 1000)), asText(nick), grade, s['자동 승인'] === '예' ? '승인' : '대기', 0, 0, dev, file.getUrl()]);
+      sh.appendRow([new Date(), receipt, hash(receipt + pin), king, v, asText(reason), ...ans, asText(clean(b.last, 1000)), asText(nick), grade, s['자동 승인'] === '예' ? '승인' : '대기', 0, 0, dev, file.getUrl(), '예']);
       CacheService.getScriptCache().remove('stats');
       return out({ receipt, pin });
     }
