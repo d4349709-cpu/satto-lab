@@ -182,6 +182,15 @@
     document.body.appendChild(bg);
     const f = $('input,button:not(.x),a', bg); f && f.focus({ preventScroll: true });
   }
+  function tipTitle() {
+    sheet(`<h2>제목 짓는 법</h2><p class="small mute" style="margin:-4px 0 14px">1등급 수상작 제목에서 찾은 세 가지예요.</p>
+      <ol class="tt-list">
+        <li><b class="tt-h">A → B → C 순서로 정해요</b><span>화두(A)부터 찾고, 내 수업 방법(B)을 잇고, 기를 역량(C)으로 맺어요.</span></li>
+        <li><b class="tt-h">뼈대는 'B로 C 기르기'</b><span>2026 1등급 238편 중 104편이 '기르기'로 끝나요.</span></li>
+        <li><b class="tt-h">영어 약자 = 순서 + 비유</b><span>철자는 프로젝트 순서, 단어 뜻은 연구의 핵심 성격을 빗대요.</span><em class="tt-ex"><b>BLOOM</b> 단계 5개 · '꽃피우는' 성장</em></li>
+      </ol>
+      <button class="btn" type="button" data-act="close">초안 적으러 가기</button>`);
+  }
   function closeSheet() { const b = $('.sheet-bg'); b && b.remove(); }
 
 
@@ -762,7 +771,7 @@
         ${slot('A', '수업 방법', '예: 프로젝트')}
         ${slot('B', '기를 역량·모습', '예: 주도성')}
         <div class="field">
-          <label class="lb" for="ftitle">내 제목 초안 <span class="mute small" style="font-weight:500">선택</span></label>
+          <div class="tl-row"><label class="lb" for="ftitle">내 제목 초안 <span class="mute small" style="font-weight:500">선택</span></label><button type="button" class="tl-tip" data-act="tip-title">제목 짓는 법 ›</button></div>
           <input class="inp" id="ftitle" name="title" maxlength="120" placeholder="적으면 길이·끝맺음을 진단해요" value="${esc(f.title)}" autocomplete="off">
           <div class="tiny mute" id="tcount">${f.title ? f.title.length + '자' : '제목 초안은 서버에 저장하지 않아요.'}</div>
         </div>
@@ -809,6 +818,17 @@
   }
 
   // ---------- 결과 ----------
+  function titleChecks(p) {
+    const t = (p.title || '').trim(); if (!t) return '';
+    const sq = x => String(x || '').replace(/\s+/g, ''), T = sq(t);
+    const has = x => x && T.includes(sq(x));
+    const mark = (lab, x) => x ? `<span class="tc">${lab} <b>${esc(x)}</b> ${has(x) ? '<span class="tc-ok">✓</span>' : '<span class="tc-no">안 보여요</span>'}</span>` : '';
+    const bone = [mark('방법', p.A), mark('역량', p.B)].filter(Boolean).map((x, i) => i ? x.replace('<span class="tc">', '<span class="tc">· ') : x).join(' ');
+    const NOT = /^(AI|IT|ICT|SW|IB|PBL|UDL|STEAM|ESG|SDGS?|VR|AR|XR|UCC|QR|K)$/i, ac = (t.match(/[A-Z][A-Za-z]*[A-Z](?:[-·][A-Z]+)*/g) || []).filter(x => !NOT.test(x) && x.replace(/[^A-Z]/g, '').length >= 3).slice(0, 2);
+    return `${bone ? `<div class="kv"><span>뼈대</span><span>${bone}</span></div>` : ''}
+        ${p.C ? `<div class="kv"><span>화두</span><span>${mark('', p.C).trim()}</span></div>` : ''}
+        <div class="kv"><span>영어 약자</span><span>${ac.length ? `<b>${esc(ac.join(', '))}</b> · 순서와 성격이 함께 담겼나요?` : '<span class="mute">없어요</span>'} <button type="button" class="tl-tip sm" data-act="tip-title">짓는 법 ›</button></span></div>`;
+  }
   function result(example) {
     nav('search');
     const r = example || S.result || store.get('lastResult', null);
@@ -839,7 +859,7 @@
     const d = r.diag;
     const diag = d ? `<div class="kv"><span>글자 수</span><span><b>${d.length}자</b> · ${r.pooled ? '4년' : r.year} 1등급 평균 ${d.avgLength}자${d.length < d.avgLength - 10 ? ' <span class="blue b">짧은 편</span>' : d.length > d.avgLength + 10 ? ' <span class="up b">긴 편</span>' : ''}</span></div>
         <div class="kv"><span>끝맺음</span><span><b>'${esc(d.ending)}'</b> · 1등급 ${d.g1Count}편 중 ${d.endingCount}편</span></div>
-        ${d.combo != null ? `<div class="kv"><span>같은 조합</span><span>${esc(q)} 모두 들어간 수상작 <b>${d.combo}편</b>${d.combo >= 10 ? ' <span class="up b">흔한 조합</span>' : d.combo <= 2 ? ' <span class="blue b">드문 조합</span>' : ''}</span></div>` : ''}`
+        ${d.combo != null ? `<div class="kv"><span>같은 조합</span><span>${esc(q)} 모두 들어간 수상작 <b>${d.combo}편</b>${d.combo >= 10 ? ' <span class="up b">흔한 조합</span>' : d.combo <= 2 ? ' <span class="blue b">드문 조합</span>' : ''}</span></div>` : ''}${titleChecks(p)}`
       : `<p class="small mute" style="margin:0">제목 초안을 적으면 길이와 끝맺음을 1등급과 견줘 드려요.</p><a class="link small" href="#/search">초안 적으러 가기 ›</a>`;
     const EDU = 'https://www.edunet.net/rsrchCnfrncRprt/list/120';
     const sim = r.similar.map(t => `<a class="title-item" href="${EDU}" target="_blank" rel="noopener" data-act="edunet" data-v="${esc(t.title)}"><b>${t.grade === 1 ? '<span class="g1">1등급</span>' : ''}${esc(t.title)}</b><span>${[t.year, t.region, t.grade + '등급', t.area].filter(Boolean).map(esc).join(' · ')} ›</span></a>`).join('');
@@ -853,7 +873,7 @@
       ${tabbar('res', [
         ['share', '1등급 비중', `<section class="sec stack" style="gap:10px">${r.keys.length > 1 ? SWIPE_HINT : ''}<div class="${r.keys.length > 1 ? 'swipe' : 'stack'}">${keyCards}</div></section>`],
         ['peers', '관심 선생님', `<section class="sec"><h2>이 키워드에 관심 있는 선생님</h2><div class="card">${peers}</div></section>`],
-        ['diag', '제목 진단', `<section class="sec"><h2>제목 진단</h2><div class="card">${diag}</div></section>`],
+        ['diag', '제목 진단', `<section class="sec"><h2>제목 진단</h2><div class="card dg">${diag}</div></section>`],
         ['top', `비슷한 수상작 ${r.similar.length}`, `<section class="sec"><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>`]
       ], 'share')}
       <section class="sec stack">
@@ -1519,6 +1539,7 @@
     if (!el) return;
     const a = el.dataset.act, v = el.dataset.v;
     if (a === 'close') return closeSheet();
+    if (a === 'tip-title') return tipTitle();
     if (a === 'login') return openLogin();
     if (a === 'ds-enter') return dsEnter();
     if (a === 'ax-enter') return axEnter();
