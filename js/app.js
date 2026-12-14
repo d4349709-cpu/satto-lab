@@ -663,6 +663,7 @@
     const bar = $(`[data-tabs="${g}"]`);
     if (bar) { const top = bar.getBoundingClientRect().top; if (top < 66) window.scrollTo({ top: Math.max(0, top + scrollY - 66) }); }
     if (g === 'st') drawLine();
+    if (g === 'res' && v === 'read') loadRead();
   }
   const SWIPE_HINT = '<p class="swipe-hint">옆으로 넘겨 보세요 ›</p>';
   function secHead(eye, title, right) { return `<div class="sec-head"><div><span class="eyebrow">${eye}</span><h2>${title}</h2></div>${right || ''}</div>`; }
@@ -818,6 +819,67 @@
   }
 
   // ---------- 결과 ----------
+  // ---------- 책·논문 (국립중앙도서관) ----------
+  const RD_CATS = [['book', '도서'], ['paper', '논문 (학위·학술지)']];
+  function readKws(p) {   // [글자, 말]: 입력 화면의 A 주제·화두, B 수업 방법과 같은 글자
+    const k = [['A', p.C], ['B', p.A]].map(x => [x[0], String(x[1] || '').trim()]).filter(x => x[1]);
+    if (!k.length && p.B) k.push(['C', String(p.B).trim()]);
+    return k.slice(0, 2);
+  }
+  function readPane(p) {
+    const lab = readKws(p), kws = lab.map(x => x[1]), lv = p.level === '초등' ? '초등' : '중등';
+    S.rd = (S.rd && S.rd.key === kws.join('|') + lv) ? S.rd : { key: kws.join('|') + lv, kws: kws, lv: lv, cat: 'book', data: {} };
+    if (!kws.length) return '<div class="card small mute">주제·화두나 수업 방법을 적으면 관련 책과 논문을 찾아 드려요.</div>';
+    return `<div class="card stack rd-box">
+      <div class="between rd-top"><h3 class="rd-h">${lab.map(x => `<span class="rd-kw"><span class="step">${x[0]}</span>${esc(x[1])}</span>`).join('<i>+</i>')}<span class="rd-h2">더 읽기</span></h3><span class="tiny mute">최근 5년 · 교육학 · 관련도순</span></div>
+      <div class="seg rd-seg" role="tablist">${RD_CATS.map(c => `<button type="button" role="tab" data-act="rd-cat" data-v="${c[0]}" class="${c[0] === S.rd.cat ? 'on' : ''}" aria-selected="${c[0] === S.rd.cat}">${c[1]}</button>`).join('')}</div>
+      <div id="rd-list" class="rd-list">${rdSkel()}</div>
+      <div class="tiny mute">자료: 국립중앙도서관 · 제목을 누르면 상세 화면이 열려요</div>
+    </div>`;
+  }
+  const rdSkel = () => '<div class="rd-row sk"></div>'.repeat(4);
+  function rdAuthor(a) {
+    a = String(a || '').replace(/\s*(지음|공저|공편저|편저|글쓴이|저자|지은이|엮음|편)\s*/g, ' ').replace(/\[.*?\]/g, '').trim();
+    const n = a.split(/\s*[,·;]\s*|\s+/).filter(Boolean);
+    return n.length > 1 ? `${n[0]} 외 ${n.length - 1}명` : (n[0] || '');
+  }
+  function rdMark(t, kws) {
+    let h = esc(t);
+    kws.forEach(k => { const e = esc(k).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); h = h.replace(new RegExp(e, 'g'), '<mark>$&</mark>'); });
+    return h;
+  }
+  function rdCard(x, rd) {
+    const k = x.title.indexOf(' : '), main = k > 0 ? x.title.slice(0, k) : x.title, sub = k > 0 ? x.title.slice(k + 3).replace(/ : /g, ' · ') : '';
+    const kinds = x.kinds || [];
+    const tags = [x.lv === 1 ? `<i class="t-lv">${rd.lv}</i>` : '', kinds.indexOf('thesis') >= 0 ? `<i>${esc(x.deg || '학위')}</i>` : '', kinds.indexOf('journal') >= 0 ? '<i>학술지</i>' : '', x.full ? '<i class="t-full" title="국립중앙도서관 온라인에서 원문을 볼 수 있어요">원문</i>' : ''].join('');
+    return `<a class="rd-row" href="${esc(x.link || 'https://www.nl.go.kr')}" target="_blank" rel="noopener">
+      <span class="rd-main"><b class="rd-t">${rdMark(main, rd.kws)}</b>${sub ? `<span class="rd-sub">${esc(sub)}</span>` : ''}
+        <span class="rd-meta"><span class="rd-by2">${x.year ? `<b>${x.year}</b> · ` : ''}${esc([rdAuthor(x.author), x.pub].filter(Boolean).join(' · '))}</span>${tags}</span></span>
+      <span class="rd-go" aria-hidden="true">›</span></a>`;
+  }
+  async function loadRead(cat) {
+    const rd = S.rd; if (!rd || !rd.kws.length) return;
+    if (cat) rd.cat = cat;
+    $$('[data-act=rd-cat]').forEach(b => { const on = b.dataset.v === rd.cat; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+    const box = $('#rd-list'); if (!box) return;
+    const show = d => {
+      if (!$('#rd-list') || rd.cat !== d.cat) return;
+      const name = RD_CATS.find(c => c[0] === d.cat)[1];
+      $('#rd-list').innerHTML = d.items.length ? d.items.map(x => rdCard(x, rd)).join('')
+        : `<div class="rd-empty"><b>최근 5년 ${d.cat === 'paper' ? '논문' : name} 중에 아직 맞는 자료가 없어요</b><span>다른 칸을 눌러 보거나, 수업 방법을 더 넓은 말로 바꿔 보세요.</span></div>`;
+    };
+    if (rd.data[rd.cat]) return show(rd.data[rd.cat]);
+    box.innerHTML = rdSkel();
+    const want = rd.cat;
+    try {
+      const d = await api('books', { kws: rd.kws, cat: want, level: rd.lv }, true);
+      rd.data[want] = { cat: want, items: d.items || [] };
+      show(rd.data[want]);
+    } catch (e) {
+      if (e && e.quiet) return;
+      if (rd.cat === want && $('#rd-list')) $('#rd-list').innerHTML = `<div class="rd-empty"><b>${esc(e && e.code && e.code !== 'NLK_DOWN' ? e.msg : '도서관 검색이 잠시 안 돼요.')}</b><span>조금 뒤 다시 눌러 주세요.</span></div>`;
+    }
+  }
   function titleChecks(p) {
     const t = (p.title || '').trim(); if (!t) return '';
     const sq = x => String(x || '').replace(/\s+/g, ''), T = sq(t);
@@ -874,13 +936,15 @@
         ['share', '1등급 비중', `<section class="sec stack" style="gap:10px">${r.keys.length > 1 ? SWIPE_HINT : ''}<div class="${r.keys.length > 1 ? 'swipe' : 'stack'}">${keyCards}</div></section>`],
         ['peers', '관심 선생님', `<section class="sec"><h2>이 키워드에 관심 있는 선생님</h2><div class="card">${peers}</div></section>`],
         ['diag', '제목 진단', `<section class="sec"><h2>제목 진단</h2><div class="card dg">${diag}</div></section>`],
-        ['top', `비슷한 수상작 ${r.similar.length}`, `<section class="sec"><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>`]
+        ['top', `비슷한 수상작 ${r.similar.length}`, `<section class="sec"><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>`],
+        example ? null : ['read', '책·논문', `<section class="sec">${readPane(p)}</section>`]
       ], 'share')}
       <section class="sec stack">
         ${example ? '<a class="btn" href="#/search">내 주제로 분석하기</a>' : '<button class="btn" type="button" data-act="share">결과 나누기</button><a class="btn line" href="#/search">다른 말로 다시 찾기</a>'}
         <div class="card soft row small"><img src="img/book.jpg?v=2" width="44" alt="" style="border-radius:4px"><span>제목 다음은 보고서예요. 『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 ${esc(s['책 상태'] || '')} <a href="#/about">›</a></span></div>
       </section>
       ${foot()}`;
+    if (!example && S.tabs.res === 'read') loadRead();
   }
   async function example() {
     let b; try { b = await ensureBoot(); } catch (_) { }
@@ -1540,6 +1604,7 @@
     const a = el.dataset.act, v = el.dataset.v;
     if (a === 'close') return closeSheet();
     if (a === 'tip-title') return tipTitle();
+    if (a === 'rd-cat') return loadRead(v);
     if (a === 'login') return openLogin();
     if (a === 'ds-enter') return dsEnter();
     if (a === 'ax-enter') return axEnter();
