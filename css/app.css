@@ -1188,7 +1188,7 @@ b.up,.up{color:#100D0D}b.down,.down{color:#6B6660}
 /* 공개 전 화면: 그림 카드는 수업 설계 안쪽처럼 검은 테두리 유지 */
 .pl-c,.pl-hook .pl-sns a{border-color:var(--ink)!important}
 /* 코드 입력은 별표(점)로 가림 */
-#ds-code,input[data-code]{-webkit-text-security:disc;text-security:disc}
+#ds-code,#ax-code,input[data-code]{-webkit-text-security:disc;text-security:disc}
 @media (max-width:819px){.on-pl .app{padding-bottom:61px}
   .on-pl .pl{min-height:calc(100vh - 130px);min-height:calc(100dvh - 130px);padding-bottom:10px}}
 /* 태블릿 세로: 위 띠 + 아래 전체 폭 카드 */
