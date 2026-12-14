@@ -142,12 +142,13 @@
     trend: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',
     me: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    lib: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path d="M3 6.5A1.5 1.5 0 0 1 4.5 5H9l2 2h8.5A1.5 1.5 0 0 1 21 8.5v10a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z"/><path d="M12 10.5v6M9.5 14l2.5 2.5 2.5-2.5"/></svg>',
     design: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>',
     shield: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="none" stroke="#100D0D" stroke-width="2.2" stroke-linejoin="round"/></svg>'
   };
   function nav(cur) {
     if (cur === 'trend') cur = 'stats';
-    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수업 통계', ICON.stats], ['design', '수업 설계', ICON.design], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
+    const items = [['', '홈', ICON.home], ['search', '제목 분석', ICON.search], ['stats', '수업 통계', ICON.stats], ['design', '수업 설계', ICON.design], ['lib', '자료실', ICON.lib], ['about', '사또샘', '<img class="nav-face" src="img/satto.png" alt="" width="24" height="24">']];
     $('#nav').innerHTML = items.map(i => `<a href="#/${i[0]}" class="${cur === i[0] ? 'on' : ''}" ${cur === i[0] ? 'aria-current="page"' : ''}>${i[2]}<span>${i[1]}</span></a>`).join('');
   }
   function levelSeg(cur, act, levels) {
@@ -324,6 +325,127 @@
       if (err) err.innerHTML = `<div class="err">${esc(e.msg || '잠시 뒤 다시 해 주세요.')}</div>`;
       const row = inp && inp.closest('.row'); if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
     } finally { S.dsBusy = false; const b2 = $('[data-act=ds-enter]'); if (b2) b2.disabled = false; }
+  }
+
+  // ---------- 자료실 (책 부록 PDF) ----------
+  // 파일은 책 코드로 잠가 data/ax/*.bin 에 둠 → 맞는 코드로만 풀려요 (수업 설계와 같은 코드)
+  const AX_ICON = {
+    plan: '<rect x="7" y="8" width="26" height="5" fill="#100D0D"/><rect x="7" y="16" width="8" height="18" fill="#FFCF00" stroke="#100D0D" stroke-width="1.2"/><rect x="16" y="16" width="8" height="18" fill="#fff" stroke="#100D0D" stroke-width="1.2"/><rect x="25" y="16" width="8" height="18" fill="#fff" stroke="#100D0D" stroke-width="1.2"/>',
+    log: '<rect x="7" y="9" width="26" height="4" fill="#100D0D"/><path d="M7 17h26M7 22h26M7 27h26M7 32h18" stroke="#BDB8AE" stroke-width="2"/>',
+    video: '<rect x="7" y="9" width="26" height="16" rx="2" fill="#100D0D"/><path d="M17 13v8l7-4z" fill="#FFCF00"/><path d="M7 29h26M7 33h16" stroke="#BDB8AE" stroke-width="2"/>',
+    idea: '<rect x="7" y="8" width="12" height="9" rx="2" fill="#100D0D"/><rect x="21" y="8" width="12" height="9" rx="2" fill="#FFCF00" stroke="#100D0D" stroke-width="1.2"/><rect x="7" y="20" width="12" height="9" rx="2" fill="#FFCF00" stroke="#100D0D" stroke-width="1.2"/><rect x="21" y="20" width="12" height="9" rx="2" fill="#100D0D"/><path d="M7 33h26" stroke="#BDB8AE" stroke-width="2"/>',
+    type: '<rect x="7" y="8" width="7" height="7" fill="#100D0D"/><rect x="16.5" y="8" width="7" height="7" fill="#FFCF00" stroke="#100D0D" stroke-width="1"/><rect x="26" y="8" width="7" height="7" fill="#100D0D"/><rect x="7" y="17.5" width="7" height="7" fill="#FFCF00" stroke="#100D0D" stroke-width="1"/><rect x="16.5" y="17.5" width="7" height="7" fill="#100D0D"/><rect x="26" y="17.5" width="7" height="7" fill="#FFCF00" stroke="#100D0D" stroke-width="1"/><rect x="7" y="27" width="7" height="7" fill="#100D0D"/><rect x="16.5" y="27" width="7" height="7" fill="#FFCF00" stroke="#100D0D" stroke-width="1"/><rect x="26" y="27" width="7" height="7" fill="#D9D6CE"/>'
+  };
+  const AX_DL = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+  const AX_LOCK = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="2" fill="#100D0D"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="#100D0D" stroke-width="2.4"/><circle cx="12" cy="15.5" r="1.6" fill="#FFCF00"/></svg>';
+  const axThumb = k => `<svg class="ax-th" viewBox="0 0 40 42" aria-hidden="true"><rect x="2" y="2" width="36" height="38" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.8"/>${AX_ICON[k] || AX_ICON.log}</svg>`;
+  async function axPkg() { if (S.axPkg) return S.axPkg; const r = await fetch('data/ax.json?t=' + Math.floor(Date.now() / 6e5), { cache: 'no-cache' }); if (!r.ok) throw { msg: '자료실을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; S.axPkg = await r.json(); return S.axPkg; }
+  async function axKey(code, pkg) {
+    const c = String(code || '').replace(/\s+/g, '').toUpperCase();
+    if (S.axKeyFor === c && S.axKey) return S.axKey;
+    if (!window.crypto || !crypto.subtle) throw { msg: '이 브라우저에서는 자료를 받을 수 없어요. 크롬·사파리 최신판에서 열어 주세요.' };
+    const raw = await crypto.subtle.importKey('raw', new TextEncoder().encode(c), 'PBKDF2', false, ['deriveKey']);
+    const key = await crypto.subtle.deriveKey({ name: 'PBKDF2', salt: b64d(pkg.salt), iterations: pkg.it, hash: 'SHA-256' }, raw, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+    const chk = b64d(pkg.chk);
+    try { await crypto.subtle.decrypt({ name: 'AES-GCM', iv: chk.slice(0, 12) }, key, chk.slice(12)); } catch (_) { throw { msg: '코드가 맞지 않아요. 책 부록 8의 코드를 확인해 주세요.', code: 'BADCODE' }; }
+    S.axKey = key; S.axKeyFor = c; return key;
+  }
+  function axCode() { return store.get('axCode', null) || store.get('dsCode', null); }
+  async function axOpenCode() {
+    const pkg = await axPkg();
+    for (const c of [store.get('axCode', null), store.get('dsCode', null)]) { if (!c) continue; try { await axKey(c, pkg); return c; } catch (e) { if (e.code !== 'BADCODE') throw e; } }
+    return null;
+  }
+  async function library() {
+    nav('lib');
+    view.innerHTML = loading(3);
+    let pkg, open = null;
+    try { pkg = await axPkg(); open = await axOpenCode(); } catch (e) { view.innerHTML = errBox(e.msg || '자료실을 불러오지 못했어요.', 'reload'); return; }
+    if (location.hash.replace(/^#\/?/, '').split('?')[0] !== 'lib') return;
+    document.body.classList.add('on-ax');
+    const rows = pkg.files.map(f => {
+      const btns = open ? `<span class="ax-dl"><button type="button" class="h" data-act="ax-get" data-b="${esc(f.pdf.b)}" data-n="${esc(f.pdf.n)}">${AX_DL}PDF</button>${f.ex ? `<button type="button" class="ex" data-act="ax-get" data-b="${esc(f.ex.b)}" data-n="${esc(f.ex.n)}">${AX_DL}작성 예시</button>` : ''}</span>` : '';
+      return `<li>${axThumb(f.k)}<div class="t"><b><span class="no">부록 ${esc(f.no)}</span>${esc(f.t)}</b><small>${esc(f.d)}</small>${btns}</div>${open ? '' : `<span class="lk">${AX_LOCK}</span>`}</li>`;
+    }).join('');
+    view.innerHTML = `<div class="ax${open ? '' : ' locked'}">
+      <div class="ax-h"><img src="img/book.jpg?v=2" alt="" width="34" height="46"><div><h2>자료실</h2><p>『수업혁신사례연구대회 1등급 필승 전략』 부록 파일을 받아요</p></div></div>
+      ${open ? `<div class="ax-no"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#C3121B" stroke-width="2.4"/><path d="M5.5 5.5l13 13" stroke="#C3121B" stroke-width="2.4"/></svg><p><b>공유 금지</b> 책 구입자 전용 자료예요. 올리거나 전달하지 마세요.</p></div>
+      <div class="ax-ok"><i aria-hidden="true">✓</i>책 코드로 열렸어요 · 모두 PDF로 받아요</div>` : ''}
+      <ul class="ax-list">${rows}</ul>
+      ${open ? `<button type="button" class="ax-all" data-act="ax-all">${AX_DL} ${pkg.files.length === 5 ? '다섯 가지' : '모두'} 한꺼번에 받기 (zip)</button>`
+        : `<div class="ax-door"><b>책 코드 넣기</b><small>책 부록 8의 코드 · 수업 설계를 연 기기는 넣지 않아도 돼요</small>
+        <div class="row ax-in"><input class="inp" id="ax-code" data-axcode autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="책 코드 (영문·숫자 7자리)" aria-label="책 코드"><button class="btn" type="button" data-act="ax-enter">열기</button></div><div class="cerr" id="ax-err"></div></div>`}
+    </div>`;
+    axFit(); setTimeout(axFit, 300); if (document.fonts && document.fonts.ready) document.fonts.ready.then(axFit);
+    if (!window._axFitOn) { window._axFitOn = 1; addEventListener('resize', () => { clearTimeout(window._axFitT); window._axFitT = setTimeout(axFit, 120); }); }
+  }
+  // 아래 메뉴 바로 위까지 꽉 차게: 그림 크기를 키우거나 줄여 맞춰요
+  function axFit() {
+    const ax = $('.ax'), last = ax && (ax.querySelector('.ax-all') || ax.querySelector('.ax-door')); if (!ax || !last) return;
+    const nv = $('.nav'), nt = nv ? nv.getBoundingClientRect().top : innerHeight, floor = (nt > innerHeight / 2 ? nt : innerHeight) - 12;
+    let w = 32; const set = () => ax.style.setProperty('--tw', w + 'px'); set();
+    const max = Math.min(96, ax.getBoundingClientRect().width * .22);
+    for (let k = 0; k < 80 && w < max; k++) { const d = floor - last.getBoundingClientRect().bottom; if (d < 3) break; w = Math.min(max, w + Math.max(.5, Math.min(4, d / 12))); set(); }
+    while (floor - last.getBoundingClientRect().bottom < 0 && w > 32) { w -= .5; set(); }
+  }
+  async function axEnter() {
+    const inp = $('#ax-code'), err = $('#ax-err'), code = inp ? inp.value.replace(/\s+/g, '').toUpperCase() : '';
+    if (!code) { inp && inp.focus(); return; }
+    if (S.axBusy) return; S.axBusy = true;
+    const btn = $('[data-act=ax-enter]'); if (btn) btn.disabled = true;
+    try {
+      if (S.axTries > 8 && Date.now() - S.axT0 < 6e5) throw { msg: '잠시 뒤에 다시 넣어 주세요.' };
+      if (!S.axT0 || Date.now() - S.axT0 > 6e5) { S.axT0 = Date.now(); S.axTries = 0; } S.axTries++;
+      await axKey(code, await axPkg());
+      store.set('axCode', code); dsTry(code); enterTry(code);
+      library();
+    } catch (e) {
+      if (err) err.innerHTML = `<div class="err">${esc(e.msg || '잠시 뒤 다시 해 주세요.')}</div>`;
+      const row = inp && inp.closest('.row'); if (row) { row.classList.remove('shake'); void row.offsetWidth; row.classList.add('shake'); }
+    } finally { S.axBusy = false; const b2 = $('[data-act=ax-enter]'); if (b2) b2.disabled = false; }
+  }
+  async function axFile(b) {
+    const pkg = await axPkg(), key = await axKey(axCode(), pkg);
+    const r = await fetch('data/ax/' + b + '?v=' + pkg.v); if (!r.ok) throw { msg: '파일을 받지 못했어요. 인터넷 연결을 확인해 주세요.' };
+    const u = new Uint8Array(await r.arrayBuffer());
+    return new Uint8Array(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: u.slice(0, 12) }, key, u.slice(12)));
+  }
+  function axSave(bytes, name, type) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: type }));
+    const a = document.createElement('a'); a.href = url; a.download = name; a.rel = 'noopener'; a.style.display = 'none'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 1000);
+    setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  }
+  async function axGet(el) {
+    if (el.disabled) return; const old = el.innerHTML; el.disabled = true; el.classList.add('busy'); el.innerHTML = '받는 중…';
+    try { axSave(await axFile(el.dataset.b), el.dataset.n, 'application/pdf'); }
+    catch (e) { toast(e.msg || '파일을 받지 못했어요. 잠시 뒤 다시 해 주세요.'); if (e.code === 'BADCODE') { store.del('axCode'); library(); return; } }
+    finally { el.disabled = false; el.classList.remove('busy'); el.innerHTML = old; }
+  }
+  // 압축 없이 묶는 zip (PDF는 이미 압축돼 있어요)
+  const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+  function crc32(u) { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+  function zipStore(files) {
+    const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+    for (const f of files) {
+      const nm = enc.encode(f.name), crc = crc32(f.data), sz = f.data.length;
+      const h = new DataView(new ArrayBuffer(30)); h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint32(14, crc, true); h.setUint32(18, sz, true); h.setUint32(22, sz, true); h.setUint16(26, nm.length, true);
+      parts.push(new Uint8Array(h.buffer), nm, f.data);
+      const c = new DataView(new ArrayBuffer(46)); c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint32(16, crc, true); c.setUint32(20, sz, true); c.setUint32(24, sz, true); c.setUint16(28, nm.length, true); c.setUint32(42, off, true);
+      cen.push(new Uint8Array(c.buffer), nm); off += 30 + nm.length + sz;
+    }
+    const cl = cen.reduce((s, p) => s + p.length, 0), e = new DataView(new ArrayBuffer(22));
+    e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cl, true); e.setUint32(16, off, true);
+    return new Blob(parts.concat(cen, [new Uint8Array(e.buffer)]), { type: 'application/zip' });
+  }
+  async function axAll(el) {
+    if (el.disabled) return; const old = el.innerHTML; el.disabled = true;
+    try {
+      const pkg = await axPkg(), list = []; pkg.files.forEach(f => { list.push(f.pdf); if (f.ex) list.push(f.ex); });
+      const out = [];
+      for (let i = 0; i < list.length; i++) { el.innerHTML = `받는 중… ${i + 1}/${list.length}`; out.push({ name: list[i].n, data: await axFile(list[i].b) }); }
+      axSave(zipStore(out), pkg.zip || '사또샘_책부록.zip', 'application/zip');
+    } catch (e) { toast(e.msg || '파일을 받지 못했어요. 잠시 뒤 다시 해 주세요.'); }
+    finally { el.disabled = false; el.innerHTML = old; }
   }
 
   // ---------- 첫 화면 ----------
@@ -1399,6 +1521,9 @@
     if (a === 'close') return closeSheet();
     if (a === 'login') return openLogin();
     if (a === 'ds-enter') return dsEnter();
+    if (a === 'ax-enter') return axEnter();
+    if (a === 'ax-get') return axGet(el);
+    if (a === 'ax-all') return axAll(el);
     if (a === 'pl-how') { const h = $('#pl-how'); if (h) { h.hidden = !h.hidden; el.setAttribute('aria-expanded', String(!h.hidden)); } return; }
     if (a === 'pl-tester') { const b = $('#pl-tbox'); if (b) { b.hidden = !b.hidden; el.setAttribute('aria-expanded', String(!b.hidden)); const hk = $('.pl-hook'); if (hk && innerWidth < 820) hk.hidden = !b.hidden; plFit(); if (!b.hidden) { const i = $('#ds-code'); i && i.focus(); } } return; }
     if (a === 'inapp') return openInApp();
@@ -1463,12 +1588,12 @@
       catch (x) { el.checked = !el.checked; toast(x.msg); }
     }
   });
-  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.code !== undefined) redeem(e.target.id.replace('code-', '')); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.dscode !== undefined) dsEnter(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.code !== undefined) redeem(e.target.id.replace('code-', '')); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.dscode !== undefined) dsEnter(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.axcode !== undefined) axEnter(); });
 
   // ---------- 길 찾기 ----------
-  const ROUTES = { design: design, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
+  const ROUTES = { design: design, lib: library, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
   function route() {
-    closeSheet(); document.body.classList.remove('on-pl');
+    closeSheet(); document.body.classList.remove('on-pl'); document.body.classList.remove('on-ax');
     const k = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
     (ROUTES[k] || home)();
     view.focus({ preventScroll: true });
