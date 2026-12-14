@@ -1341,3 +1341,14 @@ b.up,.up{color:#100D0D}b.down,.down{color:#6B6660}
 .rd-empty span{font-size:13px;color:var(--mute)}
 @media (min-width:900px){.rd-list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}.rd-list .rd-row:nth-last-child(2):nth-child(odd){border-bottom:0}}
 @media (max-width:599px){.rd-row{padding:11px 0}.rd-t{font-size:15px}.rd-seg button{min-height:36px}.rd-h{font-size:16px}}
+
+/* 책 표지 3D */
+img.bk3d{object-fit:contain!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 2px 3px rgba(0,0,0,.22))}
+.tc-rv-go img.bk3d{width:22px;height:35px}
+.hrv-gift img.bk3d{width:26px;height:auto}
+.gift-cta img.bk3d,.st-gift img.bk3d{width:26px!important;height:42px!important}
+.gift-book>img.bk3d{width:60px}
+.pl-hero .pl-bookc.bk3d{filter:drop-shadow(0 10px 14px rgba(0,0,0,.28))}
+@media (max-width:819px){.pl-hero .pl-bookc.bk3d{width:46px;transform:rotate(4deg)}}
+@media (min-width:820px) and (orientation:landscape){.pl-hero.door .pl-bookc.bk3d{transform:rotate(-3deg)}}
+@media (min-width:820px) and (orientation:portrait){.pl-hero.door .pl-bookc.bk3d{width:70px}}

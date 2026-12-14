@@ -159,7 +159,7 @@
   function errBox(m, retry) { return `<div class="sec"><div class="err">${esc(m)}</div>${retry ? `<button class="btn line" style="margin-top:12px" type="button" data-act="${retry}">다시 불러오기</button>` : ''}</div>`; }
   function giftBanner() {
     return `<section class="sec"><button type="button" class="gift-cta" data-act="go-reviews">
-      <img src="img/book.jpg?v=2" alt="" width="52" height="70">
+      <img class="bk3d" src="img/book3d.webp?v=1" alt="" width="52" height="70">
       <span class="gift-tx"><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></span>
       <span class="gift-go" aria-hidden="true">›</span></button></section>`;
   }
@@ -237,7 +237,7 @@
     document.body.classList.add('on-pl');
     setTimeout(plFit, 0); setTimeout(plFit, 400); if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => plFit()); $$('.pl img').forEach(im => { if (!im.complete) im.addEventListener('load', () => plFit(), { once: true }); }); if (!window._plFitOn) { window._plFitOn = 1; addEventListener('resize', () => { clearTimeout(window._plFitT); window._plFitT = setTimeout(plFit, 120); }); }
     view.innerHTML = `<div class="pl">
-      <div class="pl-hero${door ? ' door' : ''}">${door ? `<div class="pl-dday"><small>책 부록 코드로</small><b>OPEN</b><span>2027. 3. 1.</span></div>` : `<div class="pl-dday"><small>공개까지</small><b>D-${dsDays()}</b><span>2027. 3. 1.</span></div>`}${door ? '<div class="pl-bkwrap"><img class="pl-bookc" src="img/book.jpg?v=2" alt="책 표지"><div class="pl-slip"><div class="sl-h"><span class="sl-k"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="8" cy="12" r="4.2" fill="none" stroke="#100D0D" stroke-width="2.4"/><path d="M12 12h9M18 12v3.5M21 12v2.5" stroke="#100D0D" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>책 코드</b><small>부록 8</small></div><div class="sl-c"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>책에 적힌 7자리를 옆 칸에 넣어요 →</span></div></div>' : ''}<div class="pl-spread">${PL_SPREAD}</div><span class="pl-stamp${door ? ' open' : ''}">${door ? '공개' : '시험 중'}</span>
+      <div class="pl-hero${door ? ' door' : ''}">${door ? `<div class="pl-dday"><small>책 부록 코드로</small><b>OPEN</b><span>2027. 3. 1.</span></div>` : `<div class="pl-dday"><small>공개까지</small><b>D-${dsDays()}</b><span>2027. 3. 1.</span></div>`}${door ? '<div class="pl-bkwrap"><img class="pl-bookc bk3d" src="img/book3d.webp?v=1" alt="책 표지"><div class="pl-slip"><div class="sl-h"><span class="sl-k"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="8" cy="12" r="4.2" fill="none" stroke="#100D0D" stroke-width="2.4"/><path d="M12 12h9M18 12v3.5M21 12v2.5" stroke="#100D0D" stroke-width="2.4" stroke-linecap="round"/></svg></span><b>책 코드</b><small>부록 8</small></div><div class="sl-c"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span>책에 적힌 7자리를 옆 칸에 넣어요 →</span></div></div>' : ''}<div class="pl-spread">${PL_SPREAD}</div><span class="pl-stamp${door ? ' open' : ''}">${door ? '공개' : '시험 중'}</span>
         <p class="pl-side">${door ? '책 부록의 코드를 넣으면 <br>바로 쓸 수 있어요.' : '공개일이 되면 이 화면이 <br>저절로 수업 설계 입구로 바뀌어요.'}</p></div>
       <div class="pl-card">
         <h2>수업 설계, <br>${door ? '<em>문을 열었어요</em>' : '곧 <em>문을 열어요</em>'}</h2>
@@ -377,7 +377,7 @@
       return `<li>${axThumb(f.k)}<div class="t"><b><span class="no">부록 ${esc(f.no)}</span>${esc(f.t)}</b><small>${esc(f.d)}</small>${btns}</div>${open ? '' : `<span class="lk">${AX_LOCK}</span>`}</li>`;
     }).join('');
     view.innerHTML = `<div class="ax${open ? '' : ' locked'}">
-      <div class="ax-h"><img src="img/book.jpg?v=2" alt="" width="34" height="46"><div><h2>자료실</h2><p>『수업혁신사례연구대회 1등급 필승 전략』 부록 파일을 받아요</p></div></div>
+      <div class="ax-h"><img src="img/book.jpg?v=3" alt="" width="34" height="46"><div><h2>자료실</h2><p>『수업혁신사례연구대회 1등급 필승 전략』 부록 파일을 받아요</p></div></div>
       ${open ? `<div class="ax-no"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="#C3121B" stroke-width="2.4"/><path d="M5.5 5.5l13 13" stroke="#C3121B" stroke-width="2.4"/></svg><p><b>공유 금지</b> 책 구입자 전용 자료예요. 올리거나 전달하지 마세요.</p></div>
       <div class="ax-ok"><i aria-hidden="true">✓</i>책 코드로 열렸어요 · 모두 PDF로 받아요</div>` : ''}
       <ul class="ax-list">${rows}</ul>
@@ -674,7 +674,7 @@
         <div class="st-row"><span class="st-n">1</span><div><b>코드 받기</b><span>인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요.</span>
           <a class="link small" href="#/unlock">${validCred() ? '코드 받는 곳 ›' : '코드 넣기 ›'}</a></div></div>
         <div class="st-row"><span class="st-n">2</span><div><b>한 번 넣으면 이 기기에서 계속</b><span>횟수 제한 없이 4개 대회 수상작을 분석해요. 코드는 관심 키워드 통계를 실제 준비하는 선생님들의 검색으로 채우기 위해서예요.</span></div></div>
-        <button type="button" class="st-row st-gift" data-act="go-reviews"><img src="img/book.jpg?v=2" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
+        <button type="button" class="st-row st-gift" data-act="go-reviews"><img class="bk3d" src="img/book3d.webp?v=1" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
       </div></section>`;
   }
   function startShowcase() {
@@ -941,7 +941,7 @@
       ], 'share')}
       <section class="sec stack">
         ${example ? '<a class="btn" href="#/search">내 주제로 분석하기</a>' : '<button class="btn" type="button" data-act="share">결과 나누기</button><a class="btn line" href="#/search">다른 말로 다시 찾기</a>'}
-        <div class="card soft row small"><img src="img/book.jpg?v=2" width="44" alt="" style="border-radius:4px"><span>제목 다음은 보고서예요. 『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 ${esc(s['책 상태'] || '')} <a href="#/about">›</a></span></div>
+        <div class="card soft row small"><img class="bk3d" src="img/book3d.webp?v=1" width="38" alt=""><span>제목 다음은 보고서예요. 『${esc(s['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 ${esc(s['책 상태'] || '')} <a href="#/about">›</a></span></div>
       </section>
       ${foot()}`;
     if (!example && S.tabs.res === 'read') loadRead();
@@ -1391,7 +1391,7 @@
     const t = ((r && r.top) || []).filter(x => x.text)[0], v = Number(r.avg) || 0;
     return `<div class="tc-rv"><div class="tc-rv-h"><b>★ ${v.toFixed(1)}</b><span>선생님 ${fmt(r.total)}명이 남긴 별점</span><a class="link small" href="#/about" data-act="go-reviews">후기 전체 ›</a></div>
       ${t ? `<p class="tc-rv-q">“${esc(t.text)}”<small>${t.level ? esc(t.level) + ' 선생님' : ''}</small></p>` : ''}
-      <button type="button" class="tc-rv-go" data-act="review"><img src="img/book.jpg?v=2" alt="">후기 남기면 책 선물 추첨 <b>후기 남기기 ›</b></button></div>`;
+      <button type="button" class="tc-rv-go" data-act="review"><img class="bk3d" src="img/book3d.webp?v=1" alt="">후기 남기면 책 선물 추첨 <b>후기 남기기 ›</b></button></div>`;
   }
   function homeReviews(r) {
     r = r || { total: 0, avg: 0, top: [] };
@@ -1403,7 +1403,7 @@
       <div class="hrv" id="hrv"><div class="hrv-score"><div class="hrv-n"><b id="hrv-avg" data-v="${Number(r.avg) || 0}">${Number(r.avg).toFixed(1)}</b><small> / 5</small></div>
         <div><div class="hrv-stars" role="img" aria-label="별점 5점 중 ${Number(r.avg).toFixed(1)}점">${[1, 2, 3, 4, 5].map(i => `<i class="${i <= k ? 'on' : ''}" style="--i:${i - 1}">★</i>`).join('')}</div><div class="hrv-c">선생님 ${fmt(r.total)}명이 남긴 별점</div></div></div>
         ${top.length ? `<span class="hrv-qm" aria-hidden="true">“</span><div id="hrv-one">${rvOne(top[0], 0, top.length)}</div>` : ''}</div>
-      <div class="hrv-gift"><img src="img/book.jpg?v=2" alt="">후기 남기면 책 선물 추첨<button type="button" class="hrv-go" data-act="review">후기 남기기 ›</button></div></section>`;
+      <div class="hrv-gift"><img class="bk3d" src="img/book3d.webp?v=1" alt="">후기 남기면 책 선물 추첨<button type="button" class="hrv-go" data-act="review">후기 남기기 ›</button></div></section>`;
   }
   function rvOne(x, i, n) {
     return `<p class="hrv-t">${esc(x.text)}</p><div class="hrv-meta"><span>${stars(x.stars)} ${x.level ? esc(x.level) + ' 선생님' : ''}</span>${n > 1 ? `<button type="button" class="hrv-nx" data-act="rv-next" aria-label="다음 후기">${i + 1} / ${n} ›</button>` : ''}</div>`;
@@ -1468,7 +1468,7 @@
       <div class="between" style="align-items:flex-end"><h2 style="margin:0">선생님들의 후기</h2><span class="small mute b">총 ${fmt(r.total)}건</span></div>
       ${r.total ? `<div class="rv-sum">${stars(r.avg, 'lg')}<b>${Number(r.avg).toFixed(1)}</b><span class="small mute">/ 5</span></div>` : ''}
       ${r.top.length ? `<div class="rv-wrap"><button type="button" class="rv-ar l" data-rvar="-1" aria-label="이전 후기">‹</button><div class="rv-row">${list}</div><button type="button" class="rv-ar r" data-rvar="1" aria-label="다음 후기">›</button></div>` : list}
-      ${(() => { const bs = (S.boot && S.boot.settings) || {}; return `<div class="gift gift-book"><img src="img/book.jpg?v=2" width="64" alt="『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 표지"><div class="gift-in"><b>고마운 마음을 담아</b><span class="small">후기를 남겨 주신 선생님들 가운데 몇 분을 골라, 곧 나올 연구대회 책 『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』을 보내 드려요.</span><span class="tiny mute">고른 분께는 후기에 남겨 주신 메일로 연락드릴게요.</span>${bs['책 링크'] ? `<a class="link small" href="${esc(bs['책 링크'])}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}</div></div>`; })()}
+      ${(() => { const bs = (S.boot && S.boot.settings) || {}; return `<div class="gift gift-book"><img class="bk3d" src="img/book3d.webp?v=1" width="60" alt="『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』 표지"><div class="gift-in"><b>고마운 마음을 담아</b><span class="small">후기를 남겨 주신 선생님들 가운데 몇 분을 골라, 곧 나올 연구대회 책 『${esc(bs['책 제목'] || '수업혁신사례연구대회 1등급 필승 전략')}』을 보내 드려요.</span><span class="tiny mute">고른 분께는 후기에 남겨 주신 메일로 연락드릴게요.</span>${bs['책 링크'] ? `<a class="link small" href="${esc(bs['책 링크'])}" target="_blank" rel="noopener">책 보러 가기 ›</a>` : ''}</div></div>`; })()}
       <button class="btn line" type="button" data-act="review">후기 남기기</button></section>`;
   }
   async function reviewSheet() {
