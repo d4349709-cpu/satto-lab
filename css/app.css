@@ -1256,3 +1256,41 @@ b.up,.up{color:#100D0D}b.down,.down{color:#6B6660}
   .pl-slip .sl-c{display:flex;gap:5px;margin:7px 0 2px}.pl-slip .sl-c i{width:24px;height:30px;border:2px solid var(--ink);border-radius:6px;background:var(--yellow-soft);position:relative}.pl-slip .sl-c i::after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;border-radius:50%;background:var(--ink);transform:translate(-50%,-50%)}
   .pl-slip>span{font-size:12.5px;font-weight:800;color:var(--ink2);margin-top:3px}
 }
+
+/* 자료실 (책 부록 PDF) */
+.ax{--tw:32px;padding:14px 20px 12px}
+.ax-h{display:flex;align-items:center;gap:12px}
+.ax-h img{width:34px;height:auto;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+.ax-h h2{margin:0;font-size:22px;line-height:1.2;font-weight:900;letter-spacing:-.8px}
+.ax-h p{margin:1px 0 0;color:var(--ink2);font-size:12.5px;line-height:1.35}
+.ax-no{margin:10px 0 0;padding:8px 12px;border-radius:12px;border:1.6px solid #C3121B;background:#FFF4F3;display:flex;gap:8px;align-items:center}
+.ax-no svg{flex:none}
+.ax-no p{margin:0;font-size:12px;line-height:1.4;color:var(--ink2)}
+.ax-no b{font-size:13px;font-weight:900;color:#C3121B;margin-right:4px}
+.ax-ok{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-size:12px;font-weight:700;color:var(--ink2)}
+.ax-ok i{width:17px;height:17px;border-radius:9px;background:var(--yellow);border:1.5px solid var(--ink);display:grid;place-items:center;font-style:normal;font-size:10px;font-weight:900}
+.ax-list{list-style:none;margin:8px 0 0;padding:0;border-top:1.6px solid var(--ink)}
+.ax-list li{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.ax-th{width:var(--tw);height:auto;flex:none}
+.ax-list .t{flex:1;min-width:0}
+.ax-list .t b{display:block;font-size:14.5px;font-weight:800;letter-spacing:-.3px;line-height:1.3}
+.ax-list .t small{display:block;font-size:11.5px;color:var(--mute);line-height:1.4}
+.ax-list .no{font-size:11px;font-weight:900;color:var(--mute);margin-right:4px}
+.ax-dl{display:flex;gap:5px;margin-top:5px;flex-wrap:wrap}
+.ax-dl button{display:inline-flex;align-items:center;gap:3px;height:28px;padding:0 9px;border-radius:8px;border:1.4px solid var(--ink);font-size:11.5px;font-weight:900;color:var(--ink);background:#fff;cursor:pointer}
+.ax-dl button.h{background:var(--yellow)}
+.ax-dl button.ex{border-style:dashed;font-weight:800}
+.ax-dl button:disabled{opacity:.6}
+.ax.locked .ax-th{filter:grayscale(1);opacity:.45}
+.ax.locked .t b{color:#8a8686}
+.ax .lk{flex:none;width:30px;height:30px;display:grid;place-items:center;border-radius:10px;background:var(--soft)}
+.ax-all{margin:10px 0 0;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;height:42px;border:0;border-radius:12px;background:var(--ink);color:#fff;font-weight:900;font-size:14px;cursor:pointer}
+.ax-all:disabled{opacity:.7}
+.ax-door{margin:12px 0 0;padding:12px 14px;border:2px solid var(--ink);border-radius:16px;background:var(--yellow-soft)}
+.ax-door b{display:block;font-size:15px;font-weight:900}
+.ax-door small{display:block;font-size:11.5px;color:var(--ink2);margin:1px 0 8px}
+.ax-in{display:flex;gap:8px}
+.ax-in .inp{flex:1;min-width:0;height:44px;min-height:44px;letter-spacing:2px;font-weight:700}
+.ax-in .inp::placeholder{letter-spacing:0;font-weight:500}
+.ax-in .btn{width:auto;height:44px;min-height:44px;padding:0 20px}
+@media (min-width:820px){.ax{max-width:640px;margin:0 auto;padding:22px 32px 18px}}
