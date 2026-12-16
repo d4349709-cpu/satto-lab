@@ -474,8 +474,8 @@
       ? [3, 5, 10, 20].map(v => `<button type="button" class="chip s${s.mb === v ? ' on' : ''}" data-sh="mb" data-v="${v}">${v}MB</button>`).join('')
       : [300, 500, 1000].map(v => `<button type="button" class="chip s${s.kb === v ? ' on' : ''}" data-sh="kb" data-v="${v}">${v >= 1000 ? '1MB' : v + 'KB'}</button>`).join('');
     view.innerHTML = `<div class="sh">
-      <div class="ax-h sh-hd">${SH_ICON}<div><h2>PDF·사진 용량 줄이기</h2><p>제출 용량에 맞춰 줄여요 · 누구나 무료</p></div></div>
-      <div class="sh-safe">${SH_SAFE}<p><b>파일은 이 기기 밖으로 나가지 않아요.</b> 어디에도 올리지 않고 지금 쓰는 기기 안에서만 줄여요.</p></div>
+      <div class="ax-h sh-hd">${SH_ICON}<div><h2>PDF·사진 용량 줄이기</h2><p>보고서 PDF와 사진을 제출 용량에 맞춰 줄여요</p></div></div>
+      ${validCred() ? '' : '<div class="veil sh-veil"><div class="veil-in">'}<div class="sh-safe">${SH_SAFE}<p><b>파일은 이 기기 밖으로 나가지 않아요.</b> 어디에도 올리지 않고 지금 쓰는 기기 안에서만 줄여요.</p></div>
       <div class="seg sh-seg" role="tablist"><button type="button" role="tab" aria-selected="${pdf}" class="${pdf ? 'on' : ''}" data-sh="mode" data-v="pdf">PDF 줄이기</button><button type="button" role="tab" aria-selected="${!pdf}" class="${pdf ? '' : 'on'}" data-sh="mode" data-v="img">사진 줄이기</button></div>
       <div class="sh-step"><span class="sh-n">1</span><b>${pdf ? '목표 용량' : '사진 한 장 크기'}</b><small>${pdf ? '대회 공문에 적힌 제출 용량보다 작게 골라요' : '보고서에 넣을 사진은 500KB면 또렷해요'}</small></div>
       <div class="sh-chips ${pdf ? 'c5' : 'c3'}">${tg}${pdf ? `<label class="sh-own${[3, 5, 10, 20].indexOf(s.mb) < 0 ? ' on' : ''}"><input type="number" inputmode="decimal" min="0.5" step="0.5" data-sh="own" value="${[3, 5, 10, 20].indexOf(s.mb) < 0 ? s.mb : ''}" placeholder="직접" aria-label="목표 용량 직접 넣기">MB</label>` : ''}</div>
@@ -484,8 +484,9 @@
         <span class="sh-btn">${pdf ? 'PDF 파일 고르기' : '사진 고르기'}</span><small class="sh-pc">또는 파일을 여기로 끌어 놓아요</small></label>
       ${pdf ? `<p class="sh-note"><b>알아 두세요</b> 쪽마다 그림으로 바꿔 줄이기 때문에 줄인 PDF에서는 글자 복사·검색이 안 돼요. 보이는 모습은 그대로예요. 원본은 따로 꼭 보관해 주세요.</p>`
         : `<p class="sh-note"><b>알아 두세요</b> 사진은 JPG로 바꿔 줄여요. 이미 작은 사진은 그대로 두고, 폰 사진의 방향도 그대로 지켜요.</p>`}
+      ${validCred() ? '' : `</div><div class="veil-over">${gateCard('코드로 입장하면 바로 줄일 수 있어요', 'PDF·사진 모두 횟수 제한 없이 줄여요.', 'sh')}</div></div>`}
     </div>`;
-    shBind();
+    if (validCred()) shBind();
   }
   function shBind() {
     const s = shState(), inp = $('#sh-file'), drop = $('#sh-drop');
@@ -901,7 +902,7 @@
       <div class="home-top">
         <section class="sec stack hero">
           ${designBand()}
-          <a class="sh-band" href="#/shrink">${SH_ICON}<span class="dt"><b>PDF·사진 용량 줄이기</b><small>보고서 제출 용량 맞추기 · 무료</small></span><span class="ar" aria-hidden="true">›</span></a>
+          <a class="sh-band" href="#/shrink">${SH_ICON}<span class="dt"><b>PDF·사진 용량 줄이기</b><small>보고서 제출 용량 맞추기</small></span><span class="ar" aria-hidden="true">›</span></a>
           ${(tk = tickerHtml(b.recent)) ? '' : `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
