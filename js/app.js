@@ -211,8 +211,9 @@
   }
   // 제목 분석 | 제목 디자인 전환 (두 화면 공통)
   function tdSwitch(on) {
-    const it = (k, h, b, sm, ic, nw) => `<a role="tab" class="${on === k ? 'on' : ''}" href="${h}" aria-selected="${on === k}"><span class="sw-ic" aria-hidden="true">${ic}</span><span class="sw-t"><b>${b}</b><small>${sm}</small></span>${nw ? '<em>NEW</em>' : ''}</a>`;
-    return `<div class="td-switch" role="tablist" aria-label="제목 분석 메뉴">${it('search', '#/search', '제목 분석', '수상작으로 진단해요', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>')}${it('title', '#/title', '제목 디자인', '1등급처럼 꾸며요', '<i>제</i><i>목</i>', 1)}</div>`;
+    // 수업 통계·수업 설계 위 전환과 같은 모양 (검정 칸 + 노란 그림자)
+    const it = (k, h, b, nw) => `<a role="tab" href="${h}" class="${on === k ? 'on' : ''}" aria-selected="${on === k}">${b}${nw ? ' <em>NEW</em>' : ''}</a>`;
+    return `<div class="stat-switch td-swt" role="tablist" aria-label="제목 분석 메뉴">${it('search', '#/search', '제목 분석')}${it('title', '#/title', '제목 디자인', 1)}</div>`;
   }
   window.tdSwitch = tdSwitch;
   function dsDays() { return Math.max(0, Math.ceil((DS_OPEN - Date.now()) / 864e5)); }

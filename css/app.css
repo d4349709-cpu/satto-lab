@@ -1632,3 +1632,10 @@ img.bk3d{object-fit:contain!important;border-radius:0!important;box-shadow:none!
 .st-chap button.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink);box-shadow:0 6px 14px -8px rgba(200,150,0,.6)}
 .st-chap button.on i{color:var(--ink)}
 @media (min-width:820px){.st-chap button{flex-direction:row;gap:8px;min-height:50px;font-size:16px}.st-chap button i{font-size:12px}}
+/* 제목 분석·제목 디자인 전환: 수업 통계·수업 설계 전환과 같은 모양 (12-16 사또샘) */
+.sec .stat-switch.td-swt{padding:0}
+.stat-switch.td-swt em{font-style:normal;font-size:10.5px;font-weight:900;background:var(--yellow);color:var(--ink);border-radius:6px;padding:2px 6px;margin-left:6px;letter-spacing:.02em}
+@media (max-width:819px){.td-ed .td-swt{display:none}}
+@media (min-width:820px){.sec .stat-switch.td-swt{max-width:520px}}
+.sec .stat-switch.td-swt{margin-top:-8px}
+@media (min-width:820px){.sec .stat-switch.td-swt{max-width:456px;margin-top:-6px}}
