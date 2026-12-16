@@ -1,4 +1,4 @@
-/* 사또샘의 수업연구소 · 제목 디자인 (제목 분석 안, 코드 없이 누구나, 기기 안에서만 그려요)
+/* 사또샘의 수업연구소 · 제목 디자인 (제목 분석 안, 입장 코드로 열림, 기기 안에서만 그려요)
    1등급 보고서 표지 19편(2025 전국 우수작 + 2026)을 보고 정리: 표지는 모두 공식 양식이고
    차이는 '주제 칸' 안 제목, 특히 영어 약자를 꾸미는 방식에서 나요. 로고·배경 그림은 없어요. */
 (function () {
@@ -319,7 +319,7 @@
   function top(mode) {
     return `<section class="sec stack" style="gap:12px;padding-bottom:4px">
       <div class="td-switch" role="tablist" aria-label="제목 분석 메뉴"><a role="tab" href="#/search" aria-selected="false">제목 분석</a><a role="tab" class="on" href="#/title" aria-selected="true">제목 디자인 <em>NEW</em></a></div>
-      ${mode === 'edit' ? `<div class="between"><a class="link small" href="#/title">‹ 1등급 유형 다시 고르기</a><span class="td-free">코드 없이 무료</span></div>` : ''}
+      ${mode === 'edit' ? `<div class="between"><a class="link small" href="#/title">‹ 1등급 유형 다시 고르기</a></div>` : ''}
     </section>`;
   }
   function gallery() {

@@ -69,7 +69,7 @@
         <b style="font-size:18px">${title}</b>
         <span class="small mute">${desc} 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.</span>
         <div style="text-align:left">${codeBox(tag)}</div>
-        <span class="tiny mute">코드는 인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></span>${tag === 'srch' ? `<a class="td-gate" href="#/title">코드 없이 바로 쓰는 <b>제목 디자인</b> 해 보기 ›</a>` : ''}</div>`;
+        <span class="tiny mute">코드는 인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></span></div>`;
   }
   function openLogin(why) {
     sheet(`<h2>코드로 입장해요</h2>
@@ -199,7 +199,7 @@
   const DS_OPEN = new Date('2027-03-01T00:00:00+09:00').getTime();
   const DS_NEW_END = new Date('2027-03-15T00:00:00+09:00').getTime();
   function tdBand() {
-    return `<section class="sec"><a class="td-band" href="#/title"><span class="td-bpv" aria-hidden="true"><i>S</i><i>P</i><i>A</i></span><span class="dt"><b>제목 디자인</b><small>지은 제목을 1등급 표지처럼 꾸며 그림으로 받아요 · 코드 없이 무료</small></span><span class="ar" aria-hidden="true">›</span></a></section>`;
+    return `<section class="sec"><a class="td-band" href="#/title"><span class="td-bpv" aria-hidden="true"><i>S</i><i>P</i><i>A</i></span><span class="dt"><b>제목 디자인</b><small>지은 제목을 1등급 표지처럼 꾸며 그림으로 받아요</small></span><span class="ar" aria-hidden="true">›</span></a></section>`;
   }
   function dsDays() { return Math.max(0, Math.ceil((DS_OPEN - Date.now()) / 864e5)); }
   function designBand() {
@@ -1681,15 +1681,22 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.code !== undefined) redeem(e.target.id.replace('code-', '')); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.dscode !== undefined) dsEnter(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.axcode !== undefined) axEnter(); });
 
-  // ---------- 제목 디자인 (코드 없이 누구나) ----------
+  // ---------- 제목 디자인 (입장 코드로 열림, 그림은 기기 안에서만) ----------
   function tdesign() {
     nav('search');
     const f = store.get('form', {}), r = S.result || store.get('lastResult', null), pre = (f.title || (r && r.params && r.params.title) || '').trim();
     const mode = /[?&]e=/.test(location.hash) ? 'edit' : 'pick';
-    const go = () => window.TD.mount(view, { toast, sheet, foot: () => foot() }, pre, mode);
+    const go = () => {
+      let root = view;
+      if (!validCred()) {
+        view.innerHTML = `<div class="veil td-veil"><div class="veil-in" aria-hidden="true" inert><div id="td-root"></div></div><div class="veil-over">${gateCard('코드로 입장하면 제목 디자인을 써요', '1등급 보고서에서 고른 제목 유형으로 내 제목을 꾸며요.', 'td')}</div></div>`;
+        root = $('#td-root');
+      }
+      window.TD.mount(root, { toast, sheet, foot: () => foot() }, pre, mode);
+    };
     if (window.TD) return go();
     view.innerHTML = loading(3);
-    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=10'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=11'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
   }
   // ---------- 길 찾기 ----------
   const ROUTES = { title: tdesign, design: design, lib: library, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
