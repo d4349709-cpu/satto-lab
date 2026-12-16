@@ -1529,3 +1529,11 @@ img.bk3d{object-fit:contain!important;border-radius:0!important;box-shadow:none!
 .td-switch em{background:var(--ink);color:var(--yellow);box-shadow:none}
 @media (max-width:380px){.td-switch .sw-ic{width:32px;height:32px}.td-switch .sw-t b{font-size:15px}.td-switch a{gap:8px;padding:10px}}
 @media (min-width:820px){.td-switch a{min-height:72px;padding:12px 18px;gap:14px}.td-switch .sw-t b{font-size:18px}.td-switch .sw-t small{font-size:13px}.td-switch .sw-ic{width:44px;height:44px}}
+/* 홈 새 도구 띠: 전환 탭과 같은 검정·노랑 타일, 새로 들어온 도구 표시 (12-16) */
+.fx-ic i{background:var(--ink);color:#fff}.fx-ic i:nth-child(2){background:var(--ink);color:var(--yellow)}
+.fx-row .fx-lab{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:900;color:var(--ink);margin:0 0 1px 2px}
+.fx-row .fx-lab::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--yellow);box-shadow:0 0 0 1.5px var(--ink)}
+.fx-row.two .fx-ic svg{width:40px;height:19px;padding:1px 0;border-radius:5px}
+.fx-row.two{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.fx-ic svg{background:var(--ink);color:var(--yellow);box-shadow:none}
+@media (max-width:380px){.fx-row.two .fx-band .ar{display:none}.fx-row.two .fx-band{gap:7px;padding:8px 8px}.fx-row.two .fx-band .dt small{font-size:11.5px}.fx-row.two .fx-ic i{width:17px;height:19px}.fx-row.two .fx-ic svg{width:36px}}

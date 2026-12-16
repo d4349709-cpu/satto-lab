@@ -204,9 +204,10 @@
   // 홈 새 도구 띠: 제목 디자인(+ 나중에 용량 줄이기). 데이터 배지 자리에 들어가 홈 길이를 늘리지 않아요.
   function freeBand() {
     const items = [{ h: '#/title', tiles: ['제', '목'], b: '제목 디자인', nw: 1, s: '내 제목을 1등급 표지처럼 꾸며 PNG로', s2: '1등급 표지처럼' }];
-    // 용량 줄이기가 앱에 들어가면 여기에 { h, ic, b: '용량 줄이기', s2: 'PDF·사진 제출용' }을 더하면 두 칸으로 바뀌어요.
+    // 용량 줄이기 화면(shrink)이 앱에 있으면 저절로 두 칸이 돼요.
+    if (typeof shrink === 'function' || store.get('fxDemo')) items.push({ h: '#/shrink', ic: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h5V4M20 15h-5v5M9 9 3 3M15 15l6 6"/></svg>', b: '용량 줄이기', nw: 1, s: 'PDF·사진을 제출 용량에 맞춰요', s2: 'PDF·사진 제출용' });
     const one = items.length === 1;
-    return `<div class="fx-row${one ? '' : ' two'}">${items.map(x => `<a class="fx-band" href="${x.h}"><span class="fx-ic" aria-hidden="true">${x.tiles ? x.tiles.map(t => `<i>${t}</i>`).join('') : x.ic}</span><span class="dt"><b>${x.b}${x.nw ? ' <em>NEW</em>' : ''}</b><small>${one ? x.s : x.s2}</small></span><span class="ar" aria-hidden="true">›</span></a>`).join('')}</div>`;
+    return `<div class="fx-row${one ? '' : ' two'}"><div class="fx-lab">새로 들어온 도구</div>${items.map(x => `<a class="fx-band" href="${x.h}"><span class="fx-ic" aria-hidden="true">${x.tiles ? x.tiles.map(t => `<i>${t}</i>`).join('') : x.ic}</span><span class="dt"><b>${x.b}${x.nw ? ' <em>NEW</em>' : ''}</b><small>${one ? x.s : x.s2}</small></span><span class="ar" aria-hidden="true">›</span></a>`).join('')}</div>`;
   }
   // 제목 분석 | 제목 디자인 전환 (두 화면 공통)
   function tdSwitch(on) {
@@ -714,7 +715,6 @@
     view.innerHTML = `<div class="home">
       <div class="home-top">
         <section class="sec stack hero">
-          ${designBand()}
           ${freeBand()}${(tk = tickerHtml(b.recent)), ''}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
