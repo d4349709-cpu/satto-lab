@@ -1311,7 +1311,7 @@
     return `<section class="sec stack st-sec" style="gap:14px">${secHead('SUMMARY', '한눈에 읽기')}
       <div class="st-sum">${out.map((t, i) => `<div class="st-sum-row"><span class="n">${i + 1}</span><p>${t}</p></div>`).join('')}<div class="st-src">${src}</div>
       ${small ? '<div class="st-warn">1등급 편수가 적어요. 숫자는 경향으로만 봐 주세요.</div>' : ''}</div>
-      </section><div class="jump st-chap-bar"><div class="seg st-chap" role="tablist">${STAT_CH.map(c => `<button type="button" class="${c[0] === (S.stCh || 'st-c1') ? 'on' : ''}" data-act="st-jump" data-v="${c[0]}">${c[1]}</button>`).join('')}</div></div>`;
+      </section><div class="jump st-chap-bar"><div class="seg st-chap" role="tablist">${STAT_CH.map((c, i) => `<button type="button" class="${c[0] === (S.stCh || 'st-c1') ? 'on' : ''}" data-act="st-jump" data-v="${c[0]}"><i>0${i + 1}</i>${c[1]}</button>`).join('')}</div></div>`;
   }
   function statsMineBar(d) {
     const mine = statMine(), keys = d.keys || [];
@@ -1912,7 +1912,7 @@
     };
     if (window.TD) return go();
     view.innerHTML = loading(3);
-    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=16'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=17'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
   }
   // ---------- 길 찾기 ----------
   const ROUTES = { title: tdesign, design: design, lib: library, shrink: shrink, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };

@@ -1624,3 +1624,11 @@ img.bk3d{object-fit:contain!important;border-radius:0!important;box-shadow:none!
   .sh.sh-pick>.sh-drop{grid-column:2;grid-row:5/8;align-self:stretch;margin:0}
 }
 .sh-own input{-moz-appearance:textfield;appearance:textfield}.sh-own input::-webkit-outer-spin-button,.sh-own input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+/* 수업 통계 장 탭: 고른 탭 노랑 칸 + 번호 (12-16 사또샘 A안) */
+.st-chap-bar{background:#fff}
+.st-chap.seg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;background:none;padding:0;border-radius:0;max-width:none!important}
+.st-chap button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:52px;padding:4px 2px;border-radius:14px;background:#fff;border:1.5px solid #E5E2DA;color:var(--ink2);font-size:15px;font-weight:800;box-shadow:none}
+.st-chap button i{font-style:normal;font-size:11px;font-weight:900;color:#8A8680;letter-spacing:.02em;line-height:1}
+.st-chap button.on{background:var(--yellow);border-color:var(--yellow);color:var(--ink);box-shadow:0 6px 14px -8px rgba(200,150,0,.6)}
+.st-chap button.on i{color:var(--ink)}
+@media (min-width:820px){.st-chap button{flex-direction:row;gap:8px;min-height:50px;font-size:16px}.st-chap button i{font-size:12px}}
