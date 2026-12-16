@@ -6,7 +6,7 @@
   const $ = (s, el) => (el || document).querySelector(s);
   const $$ = (s, el) => Array.from((el || document).querySelectorAll(s));
   const KEY = 'satto_td2', SKEY = 'satto_tdSaved', LKEY = 'satto_tdLink';
-  const W = 1600, P = 70;
+  let W = 1600; const P = 70;
 
   // 톤앤매너: [이름, 강조 색, 글자 색]
   const TONES = [
@@ -23,7 +23,7 @@
     ['circle', '약자 색 동그라미', '약자 글자를 동그라미에', 'g', 'acr', 'circle', 2],
     ['rainbow', '글자마다 다른 색', '약자 글자를 한 자씩 다른 색으로', 'r', 'acr', 'rainbow', 6],
     ['pill', '알약 버튼', '약자를 재생 버튼처럼', 'g', 'acr', 'pill', 1],
-    ['icon', '핵심어 색 + 아이콘', '앞뒤에 작은 그림, 핵심어는 색으로', 'h', 'acr', 'color', 8]
+    ['icon', '핵심어 색 + 아이콘', '앞뒤에 작은 그림, 핵심어는 색으로', 'g', 'acr', 'color', 8]
   ];
   const GROUPS = [['base', '글자로 승부하는 표지', '약자를 꾸미지 않거나 짜임으로 힘을 준 표지'], ['acr', '약자를 꾸민 표지', '약자를 색·도형으로 꾸며 눈에 띄게 한 표지']];
   // 유형마다 보여 줄 예시: 1등급 표지 짜임을 본떠 새로 지은 문장 (실제 수상작 제목 아님)
@@ -229,13 +229,13 @@
     let y = P;
     if (lab) { c.font = fnt('g', 700, 40); line(c, t, lab, { f: 'g', wt: 700, px: 40, color: p.mute, x: W / 2, y: y + 36, align: 'center', km: 'none' }); y += 80; }
     if (t.sty === 'mainsub') {
-      const r = fit(c, t, title, f, wt, km, Math.round(132 * Z), mw, 2, icx);
+      const r = fit(c, t, title, f, wt, km, Math.round(132 * Z), mw, 3, icx);
       y = lines(c, t, r.L, { f, wt, px: r.px, color: p.c2, x: W / 2, y, align: 'center', km, fx, lh: 1.24, ic }); y += 34;
       y = SUB(subT, y, { px: 54, wt: 700, color: p.ink });
     } else if (t.sty === 'colon') {
       let i = title.indexOf(':'), front, back;
       if (i > 0) { front = title.slice(0, i + 1).trim(); back = title.slice(i + 1).trim(); }
-      else { const ws = title.split(/[ \t\n]+/); let cut = -1; for (let k = 0; k < ws.length - 2; k++) if (GOOD_END.test(ws[k])) { cut = k; break; } if (cut < 0) cut = Math.floor(ws.length / 3); front = ws.slice(0, cut + 1).join(' '); back = ws.slice(cut + 1).join(' '); }
+      else { const ws = title.split(/[ \t\n]+/); let cut = -1; for (let k = 1; k < ws.length - 2; k++) if (GOOD_END.test(ws[k])) { cut = k; break; } if (cut < 0) cut = Math.floor(ws.length / 3); front = ws.slice(0, cut + 1).join(' '); back = ws.slice(cut + 1).join(' '); }
       const a = fit(c, t, front, f, 700, 'none', Math.round(70 * Z), mw, 1); y = lines(c, t, a.L, { f, wt: 700, px: a.px, color: readable(p), x: W / 2, y, align: 'center', km: 'none', fx: 'none' }); y += 18;
       const b = fit(c, t, back, f, wt, km, Math.round(104 * Z), mw, 2, icx); y = lines(c, t, b.L, { f, wt, px: b.px, color: p.c2, x: W / 2, y, align: 'center', km, fx, lh, ic }); y += 30;
       y = SUB(subT, y, { px: 48 });
@@ -252,7 +252,11 @@
     return [await one(t.icon), await one(t.icon2)];
   }
   // 제목 그림: 배경 없음(주제 칸에 붙이기 좋게) 또는 흰 배경
-  async function render(t, scale, bgMode) {
+  async function render(t, scale, bgMode, w) {
+    const W0 = W; if (w) W = w;
+    try { return await render0(t, scale, bgMode); } finally { W = W0; }
+  }
+  async function render0(t, scale, bgMode) {
     t = t || T; const icons = await iconsFor(t);
     const big = document.createElement('canvas'); big.width = W; big.height = 1800;
     const c = big.getContext('2d'); const h = draw(c, t, icons);
@@ -315,26 +319,23 @@
   function top(mode) {
     return `<section class="sec stack" style="gap:12px;padding-bottom:4px">
       <div class="td-switch" role="tablist" aria-label="제목 분석 메뉴"><a role="tab" href="#/search" aria-selected="false">제목 분석</a><a role="tab" class="on" href="#/title" aria-selected="true">제목 디자인 <em>NEW</em></a></div>
-      ${mode === 'edit' ? `<div class="between"><a class="link small" href="#/title">‹ 유형 다시 고르기</a><span class="td-free">코드 없이 무료</span></div>` : ''}
+      ${mode === 'edit' ? `<div class="between"><a class="link small" href="#/title">‹ 1등급 유형 다시 고르기</a><span class="td-free">코드 없이 무료</span></div>` : ''}
     </section>`;
   }
   function gallery() {
     const sv = savedList();
     view.innerHTML = `<div class="td">${top('pick')}
-      <section class="sec stack" style="gap:6px;padding-top:8px">
-        <h2 style="margin:0">1등급 표지는 제목을 이렇게 꾸몄어요</h2>
-        <p class="lead small" style="margin:0">1등급 보고서 표지를 살펴봤어요. 표지는 모두 같은 공식 양식이고, 차이는 '주제' 칸 안 제목에서 나요. 특히 영어 약자를 꾸미는 방식이 달라요. 유형을 누르면 내 제목으로 바로 편집해요.</p>
-        <p class="tiny mute" style="margin:0" id="td-note">${noteTxt()}</p>
-      </section>
-      <section class="sec"><div class="td-mine"><label class="lb" for="td-title0">내 보고서 제목</label>
-        <textarea class="inp td-ta" id="td-title0" rows="2" maxlength="120" placeholder="제목을 적으면 아래 카드가 모두 내 제목으로 바뀌어요." data-td="title">${esc(T.title)}</textarea></div></section>
+      <section class="sec" style="padding-top:6px"><div class="td-mine"><label class="lb" for="td-title0">내 보고서 제목</label>
+        <textarea class="inp td-ta td-ta0" id="td-title0" rows="2" maxlength="120" placeholder="제목을 적으면 아래 유형 카드가 내 제목으로 바뀌어요." data-td="title">${esc(T.title)}</textarea></div></section>
       ${sv.length ? `<section class="sec"><div class="between"><b class="td-h">저장한 제목 ${sv.length}</b><span class="tiny mute">눌러서 이어 고치기</span></div><div class="td-saved">${sv.map((x, i) => `<button type="button" class="td-sv" data-tdo="open" data-v="${i}"><img src="${x.th}" alt=""><small>${esc((x.T.title || '').slice(0, 22))}</small></button>`).join('')}</div></section>` : ''}
-      ${GROUPS.map(g => `<section class="sec"><div class="td-gh"><b>${g[1]}</b><span>${g[2]}</span></div>
-        <div class="td-grid">${STY.filter(s => s[4] === g[0]).map(s => `<button type="button" class="td-card" data-tdo="pick" data-v="${s[0]}"><span class="td-img" data-img="${s[0]}"></span><span class="td-nm"><b>${s[1]}</b><small>${s[2]}</small></span><span class="td-use">이 유형으로 편집 ›</span></button>`).join('')}</div></section>`).join('')}
+      <section class="sec stack" style="gap:10px">
+        <div class="td-gh2"><h2>1등급 보고서에서 고른 제목 유형</h2><p id="td-note">${noteTxt()}</p></div>
+        <div class="td-grid">${STY.map(s => `<button type="button" class="td-card" data-tdo="pick" data-v="${s[0]}"><span class="td-img" data-img="${s[0]}"></span><span class="td-nm"><b>${s[1]}</b><small>${s[2]}</small></span></button>`).join('')}</div>
+      </section>
       ${ctx.foot ? ctx.foot() : ''}</div>`;
     cards();
   }
-  function noteTxt() { return T.title.trim() ? '카드마다 내 제목을 넣어 보여 줘요. 영어 약자가 없으면 약자 꾸밈 카드는 예시 제목으로 보여요.' : '카드 속 제목은 1등급 표지 짜임을 본떠 새로 지은 예시예요. 위에 내 제목을 적으면 카드가 바뀌어요.'; }
+  function noteTxt() { return T.title.trim() ? '카드마다 내 제목을 넣어 보여 줘요. 누르면 그 유형으로 편집해요.' : '카드 속 제목은 새로 지은 예시예요. 누르면 그 유형으로 편집해요.'; }
   let cSeq = 0;
   async function cards() {
     const my = ++cSeq, mine = T.title.trim(), key = (T.key || acros(T.title)[0] || '').trim();
@@ -344,13 +345,16 @@
       const k = el.dataset.img, own = mine && (styOf({ sty: k })[4] === 'base' || key);
       const sm = Object.assign({}, DEF, SAMPLE[k], { sty: k, keyAuto: false }, own ? { title: T.title, sub: T.sub, key } : {});
       if (own && T.toneSet) sm.tone = T.tone;
-      const cv = await render(sm, .42, 'white'); if (my !== cSeq) return;
+      const cv = await render(sm, .62, 'white', 1040); if (my !== cSeq) return;
       const old = el.querySelector('canvas'); if (old) old.remove(); el.insertBefore(cv, el.firstChild);
     }
   }
   const seg = (act, list, cur) => `<div class="td-seg">${list.map(x => `<button type="button" class="${String(cur) === String(x[0]) ? 'on' : ''}" data-tdo="${act}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   function panel() {
     const p = pal(), ac = acros(T.title), tab = T.tab || 'text';
+    if (tab === 'sty') return `
+      <div class="field"><span class="lb">1등급 보고서에서 고른 제목 유형</span>
+        ${GROUPS.map(g => `<div class="td-sty"><small>${g[1]}</small>${STY.filter(x => x[4] === g[0]).map(x => `<button type="button" class="${T.sty === x[0] ? 'on' : ''}" data-tdo="sty" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`).join('')}</div>`;
     if (tab === 'text') return `
       <div class="field"><label class="lb" for="td-title">보고서 제목</label><textarea class="inp td-ta" id="td-title" maxlength="120" rows="3" data-td="title">${esc(T.title)}</textarea></div>
       <div class="field"><label class="lb" for="td-key">꾸밀 말 <span class="mute small" style="font-weight:500">영어 약자나 핵심어, 제목 속 말 그대로</span></label>
@@ -396,11 +400,10 @@
           <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">1등급 표지 양식에 놓아 보기</button></div></div>
         </section>
         <section class="sec td-ctl">
-          <div class="td-tabs" role="tablist">${[['text', '글자'], ['fx', '꾸밈'], ['font', '글꼴·크기'], ['icon', '그림'], ['color', '색']].map(x => `<button type="button" role="tab" class="${(T.tab || 'text') === x[0] ? 'on' : ''}" data-tdo="tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+          <div class="td-tabs" role="tablist">${[['sty', '유형'], ['text', '글자'], ['fx', '꾸밈'], ['font', '글꼴·크기'], ['icon', '그림'], ['color', '색']].map(x => `<button type="button" role="tab" class="${(T.tab || 'text') === x[0] ? 'on' : ''}" data-tdo="tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
           <div class="td-panel stack" id="td-panel">${panel()}</div>
           <div class="td-acts mo"><div class="td-btns"><button type="button" class="btn line" data-tdo="save">저장</button><button type="button" class="btn" data-tdo="dl">PNG 받기${T.bg === 'none' ? ' · 배경 없음' : ''}</button></div>
           <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">1등급 표지 양식에 놓아 보기</button></div></div>
-          <div class="td-other"><span class="lb">유형 바꾸기</span><div class="td-sty">${STY.map(x => `<button type="button" class="${T.sty === x[0] ? 'on' : ''}" data-tdo="sty" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
           <div id="td-bridge">${bridgeRows()}</div>
         </section>
       </div>${ctx.foot ? ctx.foot() : ''}</div>`;
