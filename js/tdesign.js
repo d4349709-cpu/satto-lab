@@ -324,21 +324,29 @@
       <section class="sec stack" style="gap:6px;padding-top:8px">
         <h2 style="margin:0">1등급 표지는 제목을 이렇게 꾸몄어요</h2>
         <p class="lead small" style="margin:0">1등급 보고서 표지를 살펴봤어요. 표지는 모두 같은 공식 양식이고, 차이는 '주제' 칸 안 제목에서 나요. 특히 영어 약자를 꾸미는 방식이 달라요. 유형을 누르면 내 제목으로 바로 편집해요.</p>
-        <p class="tiny mute" style="margin:0">카드 속 제목은 1등급 표지 짜임을 본떠 새로 지은 예시예요.</p>
+        <p class="tiny mute" style="margin:0" id="td-note">${noteTxt()}</p>
       </section>
       <section class="sec"><div class="td-mine"><label class="lb" for="td-title0">내 보고서 제목</label>
-        <textarea class="inp td-ta" id="td-title0" rows="2" maxlength="120" placeholder="제목 분석에서 적은 초안이 들어와요. 비워 두면 예시로 시작해요." data-td="title">${esc(T.title)}</textarea></div></section>
+        <textarea class="inp td-ta" id="td-title0" rows="2" maxlength="120" placeholder="제목을 적으면 아래 카드가 모두 내 제목으로 바뀌어요." data-td="title">${esc(T.title)}</textarea></div></section>
       ${sv.length ? `<section class="sec"><div class="between"><b class="td-h">저장한 제목 ${sv.length}</b><span class="tiny mute">눌러서 이어 고치기</span></div><div class="td-saved">${sv.map((x, i) => `<button type="button" class="td-sv" data-tdo="open" data-v="${i}"><img src="${x.th}" alt=""><small>${esc((x.T.title || '').slice(0, 22))}</small></button>`).join('')}</div></section>` : ''}
       ${GROUPS.map(g => `<section class="sec"><div class="td-gh"><b>${g[1]}</b><span>${g[2]}</span></div>
         <div class="td-grid">${STY.filter(s => s[4] === g[0]).map(s => `<button type="button" class="td-card" data-tdo="pick" data-v="${s[0]}"><span class="td-img" data-img="${s[0]}"></span><span class="td-nm"><b>${s[1]}</b><small>${s[2]}</small></span><span class="td-use">이 유형으로 편집 ›</span></button>`).join('')}</div></section>`).join('')}
       ${ctx.foot ? ctx.foot() : ''}</div>`;
-    (async () => {
-      await needFonts(Object.values(SAMPLE).map(x => x.title + x.sub).join(''));
-      for (const el of $$('.td-img', view)) {
-        const k = el.dataset.img, sm = Object.assign({}, DEF, SAMPLE[k], { sty: k, keyAuto: false });
-        const cv = await render(sm, .42, 'white'); const old = el.querySelector('canvas'); if (old) old.remove(); el.insertBefore(cv, el.firstChild);
-      }
-    })();
+    cards();
+  }
+  function noteTxt() { return T.title.trim() ? '카드마다 내 제목을 넣어 보여 줘요. 영어 약자가 없으면 약자 꾸밈 카드는 예시 제목으로 보여요.' : '카드 속 제목은 1등급 표지 짜임을 본떠 새로 지은 예시예요. 위에 내 제목을 적으면 카드가 바뀌어요.'; }
+  let cSeq = 0;
+  async function cards() {
+    const my = ++cSeq, mine = T.title.trim(), key = (T.key || acros(T.title)[0] || '').trim();
+    await needFonts(Object.values(SAMPLE).map(x => x.title + x.sub).join('') + T.title + T.sub);
+    for (const el of $$('.td-img', view)) {
+      if (my !== cSeq) return;
+      const k = el.dataset.img, own = mine && (styOf({ sty: k })[4] === 'base' || key);
+      const sm = Object.assign({}, DEF, SAMPLE[k], { sty: k, keyAuto: false }, own ? { title: T.title, sub: T.sub, key } : {});
+      if (own && T.toneSet) sm.tone = T.tone;
+      const cv = await render(sm, .42, 'white'); if (my !== cSeq) return;
+      const old = el.querySelector('canvas'); if (old) old.remove(); el.insertBefore(cv, el.firstChild);
+    }
   }
   const seg = (act, list, cur) => `<div class="td-seg">${list.map(x => `<button type="button" class="${String(cur) === String(x[0]) ? 'on' : ''}" data-tdo="${act}" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   function panel() {
@@ -347,6 +355,7 @@
       <div class="field"><label class="lb" for="td-title">보고서 제목</label><textarea class="inp td-ta" id="td-title" maxlength="120" rows="3" data-td="title">${esc(T.title)}</textarea></div>
       <div class="field"><label class="lb" for="td-key">꾸밀 말 <span class="mute small" style="font-weight:500">영어 약자나 핵심어, 제목 속 말 그대로</span></label>
         <input class="inp" id="td-key" maxlength="20" placeholder="예: SPARK, 질문" value="${esc(T.key)}" data-td="key">
+        <p class="td-hint" id="td-khint"${khint() ? '' : ' hidden'}>${khint()}</p>
         ${ac.length ? `<div class="chips">${ac.map(a => `<button type="button" class="chip s ${a === T.key ? 'on' : ''}" data-tdo="key" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}</div>
       <div class="field"><label class="lb" for="td-sub">부제 <span class="mute small" style="font-weight:500">선택 · 1등급 표지에서는 드물게 썼어요</span></label><input class="inp" id="td-sub" maxlength="60" placeholder="예: 질문 만들기 수업을 중심으로" value="${esc(T.sub)}" data-td="sub"></div>`;
     if (tab === 'font') return `
@@ -368,6 +377,12 @@
           <label class="td-tone ${T.c1 ? 'on' : ''}"><i style="background:${T.c1 || '#ffffff'};box-shadow:inset 0 0 0 1px #ccc"></i><span>직접 고르기</span><input type="color" value="${T.c1 || p.c1}" data-td="c1"></label></div>
         <p class="tiny mute" style="margin:0">1등급 표지 글자는 대부분 검정·남색이고, 꾸밀 말에만 색을 썼어요.</p></div>`;
   }
+  function khint() {
+    const k = (T.key || '').trim();
+    if (!k) return kmode(T) !== 'none' ? '꾸밀 말이 비어 있어요. 제목 속 영어 약자나 핵심어를 적으면 그 말에 꾸밈이 들어가요.' : '';
+    return T.title.indexOf(k) < 0 ? '제목에 없는 말이에요. 제목에 쓴 글자 그대로 적어 주세요.' : '';
+  }
+  function sname() { const k = KFX.find(x => x[0] === T.kfx); return styOf()[1] + (T.kfx && T.kfx !== 'auto' && k ? ' · ' + k[1] : ''); }
   function curIcon() { return T.iconPos === 'back' || (T.iconPos === 'both' && T.slot === 'back') ? 'icon2' : 'icon'; }
   function icons() { const g = $('#td-icons', view); if (!g) return; const L = picSearch(T.iq), cur = T[curIcon()]; g.innerHTML = L.length ? L.map(n => `<button type="button" class="${cur === n ? 'on' : ''}" data-tdo="icon" data-v="${n}" aria-label="${n}"><svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="#100D0D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PIC.i[n]}</svg></button>`).join('') : '<p class="tiny mute">맞는 그림이 없어요. 다른 낱말로 찾아보세요.</p>'; }
   function editor() {
@@ -375,14 +390,16 @@
     view.innerHTML = `<div class="td td-ed">${top('edit')}
       <div class="td-two">
         <section class="sec td-stage">
-          <div class="td-pvw"><div class="between"><b class="td-h"><span id="td-sname">${s[1]}</span> <span class="tiny mute" style="font-weight:600">실시간 미리 보기</span></b>${seg('bg', [['none', '배경 없음'], ['white', '흰 배경']], T.bg)}</div>
+          <div class="td-pvw"><div class="between"><b class="td-h"><span id="td-sname">${sname()}</span> <span class="tiny mute" style="font-weight:600">실시간 미리 보기</span></b>${seg('bg', [['none', '배경 없음'], ['white', '흰 배경']], T.bg)}</div>
           <div class="td-prev ${T.bg === 'none' ? 'clear' : ''}" id="td-prev"></div></div>
-          <div class="td-acts"><div class="td-btns"><button type="button" class="btn line" data-tdo="save">저장</button><button type="button" class="btn" data-tdo="dl">PNG 받기${T.bg === 'none' ? ' · 배경 없음' : ''}</button></div>
+          <div class="td-acts pc"><div class="td-btns"><button type="button" class="btn line" data-tdo="save">저장</button><button type="button" class="btn" data-tdo="dl">PNG 받기${T.bg === 'none' ? ' · 배경 없음' : ''}</button></div>
           <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">1등급 표지 양식에 놓아 보기</button></div></div>
         </section>
         <section class="sec td-ctl">
-          <div class="td-tabs" role="tablist">${[['text', '글자'], ['fx', '약자 꾸밈'], ['font', '글꼴·크기'], ['icon', '그림'], ['color', '색']].map(x => `<button type="button" role="tab" class="${(T.tab || 'text') === x[0] ? 'on' : ''}" data-tdo="tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
+          <div class="td-tabs" role="tablist">${[['text', '글자'], ['fx', '꾸밈'], ['font', '글꼴·크기'], ['icon', '그림'], ['color', '색']].map(x => `<button type="button" role="tab" class="${(T.tab || 'text') === x[0] ? 'on' : ''}" data-tdo="tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
           <div class="td-panel stack" id="td-panel">${panel()}</div>
+          <div class="td-acts mo"><div class="td-btns"><button type="button" class="btn line" data-tdo="save">저장</button><button type="button" class="btn" data-tdo="dl">PNG 받기${T.bg === 'none' ? ' · 배경 없음' : ''}</button></div>
+          <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">1등급 표지 양식에 놓아 보기</button></div></div>
           <div class="td-other"><span class="lb">유형 바꾸기</span><div class="td-sty">${STY.map(x => `<button type="button" class="${T.sty === x[0] ? 'on' : ''}" data-tdo="sty" data-v="${x[0]}">${x[1]}</button>`).join('')}</div></div>
           <div id="td-bridge">${bridgeRows()}</div>
         </section>
@@ -423,7 +440,9 @@
       T[k] = v;
       if (k === 'title' && T.keyAuto) { T.key = acros(T.title)[0] || ''; const ki = $('#td-key', view); if (ki) ki.value = T.key; }
       if (k === 'key') T.keyAuto = false;
+      if (k === 'key' || k === 'title') { const h = $('#td-khint', view); if (h) { h.textContent = khint(); h.hidden = !khint(); } }
       if (k === 'iq') { save(); return picto().then(icons); }
+      if (e.target.id === 'td-title0') { save(); const n = $('#td-note', view); if (n) n.textContent = noteTxt(); clearTimeout(rT); rT = setTimeout(cards, 350); return; }
       if (k === 'c1') { $$('.td-tone', view).forEach(b => b.classList.remove('on')); e.target.closest('.td-tone').classList.add('on'); e.target.closest('.td-tone').querySelector('i').style.background = T.c1; }
       save(); if ($('#td-prev', view)) paint();
     };
@@ -440,12 +459,12 @@
       }
       if (a === 'open') { const x = savedList()[+v]; if (x) { T = Object.assign({}, DEF, x.T, { tab: 'text' }); save(); location.hash = '#/title?e=1'; } return; }
       if (a === 'tab') { T.tab = v; save(); $$('.td-tabs button', view).forEach(x => x.classList.toggle('on', x === b)); return reP(); }
-      if (a === 'sty') { T.sty = v; T.kfx = 'auto'; save(); $$('.td-sty button', view).forEach(x => x.classList.toggle('on', x === b)); const h = $('#td-sname', view); if (h) h.textContent = styOf()[1]; reP(); return paint(true); }
+      if (a === 'sty') { T.sty = v; T.kfx = 'auto'; save(); $$('.td-sty button', view).forEach(x => x.classList.toggle('on', x === b)); const h = $('#td-sname', view); if (h) h.textContent = sname(); reP(); return paint(true); }
       if (a === 'bg') { T.bg = v; save(); return editor(); }
       if (a === 'tone') { T.tone = +v; T.c1 = ''; T.toneSet = 1; save(); reP(); return paint(true); }
       if (a === 'font') { T.font = v; save(); reP(); return paint(true); }
       if (a === 'wt') { T.wt = +v; save(); reP(); return paint(true); }
-      if (a === 'kfx') { T.kfx = v; save(); reP(); return paint(true); }
+      if (a === 'kfx') { T.kfx = v; save(); reP(); const h = $('#td-sname', view); if (h) h.textContent = sname(); return paint(true); }
       if (a === 'fx') { T.fx = v; save(); reP(); return paint(true); }
       if (a === 'ipos') { T.iconPos = v; T.iconSet = 1; save(); reP(); return paint(true); }
       if (a === 'isty') { T.iconSty = v; save(); reP(); return paint(true); }

@@ -69,7 +69,7 @@
         <b style="font-size:18px">${title}</b>
         <span class="small mute">${desc} 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.</span>
         <div style="text-align:left">${codeBox(tag)}</div>
-        <span class="tiny mute">코드는 인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></span></div>`;
+        <span class="tiny mute">코드는 인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></span>${tag === 'srch' ? `<a class="td-gate" href="#/title">코드 없이 바로 쓰는 <b>제목 디자인</b> 해 보기 ›</a>` : ''}</div>`;
   }
   function openLogin(why) {
     sheet(`<h2>코드로 입장해요</h2>
@@ -1689,7 +1689,7 @@
     const go = () => window.TD.mount(view, { toast, sheet, foot: () => foot() }, pre, mode);
     if (window.TD) return go();
     view.innerHTML = loading(3);
-    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=6'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=7'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
   }
   // ---------- 길 찾기 ----------
   const ROUTES = { title: tdesign, design: design, lib: library, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
