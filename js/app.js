@@ -198,6 +198,22 @@
   // 화면 코드는 공개 저장소에 두지 않고, 책 코드가 맞을 때 서버에서 받아 와요.
   const DS_OPEN = new Date('2027-03-01T00:00:00+09:00').getTime();
   const DS_NEW_END = new Date('2027-03-15T00:00:00+09:00').getTime();
+  function tdBand() {
+    return `<section class="sec"><a class="td-band" href="#/title"><span class="td-bpv" aria-hidden="true"><i>S</i><i>P</i><i>A</i></span><span class="dt"><b>제목 디자인</b><small>지은 제목을 1등급 표지처럼 꾸며 그림으로 받아요</small></span><span class="ar" aria-hidden="true">›</span></a></section>`;
+  }
+  // 홈 새 도구 띠: 제목 디자인(+ 나중에 용량 줄이기). 데이터 배지 자리에 들어가 홈 길이를 늘리지 않아요.
+  function freeBand() {
+    const items = [{ h: '#/title', tiles: ['제', '목'], b: '제목 디자인', nw: 1, s: '내 제목을 1등급 표지처럼 꾸며 PNG로', s2: '1등급 표지처럼' }];
+    // 용량 줄이기가 앱에 들어가면 여기에 { h, ic, b: '용량 줄이기', s2: 'PDF·사진 제출용' }을 더하면 두 칸으로 바뀌어요.
+    const one = items.length === 1;
+    return `<div class="fx-row${one ? '' : ' two'}">${items.map(x => `<a class="fx-band" href="${x.h}"><span class="fx-ic" aria-hidden="true">${x.tiles ? x.tiles.map(t => `<i>${t}</i>`).join('') : x.ic}</span><span class="dt"><b>${x.b}${x.nw ? ' <em>NEW</em>' : ''}</b><small>${one ? x.s : x.s2}</small></span><span class="ar" aria-hidden="true">›</span></a>`).join('')}</div>`;
+  }
+  // 제목 분석 | 제목 디자인 전환 (두 화면 공통)
+  function tdSwitch(on) {
+    const it = (k, h, b, sm, ic, nw) => `<a role="tab" class="${on === k ? 'on' : ''}" href="${h}" aria-selected="${on === k}"><span class="sw-ic" aria-hidden="true">${ic}</span><span class="sw-t"><b>${b}</b><small>${sm}</small></span>${nw ? '<em>NEW</em>' : ''}</a>`;
+    return `<div class="td-switch" role="tablist" aria-label="제목 분석 메뉴">${it('search', '#/search', '제목 분석', '수상작으로 진단해요', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>')}${it('title', '#/title', '제목 디자인', '1등급처럼 꾸며요', '<i>제</i><i>목</i>', 1)}</div>`;
+  }
+  window.tdSwitch = tdSwitch;
   function dsDays() { return Math.max(0, Math.ceil((DS_OPEN - Date.now()) / 864e5)); }
   function designBand() {
     const now = Date.now();
@@ -902,8 +918,7 @@
       <div class="home-top">
         <section class="sec stack hero">
           ${designBand()}
-          <a class="sh-band" href="#/shrink">${SH_ICON}<span class="dt"><b>PDF·사진 용량 줄이기</b><small>보고서 제출 용량 맞추기</small></span><span class="ar" aria-hidden="true">›</span></a>
-          ${(tk = tickerHtml(b.recent)) ? '' : `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
+          ${freeBand()}${(tk = tickerHtml(b.recent)), ''}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
           <div class="tc-card">
@@ -964,6 +979,7 @@
       </div>`;
     const me = S.me;
     view.innerHTML = `
+      <section class="sec" style="padding-bottom:0">${tdSwitch('search')}</section>
       <section class="sec stack">
         ${contestBar(f.contest, 'form-contest')}
         <div class="between"><h2 style="margin:0">제목 분석</h2>${levelSeg(f.level, 'form-level', levelsOf(f.contest))}</div>
@@ -990,6 +1006,7 @@
         ${validCred() ? '<a class="link small" href="#/records">내 기록 보기 ›</a>' : ''}
       </form>
       ${validCred() ? '' : `</div><div class="veil-over">${gateCard('코드로 입장하면 제목 분석을 할 수 있어요', '횟수 제한 없이 분석해요.', 'srch')}</div></div>`}
+      ${tdBand()}
       ${foot()}`;
     const form = $('#sform');
     form.addEventListener('input', () => { saveForm(); const t = $('#ftitle').value; $('#tcount').textContent = t ? t.length + '자' : '제목 초안은 서버에 저장하지 않아요.'; });
@@ -1139,7 +1156,7 @@
       ${tabbar('res', [
         ['share', '1등급 비중', `<section class="sec stack" style="gap:10px">${r.keys.length > 1 ? SWIPE_HINT : ''}<div class="${r.keys.length > 1 ? 'swipe' : 'stack'}">${keyCards}</div></section>`],
         ['peers', '관심 선생님', `<section class="sec"><h2>이 키워드에 관심 있는 선생님</h2><div class="card">${peers}</div></section>`],
-        ['diag', '제목 진단', `<section class="sec"><h2>제목 진단</h2><div class="card dg">${diag}</div></section>`],
+        ['diag', '제목 진단', `<section class="sec"><h2>제목 진단</h2><div class="card dg">${diag}</div>${p.title ? '<a class="btn line td-go" href="#/title">이 제목 디자인해 보기 ›</a>' : ''}</section>`],
         ['top', `비슷한 수상작 ${r.similar.length}`, `<section class="sec"><p class="small mute" style="margin:0 0 4px">제목을 누르면 제목이 복사되고 에듀넷 연구대회 보고서 화면이 열려요. 교사 로그인 후 상세검색에 붙여 넣으세요.</p><div>${sim}</div></section>`],
         example ? null : ['read', '책·논문', `<section class="sec">${readPane(p)}</section>`]
       ], 'share')}
@@ -1880,8 +1897,25 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.code !== undefined) redeem(e.target.id.replace('code-', '')); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.dscode !== undefined) dsEnter(); if (e.key === 'Enter' && e.target.dataset && e.target.dataset.axcode !== undefined) axEnter(); });
 
+  // ---------- 제목 디자인 (입장 코드로 열림, 그림은 기기 안에서만) ----------
+  function tdesign() {
+    nav('search');
+    const f = store.get('form', {}), r = S.result || store.get('lastResult', null), pre = (f.title || (r && r.params && r.params.title) || '').trim();
+    const mode = /[?&]e=/.test(location.hash) ? 'edit' : 'pick';
+    const go = () => {
+      let root = view;
+      if (!validCred()) {
+        view.innerHTML = `<div class="veil td-veil"><div class="veil-in" aria-hidden="true" inert><div id="td-root"></div></div><div class="veil-over">${gateCard('코드로 입장하면 제목 디자인을 써요', '1등급 보고서에서 고른 제목 유형으로 내 제목을 꾸며요.', 'td')}</div></div>`;
+        root = $('#td-root');
+      }
+      window.TD.mount(root, { toast, sheet, foot: () => foot() }, pre, mode);
+    };
+    if (window.TD) return go();
+    view.innerHTML = loading(3);
+    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=15'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
+  }
   // ---------- 길 찾기 ----------
-  const ROUTES = { design: design, lib: library, shrink: shrink, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
+  const ROUTES = { title: tdesign, design: design, lib: library, shrink: shrink, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
   function route() {
     closeSheet(); document.body.classList.remove('on-pl'); document.body.classList.remove('on-ax');
     const k = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
