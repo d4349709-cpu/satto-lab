@@ -1912,7 +1912,7 @@
     };
     if (window.TD) return go();
     view.innerHTML = loading(3);
-    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=15'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=16'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
   }
   // ---------- 길 찾기 ----------
   const ROUTES = { title: tdesign, design: design, lib: library, shrink: shrink, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
