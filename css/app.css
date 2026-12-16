@@ -1464,3 +1464,7 @@ img.bk3d{object-fit:contain!important;border-radius:0!important;box-shadow:none!
 .td-gh2 h2{margin:0;font-size:20px}.td-gh2 p{margin:2px 0 0;font-size:13px;color:var(--mute);font-weight:600}
 .td-mine{padding:12px 14px;gap:6px}.td-mine .td-ta0{height:62px;min-height:0}
 @media (max-width:819px){.td-ed .td-switch,.td-ed .td-free{display:none}.td-ed .td-ta{min-height:0;height:72px}.td-ed>.sec:first-child{padding-top:10px;padding-bottom:0}}
+/* 유형 카드 높이 맞추기 */
+.td-card{height:100%}
+.td-img{min-height:0}.td-img canvas{width:100%;height:auto;aspect-ratio:16/9;display:block}
+.td-nm{flex:1}.td-nm small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

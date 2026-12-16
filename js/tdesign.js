@@ -345,7 +345,12 @@
       const k = el.dataset.img, own = mine && (styOf({ sty: k })[4] === 'base' || key);
       const sm = Object.assign({}, DEF, SAMPLE[k], { sty: k, keyAuto: false }, own ? { title: T.title, sub: T.sub, key } : {});
       if (own && T.toneSet) sm.tone = T.tone;
-      const cv = await render(sm, .62, 'white', 1040); if (my !== cSeq) return;
+      const im = await render(sm, .62, 'white', 1040); if (my !== cSeq) return;
+      // 카드 높이를 맞추려고 같은 크기 흰 종이(16:9)에 가운데 맞춰 얹어요
+      const cv = document.createElement('canvas'); cv.width = 640; cv.height = 360;
+      const g = cv.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, 640, 360);
+      const z = Math.min(600 / im.width, 330 / im.height, 1); const w = im.width * z, h = im.height * z;
+      g.imageSmoothingQuality = 'high'; g.drawImage(im, (640 - w) / 2, (360 - h) / 2, w, h);
       const old = el.querySelector('canvas'); if (old) old.remove(); el.insertBefore(cv, el.firstChild);
     }
   }
