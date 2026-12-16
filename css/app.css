@@ -1611,3 +1611,16 @@ img.bk3d{object-fit:contain!important;border-radius:0!important;box-shadow:none!
 @media (min-width:820px){.sh{max-width:640px;margin:0 auto;padding:22px 32px 28px}.sh-pv{margin:0 -32px;padding:2px 32px 8px}.sh-pv button{width:120px}.sh-live{grid-template-columns:repeat(auto-fill,minmax(64px,1fr))}.sh-pc{font-size:13px}}
 @media (hover:none){.sh-pc{display:none}}
 
+/* 용량 줄이기: 작은 폰 '직접' 칸, PC는 제목 디자인처럼 넓게 두 칸 (12-16 기기별 검토) */
+@media (max-width:419px){.sh-own{padding:0 4px;font-size:13px}.sh-own input{width:28px;font-size:13px}}
+@media (min-width:820px){
+  .sh.sh-pick{max-width:1120px;padding:28px 32px 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:28px;align-items:start}
+  .sh.sh-pick>.sh-hd,.sh.sh-pick>.sh-safe{grid-column:1/-1}
+  .sh.sh-pick>.sh-seg{grid-column:1/-1;max-width:calc(50% - 14px)}
+  .sh.sh-pick>.sh-step.s1{grid-column:1;grid-row:4}
+  .sh.sh-pick>.sh-chips{grid-column:1;grid-row:5}
+  .sh.sh-pick>.sh-note{grid-column:1;grid-row:6}
+  .sh.sh-pick>.sh-step.s2{grid-column:2;grid-row:4}
+  .sh.sh-pick>.sh-drop{grid-column:2;grid-row:5/8;align-self:stretch;margin:0}
+}
+.sh-own input{-moz-appearance:textfield;appearance:textfield}.sh-own input::-webkit-outer-spin-button,.sh-own input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}

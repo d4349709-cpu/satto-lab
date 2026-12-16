@@ -490,13 +490,13 @@
     const tg = pdf
       ? [3, 5, 10, 20].map(v => `<button type="button" class="chip s${s.mb === v ? ' on' : ''}" data-sh="mb" data-v="${v}">${v}MB</button>`).join('')
       : [300, 500, 1000].map(v => `<button type="button" class="chip s${s.kb === v ? ' on' : ''}" data-sh="kb" data-v="${v}">${v >= 1000 ? '1MB' : v + 'KB'}</button>`).join('');
-    view.innerHTML = `<div class="sh">
+    view.innerHTML = `<div class="sh${validCred() ? ' sh-pick' : ''}">
       <div class="ax-h sh-hd">${SH_ICON}<div><h2>PDF·사진 용량 줄이기</h2><p>보고서 PDF와 사진을 제출 용량에 맞춰 줄여요</p></div></div>
       ${validCred() ? '' : '<div class="veil sh-veil"><div class="veil-in">'}<div class="sh-safe">${SH_SAFE}<p><b>파일은 이 기기 밖으로 나가지 않아요.</b> 어디에도 올리지 않고 지금 쓰는 기기 안에서만 줄여요.</p></div>
       <div class="seg sh-seg" role="tablist"><button type="button" role="tab" aria-selected="${pdf}" class="${pdf ? 'on' : ''}" data-sh="mode" data-v="pdf">PDF 줄이기</button><button type="button" role="tab" aria-selected="${!pdf}" class="${pdf ? '' : 'on'}" data-sh="mode" data-v="img">사진 줄이기</button></div>
-      <div class="sh-step"><span class="sh-n">1</span><b>${pdf ? '목표 용량' : '사진 한 장 크기'}</b><small>${pdf ? '대회 공문에 적힌 제출 용량보다 작게 골라요' : '보고서에 넣을 사진은 500KB면 또렷해요'}</small></div>
+      <div class="sh-step s1"><span class="sh-n">1</span><b>${pdf ? '목표 용량' : '사진 한 장 크기'}</b><small>${pdf ? '대회 공문에 적힌 제출 용량보다 작게 골라요' : '보고서에 넣을 사진은 500KB면 또렷해요'}</small></div>
       <div class="sh-chips ${pdf ? 'c5' : 'c3'}">${tg}${pdf ? `<label class="sh-own${[3, 5, 10, 20].indexOf(s.mb) < 0 ? ' on' : ''}"><input type="number" inputmode="decimal" min="0.5" step="0.5" data-sh="own" value="${[3, 5, 10, 20].indexOf(s.mb) < 0 ? s.mb : ''}" placeholder="직접" aria-label="목표 용량 직접 넣기">MB</label>` : ''}</div>
-      <div class="sh-step"><span class="sh-n">2</span><b>${pdf ? 'PDF 고르기' : '사진 고르기'}</b><small>${pdf ? '고르면 바로 줄이기 시작해요' : '여러 장을 한꺼번에 골라도 돼요'}</small></div>
+      <div class="sh-step s2"><span class="sh-n">2</span><b>${pdf ? 'PDF 고르기' : '사진 고르기'}</b><small>${pdf ? '고르면 바로 줄이기 시작해요' : '여러 장을 한꺼번에 골라도 돼요'}</small></div>
       <label class="sh-drop" id="sh-drop"><input type="file" id="sh-file" ${pdf ? 'accept="application/pdf,.pdf"' : 'accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png" multiple'} hidden>
         <span class="sh-btn">${pdf ? 'PDF 파일 고르기' : '사진 고르기'}</span><small class="sh-pc">또는 파일을 여기로 끌어 놓아요</small></label>
       ${pdf ? `<p class="sh-note"><b>알아 두세요</b> 쪽마다 그림으로 바꿔 줄이기 때문에 줄인 PDF에서는 글자 복사·검색이 안 돼요. 보이는 모습은 그대로예요. 원본은 따로 꼭 보관해 주세요.</p>`
@@ -656,7 +656,7 @@
         <button type="button" class="btn yellow sh-get" data-shget="pdf">줄인 PDF 받기 · ${shMB(r.after)}</button>`
       : `<ul class="sh-list">${r.items.map((x, i) => `<li><img src="${U(x.blob)}" alt=""><div><b>${esc(x.name)}</b><small>${x.same ? `원래 ${shMB(x.before)} · 이미 작아서 그대로 둬요` : `<s>${shMB(x.before)}</s> → <em>${shMB(x.blob.size)}</em>`}</small></div><button type="button" class="sh-one" data-shget="${i}" aria-label="${esc(x.name)} 받기">받기</button></li>`).join('')}</ul>
         <button type="button" class="btn yellow sh-get" data-shget="all">${r.items.length > 1 ? `사진 ${r.items.length}장 한꺼번에 받기 (zip)` : '줄인 사진 받기'} · ${shMB(r.after)}</button>`;
-    view.innerHTML = `<div class="sh">
+    view.innerHTML = `<div class="sh${validCred() ? ' sh-pick' : ''}">
       <div class="ax-h sh-hd">${SH_ICON}<div><h2>다 줄였어요</h2><p>${esc(r.kind === 'pdf' ? r.name : `사진 ${r.items.length}장`)}</p></div></div>
       <div class="sh-res">
         <div class="sh-big"><span><small>원래</small><s>${shMB(r.before)}</s></span><span class="ar" aria-hidden="true">→</span><span><small>줄인 뒤</small><b>${shMB(r.after)}</b></span><em>${cut}%<small>줄었어요</small></em></div>
