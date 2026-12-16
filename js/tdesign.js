@@ -25,7 +25,7 @@
     ['pill', '알약 버튼', '약자를 재생 버튼처럼', 'g', 'acr', 'pill', 1],
     ['icon', '핵심어 색 + 아이콘', '앞뒤에 작은 그림, 핵심어는 색으로', 'h', 'acr', 'color', 8]
   ];
-  const GROUPS = [['base', '글자로 승부하는 표지', '약자를 꾸미지 않거나 짜임으로 힘을 준 표지'], ['acr', '약자를 꾸민 표지', '살펴본 19편 중 12편이 약자를 색·도형으로 꾸몄어요']];
+  const GROUPS = [['base', '글자로 승부하는 표지', '약자를 꾸미지 않거나 짜임으로 힘을 준 표지'], ['acr', '약자를 꾸민 표지', '약자를 색·도형으로 꾸며 눈에 띄게 한 표지']];
   // 유형마다 보여 줄 예시: 1등급 표지 짜임을 본떠 새로 지은 문장 (실제 수상작 제목 아님)
   const SAMPLE = {
     plain: { title: '학생 주도성의 열쇠를 여는 D.R.E.A.M. 과학 수업으로 탐구 역량 기르기', sub: '', key: 'D.R.E.A.M.', tone: 0 },
@@ -323,14 +323,14 @@
     view.innerHTML = `<div class="td">${top('pick')}
       <section class="sec stack" style="gap:6px;padding-top:8px">
         <h2 style="margin:0">1등급 표지는 제목을 이렇게 꾸몄어요</h2>
-        <p class="lead small" style="margin:0">1등급 보고서 표지 19편을 살펴봤어요. 표지는 모두 같은 공식 양식이고, 차이는 '주제' 칸 안 제목에서 나요. 특히 영어 약자를 꾸미는 방식이 달라요. 유형을 누르면 내 제목으로 바로 편집해요.</p>
+        <p class="lead small" style="margin:0">1등급 보고서 표지를 살펴봤어요. 표지는 모두 같은 공식 양식이고, 차이는 '주제' 칸 안 제목에서 나요. 특히 영어 약자를 꾸미는 방식이 달라요. 유형을 누르면 내 제목으로 바로 편집해요.</p>
         <p class="tiny mute" style="margin:0">카드 속 제목은 1등급 표지 짜임을 본떠 새로 지은 예시예요.</p>
       </section>
       <section class="sec"><div class="td-mine"><label class="lb" for="td-title0">내 보고서 제목</label>
         <textarea class="inp td-ta" id="td-title0" rows="2" maxlength="120" placeholder="제목 분석에서 적은 초안이 들어와요. 비워 두면 예시로 시작해요." data-td="title">${esc(T.title)}</textarea></div></section>
       ${sv.length ? `<section class="sec"><div class="between"><b class="td-h">저장한 제목 ${sv.length}</b><span class="tiny mute">눌러서 이어 고치기</span></div><div class="td-saved">${sv.map((x, i) => `<button type="button" class="td-sv" data-tdo="open" data-v="${i}"><img src="${x.th}" alt=""><small>${esc((x.T.title || '').slice(0, 22))}</small></button>`).join('')}</div></section>` : ''}
       ${GROUPS.map(g => `<section class="sec"><div class="td-gh"><b>${g[1]}</b><span>${g[2]}</span></div>
-        <div class="td-grid">${STY.filter(s => s[4] === g[0]).map(s => `<button type="button" class="td-card" data-tdo="pick" data-v="${s[0]}"><span class="td-img" data-img="${s[0]}"><i class="td-cnt">비슷한 1등급 표지 ${s[6]}편</i></span><span class="td-nm"><b>${s[1]}</b><small>${s[2]}</small></span><span class="td-use">이 유형으로 편집 ›</span></button>`).join('')}</div></section>`).join('')}
+        <div class="td-grid">${STY.filter(s => s[4] === g[0]).map(s => `<button type="button" class="td-card" data-tdo="pick" data-v="${s[0]}"><span class="td-img" data-img="${s[0]}"></span><span class="td-nm"><b>${s[1]}</b><small>${s[2]}</small></span><span class="td-use">이 유형으로 편집 ›</span></button>`).join('')}</div></section>`).join('')}
       ${ctx.foot ? ctx.foot() : ''}</div>`;
     (async () => {
       await needFonts(Object.values(SAMPLE).map(x => x.title + x.sub).join(''));
@@ -348,14 +348,14 @@
       <div class="field"><label class="lb" for="td-key">꾸밀 말 <span class="mute small" style="font-weight:500">영어 약자나 핵심어, 제목 속 말 그대로</span></label>
         <input class="inp" id="td-key" maxlength="20" placeholder="예: SPARK, 질문" value="${esc(T.key)}" data-td="key">
         ${ac.length ? `<div class="chips">${ac.map(a => `<button type="button" class="chip s ${a === T.key ? 'on' : ''}" data-tdo="key" data-v="${esc(a)}">${esc(a)}</button>`).join('')}</div>` : ''}</div>
-      <div class="field"><label class="lb" for="td-sub">부제 <span class="mute small" style="font-weight:500">선택 · 1등급 표지 19편 중 2편만 썼어요</span></label><input class="inp" id="td-sub" maxlength="60" placeholder="예: 질문 만들기 수업을 중심으로" value="${esc(T.sub)}" data-td="sub"></div>`;
+      <div class="field"><label class="lb" for="td-sub">부제 <span class="mute small" style="font-weight:500">선택 · 1등급 표지에서는 드물게 썼어요</span></label><input class="inp" id="td-sub" maxlength="60" placeholder="예: 질문 만들기 수업을 중심으로" value="${esc(T.sub)}" data-td="sub"></div>`;
     if (tab === 'font') return `
       <div class="field"><span class="lb">글꼴</span>${seg('font', FONTS, T.font)}</div>
       ${(T.font === 'g' || (T.font === 'auto' && styOf()[3] === 'g')) ? `<div class="field"><span class="lb">굵기</span>${seg('wt', [['600', '보통'], ['800', '굵게'], ['900', '아주 굵게']], T.wt)}</div>` : ''}
       <div class="field"><label class="lb" for="td-size">제목 크기 <b class="td-val" id="td-size-v">${T.size}%</b></label><input type="range" class="td-range" id="td-size" min="70" max="130" step="5" value="${T.size}" data-td="size"></div>
       <div class="field"><label class="lb" for="td-subsize">부제 크기 <b class="td-val" id="td-subsize-v">${T.subSize}%</b></label><input type="range" class="td-range" id="td-subsize" min="70" max="140" step="5" value="${T.subSize}" data-td="subSize"></div>`;
     if (tab === 'fx') return `
-      <div class="field"><span class="lb">꾸밀 말 모양</span>${seg('kfx', KFX, T.kfx)}<p class="tiny mute" style="margin:0">1등급 표지에서 본 방식이에요. 꾸밈 없음도 7편이 1등급을 받았어요.</p></div>
+      <div class="field"><span class="lb">꾸밀 말 모양</span>${seg('kfx', KFX, T.kfx)}<p class="tiny mute" style="margin:0">1등급 표지에서 본 방식이에요. 꾸밈 없이 검정 글자만 쓴 표지도 많았어요.</p></div>
       <div class="field"><span class="lb">제목 글자 효과</span>${seg('fx', FX, T.fx)}</div>`;
     if (tab === 'icon') return `
       <div class="field"><span class="lb">자리</span>${seg('ipos', IPOS, T.iconPos)}<p class="tiny mute" style="margin:0">1등급 표지는 제목 앞뒤에 작은 그림을 붙였어요. 로고나 배경 그림은 없었어요.</p></div>
