@@ -313,12 +313,12 @@
       <ol>${rows.map(r => `<li><b>${r[0]}</b><span>${r[1]}</span></li>`).join('')}</ol>
       <a class="btn yellow" href="#/design">설계실에서 보고서 기획 이어가기 ›</a><p class="tiny mute" style="margin:0">설계실(수업 설계)은 3월 1일부터 책 코드로 열려요.</p></div>`;
   }
-  function bridge() { const b = $('#td-bridge', view); if (b) b.innerHTML = bridgeRows(); }
+  function bridge() { $$('.td-bridge', view).forEach(b => { b.innerHTML = bridgeRows(); }); }
 
   // ---------- 화면 ----------
   function top(mode) {
     return `<section class="sec stack" style="gap:12px;padding-bottom:4px">
-      <div class="td-switch" role="tablist" aria-label="제목 분석 메뉴"><a role="tab" href="#/search" aria-selected="false">제목 분석</a><a role="tab" class="on" href="#/title" aria-selected="true">제목 디자인 <em>NEW</em></a></div>
+      ${window.tdSwitch ? window.tdSwitch('title') : ''}
       ${mode === 'edit' ? `<div class="between"><a class="link small" href="#/title">‹ 1등급 유형 다시 고르기</a></div>` : ''}
     </section>`;
   }
@@ -402,14 +402,15 @@
           <div class="td-pvw"><div class="between"><b class="td-h"><span id="td-sname">${sname()}</span> <span class="tiny mute" style="font-weight:600">실시간 미리 보기</span></b>${seg('bg', [['none', '배경 없음'], ['white', '흰 배경']], T.bg)}</div>
           <div class="td-prev ${T.bg === 'none' ? 'clear' : ''}" id="td-prev"></div></div>
           <div class="td-acts pc"><div class="td-btns"><button type="button" class="btn line" data-tdo="save">저장</button><button type="button" class="btn" data-tdo="dl">PNG 받기${T.bg === 'none' ? ' · 배경 없음' : ''}</button></div>
-          <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">1등급 표지 양식에 놓아 보기</button></div></div>
+          <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">표지 양식에 놓아 보기</button></div></div>
+          <div class="td-bridge pc">${bridgeRows()}</div>
         </section>
         <section class="sec td-ctl">
           <div class="td-tabs" role="tablist">${[['sty', '유형'], ['text', '글자'], ['fx', '꾸밈'], ['font', '글꼴·크기'], ['icon', '그림'], ['color', '색']].map(x => `<button type="button" role="tab" class="${(T.tab || 'text') === x[0] ? 'on' : ''}" data-tdo="tab" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
           <div class="td-panel stack" id="td-panel">${panel()}</div>
           <div class="td-acts mo"><div class="td-btns"><button type="button" class="btn line" data-tdo="save">저장</button><button type="button" class="btn" data-tdo="dl">PNG 받기${T.bg === 'none' ? ' · 배경 없음' : ''}</button></div>
-          <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">1등급 표지 양식에 놓아 보기</button></div></div>
-          <div id="td-bridge">${bridgeRows()}</div>
+          <div class="td-btns2"><button type="button" class="btn line" data-tdo="copy">복사해서 한글에 붙이기</button><button type="button" class="btn line" data-tdo="cover">표지 양식에 놓아 보기</button></div></div>
+          <div class="td-bridge mo">${bridgeRows()}</div>
         </section>
       </div>${ctx.foot ? ctx.foot() : ''}</div>`;
     if (T.tab === 'icon') picto().then(icons);
