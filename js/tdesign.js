@@ -61,6 +61,7 @@
   function hex(c) { const m = /^#?([0-9a-f]{6})$/i.exec(c || ''); const n = m ? parseInt(m[1], 16) : 0; return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
   function lum(c) { const [r, g, b] = hex(c).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }); return .2126 * r + .7152 * g + .0722 * b; }
   function onC(c) { return lum(c) > .45 ? '#100D0D' : '#FFFFFF'; }
+  function light(c, k) { const [r, g, b] = hex(c), m = v => Math.round(v * (1 - k) + 255 * k).toString(16).padStart(2, '0'); return '#' + m(r) + m(g) + m(b); }
   function dark(c, k) { const [r, g, b] = hex(c), m = v => Math.round(v * (1 - k) + 16 * k).toString(16).padStart(2, '0'); return '#' + m(r) + m(g) + m(b); }
   function rgba(c, a) { const [r, g, b] = hex(c); return `rgba(${r},${g},${b},${a})`; }
   function pal(t) { t = t || T; const k = TONES[t.tone] || TONES[0]; const c1 = t.c1 || k[1]; return { c1, c2: t.c1 ? (lum(t.c1) > .3 ? '#100D0D' : t.c1) : k[2], ink: '#100D0D', mute: '#5E5E5E' }; }
@@ -133,7 +134,7 @@
     // 글자 색이 밝으면(강조 말 등) 그림자·입체를 같은 색이 아니라 그 색을 어둡게 한 색으로 깔아 글자가 뭉개지지 않게 해요.
     const lit = /^#/.test(color) && lum(color) > .12, dk = lit ? dark(color, .55) : null;
     if (fx === 'shadow') { c.fillStyle = lit ? rgba(dk, .45) : rgba(lum(p.c1) > .45 ? p.c1 : p.c2, .35); c.fillText(s, x + px * .05, y + px * .05); }
-    if (fx === 'd3') { c.fillStyle = lit ? dk : (lum(p.c1) > .45 ? p.c1 : rgba(p.c1, .55)); for (let i = 6; i >= 1; i--) c.fillText(s, x + i * px * .011, y + i * px * .011); }
+    if (fx === 'd3') { c.fillStyle = lit ? dk : light(p.c1, lum(p.c1) > .45 ? .35 : .6); for (let i = 6; i >= 1; i--) c.fillText(s, x + i * px * .011, y + i * px * .011); }
     if (fx === 'sticker') { c.save(); c.lineJoin = 'round'; c.lineWidth = px * .18; c.strokeStyle = '#FFFFFF'; c.shadowColor = 'rgba(0,0,0,.32)'; c.shadowBlur = px * .1; c.shadowOffsetY = px * .03; c.strokeText(s, x, y); c.restore(); }
     c.fillStyle = color; c.fillText(s, x, y);
   }
@@ -160,7 +161,7 @@
       c.fillStyle = '#FFFFFF'; c.fillText(s, x + px * .78, y); return w + px * 1.25;
     }
     if (km === 'rainbow') { let xx = x, n = 0; [...s].forEach(ch => { const cw = c.measureText(ch).width; txt(c, t, ch, xx, y, ALNUM.test(ch) ? RAIN[n++ % RAIN.length] : o.color, px, o.fx); xx += cw; }); return w; }
-    if (km === 'hl') { c.fillStyle = rgba(p.c1, .75); c.fillRect(x - 4, y - px * .34, w + 8, px * .42); txt(c, t, s, x, y, o.color, px, o.fx); return w; }
+    if (km === 'hl') { c.fillStyle = rgba(p.c1, lum(p.c1) > .45 ? .75 : .3); c.fillRect(x - 4, y - px * .34, w + 8, px * .42); txt(c, t, s, x, y, o.color, px, o.fx); return w; }
     if (km === 'ul') { c.fillStyle = p.c1; c.fillRect(x, y + px * .1, w, Math.max(6, px * .09)); txt(c, t, s, x, y, o.color, px, o.fx); return w; }
     txt(c, t, s, x, y, km === 'color' ? readable(p) : o.color, px, o.fx); return w;
   }
