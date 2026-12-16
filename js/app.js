@@ -201,6 +201,19 @@
   function tdBand() {
     return `<section class="sec"><a class="td-band" href="#/title"><span class="td-bpv" aria-hidden="true"><i>S</i><i>P</i><i>A</i></span><span class="dt"><b>제목 디자인</b><small>지은 제목을 1등급 표지처럼 꾸며 그림으로 받아요</small></span><span class="ar" aria-hidden="true">›</span></a></section>`;
   }
+  // 홈 새 도구 띠: 제목 디자인(+ 나중에 용량 줄이기). 데이터 배지 자리에 들어가 홈 길이를 늘리지 않아요.
+  function freeBand() {
+    const items = [{ h: '#/title', tiles: ['제', '목'], b: '제목 디자인', nw: 1, s: '내 제목을 1등급 표지처럼 꾸며 PNG로', s2: '1등급 표지처럼' }];
+    // 용량 줄이기가 앱에 들어가면 여기에 { h, ic, b: '용량 줄이기', s2: 'PDF·사진 제출용' }을 더하면 두 칸으로 바뀌어요.
+    const one = items.length === 1;
+    return `<div class="fx-row${one ? '' : ' two'}">${items.map(x => `<a class="fx-band" href="${x.h}"><span class="fx-ic" aria-hidden="true">${x.tiles ? x.tiles.map(t => `<i>${t}</i>`).join('') : x.ic}</span><span class="dt"><b>${x.b}${x.nw ? ' <em>NEW</em>' : ''}</b><small>${one ? x.s : x.s2}</small></span><span class="ar" aria-hidden="true">›</span></a>`).join('')}</div>`;
+  }
+  // 제목 분석 | 제목 디자인 전환 (두 화면 공통)
+  function tdSwitch(on) {
+    const it = (k, h, b, sm, ic, nw) => `<a role="tab" class="${on === k ? 'on' : ''}" href="${h}" aria-selected="${on === k}"><span class="sw-ic" aria-hidden="true">${ic}</span><span class="sw-t"><b>${b}</b><small>${sm}</small></span>${nw ? '<em>NEW</em>' : ''}</a>`;
+    return `<div class="td-switch" role="tablist" aria-label="제목 분석 메뉴">${it('search', '#/search', '제목 분석', '수상작으로 진단해요', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.2-4.2"/></svg>')}${it('title', '#/title', '제목 디자인', '1등급처럼 꾸며요', '<i>제</i><i>목</i>', 1)}</div>`;
+  }
+  window.tdSwitch = tdSwitch;
   function dsDays() { return Math.max(0, Math.ceil((DS_OPEN - Date.now()) / 864e5)); }
   function designBand() {
     const now = Date.now();
@@ -702,7 +715,7 @@
       <div class="home-top">
         <section class="sec stack hero">
           ${designBand()}
-          ${(tk = tickerHtml(b.recent)) ? '' : `<div class="badge"><i></i>${esc(s['데이터 기준'] || '2023~2026 전국 수상작')} 반영</div>`}
+          ${freeBand()}${(tk = tickerHtml(b.recent)), ''}
           <h1>연구대회 입상,<br><span class="hl">제목에서</span> 갈립니다</h1>
           <p class="lead">내 주제가 역대 수상작과 지금 준비하는 선생님들 사이에서 어디쯤인지 확인하세요.</p>
           <div class="tc-card">
@@ -763,7 +776,7 @@
       </div>`;
     const me = S.me;
     view.innerHTML = `
-      <section class="sec" style="padding-bottom:0"><div class="td-switch" role="tablist" aria-label="제목 분석 메뉴"><a role="tab" class="on" href="#/search" aria-selected="true">제목 분석</a><a role="tab" href="#/title" aria-selected="false">제목 디자인 <em>NEW</em></a></div></section>
+      <section class="sec" style="padding-bottom:0">${tdSwitch('search')}</section>
       <section class="sec stack">
         ${contestBar(f.contest, 'form-contest')}
         <div class="between"><h2 style="margin:0">제목 분석</h2>${levelSeg(f.level, 'form-level', levelsOf(f.contest))}</div>
@@ -1696,7 +1709,7 @@
     };
     if (window.TD) return go();
     view.innerHTML = loading(3);
-    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=12'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
+    const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=15'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
   }
   // ---------- 길 찾기 ----------
   const ROUTES = { title: tdesign, design: design, lib: library, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
