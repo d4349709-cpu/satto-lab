@@ -474,6 +474,209 @@
     finally { el.disabled = false; el.innerHTML = old; }
   }
 
+  // ---------- 용량 줄이기 (PDF·사진을 이 기기 안에서만) ----------
+  // 서버로 보내지 않아요. 사진은 캔버스로 다시 압축, PDF는 pdf.js로 쪽마다 그림으로 바꿔 다시 묶어요.
+  const PDFJS = 'https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/';
+  const SH_ICON = '<svg viewBox="0 0 40 42" aria-hidden="true"><rect x="2" y="2" width="36" height="38" rx="4" fill="#fff" stroke="#100D0D" stroke-width="1.8"/><rect x="13" y="14" width="14" height="14" rx="2" fill="#FFCF00" stroke="#100D0D" stroke-width="1.6"/><path d="M7 8l5 5M12 8.5V13H7.5M33 8l-5 5M28 8.5V13h4.5M7 34l5-5M12 33.5V29H7.5M33 34l-5-5M28 33.5V29h4.5" fill="none" stroke="#100D0D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const SH_SAFE = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8-8 9-4.6-1-8-4.5-8-9V6z" fill="#FFCF00" stroke="#100D0D" stroke-width="2" stroke-linejoin="round"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#100D0D" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const shMB = b => b >= 1048576 ? (b / 1048576).toFixed(b >= 104857600 ? 0 : 1) + 'MB' : Math.max(1, Math.round(b / 1024)) + 'KB';
+  function shState() { if (!S.sh) S.sh = { mode: 'pdf', mb: store.get('shMb', 5), kb: store.get('shKb', 500), st: 'pick' }; return S.sh; }
+  function shrink() {
+    nav('shrink');
+    const s = shState();
+    if (s.st === 'work') return shWorkView();
+    if (s.st === 'done') return shDoneView();
+    const pdf = s.mode === 'pdf';
+    const tg = pdf
+      ? [3, 5, 10, 20].map(v => `<button type="button" class="chip s${s.mb === v ? ' on' : ''}" data-sh="mb" data-v="${v}">${v}MB</button>`).join('')
+      : [300, 500, 1000].map(v => `<button type="button" class="chip s${s.kb === v ? ' on' : ''}" data-sh="kb" data-v="${v}">${v >= 1000 ? '1MB' : v + 'KB'}</button>`).join('');
+    view.innerHTML = `<div class="sh">
+      <div class="ax-h sh-hd">${SH_ICON}<div><h2>PDF·사진 용량 줄이기</h2><p>보고서 PDF와 사진을 제출 용량에 맞춰 줄여요</p></div></div>
+      ${validCred() ? '' : '<div class="veil sh-veil"><div class="veil-in">'}<div class="sh-safe">${SH_SAFE}<p><b>파일은 이 기기 밖으로 나가지 않아요.</b> 어디에도 올리지 않고 지금 쓰는 기기 안에서만 줄여요.</p></div>
+      <div class="seg sh-seg" role="tablist"><button type="button" role="tab" aria-selected="${pdf}" class="${pdf ? 'on' : ''}" data-sh="mode" data-v="pdf">PDF 줄이기</button><button type="button" role="tab" aria-selected="${!pdf}" class="${pdf ? '' : 'on'}" data-sh="mode" data-v="img">사진 줄이기</button></div>
+      <div class="sh-step"><span class="sh-n">1</span><b>${pdf ? '목표 용량' : '사진 한 장 크기'}</b><small>${pdf ? '대회 공문에 적힌 제출 용량보다 작게 골라요' : '보고서에 넣을 사진은 500KB면 또렷해요'}</small></div>
+      <div class="sh-chips ${pdf ? 'c5' : 'c3'}">${tg}${pdf ? `<label class="sh-own${[3, 5, 10, 20].indexOf(s.mb) < 0 ? ' on' : ''}"><input type="number" inputmode="decimal" min="0.5" step="0.5" data-sh="own" value="${[3, 5, 10, 20].indexOf(s.mb) < 0 ? s.mb : ''}" placeholder="직접" aria-label="목표 용량 직접 넣기">MB</label>` : ''}</div>
+      <div class="sh-step"><span class="sh-n">2</span><b>${pdf ? 'PDF 고르기' : '사진 고르기'}</b><small>${pdf ? '고르면 바로 줄이기 시작해요' : '여러 장을 한꺼번에 골라도 돼요'}</small></div>
+      <label class="sh-drop" id="sh-drop"><input type="file" id="sh-file" ${pdf ? 'accept="application/pdf,.pdf"' : 'accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png" multiple'} hidden>
+        <span class="sh-btn">${pdf ? 'PDF 파일 고르기' : '사진 고르기'}</span><small class="sh-pc">또는 파일을 여기로 끌어 놓아요</small></label>
+      ${pdf ? `<p class="sh-note"><b>알아 두세요</b> 쪽마다 그림으로 바꿔 줄이기 때문에 줄인 PDF에서는 글자 복사·검색이 안 돼요. 보이는 모습은 그대로예요. 원본은 따로 꼭 보관해 주세요.</p>`
+        : `<p class="sh-note"><b>알아 두세요</b> 사진은 JPG로 바꿔 줄여요. 이미 작은 사진은 그대로 두고, 폰 사진의 방향도 그대로 지켜요.</p>`}
+      ${validCred() ? '' : `</div><div class="veil-over">${gateCard('코드로 입장하면 바로 줄일 수 있어요', 'PDF·사진 모두 횟수 제한 없이 줄여요.', 'sh')}</div></div>`}
+    </div>`;
+    if (validCred()) shBind();
+  }
+  function shBind() {
+    const s = shState(), inp = $('#sh-file'), drop = $('#sh-drop');
+    view.querySelectorAll('[data-sh]').forEach(b => {
+      if (b.tagName === 'INPUT') { b.addEventListener('change', () => { const v = parseFloat(b.value); if (v > 0) { s.mb = Math.round(v * 10) / 10; store.set('shMb', s.mb); shrink(); } }); return; }
+      b.addEventListener('click', () => {
+        const k = b.dataset.sh, v = b.dataset.v;
+        if (k === 'mode') s.mode = v; if (k === 'mb') { s.mb = +v; store.set('shMb', s.mb); } if (k === 'kb') { s.kb = +v; store.set('shKb', s.kb); }
+        shrink();
+      });
+    });
+    if (inp) inp.addEventListener('change', () => { if (inp.files && inp.files.length) shStart([...inp.files]); });
+    if (drop) {
+      ['dragenter', 'dragover'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add('over'); }));
+      ['dragleave', 'drop'].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove('over'); }));
+      drop.addEventListener('drop', e => { const f = [...(e.dataTransfer && e.dataTransfer.files || [])]; if (f.length) shStart(f); });
+    }
+  }
+  async function shStart(files) {
+    const s = shState();
+    if (s.mode === 'pdf') files = files.filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name)).slice(0, 1);
+    else files = files.filter(f => /^image\//.test(f.type) || /\.(jpe?g|png|webp|heic)$/i.test(f.name));
+    if (!files.length) { toast(s.mode === 'pdf' ? 'PDF 파일을 골라 주세요.' : '사진 파일을 골라 주세요.'); return; }
+    (s.live || []).forEach(u => URL.revokeObjectURL(u));
+    s.st = 'work'; s.files = files; s.done = 0; s.total = 1; s.msg = '준비하는 중'; s.res = null; s.cancel = false; s.live = [];
+    shWorkView();
+    try { s.res = s.mode === 'pdf' ? await shPdf(files[0], s) : await shImgs(files, s); s.st = 'done'; }
+    catch (e) { console.error(e); s.st = 'pick'; if (!s.cancel) toast(e.msg || '줄이지 못했어요. 다른 파일로 해 보세요.'); }
+    if (location.hash.replace(/^#\/?/, '').split('?')[0] === 'shrink') shrink();
+  }
+  function shWorkView() {
+    const s = shState(), f = s.files[0], n = s.files.length;
+    view.innerHTML = `<div class="sh"><div class="ax-h sh-hd">${SH_ICON}<div><h2>줄이는 중이에요</h2><p>${esc(n > 1 ? `사진 ${n}장` : f.name)} · 원래 ${shMB(s.files.reduce((a, x) => a + x.size, 0))}</p></div></div>
+      <div class="sh-work"><div class="sh-bar"><i id="sh-bar" style="width:${Math.round(s.done / s.total * 100)}%"></i></div><p id="sh-msg">${esc(s.msg)}</p>
+      <small>이 화면을 닫거나 다른 메뉴로 가면 멈춰요</small><div class="sh-live" id="sh-live">${(s.live || []).map(u => `<img src="${u}" alt="">`).join('')}</div><button type="button" class="btn line sh-stop" id="sh-stop">그만두기</button></div></div>`;
+    $('#sh-stop').addEventListener('click', () => { s.cancel = true; s.st = 'pick'; shrink(); });
+  }
+  function shTick(s, done, total, msg) {
+    s.done = done; s.total = total; s.msg = msg;
+    const b = $('#sh-bar'), m = $('#sh-msg'); if (b) b.style.width = Math.round(done / total * 100) + '%'; if (m) m.textContent = msg;
+    if (s.cancel) throw { msg: '그만뒀어요.' };
+  }
+  function shLive(s, blob) { const u = URL.createObjectURL(blob); s.live.push(u); const g = $('#sh-live'); if (g) { const im = new Image(); im.src = u; im.alt = ''; g.appendChild(im); } }
+  const shBlob = (c, q) => new Promise(r => c.toBlob(r, 'image/jpeg', q));
+  const shYield = () => new Promise(r => setTimeout(r, 0));
+  // ----- 사진 -----
+  async function shLoadImg(file) {
+    const url = URL.createObjectURL(file);
+    try { const im = new Image(); im.src = url; await im.decode(); return im; }
+    catch (_) { throw { msg: /heic/i.test(file.name) ? '아이폰 HEIC 사진은 이 브라우저에서 열 수 없어요. 사진 앱에서 JPG로 보내거나 사파리에서 해 주세요.' : `${file.name}을(를) 열지 못했어요.` }; }
+    finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+  }
+  async function shOneImg(file, kb) {
+    const goal = kb * 1024;
+    if (/jpe?g$/i.test(file.type) && file.size <= goal) return { name: file.name, before: file.size, blob: file, same: true };
+    const im = await shLoadImg(file);
+    let side = Math.min(2400, Math.max(im.naturalWidth, im.naturalHeight)), best = null;
+    for (let t = 0; t < 6 && !best; t++) {
+      const k = side / Math.max(im.naturalWidth, im.naturalHeight), c = document.createElement('canvas');
+      c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+      let lo = .45, hi = .92, got = null;
+      for (let i = 0; i < 6; i++) { const q = (lo + hi) / 2, b = await shBlob(c, q); if (b.size <= goal) { got = b; lo = q; } else hi = q; }
+      if (!got) { const b = await shBlob(c, .45); if (b.size <= goal) got = b; }
+      best = got; c.width = c.height = 0; side = Math.round(side * .8);
+    }
+    if (!best) throw { msg: '사진을 그만큼 작게 줄이지 못했어요. 크기를 한 단계 크게 골라 주세요.' };
+    return { name: file.name.replace(/\.[^.]+$/, '') + '_줄임.jpg', before: file.size, blob: best, w: im.naturalWidth, h: im.naturalHeight };
+  }
+  async function shImgs(files, s) {
+    const out = [];
+    for (let i = 0; i < files.length; i++) { shTick(s, i, files.length, `사진 ${i + 1} / ${files.length}장 줄이는 중`); const r = await shOneImg(files[i], s.kb); out.push(r); shLive(s, r.blob); await shYield(); }
+    shTick(s, files.length, files.length, '다 됐어요');
+    return { kind: 'img', items: out, before: out.reduce((a, x) => a + x.before, 0), after: out.reduce((a, x) => a + x.blob.size, 0) };
+  }
+  // ----- PDF -----
+  async function shPdfLib() {
+    if (window._pdfjs) return window._pdfjs;
+    try { const m = await import(PDFJS + 'legacy/build/pdf.min.mjs'); m.GlobalWorkerOptions.workerSrc = PDFJS + 'legacy/build/pdf.worker.min.mjs'; window._pdfjs = m; return m; }
+    catch (_) { throw { msg: 'PDF 도구를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.' }; }
+  }
+  // 쪽 그림 품질 사다리: 위에서부터 목표에 맞는 첫 단계를 써요 (dpi, jpg 품질). 96dpi 밑으로는 글자가 뭉개져서 내려가지 않아요
+  const SH_LAD = [[150, .82], [150, .72], [144, .62], [132, .56], [120, .5], [110, .45], [100, .4], [96, .34]];
+  async function shRender(doc, no, dpi, q) {
+    const pg = await doc.getPage(no), v1 = pg.getViewport({ scale: 1 });
+    let sc = dpi / 72; const big = Math.max(v1.width, v1.height) * sc; if (big > 2600) sc *= 2600 / big;
+    const vp = pg.getViewport({ scale: sc }), c = document.createElement('canvas');
+    c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
+    const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    await pg.render({ canvasContext: g, viewport: vp }).promise; pg.cleanup();
+    const b = await shBlob(c, q), r = { w: v1.width, h: v1.height, jw: c.width, jh: c.height, blob: b };
+    c.width = c.height = 0; return r;
+  }
+  async function shPdf(file, s) {
+    const lib = await shPdfLib(), goal = s.mb * 1048576 * .97;
+    shTick(s, 0, 1, 'PDF를 여는 중');
+    let doc; try { doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/', isEvalSupported: false }).promise; }
+    catch (e) { throw { msg: e && e.name === 'PasswordException' ? '암호가 걸린 PDF는 줄일 수 없어요.' : 'PDF를 열지 못했어요. 파일이 깨졌는지 확인해 주세요.' }; }
+    const n = doc.numPages;
+    // 몇 쪽만 먼저 그려 보고 시작 단계를 골라요
+    const smp = [...new Set([1, Math.ceil(n / 2), n])];
+    shTick(s, 0, n, '알맞은 화질을 찾는 중');
+    let per = 0; for (const p of smp) per += (await shRender(doc, p, 150, .82)).blob.size; per /= smp.length;
+    const est = i => per * n * Math.pow(SH_LAD[i][0] / 150, 2) * Math.pow(SH_LAD[i][1] / .82, 1.6) + 2000 * n;
+    let step = 0; while (step < SH_LAD.length - 1 && est(step) > goal * .92) step++;
+    let pages, size;
+    for (let tr = 0; tr < 4; tr++) {
+      pages = []; size = 0;
+      for (let p = 1; p <= n; p++) { shTick(s, p - 1, n, `${p} / ${n}쪽 줄이는 중`); const r = await shRender(doc, p, SH_LAD[step][0], SH_LAD[step][1]); pages.push(r); size += r.blob.size; if (tr === 0) shLive(s, r.blob); }
+      if (size + 600 * n <= goal || step === SH_LAD.length - 1) break;
+      step = Math.min(SH_LAD.length - 1, step + (size > goal * 1.3 ? 3 : 2)); shTick(s, 0, n, '조금 더 줄여 다시 묶는 중');
+    }
+    shTick(s, n, n, 'PDF로 묶는 중');
+    const out = await shJpgPdf(pages); doc.destroy();
+    return { kind: 'pdf', name: file.name.replace(/\.pdf$/i, '') + '_줄임.pdf', before: file.size, after: out.size, blob: out, pages: pages.map(p => p.blob), n: n, dpi: SH_LAD[step][0], goal: s.mb, fit: out.size <= s.mb * 1048576 };
+  }
+  // 쪽 그림(JPG)만으로 PDF 만들기
+  async function shJpgPdf(pages) {
+    const enc = new TextEncoder(), parts = [], offs = []; let len = 0;
+    const put = x => { const u = typeof x === 'string' ? enc.encode(x) : x; parts.push(u); len += u.length; };
+    const obj = (i, body) => { offs[i] = len; put(i + ' 0 obj\n' + body + '\nendobj\n'); };
+    const f2 = x => (Math.round(x * 100) / 100).toString();
+    put('%PDF-1.4\n'); put(new Uint8Array([37, 226, 227, 207, 211, 10]));
+    obj(1, '<< /Type /Catalog /Pages 2 0 R >>');
+    obj(2, `<< /Type /Pages /Kids [${pages.map((_, k) => (3 + k * 3) + ' 0 R').join(' ')}] /Count ${pages.length} >>`);
+    for (let k = 0; k < pages.length; k++) {
+      const p = pages[k], a = 3 + k * 3, w = f2(p.w), h = f2(p.h), cs = `q ${w} 0 0 ${h} 0 0 cm /Im0 Do Q`;
+      obj(a, `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${w} ${h}] /Resources << /XObject << /Im0 ${a + 2} 0 R >> >> /Contents ${a + 1} 0 R >>`);
+      obj(a + 1, `<< /Length ${cs.length} >>\nstream\n${cs}\nendstream`);
+      const jpg = new Uint8Array(await p.blob.arrayBuffer());
+      offs[a + 2] = len; put(`${a + 2} 0 obj\n<< /Type /XObject /Subtype /Image /Width ${p.jw} /Height ${p.jh} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put('\nendstream\nendobj\n');
+    }
+    const cnt = 3 + pages.length * 3, x0 = len;
+    let xr = `xref\n0 ${cnt}\n0000000000 65535 f \n`; for (let i = 1; i < cnt; i++) xr += String(offs[i]).padStart(10, '0') + ' 00000 n \n';
+    put(xr + `trailer\n<< /Size ${cnt} /Root 1 0 R >>\nstartxref\n${x0}\n%%EOF\n`);
+    return new Blob(parts, { type: 'application/pdf' });
+  }
+  // ----- 결과 -----
+  function shDoneView() {
+    const s = shState(), r = s.res, cut = Math.max(0, Math.round((1 - r.after / r.before) * 100)), wAfter = Math.max(3, Math.round(r.after / r.before * 100));
+    const urls = (S.shUrls || []); urls.forEach(u => URL.revokeObjectURL(u)); S.shUrls = [];
+    const U = b => { const u = URL.createObjectURL(b); S.shUrls.push(u); return u; };
+    const head = r.kind === 'pdf'
+      ? (r.fit ? `<span class="sh-pass">✓ 목표 ${r.goal}MB 안에 들어왔어요</span>` : `<span class="sh-fail">목표 ${r.goal}MB까지는 못 줄였어요</span>`)
+      : `<span class="sh-pass">✓ 사진 ${r.items.length}장 모두 ${s.kb >= 1000 ? '1MB' : s.kb + 'KB'} 이하예요</span>`;
+    const body = r.kind === 'pdf'
+      ? `<div class="sh-pv-h"><b>줄인 PDF 미리 보기</b><small>쪽을 누르면 크게 봐요 · 글자가 또렷한지 확인해 주세요</small></div>
+        <div class="sh-pv">${r.pages.map((b, i) => `<button type="button" data-shpv="${i}"><img src="${U(b)}" alt="${i + 1}쪽" loading="lazy"><span>${i + 1}</span></button>`).join('')}</div>
+        ${r.fit ? '' : `<p class="sh-note warn"><b>이렇게 해 보세요</b> 글자가 뭉개지지 않는 데까지만 줄였어요. 보고서를 두세 개로 나눠 줄이거나, 한글에서 사진을 줄여 넣은 뒤 다시 PDF로 저장해 주세요.</p>`}
+        <button type="button" class="btn yellow sh-get" data-shget="pdf">줄인 PDF 받기 · ${shMB(r.after)}</button>`
+      : `<ul class="sh-list">${r.items.map((x, i) => `<li><img src="${U(x.blob)}" alt=""><div><b>${esc(x.name)}</b><small>${x.same ? `원래 ${shMB(x.before)} · 이미 작아서 그대로 둬요` : `<s>${shMB(x.before)}</s> → <em>${shMB(x.blob.size)}</em>`}</small></div><button type="button" class="sh-one" data-shget="${i}" aria-label="${esc(x.name)} 받기">받기</button></li>`).join('')}</ul>
+        <button type="button" class="btn yellow sh-get" data-shget="all">${r.items.length > 1 ? `사진 ${r.items.length}장 한꺼번에 받기 (zip)` : '줄인 사진 받기'} · ${shMB(r.after)}</button>`;
+    view.innerHTML = `<div class="sh">
+      <div class="ax-h sh-hd">${SH_ICON}<div><h2>다 줄였어요</h2><p>${esc(r.kind === 'pdf' ? r.name : `사진 ${r.items.length}장`)}</p></div></div>
+      <div class="sh-res">
+        <div class="sh-big"><span><small>원래</small><s>${shMB(r.before)}</s></span><span class="ar" aria-hidden="true">→</span><span><small>줄인 뒤</small><b>${shMB(r.after)}</b></span><em>${cut}%<small>줄었어요</small></em></div>
+        <div class="sh-bars"><i class="b0"></i><i class="b1" style="width:${wAfter}%"></i></div>
+        ${head}
+      </div>
+      ${body}
+      <button type="button" class="btn line sh-again" data-shget="again">다른 파일 줄이기</button>
+      ${r.kind === 'pdf' ? '<p class="sh-foot">줄인 PDF는 글자 복사·검색이 안 돼요. 원본은 따로 꼭 보관해 주세요.</p>' : ''}
+    </div>`;
+    view.querySelectorAll('[data-shpv]').forEach(b => b.addEventListener('click', () => { const i = +b.dataset.shpv; sheet(`<h3 style="margin:6px 0 12px">${i + 1}쪽 / ${r.n}쪽</h3><img class="sh-big-pv" src="${S.shUrls[i]}" alt="${i + 1}쪽 크게 보기">`); }));
+    view.querySelectorAll('[data-shget]').forEach(b => b.addEventListener('click', async () => {
+      const k = b.dataset.shget;
+      if (k === 'again') { s.st = 'pick'; s.res = null; return shrink(); }
+      if (k === 'pdf') return axSave(r.blob, r.name, 'application/pdf');
+      if (k === 'all' && r.items.length > 1) { const fs = []; for (const x of r.items) fs.push({ name: x.name, data: new Uint8Array(await x.blob.arrayBuffer()) }); return axSave(zipStore(fs), '줄인사진_' + r.items.length + '장.zip', 'application/zip'); }
+      const x = r.items[k === 'all' ? 0 : +k]; axSave(x.blob, x.name, 'image/jpeg');
+    }));
+  }
+
   // ---------- 첫 화면 ----------
   async function ensureBoot() {
     if (S.boot) return S.boot;
@@ -1712,7 +1915,7 @@
     const sc = document.createElement('script'); sc.src = 'js/tdesign.js?v=15'; sc.onload = go; sc.onerror = () => { view.innerHTML = errBox('제목 디자인을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.'); }; document.head.appendChild(sc);
   }
   // ---------- 길 찾기 ----------
-  const ROUTES = { title: tdesign, design: design, lib: library, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
+  const ROUTES = { title: tdesign, design: design, lib: library, shrink: shrink, '': home, unlock: locked, search: search, result: () => result(), example: example, stats: stats, trend: trend, about: about, request: request, records: records, admin: admin };
   function route() {
     closeSheet(); document.body.classList.remove('on-pl'); document.body.classList.remove('on-ax');
     const k = (location.hash.replace(/^#\/?/, '').split('?')[0]) || '';
