@@ -927,14 +927,14 @@
             <div class="tc-big"><b id="tc-n" data-n="${Number(b.counts.teachers) || 0}">${fmt(b.counts.teachers)}명</b>의 선생님이 <br>함께 쓰고 있어요</div>
             <div class="tc-sub">분석한 전국 수상작 <b>${fmt(b.counts.awards)}편</b> · ${contestList().length > 1 ? contestList().length + '개 대회 · ' : ''}2023~26</div>
             ${tk ? `<div class="tc-live">${tk}</div>` : ''}
-            ${showRv ? tcReview(b.reviews) : ''}
           </div>
+          ${showRv ? tcReview(b.reviews) : ''}
         </section>
         ${showcase()}
       </div>
       ${showRv ? homeReviews(b.reviews) : ''}
       ${foot(showRv)}</div>`;
-    startShowcase(); startTicker(); duoLoop(); startRv(); rvReveal(); countUp();
+    startShowcase(); startTicker(); duoLoop(); startRv(); startTcRv(); rvReveal(); countUp();
   }
   // 첫 화면 두 카드(지금 찾는 말 → 퀴즈)를 휴대폰에서 한 바퀴 돌게:
   // 맨 끝에 첫 카드 사본을 두고, 사본까지 넘기면 소리 없이 처음 카드로 되돌림
@@ -1610,10 +1610,24 @@
   // 홈: 별점 크게 + 후기 한 편씩 차례로 (시안 D)
   // PC 홈: 선생님 수 카드 안에 후기 한 줄 (아래 후기 칸 대신)
   function tcReview(r) {
-    const t = ((r && r.top) || []).filter(x => x.text)[0], v = Number(r.avg) || 0;
-    return `<div class="tc-rv"><div class="tc-rv-h"><b>★ ${v.toFixed(1)}</b><span>선생님 ${fmt(r.total)}명이 남긴 별점</span><a class="link small" href="#/about" data-act="go-reviews">후기 전체 ›</a></div>
-      ${t ? `<p class="tc-rv-q">“${esc(t.text)}”<small>${t.level ? esc(t.level) + ' 선생님' : ''}</small></p>` : ''}
-      <button type="button" class="tc-rv-go" data-act="review"><img class="bk3d" src="img/book3d.webp?v=1" alt="">후기 남기면 책 선물 추첨 <b>후기 남기기 ›</b></button></div>`;
+    const top = ((r && r.top) || []).filter(x => x.text), v = Number(r.avg) || 0;
+    S.tcTop = top; S.tcIdx = 0;
+    return `<div class="rvh"><div class="rvh-h"><b class="rvh-t">선생님 후기</b><span class="rvh-s" aria-label="별점 ${v.toFixed(1)}">★★★★★</span><b>${v.toFixed(1)}</b><span class="rvh-c">(${fmt(r.total)})</span><a class="rvh-all" href="#/about" data-act="go-reviews">전체 보기 ›</a></div>
+      ${top.length ? `<div class="tc-rv-one" id="tc-rv-one">${tcQ(top[0], 0, top.length)}</div>` : ''}
+      <button type="button" class="rvh-go" data-act="review"><img class="bk3d" src="img/book3d.webp?v=1" alt="">후기 남기면 책 선물 추첨 <b>후기 남기기 ›</b></button></div>`;
+  }
+  // 첫 화면 후기: 인사말은 떼고 본문부터 두 줄
+  function rvClip(t) { return String(t || '').replace(/^\s*(선생님\s*)?안녕하세요[~!.^*\s]*/, '').replace(/\s+/g, ' ').trim(); }
+  function tcQ(x, i, n) { return `<p class="tc-rv-q">“${esc(rvClip(x.text))}”</p><div class="tc-rv-m"><span>${x.level ? esc(x.level) + ' 선생님' : '선생님'}</span>${n > 1 ? `<span class="tc-rv-dots" aria-hidden="true">${Array.from({ length: n }, (_, k) => `<i class="${k === i ? 'on' : ''}"></i>`).join('')}</span>` : ''}</div>`; }
+  function startTcRv() {
+    clearInterval(S.tcTimer);
+    const top = S.tcTop || [];
+    if (top.length < 2 || (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    S.tcTimer = setInterval(() => {
+      const el = $('#tc-rv-one'); if (!el) { clearInterval(S.tcTimer); return; }
+      S.tcIdx = (S.tcIdx + 1) % top.length;
+      el.classList.remove('in'); void el.offsetWidth; el.innerHTML = tcQ(top[S.tcIdx], S.tcIdx, top.length); el.classList.add('in');
+    }, 5000);
   }
   function homeReviews(r) {
     r = r || { total: 0, avg: 0, top: [] };
