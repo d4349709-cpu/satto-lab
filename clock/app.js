@@ -184,26 +184,41 @@
 
   // ---------- 첫 화면 ----------
   function vStart() {
-    const ck = C.clockOf(S.st), t2 = ck ? C.clockText(ck.fmt || 0) : null;
-    const cnt = S.count != null ? comma(S.count) : null;
+    const ck = startCk(), t2 = ck ? C.clockText(ck.fmt || 0) : null;
+    const cnt = S.count > 0 ? comma(S.count) : null;
     return `<main id="start">
       <div class="sth"><h1 class="q" style="margin:0">내 교직 생애는<br>현재 몇 시 몇 분일까요?</h1>
         <div class="qs" style="margin:8px 0 0">생년월과 첫 임용일만 넣으면 바로 보여요</div>
         <div class="pcb" style="margin-top:26px">${cnt ? `<div style="font-size:16px;color:#3F3F3F">지금까지 <b style="font-size:22px;color:#100D0D">${cnt}명</b>이 썼어요</div>` : ''}
         <button class="btn" data-a="begin" style="margin-top:24px;max-width:360px;width:100%">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><div class="lock" style="text-align:left;margin-top:12px">입력한 내용은 이 기기에만 저장되고, 이름과 학교는 묻지 않아요.</div></div></div>
       <div class="card hero stc"><div id="clockS" data-live="clockS">${clockSvg(innerWidth >= 900 ? 300 : 190, ck ? ck.f : 0, ck && ck.mtOk ? ck.fmt : null)}</div>
-        <div data-live="dgS">${digital(ck, 'big2')}</div>
+        <div data-live="dgS">${digitalS(ck)}</div>
         <div style="margin-top:12px">${birthHire(true)}</div>
-        <div class="stl" data-live="stlS">${ck ? `<span>명퇴 가능 <b>${ck.mtOk ? t2.full : '어려워요'}</b></span><span>정년 <b>밤 12:00</b></span>` : '<span>임용부터 정년까지를 하루로 보여 드려요</span>'}</div></div>
+        <div class="stl" data-live="stlS">${stlS(ck)}</div></div>
       ${cnt ? `<div class="mo usr"><span>지금까지 <b>${cnt}명</b>이 썼어요</span></div>` : ''}
       <div class="bot mo"><button class="btn" data-a="begin">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><span class="btn2" style="padding-top:6px;font-size:12.5px">${S.id ? '입장 코드는 확인됐어요' : '코드는 인스타그램에서 받을 수 있어요'}</span></div>
     </main>`;
   }
   function liveStart() {
-    const ck = C.clockOf(S.st), el = $('[data-live=clockS]'); if (!el) return;
+    const ck = startCk(), el = $('[data-live=clockS]'); if (!el) return;
     el.innerHTML = clockSvg(innerWidth >= 900 ? 300 : 190, ck ? ck.f : 0, ck && ck.mtOk ? ck.fmt : null);
-    $('[data-live=dgS]').innerHTML = digital(ck, 'big2');
-    $('[data-live=stlS]').innerHTML = ck ? `<span>명퇴 가능 <b>${ck.mtOk ? C.clockText(ck.fmt).full : '어려워요'}</b></span><span>정년 <b>밤 12:00</b></span>` : '<span>임용부터 정년까지를 하루로 보여 드려요</span>';
+    $('[data-live=dgS]').innerHTML = digitalS(ck);
+    $('[data-live=stlS]').innerHTML = stlS(ck);
+  }
+  // 아직 안 넣었으면 예시 선생님(1984년 5월생, 2011년 3월 임용) 시계를 보여 줌
+  function startCk() {
+    const mine = C.clockOf(S.st); if (mine) return mine;
+    const ex = C.clockOf(Object.assign({}, S.st, { birth: '1984-05', hire: '2011-03-01', leaves: [], gigan: '', sarip: '', army: '' }));
+    if (ex) ex.ex = true; return ex;
+  }
+  function digitalS(ck) {
+    if (!ck || !ck.ex) return digital(ck, 'big2');
+    const t = C.clockText(ck.f);
+    return `<div class="dg big2"><span class="ap">${t.ap}</span><span class="tm">${t.t}</span><span class="sb"><b>예시</b>시각</span></div>`;
+  }
+  function stlS(ck) {
+    if (!ck) return '<span>임용부터 정년까지를 하루로 보여 드려요</span>';
+    return `<span>명퇴 가능 <b>${ck.mtOk ? C.clockText(ck.fmt).full : '어려워요'}</b></span><span>정년 <b>밤 12:00</b></span>`;
   }
 
   // ---------- 입장 코드 ----------
