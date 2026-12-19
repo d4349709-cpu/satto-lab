@@ -328,3 +328,8 @@ h1.q{font-weight:800}
 @media(min-width:900px){#home .goal{flex-direction:column;justify-content:center;align-items:stretch}#home .goal .disc{margin-top:14px}}
 .rgn{margin-top:10px;font-size:12.5px;color:#6E6E6A;line-height:1.5}
 @media(min-width:900px){.rgn{font-size:14px;margin-top:10px}}
+.fld2.bh{grid-template-columns:1fr;gap:8px}
+.bh .fld{display:flex;align-items:center;gap:10px;padding:10px 16px}
+.bh .fld label{flex:none;width:72px;font-size:14px}
+.bh .fld .bsel{flex:1;gap:6px}.bh .fld .bsel select{text-align:center;text-align-last:center}
+@media(max-width:370px){.bh .fld label{width:60px;font-size:13px}.bh .fld .bsel select{font-size:15.5px}}
