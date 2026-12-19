@@ -185,19 +185,24 @@
   }
   function stepper(path, val, max, label) { return `<div class="stp" style="gap:10px"><span style="font-size:13.5px;color:var(--ink2);margin-right:auto">${label}</span><button type="button" data-a="step" data-v="${path}|-1|${max}" aria-label="빼기">−</button><b>${val || 0}</b><button type="button" data-a="step" data-v="${path}|1|${max}" aria-label="더하기">+</button></div>`; }
 
+  function featRow(cls) {
+    const I = { pro: '<svg viewBox="0 0 40 40" width="36" height="36"><rect x="6" y="20" width="7" height="13" rx="1.5" fill="#FFCF00" stroke="#100D0D" stroke-width="2.4"/><rect x="16.5" y="13" width="7" height="20" rx="1.5" fill="#FFCF00" stroke="#100D0D" stroke-width="2.4"/><rect x="27" y="6" width="7" height="27" rx="1.5" fill="#100D0D" stroke="#100D0D" stroke-width="2.4"/></svg>', jang: '<svg viewBox="0 0 40 40" width="36" height="36"><path d="M10 5h15l7 7v23H10z" fill="#FFCF00" stroke="#100D0D" stroke-width="2.4" stroke-linejoin="round"/><path d="M25 5v7h7" fill="none" stroke="#100D0D" stroke-width="2.4" stroke-linejoin="round"/><path d="M15 22l4 4 7-8" fill="none" stroke="#100D0D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>', ret: '<svg viewBox="0 0 40 40" width="36" height="36"><circle cx="20" cy="20" r="14" fill="#fff" stroke="#100D0D" stroke-width="2.6"/><path d="M20 20 L20 6 A14 14 0 0 1 32.1 13 Z" fill="#FFCF00"/><circle cx="20" cy="20" r="14" fill="none" stroke="#100D0D" stroke-width="2.6"/><path d="M20 11v9l6 4" fill="none" stroke="#100D0D" stroke-width="2.8" stroke-linecap="round"/></svg>' };
+    return `<div class="ft ${cls}"><div>${I.pro}<b>교감 점수</b><span>항목별 계산</span></div><div>${I.jang}<b>장학사 서류</b><span>응시 조건까지</span></div><div>${I.ret}<b>명퇴 시기</b><span>남은 시간</span></div></div>`;
+  }
   // ---------- 첫 화면 ----------
   function vStart() {
     const ck = startCk(), t2 = ck ? C.clockText(ck.fmt || 0) : null;
     const cnt = S.count > 0 ? comma(S.count) : null;
     return `<main id="start">
       <div class="sth"><h1 class="q" style="margin:0">내 교직 생애는<br>현재 몇 시 몇 분일까요?</h1>
-        <div class="rgn">지금은 경기도 기준, 곧 전국으로 넓혀요.</div>
+        <div class="rgn">지금은 경기도 기준, 곧 전국으로 넓혀요.</div>${featRow('ftp')}
         <div class="pcb" style="margin-top:26px">${cnt ? `<div style="font-size:16px;color:#3F3F3F">지금까지 <b style="font-size:22px;color:#100D0D">${cnt}명</b>이 썼어요</div>` : ''}
         <button class="btn" data-a="begin" style="margin-top:24px;max-width:360px;width:100%">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><div class="lock" style="text-align:left;margin-top:12px">입력한 내용은 이 기기에만 저장되고, 이름과 학교는 묻지 않아요.</div></div></div>
       <div class="card hero stc"><div id="clockS" data-live="clockS">${clockSvg(innerWidth >= 900 ? 300 : 190, ck ? ck.f : 0, ck && ck.mtOk ? ck.fmt : null)}</div>
         <div data-live="dgS">${digitalS(ck)}</div>
         <div style="margin-top:12px">${birthHire(true)}</div>
         <div class="stl" data-live="stlS">${stlS(ck)}</div></div>
+      ${featRow('ftm')}
       ${cnt ? `<div class="mo usr"><span>지금까지 <b>${cnt}명</b>이 썼어요</span></div>` : ''}
       <div class="bot mo"><button class="btn" data-a="begin">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><span class="btn2" style="padding-top:6px;font-size:12.5px">${S.id ? '입장 코드는 확인됐어요' : '코드는 인스타그램에서 받을 수 있어요'}</span></div>
     </main>`;
