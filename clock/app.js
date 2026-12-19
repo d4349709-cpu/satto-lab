@@ -1,7 +1,7 @@
 /* 사또샘의 교직 시계(경기) – 화면 */
 (function () {
   'use strict';
-  const C = window.CLK, CFG = window.CLOCK_CFG || {}, DEMO = !CFG.API;
+  const C = window.CLK, CFG = window.CLOCK_CFG || {}, DEMO = /[?&]demo=1/.test(location.search);
   const $ = s => document.querySelector(s);
   const KEY = 'clk_v1';
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -29,6 +29,7 @@
   // ---------- 서버 ----------
   async function api(action, data) {
     if (DEMO) return demoApi(action, data);
+    if (!CFG.API) throw { msg: '서버를 준비하고 있어요. 조금만 기다려 주세요.' };
     let res;
     try { res = await fetch(CFG.API, { method: 'POST', body: JSON.stringify(Object.assign({ action: action }, data || {})) }).then(r => r.json()); }
     catch (_) { throw { msg: '인터넷 연결을 확인해 주세요.' }; }
