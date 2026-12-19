@@ -1,7 +1,7 @@
 // 공개해도 되는 값만 둡니다. 입장 코드는 Apps Script 스크립트 속성(CLOCK_CODE)에만 있어요.
 window.CLOCK_CFG = {
   // Apps Script 웹 앱 주소. 비워 두면 체험 모드(코드 아무거나, 통계는 예시 숫자)로 돌아가요.
-  API: '',
+  API: 'https://script.google.com/macros/s/AKfycbwLOpXaaCIRLf8TykW1oH35keqVK8ESOSrjAQyW_b7N_JL7AIZm4SMrhEY9UlPvds7kIg/exec',
   // 코드 받는 곳
   INSTA: '',   // 인스타그램 게시글 주소 (팔로우 + 댓글 → 사또샘이 DM)
   BLOG: '',    // 블로그 안내 글 주소
