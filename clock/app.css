@@ -310,3 +310,4 @@ h1.q{font-weight:800}
 .inp input{width:100%}
 .inp{white-space:nowrap}
 @media(min-width:900px){.bot.mo{display:none!important}}
+.disc{font-size:11.5px;color:#8A8A86;line-height:1.5;padding:2px 6px 0;grid-column:1/-1}.disc .lk{font-size:11.5px;color:#5E5E5E}

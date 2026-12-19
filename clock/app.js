@@ -506,8 +506,10 @@
       ${td.length ? `<div class="card s2 todo"><div class="lbr"><div class="lb">올해 채울 수 있는 점수</div></div>${td.map(x => `<div class="td"><div><b>${x[0]}</b><span>${x[1]}${x[3] ? ` <a class="go" href="${esc(CFG.LAB)}" target="_blank" rel="noopener">수업연구소 ›</a>` : ''}</span></div><em>+${n2(x[2])}</em></div>`).join('')}</div>` : ''}
       <div class="dd mo">${dates().map(d => `<span><b>${d[0]}</b>${d[1]}</span>`).join('')}</div>
       <div class="card pc"><div class="lb">다가오는 날짜</div>${dates().map((d, i) => `<div class="li"${i ? '' : ' style="margin-top:8px"'}><b class="dday">${d[0]}</b>${d[1]}<span>${d[2]}</span></div>`).join('')}</div>
+      ${disc()}
     </main>`;
   }
+  function disc() { return `<div class="disc s3">참고용 계산이라 실제와 다를 수 있어요. 정확한 점수는 <button class="lk" data-a="sheet" data-v="docs">원문</button>과 학교 평정 결과로 확인해 주세요.</div>`; }
   function ymHtml(m) { const o = C.ym(m); return (o.y ? o.y + '<small>년</small> ' : '') + o.m + '<small>개월</small>'; }
 
   // ---------- 교감 ----------
@@ -535,7 +537,7 @@
         <div class="compl"><span style="--c:#100D0D">경력</span><span style="--c:#8A8A86">연수</span><span style="--c:#FFCF00">가산점</span><span style="--c:#D6D6D2">남은 ${n1(111 - p.total)}</span></div></div>
       <div class="card s2"><div class="lbr"><div class="lb">항목별 점수</div>${cmp && cmp.ok ? `<div class="lg"><span class="a">파란 선은 ${cmp.name} 임용 평균</span></div>` : ''}</div><div class="bl">${bars(rows)}</div><div class="note" style="margin-top:8px;padding:0">항목 이름을 누르면 계산 근거를 볼 수 있어요.</div></div>
       ${gpOn ? '' : `<div class="card s3"><div class="lb">${pt}</div><div class="row" style="margin-top:3px"><div class="cap" style="font-size:13px;font-weight:500">올해처럼 담임·보직을 이어 가면</div><div class="lg" style="margin-left:auto"><span>나</span>${avg != null ? '<span class="a">지금 평균</span><span class="y">상위 10%선</span>' : ''}</div></div>${projSvg(proj, avg, cut, pc ? 720 : 360, pc ? 200 : 110)}</div>`}
-      ${sheetHtml()}</main>`;
+      ${disc()}${sheetHtml()}</main>`;
   }
   function projection() {
     const st = S.st, sy = C.schoolYear(C.today()), cur = (st.years || {})[sy] || {}, out = [];
@@ -603,7 +605,7 @@
           <div class="alt">${el.items[3].ok ? `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요` : '복직한 뒤에 응시할 수 있어요'}</div></div>
         <div class="card s2"><div class="lb">서류점수는 미리 볼 수 있어요</div><div class="big" style="font-size:44px;margin-top:6px">${n1(j.total)}<small>/ 20</small></div><div class="bl" style="margin-top:8px">${bars(rowsJ.map(r => Object.assign({}, r, { a: null })))}</div></div>
         ${add.length ? `<div class="card s2"><div class="lb">조건을 채우는 동안 더 쌓으면</div>${add.map((a, i) => `<div class="li"${i ? '' : ' style="padding-top:4px"'}>${a[0]}<span>${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div>` : ''}
-        ${sheetHtml()}</main>`;
+        ${disc()}${sheetHtml()}</main>`;
     }
     const wi = [['지금', j.total]], st2 = JSON.parse(JSON.stringify(st)), sy = C.schoolYear(C.today());
     st2.aw = st2.aw.concat([{ y: sy + 1, k: 'p', lv: 'gov' }, { y: sy + 2, k: 'p', lv: 'gov' }]); wi.push(['표창·위촉 2년 더', C.jangScore(st2).total]);
@@ -619,7 +621,7 @@
       <div class="card s2"><div class="lbr"><div class="lb">항목별 점수</div>${cmp && cmp.ok ? '<div class="lg"><span class="a">파란 선은 평균</span></div>' : ''}</div><div class="bl">${bars(rowsJ)}</div></div>
       <div class="card s2"><div class="lb">이렇게 채우면</div><div class="bl" style="margin-top:12px">${wi.map((d, i) => `<div class="bi" style="grid-template-columns:1fr 46px"><div><div style="font-size:13px;color:${i ? '#3F3F3F' : '#100D0D'};font-weight:${i ? 500 : 700};margin-bottom:4px">${d[0]}</div><div class="t" style="height:16px"><s style="width:${d[1] / 20 * 100}%;background:${i ? '#8A8A86' : '#100D0D'}"></s>${avgL != null ? `<u style="left:${avgL}%;height:24px"></u>` : ''}</div></div><div class="r" style="font-size:15px;color:#100D0D;font-weight:700;align-self:end">${n1(d[1])}</div></div>`).join('')}</div></div>
       <a class="cta jcta" href="${esc(CFG.LAB)}" target="_blank" rel="noopener"><img class="logo" src="../img/satto.png" alt=""><div><b>${j.res < 2 ? '연구대회 한 번이면 연구실적이 올라가요' : '연구대회 준비는 수업연구소에서'}</b><span>사또샘의 수업연구소</span></div><span class="ar">준비하기</span></a>
-      ${sheetHtml()}</main>`;
+      ${disc()}${sheetHtml()}</main>`;
   }
   function vJangSt() {
     const cmp = jangCompare(), pc = innerWidth >= 900, W = pc ? 560 : 340;
@@ -656,7 +658,7 @@
         ${!ck.mtOk ? '<div class="note" style="margin-top:10px;padding:0">명퇴는 재직 20년을 채우고 정년까지 1년 넘게 남았을 때만 신청할 수 있어요. 지금 기준으로는 대상이 아니에요.</div>' : !st.hb ? '<div class="note" style="margin-top:10px;padding:0">호봉을 넣으면 시기별 수당을 보여 드려요.</div>' :
           `<div class="bl" style="margin-top:12px">${opts.map((o, i) => `<div class="bi" style="grid-template-columns:96px 1fr 78px"><div class="n"><b style="color:#100D0D">${o.y}년 2월</b><br><span style="font-size:12px;color:#8A8A86">만 ${o.age}세, ${o.hb}호봉</span></div><div class="t"><s style="width:${o.v / mx * 100}%;${o.v === mx ? 'background:#FFCF00' : ''}"></s></div><div class="r"><b>${(o.v / 1e8).toFixed(2)}억</b></div></div>`).join('')}</div>
           <div class="note" style="margin-top:8px;padding:0">봉급의 68%를 월봉급액으로 보고, 정년까지 남은 달 수로 계산했어요. 실제 금액은 그해 공고와 봉급표로 정해져요.</div>`}
-      </div>${sheetHtml()}</main>`;
+      </div>${disc()}${sheetHtml()}</main>`;
   }
 
   // ---------- 그리기 ----------
