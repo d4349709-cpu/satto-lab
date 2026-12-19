@@ -188,7 +188,6 @@
     const cnt = S.count > 0 ? comma(S.count) : null;
     return `<main id="start">
       <div class="sth"><h1 class="q" style="margin:0">내 교직 생애는<br>현재 몇 시 몇 분일까요?</h1>
-        <div class="qs" style="margin:8px 0 0">생년월과 첫 임용일만 넣으면 바로 보여요</div>
         <div class="rgn">지금은 경기도 기준, 곧 전국으로 넓혀요.</div>
         <div class="pcb" style="margin-top:26px">${cnt ? `<div style="font-size:16px;color:#3F3F3F">지금까지 <b style="font-size:22px;color:#100D0D">${cnt}명</b>이 썼어요</div>` : ''}
         <button class="btn" data-a="begin" style="margin-top:24px;max-width:360px;width:100%">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><div class="lock" style="text-align:left;margin-top:12px">입력한 내용은 이 기기에만 저장되고, 이름과 학교는 묻지 않아요.</div></div></div>
