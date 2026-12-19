@@ -1,4 +1,4 @@
-/* 사또샘의 교직 시계(경기) – 화면 */
+/* 사또샘의 교직 시계 – 화면 */
 (function () {
   'use strict';
   const C = window.CLK, CFG = window.CLOCK_CFG || {}, DEMO = /[?&]demo=1/.test(location.search);
@@ -164,7 +164,7 @@
   // ---------- 공통 조각 ----------
   const NAV = [['home', '내 목표', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'], ['pro', '교감', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'], ['jang', '장학사', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'], ['ret', '명퇴·정년', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
   function header() {
-    return `<div class="hd"><img class="logo" src="../img/satto.png" alt="사또샘"><span class="bt"><b>사또샘의 교직 시계(경기)</b></span>${S.st.done ? `<button class="chip" data-a="go" data-v="in/1">${S.st.lv === 'e' ? '초등' : '중등'}</button><button class="fz" data-a="sheet" data-v="set" aria-label="글자 크기와 설정">글자</button>` : ''}</div>`;
+    return `<div class="hd"><img class="logo" src="../img/satto.png" alt="사또샘"><span class="bt"><b>사또샘의 교직 시계</b></span>${S.st.done ? `<button class="chip" data-a="go" data-v="in/1">${S.st.lv === 'e' ? '초등' : '중등'}</button><button class="fz" data-a="sheet" data-v="set" aria-label="글자 크기와 설정">글자</button>` : ''}</div>`;
   }
   function nav(cur) { return `<nav class="nav">${NAV.map(n => `<a href="#/${n[0]}" class="${n[0] === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</a>`).join('')}</nav>`; }
   function demoBand() { return ''; }
@@ -189,6 +189,7 @@
     return `<main id="start">
       <div class="sth"><h1 class="q" style="margin:0">내 교직 생애는<br>현재 몇 시 몇 분일까요?</h1>
         <div class="qs" style="margin:8px 0 0">생년월과 첫 임용일만 넣으면 바로 보여요</div>
+        <div class="rgn">지금은 경기도 기준으로 계산해요.<br>앞으로 전국 시도 기준으로 넓혀 갈 예정이에요.</div>
         <div class="pcb" style="margin-top:26px">${cnt ? `<div style="font-size:16px;color:#3F3F3F">지금까지 <b style="font-size:22px;color:#100D0D">${cnt}명</b>이 썼어요</div>` : ''}
         <button class="btn" data-a="begin" style="margin-top:24px;max-width:360px;width:100%">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><div class="lock" style="text-align:left;margin-top:12px">입력한 내용은 이 기기에만 저장되고, 이름과 학교는 묻지 않아요.</div></div></div>
       <div class="card hero stc"><div id="clockS" data-live="clockS">${clockSvg(innerWidth >= 900 ? 300 : 190, ck ? ck.f : 0, ck && ck.mtOk ? ck.fmt : null)}</div>
