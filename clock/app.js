@@ -174,8 +174,11 @@
     const st = S.st, by = st.bY != null ? st.bY : (st.birth || '').slice(0, 4), bm = st.bM != null ? st.bM : (+(st.birth || '').slice(5, 7) || '');
     const yrs = [['', '년']]; for (let y = 2004; y >= 1960; y--) yrs.push([y, y + '년']);
     const ms = [['', '월']]; for (let m = 1; m <= 12; m++) ms.push([m, m + '월']);
-    return `<div class="fld2"><div class="fld"${bg ? ' style="background:#F6F6F4"' : ''}><label>생년월</label><div class="bsel">${sel('birthY', yrs, by, 'aria-label="태어난 해"')}${sel('birthM', ms, bm, 'aria-label="태어난 달"')}</div></div>
-      <div class="fld"${bg ? ' style="background:#F6F6F4"' : ''}><label for="hire">첫 임용일</label><input id="hire" type="date" data-f="hire" value="${esc(st.hire)}" min="1975-01-01" max="${C.iso(C.today())}"></div></div>`;
+    const hp = (st.hire || '').split('-'), hy = st.hY != null ? st.hY : (hp[0] || ''), hm = st.hM != null ? st.hM : (+hp[1] || ''), hd = st.hD != null ? st.hD : (+hp[2] || '');
+    const hys = [['', '년']]; for (let y = new Date(C.today()).getFullYear(); y >= 1975; y--) hys.push([y, y + '년']);
+    const ds = [['', '일']]; for (let d = 1; d <= 31; d++) ds.push([d, d + '일']);
+    return `<div class="fld2 bh"><div class="fld"${bg ? ' style="background:#F6F6F4"' : ''}><label>생년월</label><div class="bsel">${sel('birthY', yrs, by, 'aria-label="태어난 해"')}${sel('birthM', ms, bm, 'aria-label="태어난 달"')}</div></div>
+      <div class="fld"${bg ? ' style="background:#F6F6F4"' : ''}><label>첫 임용일</label><div class="bsel hsel">${sel('hireY', hys, hy, 'aria-label="임용 연도"')}${sel('hireM', ms, hm, 'aria-label="임용 월"')}${sel('hireD', ds, hd, 'aria-label="임용 날짜"')}</div></div></div>`;
   }
   function numInp(path, val, label, unit, extra) {
     return `<label class="inp"${extra || ''}>${label}<input type="number" inputmode="decimal" min="0" step="any" data-f="${path}" value="${esc(val)}" placeholder="0">${unit ? `<span>${unit}</span>` : ''}</label>`;
@@ -725,6 +728,11 @@
       if (f === 'birthY') st.bY = v; else st.bM = v;
       const y = st.bY != null ? st.bY : (st.birth || '').slice(0, 4), m = st.bM != null ? st.bM : (st.birth || '').slice(5, 7);
       st.birth = y && m ? y + '-' + String(m).padStart(2, '0') : '';
+    } else if (f === 'hireY' || f === 'hireM' || f === 'hireD') {
+      const k = { hireY: 'hY', hireM: 'hM', hireD: 'hD' }[f]; st[k] = v;
+      const hp = (st.hire || '').split('-'), y = st.hY != null ? st.hY : hp[0], m = st.hM != null ? st.hM : hp[1], d = st.hD != null && st.hD !== '' ? st.hD : (hp[2] || 1);
+      if (y && m) { const last = new Date(+y, +m, 0).getDate(); st.hire = y + '-' + String(m).padStart(2, '0') + '-' + String(Math.min(+d, last)).padStart(2, '0'); } else st.hire = '';
+      const dd = document.querySelector('select[data-f=hireD]'); if (dd && st.hire && !dd.value) dd.value = String(+st.hire.slice(8));
     } else if (el.type === 'number') { setPath(st, f, v === '' ? '' : v); }
     else setPath(st, f, v);
     save(); flashSaved(); live();
