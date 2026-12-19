@@ -1,4 +1,4 @@
-# 사또샘의 교직 시계(경기)
+# 사또샘의 교직 시계
 
 주소: https://d4349709-cpu.github.io/satto-lab/clock/
 

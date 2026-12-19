@@ -326,3 +326,5 @@ h1.q{font-weight:800}
 @media(max-width:899px){#pro,#prost{gap:8px}#in8 .ent{padding:11px 16px}}
 @media(min-width:900px){.wz.on .q{margin-top:10px;font-size:21px}.wz.on .qs{margin-bottom:10px}.wz.on .ys{margin-bottom:6px;padding:10px 14px}.wz.on .opt{padding:11px 16px}}
 @media(min-width:900px){#home .goal{flex-direction:column;justify-content:center;align-items:stretch}#home .goal .disc{margin-top:14px}}
+.rgn{margin-top:6px;font-size:12.5px;color:#6E6E6A;line-height:1.5}
+@media(min-width:900px){.rgn{font-size:14px;margin-top:10px}}
