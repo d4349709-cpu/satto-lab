@@ -285,7 +285,7 @@ h1.q{font-weight:800}
 .ovl.on{display:block}
 .sheet{max-height:88vh;overflow:auto}
 .li.lib{width:100%;text-align:left;cursor:pointer}.li.lib b{margin-left:auto}.li.lib span+b{margin-left:10px}
-.demo{background:var(--yS);border:1.5px solid var(--ink);border-radius:12px;padding:8px 12px;font-size:12.5px;font-weight:600;grid-column:1/-1}
+.demo{font-size:11.5px;font-weight:700;color:#8A6D00;padding:0 4px;margin:-4px 0 -2px;grid-column:1/-1}
 .dg.sm{margin-left:auto;padding:9px 14px}.dg.sm .ap{font-size:13px;padding-bottom:3px}.dg.sm .tm{font-size:32px}.dg.sm .sb{display:none}
 .bi[data-a]{cursor:pointer}
 .tm4 div:nth-child(n){grid-column:auto!important}.tm4{grid-template-columns:1fr 1fr}
@@ -310,4 +310,19 @@ h1.q{font-weight:800}
 .inp input{width:100%}
 .inp{white-space:nowrap}
 @media(min-width:900px){.bot.mo{display:none!important}}
-.disc{font-size:11.5px;color:#8A8A86;line-height:1.5;padding:2px 6px 0;grid-column:1/-1}.disc .lk{font-size:11.5px;color:#5E5E5E}
+.disc{font-size:11.5px;color:#8A8A86;line-height:1.4;margin-top:8px}.disc .lk{font-size:11.5px;color:#5E5E5E;text-decoration:none;font-weight:700}
+.wi{display:grid;gap:9px;margin-top:10px}
+.wr{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
+.wr span.on{font-weight:800;color:var(--ink)}.wr b{text-align:right;font-size:15px}
+.wr .t{position:relative;height:14px;background:var(--bg);border-radius:5px}.wr .t s{position:absolute;left:0;top:0;bottom:0;border-radius:5px}
+.wr .t u{position:absolute;top:-4px;width:3px;height:22px;border-radius:2px;background:var(--blue)}
+@media(max-width:899px){
+ #ret .hero .row>div:first-child svg{width:118px;height:118px}
+ #ret .stat,#home .stat{padding:11px 14px}
+ #ret .bl{gap:5px}#pro .card,#ret .card{padding-top:13px;padding-bottom:13px}
+ .cta.jcta{padding:10px 14px}
+}
+@media(max-width:899px){#ret .bi{grid-template-columns:90px 1fr 60px!important}#ret .bl .bi .n{font-size:13px}#ret .inp{padding:7px 12px}#prost .card{padding-top:13px;padding-bottom:13px}}
+@media(max-width:899px){#pro,#prost{gap:8px}#in8 .ent{padding:11px 16px}}
+@media(min-width:900px){.wz.on .q{margin-top:10px;font-size:21px}.wz.on .qs{margin-bottom:10px}.wz.on .ys{margin-bottom:6px;padding:10px 14px}.wz.on .opt{padding:11px 16px}}
+@media(min-width:900px){#home .goal{flex-direction:column;justify-content:center;align-items:stretch}#home .goal .disc{margin-top:14px}}

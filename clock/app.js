@@ -166,7 +166,7 @@
     return `<div class="hd"><img class="logo" src="../img/satto.png" alt="사또샘"><span class="bt"><b>사또샘의 교직 시계(경기)</b></span>${S.st.done ? `<button class="chip" data-a="go" data-v="in/1">${S.st.lv === 'e' ? '초등' : '중등'}</button><button class="fz" data-a="sheet" data-v="set" aria-label="글자 크기와 설정">글자</button>` : ''}</div>`;
   }
   function nav(cur) { return `<nav class="nav">${NAV.map(n => `<a href="#/${n[0]}" class="${n[0] === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</a>`).join('')}</nav>`; }
-  function demoBand() { return DEMO ? '<div class="demo">체험 모드예요. 서버를 연결하기 전이라 선생님 통계는 예시 숫자예요.</div>' : ''; }
+  function demoBand() { return ''; }
   function tabs(base, on) { return `<div class="tb s3"><a href="#/${base}" class="${on === 'me' ? 'on' : ''}">내 점수</a><a href="#/${base}/st" class="${on === 'st' ? 'on' : ''}">선생님 통계</a></div>`; }
   function sel(name, opts, val, attrs) { return `<select data-f="${name}" ${attrs || ''}>${opts.map(o => `<option value="${o[0]}"${String(o[0]) === String(val) ? ' selected' : ''}>${o[1]}</option>`).join('')}</select>`; }
   function birthHire(bg) {
@@ -218,7 +218,7 @@
           ${ig ? `<a class="lr" href="${esc(ig)}" target="_blank" rel="noopener">` : '<div class="lr">'}<div><b>인스타그램에서 받기</b><span>${ig ? '@ssattosam 팔로우하고 이 게시글에 댓글을 달면 DM으로 보내 드려요' : '안내 게시글을 준비하고 있어요'}</span></div><span class="gt">›</span>${ig ? '</a>' : '</div>'}
           ${bl ? `<a class="lr" style="border-top:1px solid var(--line)" href="${esc(bl)}" target="_blank" rel="noopener"><div><b>블로그에서 받기</b><span>이웃 추가하고 안내 글에 댓글을 남겨 주세요</span></div><span class="gt">›</span></a>` : ''}
         </div>
-        ${DEMO ? '<div class="note" style="margin-top:12px">체험 모드라 아무 글자나 넣어도 들어가져요.</div>' : ''}
+        
       </div>
       <div class="bot"><button class="btn" data-a="redeem">입장하기</button></div></section>`;
   }
@@ -486,18 +486,18 @@
     if (st.goal === 'jang') {
       const j = C.jangScore(st), cmp = jangCompare();
       goal = `<div id="ring">${ring(j.total / 20, pc ? 168 : 128, Math.round(j.total / 20 * 100) + '%', n2(j.total) + ' / 20점')}</div><div><div class="cap">경기 장학사 서류점수</div><h2>${n2(20 - j.total)}점 남았어요</h2>
-        <p>${!j.elig.ok ? `응시 조건 <b>${j.elig.n} / 4</b> 충족` : cmp && cmp.ok ? `같은 목표 ${cmp.n}명 중 <b>상위 ${cmp.pct}%</b><br>평균보다 <b>${n2(Math.abs(j.total - cmp.avg))}점</b> ${j.total >= cmp.avg ? '높아요' : '낮아요'}` : cmp ? `같은 목표 선생님이 ${cmp.n}명이에요. 30명이 되면 비교해 드려요` : ''}</p></div>`;
+        <p>${!j.elig.ok ? `응시 조건 <b>${j.elig.n} / 4</b> 충족` : cmp && cmp.ok ? `같은 목표 ${cmp.n}명 중 <b>${cmp.pct <= 50 ? '상위 ' + cmp.pct + '%' : cmp.rank + '등'}</b><br>평균보다 <b>${n2(Math.abs(j.total - cmp.avg))}점</b> ${j.total >= cmp.avg ? '높아요' : '낮아요'}` : cmp ? `같은 목표 선생님이 ${cmp.n}명이에요. 30명이 되면 비교해 드려요` : ''}</p></div>`;
     } else if (st.goal === 'pro') {
       const p = C.proScore(st), cmp = proCompare(false);
       goal = `<div id="ring">${ring(p.total / 111, pc ? 168 : 128, Math.round(p.total / 111 * 100) + '%', n2(p.total) + ' / 111점')}</div><div><div class="cap">교감 승진 점수 (근평 미포함)</div><h2>${n2(111 - p.total)}점 남았어요</h2>
-        <p>${cmp && cmp.ok ? `${cmp.name} 임용 ${cmp.n}명 중 <b>상위 ${cmp.pct}%</b><br>평균보다 <b>${n2(Math.abs(cmp.me - cmp.avg))}점</b> ${cmp.me >= cmp.avg ? '높아요' : '낮아요'}` : cmp ? `같은 묶음 선생님이 ${cmp.n}명이에요. 30명이 되면 비교해 드려요` : ''}</p></div>`;
+        <p>${cmp && cmp.ok ? `${cmp.name} 임용 ${cmp.n}명 중 <b>${cmp.pct <= 50 ? '상위 ' + cmp.pct + '%' : cmp.rank + '등'}</b><br>평균보다 <b>${n2(Math.abs(cmp.me - cmp.avg))}점</b> ${cmp.me >= cmp.avg ? '높아요' : '낮아요'}` : cmp ? `같은 묶음 선생님이 ${cmp.n}명이에요. 30명이 되면 비교해 드려요` : ''}</p></div>`;
     } else {
       goal = `<div id="ring">${ring(Math.min(1, served / 240), pc ? 168 : 128, Math.round(Math.min(1, served / 240) * 100) + '%', '재직 20년 중')}</div><div><div class="cap">${st.goal === 'ret' ? '명예퇴직' : '교사로 쭉'}</div><h2>${ck.mtOk ? (toMt > 0 ? '명퇴 가능까지 ' + ymk(toMt) : '지금 명퇴 신청할 수 있어요') : '정년까지 ' + ymk(toRet)}</h2><p>재직 <b>${ymk(served)}</b>, 정년 <b>${dk(ck.retire)}</b></p></div>`;
     }
     const td = todo();
     return `<main id="home">${demoBand()}
       <div class="card mo hero"><div style="display:flex;align-items:center;gap:12px"><div><div class="cap" style="font-size:13px">내 교직 시계</div><div style="font-size:13px;color:#3F3F3F;margin-top:2px">${tm ? '명퇴 가능 ' + tm.full : '정년 밤 12:00'}</div></div>${digital(ck, 'sm')}</div></div>
-      <div class="card goal s2"><div class="row" style="gap:18px">${goal}</div></div>
+      <div class="card goal s2"><div class="row" style="gap:18px">${goal}</div>${disc()}</div>
       <div class="card pc hero" style="grid-row:span 2"><div class="lb">내 교직 시계</div><div class="cap" style="font-size:13px;font-weight:500">임용부터 정년까지를 하루로 보면</div><div style="margin-top:10px">${digital(ck)}</div><div style="margin-top:12px;display:flex;justify-content:center">${clockSvg(190, ck.f, tm ? ck.fmt : null)}</div>
         <div class="li" style="margin-top:6px;border-top:1px solid var(--line);padding-top:12px">명퇴 가능<span>재직 20년</span><b>${tm ? tm.full : '어려워요'}</b></div><div class="li">정년<span>만 62세</span><b>밤 12:00</b></div></div>
       <div class="stats s2">
@@ -506,10 +506,10 @@
       ${td.length ? `<div class="card s2 todo"><div class="lbr"><div class="lb">올해 채울 수 있는 점수</div></div>${td.map(x => `<div class="td"><div><b>${x[0]}</b><span>${x[1]}${x[3] ? ` <a class="go" href="${esc(CFG.LAB)}" target="_blank" rel="noopener">수업연구소 ›</a>` : ''}</span></div><em>+${n2(x[2])}</em></div>`).join('')}</div>` : ''}
       <div class="dd mo">${dates().map(d => `<span><b>${d[0]}</b>${d[1]}</span>`).join('')}</div>
       <div class="card pc"><div class="lb">다가오는 날짜</div>${dates().map((d, i) => `<div class="li"${i ? '' : ' style="margin-top:8px"'}><b class="dday">${d[0]}</b>${d[1]}<span>${d[2]}</span></div>`).join('')}</div>
-      ${disc()}
+      
     </main>`;
   }
-  function disc() { return `<div class="disc s3">참고용 계산이라 실제와 다를 수 있어요. 정확한 점수는 <button class="lk" data-a="sheet" data-v="docs">원문</button>과 학교 평정 결과로 확인해 주세요.</div>`; }
+  function disc() { return `<div class="disc">참고용 계산이라 실제와 다를 수 있어요. <button class="lk" data-a="sheet" data-v="docs">원문 확인 ›</button></div>`; }
   function ymHtml(m) { const o = C.ym(m); return (o.y ? o.y + '<small>년</small> ' : '') + o.m + '<small>개월</small>'; }
 
   // ---------- 교감 ----------
@@ -531,13 +531,13 @@
       <div class="card hero"><div class="seg sm">${[['0', '근평 미포함'], ['1', '근평 포함']].map(x => `<button type="button" class="${(gpOn ? '1' : '0') === x[0] ? 'on' : ''}" data-a="gp" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
         ${S.ui.gp && p.gp.v == null ? `<div class="alt">근평을 3년 이상 넣으면 근평 포함 점수도 보여요. <button class="lk" data-a="go" data-v="in/3">넣으러 가기 ›</button></div>` : ''}
         <div class="cap" style="margin-top:12px">교감 승진 점수 (${gpOn ? '근평 포함' : '근평 미포함'})</div><div class="big">${n1(total)}<small>/ ${max}</small></div>
-        <div style="margin-top:6px"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>, 상위 ${cmp.pct}%` : cmp ? `비교할 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : '비교 숫자를 불러오고 있어요'}</span></div>
+        <div style="margin-top:6px"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>${cmp.pct <= 50 ? ', 상위 ' + cmp.pct + '%' : ''}` : cmp ? `비교할 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : '비교 숫자를 불러오고 있어요'}</span></div>
         ${p.ys.v == null ? '<div class="alt">연수 성적을 모른다고 해서 연수만 빼고 비교해요.</div>' : ''}
         <div class="comp"><i style="width:${p.career.v / 111 * 100}%;background:#100D0D"></i><i style="width:${ysPart / 111 * 100}%;background:#8A8A86"></i><i style="width:${bonus / 111 * 100}%;background:#FFCF00"></i><i style="flex:1;background:repeating-linear-gradient(45deg,#D6D6D2 0 3px,#fff 3px 6px)"></i></div>
-        <div class="compl"><span style="--c:#100D0D">경력</span><span style="--c:#8A8A86">연수</span><span style="--c:#FFCF00">가산점</span><span style="--c:#D6D6D2">남은 ${n1(111 - p.total)}</span></div></div>
-      <div class="card s2"><div class="lbr"><div class="lb">항목별 점수</div>${cmp && cmp.ok ? `<div class="lg"><span class="a">파란 선은 ${cmp.name} 임용 평균</span></div>` : ''}</div><div class="bl">${bars(rows)}</div><div class="note" style="margin-top:8px;padding:0">항목 이름을 누르면 계산 근거를 볼 수 있어요.</div></div>
-      ${gpOn ? '' : `<div class="card s3"><div class="lb">${pt}</div><div class="row" style="margin-top:3px"><div class="cap" style="font-size:13px;font-weight:500">올해처럼 담임·보직을 이어 가면</div><div class="lg" style="margin-left:auto"><span>나</span>${avg != null ? '<span class="a">지금 평균</span><span class="y">상위 10%선</span>' : ''}</div></div>${projSvg(proj, avg, cut, pc ? 720 : 360, pc ? 200 : 110)}</div>`}
-      ${disc()}${sheetHtml()}</main>`;
+        <div class="compl"><span style="--c:#100D0D">경력</span><span style="--c:#8A8A86">연수</span><span style="--c:#FFCF00">가산점</span><span style="--c:#D6D6D2">남은 ${n1(111 - p.total)}</span></div>${disc()}</div>
+      <div class="card s2"><div class="lbr"><div class="lb">항목별 점수</div>${cmp && cmp.ok ? `<div class="lg"><span class="a">파란 선은 ${cmp.name} 임용 평균</span></div>` : ''}</div><div class="bl">${bars(rows)}</div><div class="note pc" style="margin-top:8px;padding:0">항목 이름을 누르면 계산 근거를 볼 수 있어요.</div></div>
+      ${gpOn ? '' : `<div class="card s3"><div class="lb">${pt}</div><div class="row" style="margin-top:3px"><div class="cap pc" style="font-size:13px;font-weight:500">올해처럼 담임·보직을 이어 가면</div><div class="lg" style="margin-left:auto"><span>나</span>${avg != null ? '<span class="a">지금 평균</span><span class="y">상위 10%선</span>' : ''}</div></div>${projSvg(proj, avg, cut, pc ? 720 : 360, pc ? 200 : 92)}</div>`}
+      ${sheetHtml()}</main>`;
   }
   function projection() {
     const st = S.st, sy = C.schoolYear(C.today()), cur = (st.years || {})[sy] || {}, out = [];
@@ -555,7 +555,7 @@
     let lo = Math.floor(Math.min(...vals) - 2), hi = Math.min(111, Math.ceil(Math.max(...vals) + 2)); if (hi - lo < 6) lo = hi - 6;
     const x = i => 40 + i * (W - 70) / 5, y = v => 18 + (hi - v) / (hi - lo) * (H - 46);
     let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:8px">`;
-    const step = (hi - lo) > 12 ? 5 : 2; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line x1="30" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEEEE"/><text x="0" y="${y(v) + 4}" font-size="11" fill="#8A8A86">${v}</text>`;
+    const step = H < 120 ? Math.max(2, Math.ceil((hi - lo) / 2 / 2) * 2) : (hi - lo) > 12 ? 5 : 2; for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) s += `<line x1="30" x2="${W}" y1="${y(v)}" y2="${y(v)}" stroke="#EEEEEE"/><text x="0" y="${y(v) + 4}" font-size="11" fill="#8A8A86">${v}</text>`;
     if (cut != null) s += `<line x1="30" x2="${W}" y1="${y(cut)}" y2="${y(cut)}" stroke="#FFCF00" stroke-width="3" stroke-dasharray="8 5"/>`;
     if (avg != null) s += `<line x1="30" x2="${W}" y1="${y(avg)}" y2="${y(avg)}" stroke="#0B5A9C" stroke-width="2.5" stroke-dasharray="7 5"/>`;
     s += `<polyline points="${me.map((d, i) => x(i) + ',' + y(d.v)).join(' ')}" fill="none" stroke="#100D0D" stroke-width="5" stroke-linejoin="round"/>`;
@@ -568,7 +568,7 @@
     const all = cmp.base;
     const bandRows = C.BANDS.slice().reverse().map(b => { const r = all.filter(x => x[R.band] === b.k), t = r.map(x => proTotal(x, cmp.ysOk, gpOn)); return { n: b.n, cnt: r.length, lo: q(t, 0.1), hi: q(t, 0.9), m: mean(t), mine: C.bandOf(st.hire) === b.k }; });
     const W = pc ? 560 : 340, L = 82, vals = bandRows.filter(b => b.cnt >= 30).flatMap(b => [b.lo, b.hi]).concat([cmp.me]);
-    const lo = Math.floor(Math.min(...vals) - 1), hi = Math.ceil(Math.max(...vals) + 1), xs = v => L + (v - lo) / Math.max(1, hi - lo) * (W - L - 14), rh = 34, H = 30 + bandRows.length * rh;
+    const lo = Math.floor(Math.min(...vals) - 1), hi = Math.ceil(Math.max(...vals) + 1), xs = v => L + (v - lo) / Math.max(1, hi - lo) * (W - L - 14), rh = pc ? 34 : 30, H = 30 + bandRows.length * rh;
     let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:8px">`;
     bandRows.forEach((b, i) => {
       const yy = 22 + i * rh;
@@ -584,7 +584,7 @@
         <div class="cap" style="margin-top:12px">교감 승진이 목표인 ${st.lv === 'e' ? '초등' : '중등'} 선생님</div><div class="big">${comma(all.length)}<small>명</small></div>
         ${cmp.ok ? `<div class="tri"><div class="a">평균<b>${n1(cmp.avg)}</b></div><div>상위 10%선<b>${n1(cmp.top10)}</b></div><div>나<b>${n1(cmp.me)}</b></div></div><div class="note" style="padding:6px 0 0">${cmp.name} 임용 ${cmp.n}명끼리 비교했어요</div>` : `<div class="alt">비교 묶음이 ${cmp.n}명이에요. 30명이 되면 평균과 순위를 보여 드려요.</div>`}</div>
       <div class="card s2"><div class="lb">임용 연도별 점수</div><div class="cap" style="font-size:13px;font-weight:500">점은 평균, 막대는 가운데 80%</div>${s}</div>
-      ${cmp.ok ? `<div class="card s2"><div class="lbr"><div class="lb">점수대별 선생님 수</div><div class="lg"><span>나</span><span class="a">평균</span></div></div>${histSvg(tot, cmp.me, cmp.avg, W, pc ? 170 : 110, Math.floor(Math.min(...tot, cmp.me)), Math.ceil(Math.max(...tot, cmp.me)) + 1, Math.max(1, Math.ceil((Math.max(...tot) - Math.min(...tot)) / 10)))}</div>` : ''}
+      ${cmp.ok ? `<div class="card s2"><div class="lbr"><div class="lb">점수대별 선생님 수</div><div class="lg"><span>나</span><span class="a">평균</span></div></div>${histSvg(tot, cmp.me, cmp.avg, W, pc ? 170 : 96, Math.floor(Math.min(...tot, cmp.me)), Math.ceil(Math.max(...tot, cmp.me)) + 1, Math.max(1, Math.ceil((Math.max(...tot) - Math.min(...tot)) / 10)))}</div>` : ''}
       <div class="card pc"><div class="lb">학교급</div><div class="note" style="padding:6px 0 0">교감 목표 선생님 전체</div><div class="tm4"><div style="background:#100D0D;color:#fff">중등<b>${cmp.all.filter(r => r[R.lv] === 'm').length}</b></div><div style="background:#FFCF00">초등<b>${cmp.all.filter(r => r[R.lv] === 'e').length}</b></div></div></div>
     </main>`;
   }
@@ -602,10 +602,10 @@
       return `<main id="jangx">${demoBand()}${tabs('jang', 'me')}
         <div class="card hero"><div class="cap">경기 장학사 응시 조건</div><div class="big">${el.n}<small>/ 4 충족</small></div>
           ${el.items.map((it, i) => `<div class="li"${i ? '' : ' style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"'}>${it.n}<span>${it.need}</span><b${it.ok ? '' : ' style="color:var(--red)"'}>${itemTxt(it)}</b></div>`).join('')}
-          <div class="alt">${el.items[3].ok ? `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요` : '복직한 뒤에 응시할 수 있어요'}</div></div>
+          <div class="alt">${el.items[3].ok ? `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요` : '복직한 뒤에 응시할 수 있어요'}</div>${disc()}</div>
         <div class="card s2"><div class="lb">서류점수는 미리 볼 수 있어요</div><div class="big" style="font-size:44px;margin-top:6px">${n1(j.total)}<small>/ 20</small></div><div class="bl" style="margin-top:8px">${bars(rowsJ.map(r => Object.assign({}, r, { a: null })))}</div></div>
         ${add.length ? `<div class="card s2"><div class="lb">조건을 채우는 동안 더 쌓으면</div>${add.map((a, i) => `<div class="li"${i ? '' : ' style="padding-top:4px"'}>${a[0]}<span>${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div>` : ''}
-        ${disc()}${sheetHtml()}</main>`;
+        ${sheetHtml()}</main>`;
     }
     const wi = [['지금', j.total]], st2 = JSON.parse(JSON.stringify(st)), sy = C.schoolYear(C.today());
     st2.aw = st2.aw.concat([{ y: sy + 1, k: 'p', lv: 'gov' }, { y: sy + 2, k: 'p', lv: 'gov' }]); wi.push(['표창·위촉 2년 더', C.jangScore(st2).total]);
@@ -614,14 +614,14 @@
     const avgL = cmp && cmp.ok ? cmp.avg / 20 * 100 : null;
     return `<main id="jang">${demoBand()}${tabs('jang', 'me')}
       <div class="card hero"><div class="cap">경기 장학사 서류점수</div><div class="big">${n1(j.total)}<small>/ 20</small></div>
-        <div style="margin-top:6px;display:flex;align-items:center"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>, 상위 ${cmp.pct}%` : cmp ? `준비하는 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : ''}</span><b class="mo" style="margin-left:auto;font-size:14px">응시 조건 충족</b></div>
+        <div style="margin-top:6px;display:flex;align-items:center"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>${cmp.pct <= 50 ? ', 상위 ' + cmp.pct + '%' : ''}` : cmp ? `준비하는 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : ''}</span><b class="mo" style="margin-left:auto;font-size:14px">응시 조건 충족</b></div>${disc()}
         <div class="alt pc"><b>응시 조건 충족</b> 교육경력 ${ymk(el.items[0].have)}/12년, 경기 ${ymk(el.items[1].have)}/5년, 보직 ${st.tt === 'sp' ? '면제' : el.items[2].have + '년/3년'}, 지금 근무 중</div>
         <div class="pc" style="margin-top:16px"><div class="lb">1차 반영</div><div style="font-size:14px;color:var(--ink2);margin-top:4px">현장 실천 평가 50, 동료평가 30, <b style="color:var(--ink)">서류 20</b></div>
         <div class="comp"><i style="width:50%;background:#D6D6D2"></i><i style="width:30%;background:#EEEEEE"></i><i style="width:20%;background:#100D0D"></i></div></div></div>
       <div class="card s2"><div class="lbr"><div class="lb">항목별 점수</div>${cmp && cmp.ok ? '<div class="lg"><span class="a">파란 선은 평균</span></div>' : ''}</div><div class="bl">${bars(rowsJ)}</div></div>
-      <div class="card s2"><div class="lb">이렇게 채우면</div><div class="bl" style="margin-top:12px">${wi.map((d, i) => `<div class="bi" style="grid-template-columns:1fr 46px"><div><div style="font-size:13px;color:${i ? '#3F3F3F' : '#100D0D'};font-weight:${i ? 500 : 700};margin-bottom:4px">${d[0]}</div><div class="t" style="height:16px"><s style="width:${d[1] / 20 * 100}%;background:${i ? '#8A8A86' : '#100D0D'}"></s>${avgL != null ? `<u style="left:${avgL}%;height:24px"></u>` : ''}</div></div><div class="r" style="font-size:15px;color:#100D0D;font-weight:700;align-self:end">${n1(d[1])}</div></div>`).join('')}</div></div>
+      <div class="card s2"><div class="lb">이렇게 채우면</div><div class="wi">${wi.map((d, i) => `<div class="wr"><span${i ? '' : ' class="on"'}>${d[0]}</span><div class="t"><s style="width:${d[1] / 20 * 100}%;background:${i ? '#8A8A86' : '#100D0D'}"></s>${avgL != null ? `<u style="left:${avgL}%"></u>` : ''}</div><b>${n1(d[1])}</b></div>`).join('')}</div></div>
       <a class="cta jcta" href="${esc(CFG.LAB)}" target="_blank" rel="noopener"><img class="logo" src="../img/satto.png" alt=""><div><b>${j.res < 2 ? '연구대회 한 번이면 연구실적이 올라가요' : '연구대회 준비는 수업연구소에서'}</b><span>사또샘의 수업연구소</span></div><span class="ar">준비하기</span></a>
-      ${disc()}${sheetHtml()}</main>`;
+      ${sheetHtml()}</main>`;
   }
   function vJangSt() {
     const cmp = jangCompare(), pc = innerWidth >= 900, W = pc ? 560 : 340;
@@ -653,12 +653,12 @@
       <div class="stats">
         <div class="stat"><i>명퇴 가능까지</i><b>${!ck.mtOk ? '-' : toMt > 0 ? ymHtml(toMt) : '지금'}</b><div class="pb"><s style="width:${Math.min(100, served / 240 * 100)}%"></s></div><i>${ck.mtOk ? dk(ck.mt) + '부터' : '정년 1년 전까지 재직 20년이 필요해요'}</i></div>
         <div class="stat"><i>정년까지</i><b>${ymHtml(toRet)}</b><div class="pb"><s style="width:${Math.round(ck.f * 100)}%"></s></div><i>${dk(ck.retire)}</i></div></div>
-      <div class="card s3"><div class="lb">명퇴 시기별 수당</div><div class="cap" style="font-size:12.5px;font-weight:500">예시 금액, 2026년 봉급표와 그해 예상 호봉 기준</div>
+      <div class="card s3"><div class="lb">명퇴 시기별 수당</div><div class="cap" style="font-size:12.5px;font-weight:500">예시 금액, 2026년 봉급표와 그해 예상 호봉으로 계산</div>
         <label class="inp" style="margin-top:10px">지금 호봉<input type="number" inputmode="numeric" min="1" max="40" data-f="hb" value="${esc(st.hb)}" placeholder="호봉"><span>호봉</span></label>
         ${!ck.mtOk ? '<div class="note" style="margin-top:10px;padding:0">명퇴는 재직 20년을 채우고 정년까지 1년 넘게 남았을 때만 신청할 수 있어요. 지금 기준으로는 대상이 아니에요.</div>' : !st.hb ? '<div class="note" style="margin-top:10px;padding:0">호봉을 넣으면 시기별 수당을 보여 드려요.</div>' :
           `<div class="bl" style="margin-top:12px">${opts.map((o, i) => `<div class="bi" style="grid-template-columns:96px 1fr 78px"><div class="n"><b style="color:#100D0D">${o.y}년 2월</b><br><span style="font-size:12px;color:#8A8A86">만 ${o.age}세, ${o.hb}호봉</span></div><div class="t"><s style="width:${o.v / mx * 100}%;${o.v === mx ? 'background:#FFCF00' : ''}"></s></div><div class="r"><b>${(o.v / 1e8).toFixed(2)}억</b></div></div>`).join('')}</div>
-          <div class="note" style="margin-top:8px;padding:0">봉급의 68%를 월봉급액으로 보고, 정년까지 남은 달 수로 계산했어요. 실제 금액은 그해 공고와 봉급표로 정해져요.</div>`}
-      </div>${disc()}${sheetHtml()}</main>`;
+          <div class="note pc" style="margin-top:8px;padding:0">봉급의 68%를 월봉급액으로 보고, 정년까지 남은 달 수로 계산했어요. 실제 금액은 그해 공고와 봉급표로 정해져요.</div>`}${disc()}
+      </div>${sheetHtml()}</main>`;
   }
 
   // ---------- 그리기 ----------
