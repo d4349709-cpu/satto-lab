@@ -120,10 +120,13 @@
   function q1Score(q) {
     q = q || {};
     if (q.m === 'unknown' || !q.m) return null;
-    if (q.m === 'none' || q.m === 'notyet') return 0;
+    if (q.m === 'notyet') return 0;
+    // 성적이 없거나 8할 미만이면 8할로, 6할 미만이면 평정하지 않음 (요령 136~137쪽)
+    if (q.m === 'none') return r3(9 - 20 * 0.025);
     const s = q.m === 'grade' ? (+q.g || 80) : +q.s;
     if (q.m === 'score' && (q.s === '' || q.s == null || isNaN(s))) return null;
-    return Math.max(0, r3(9 - (100 - Math.min(100, s)) * 0.025));
+    if (s < 60) return 0;
+    return r3(9 - (100 - Math.min(100, Math.max(80, s))) * 0.025);
   }
   function jmConv(b) { return b > 95 ? 100 : b > 90 ? 95 : b > 85 ? 90 : 85; }
   function jmScore(j) {
@@ -152,7 +155,8 @@
   }
   function researchJang(st) {
     const by = {};
-    (st.res || []).filter(x => x.t === 'c').forEach(x => { by[x.y] = Math.max(by[x.y] || 0, x.sc === 'nat' ? 1 : 0.5); });
+    // 공동작은 승진규정 제35조② 비율(2인 7할, 3인 5할, 4인 이상 3할)
+    (st.res || []).filter(x => x.t === 'c').forEach(x => { by[x.y] = Math.max(by[x.y] || 0, (x.sc === 'nat' ? 1 : 0.5) * CO(+x.p || 1)); });
     const c = Object.keys(by).reduce((s, k) => s + by[k], 0);
     const d = Math.max(0, ...(st.res || []).filter(x => x.t === 'd').map(x => x.lv === 'phd' ? (x.rel ? 1 : 0.5) : (x.rel ? 0.5 : 0.25)));
     return r3(Math.min(2, c + d));
@@ -177,10 +181,10 @@
   // ---------- 선택가산점 (중등 7.5, 초등 8) ----------
   const REGION = {
     none: { n: '해당 없음', s: '동 지역', r: 0 },
-    eup: { n: '읍', s: '월 0.012', r: 0.012 },
+    eup: { n: '읍', s: '월 0.012 (2009. 2.까지 0.015)', r: 0.012 },
     myeon: { n: '면', s: '월 0.015', r: 0.015 },
     isl: { n: '도서·벽지', s: '월 0.027~0.045', r: 0.045 },
-    border: { n: '접경', s: '월 0.015', r: 0.015 },
+    border: { n: '접경', s: '월 0.015, 2014. 3.부터 지정교 0.012', r: 0.015 },
     gongdan: { n: '공단 근처', s: '월 0.009', r: 0.009 },
     meister: { n: '마이스터고', s: '월 0.0081', r: 0.0081 },
     daemyung: { n: '경기대명고', s: '월 0.015', r: 0.015 }
@@ -188,16 +192,56 @@
   const ISL = { ga: 0.045, na: 0.039, da: 0.033, ra: 0.027 };
   function regionRate(x) { return x.k === 'isl' ? (ISL[x.g] || 0.045) : (REGION[x.k] ? REGION[x.k].r : 0); }
   function regionMonths(x) { const a = D(x.s + '-01'), b = D(x.e + '-01'); if (a == null || b == null || b < a) return 0; return Math.round(months(a, addMonths(b, 1))); }
-  function regionPts(x) { return r3(regionMonths(x) * regionRate(x)); }
+  function regionPts(x) { const sp = gnSpan(x); if (!sp) return 0; let v = 0; for (let i = sp[0]; i <= sp[1]; i++) v += ggRegRate(x, i); return r3(Math.min(GG_CAP[x.k] != null ? GG_CAP[x.k] : 1.5, 1.5, v)); }
+  const MI = (y, m) => y * 12 + m - 1;                       // 달 번호
+  function gnSpan(x) { const a = /^(\d{4})-(\d{2})$/.exec(x.s || ''), b = /^(\d{4})-(\d{2})$/.exec(x.e || ''); if (!a || !b) return null; const s = MI(+a[1], +a[2]), e = MI(+b[1], +b[2]); return e < s ? null : [s, e]; }
+  // 지역 가산점 월 점수: 시기마다 다름 (요령 145~146쪽)
+  function ggRegRate(x, i) {
+    if (x.k === 'isl') return ISL[x.g] || 0.045;
+    if (x.k === 'myeon') return 0.015;
+    if (x.k === 'eup') return i < MI(2009, 3) ? 0.015 : 0.012;               // '09. 2. 28. 이전 읍 학교는 면과 같음
+    if (x.k === 'gongdan') return i < MI(2009, 3) ? 0.012 : 0.009;           // '09. 2. 28. 이전은 거리별 종전 규정(동 지역으로 봄)
+    if (x.k === 'border') return i < MI(2004, 1) ? 0 : i < MI(2014, 3) ? 0.015 : 0.012;   // 2014. 3.부터 지정교만 읍과 같은 점수
+    if (x.k === 'meister') return i < MI(2011, 3) ? 0 : 0.0081;
+    if (x.k === 'daemyung') return i < MI(2003, 1) ? 0 : 0.015;
+    return 0;
+  }
+  const GG_CAP = { meister: 0.8, daemyung: 1 };
+  function leaveMonths(st) {                                                 // 휴직·파견으로 학교에 없던 달 (15일 이상 걸친 달)
+    const off = {};
+    (st.leaves || []).forEach(l => { const a = D(l.s), b = D(l.e); if (a == null || b == null || b < a) return;
+      for (let i = MI(...ymd(a).slice(0, 2)); i <= MI(...ymd(b).slice(0, 2)); i++) {
+        const y = Math.floor(i / 12), m = i % 12 + 1, ms = Date.UTC(y, m - 1, 1), me = Date.UTC(y, m - 1, lastDay(y, m));
+        if ((Math.min(b, me) - Math.max(a, ms)) / DAY + 1 >= 15) off[i] = l.k; } });
+    return off;
+  }
+  function ggRegion(st) {
+    const L = (st.reg || []).filter(x => REGION[x.k] && x.k !== 'none'), off = leaveMonths(st), got = {};
+    let all = 0, lo = Infinity, hi = -Infinity;
+    L.forEach(x => { const sp = gnSpan(x); if (sp) { lo = Math.min(lo, sp[0]); hi = Math.max(hi, sp[1]); } });
+    for (let i = lo; i <= hi; i++) {
+      if (off[i]) continue;                                                  // 휴직·파견 기간은 지역 가산점에서 뺌 (요령 143쪽)
+      const c = L.map(x => { const sp = gnSpan(x); return sp && i >= sp[0] && i <= sp[1] ? { x: x, r: ggRegRate(x, i) } : null; }).filter(o => o && o.r > 0).sort((a, b) => b.r - a.r);
+      for (const o of c) {                                                   // 같은 달에 겹치면 유리한 하나만 (18.라)
+        const k = o.x.k, room = Math.min(GG_CAP[k] != null ? GG_CAP[k] - (got[k] || 0) : Infinity, 1.5 - all), add = Math.max(0, Math.min(o.r, room));
+        if (add > 1e-12) { got[k] = (got[k] || 0) + add; all += add; break; }
+      }
+    }
+    return r3(all);
+  }
   function selectPts(st) {
     if (isSe(st)) return seSelect(st);
-    let bo = 0, dam = 0; const Y = yearRows(st);
-    Object.keys(Y).forEach(y => { const r = Y[y] || {}; bo += Math.max(cellMonths(r.b), cellMonths(r.c)); dam += cellMonths(r.d); });
+    // 보직 월 0.027(2점), 담임 등 월 0.021(3점). 같은 기간 보직과 담임은 하나만 (18.다): 보직만 한 기간을 먼저 보직으로, 겹친 기간은 보직 2점까지 채우고 남으면 담임
+    const sm = semesters(st), BM = 2 / 0.027;
+    const nB = sm.filter(x => x.bo && !x.dam).length * 6, nX = sm.filter(x => x.bo && x.dam).length * 6, nD = sm.filter(x => !x.bo && x.dam).length * 6;
+    // 경기도교육청·직속기관 파견교사 근무경력은 담임과 같이 월 0.021 (11.라)
+    const off = leaveMonths(st), eM = MI(...ymd(evalDate()).slice(0, 2)), pa = Object.keys(off).filter(i => off[i] === 'dedu' && +i <= eM).length;
+    const xb = Math.min(nX, Math.max(0, BM - nB)), bo = nB + xb, dam = nD + nX - xb + pa;
     const pb = Math.min(2, bo * 0.027), pd = Math.min(3, dam * 0.021);
-    const reg = Math.min(1.5, (st.reg || []).reduce((s, x) => s + regionPts(x), 0));
+    const reg = ggRegion(st);
     const loc = rschool(st).loc;
     const cap = st.lv === 'e' ? 8 : 7.5;
-    return { v: r3(Math.min(cap, pb + pd + reg + loc)), bo: r3(pb), dam: r3(pd), reg: r3(reg), rs: r3(loc), cap: cap, boM: bo, damM: dam };
+    return { v: r3(Math.min(cap, pb + pd + reg + loc)), bo: r3(pb), dam: r3(pd), reg: reg, rs: r3(loc), cap: cap, boM: Math.round(bo), damM: Math.round(dam) };
   }
 
   // ---------- 서울 선택가산점 (공고 제2025-29호 제5조·제6조) ----------
@@ -214,23 +258,27 @@
   }
   function seSelect(st) {
     const sm = semesters(st), mid = st.lv !== 'e';
-    let bo = 0, boPre = 0, boPre14 = 0, boM = 0, over = [];
-    // 보직: 월 0.021, 2점까지 (2009. 2. 28.까지 경력은 1.75점까지). 같은 학기 담임과 겹치면 유리한 보직 하나만
-    sm.filter(x => x.bo).forEach(x => {
+    let bo = 0, boPre = 0, boPre14 = 0, boM = 0;
+    // 보직: 월 0.021, 2점까지 (2009. 2. 28.까지 경력은 1.75점까지). 같은 학기 담임과 겹치면 유리한 하나만
+    sm.forEach(x => {
+      x.ov = 0; if (!x.bo) return;
       let add = 6 * 0.021;
       if (x.y <= 2008) add = Math.min(add, 1.75 - boPre);
       add = Math.max(0, Math.min(add, 2 - bo));
-      if (add > 1e-9) { bo += add; boM += 6; if (x.y <= 2008) boPre += add; if (x.y <= 2013) boPre14 += add; }
-      else over.push(x);
+      const m = add / 0.021; x.ov = 6 - m;                                     // 보직 점수를 넘친 달
+      if (add > 1e-9) { bo += add; boM += m; if (x.y <= 2008) boPre += add; if (x.y <= 2013) boPre14 += add; }
     });
+    const over = sm.filter(x => x.bo && x.ov > 1e-9);
     // 담임(중등만): 2009. 3. 1. 이후, 2014. 2. 28.까지 월 0.005, 그 뒤 월 0.006, 1점까지
-    // 2016. 3. 1. 이후 보직 경력 중 보직 2점을 넘친 학기는 담임 경력으로 칠 수 있음
+    // 보직 점수를 넘친 달 중 담임도 한 달은 담임으로 치고, 2016. 3. 1. 이후 보직 경력은 담임이 아니어도 담임 경력으로 칠 수 있음
     let dam = 0, damPre14 = 0, damM = 0;
     if (mid) {
-      sm.filter(x => (!x.bo && x.dam) || (x.bo && x.y >= 2016 && over.indexOf(x) >= 0)).forEach(x => {
+      sm.forEach(x => {
         if (x.y < 2009) return;
-        const add = Math.max(0, Math.min(6 * (x.y <= 2013 ? 0.005 : 0.006), 1 - dam));
-        if (add > 1e-9) { dam += add; damM += 6; if (x.y <= 2013) damPre14 += add; }
+        const m = !x.bo ? (x.dam ? 6 : 0) : (x.dam || x.y >= 2016 ? x.ov : 0);
+        if (m <= 1e-9) return;
+        const add = Math.max(0, Math.min(m * (x.y <= 2013 ? 0.005 : 0.006), 1 - dam));
+        if (add > 1e-9) { dam += add; damM += add / (x.y <= 2013 ? 0.005 : 0.006); if (x.y <= 2013) damPre14 += add; }
       });
     }
     // 초등: 보직 2점을 채운 뒤 2022. 3. 1. 이후 보직 경력은 월 0.01, 0.48점까지
@@ -243,7 +291,7 @@
     const rs = Math.max(0, Math.min(1.25 - moe, (+cm.edu || 0) * 0.01));
     // 장학사·교육연구사 경력: 월 0.021, 1점까지
     const js = Math.min(1, (+cm.js || 0) * 0.021);
-    return { v: r3(bd + rs + js), bo: r3(bo + ex), dam: r3(dam), bd: r3(bd), reg: 0, rs: r3(rs), js: r3(js), cap: 5.25, boM: boM, damM: damM, se: true };
+    return { v: r3(bd + rs + js), bo: r3(bo + ex), dam: r3(dam), bd: r3(bd), reg: 0, rs: r3(rs), js: r3(js), cap: 5.25, boM: Math.round(boM), damM: Math.round(damM), se: true };
   }
 
   function proScore(st) {
@@ -267,7 +315,8 @@
     const j = jangYears(st), ded = st.tt === 'sp' ? 0 : 3;
     let best = 0, bb = 0, bd = 0;
     for (let k = 0; k <= j.C; k++) {
-      const b = Math.min(7, Math.max(0, j.A + k - ded)), d = Math.min(7, j.B + j.C - k), s = Math.min(12, b + d);
+      // 응시 조건 보직 3년은 담임으로 돌린 겹친 해에서 먼저 빼고, 모자라면 보직으로 친 해에서 뺌
+      const b = Math.min(7, Math.max(0, j.A + k - Math.max(0, ded - (j.C - k)))), d = Math.min(7, j.B + j.C - k), s = Math.min(12, b + d);
       if (s > best) { best = s; bb = b; bd = d; }
     }
     const ch = Math.min(1, j.ch * 0.2);
@@ -290,8 +339,11 @@
       if (b > a && !k.jang) edu -= months(a, b);
       if (k.leave && D(l.s) <= now && D(l.e) >= now) onLeave = true;
     });
-    const gs = st.ggFrom === 'other' && st.ggDate ? D(st.ggDate) : h;
-    const gg = months(gs, now + DAY);
+    const gs = st.ggFrom === 'other' && st.ggDate ? Math.max(D(st.ggDate), h) : h;
+    let gg = months(gs, now + DAY);
+    // 본도 재직 교육경력: 휴직 기간은 빠짐
+    (st.leaves || []).forEach(l => { const k = LEAVE[l.k]; if (!k || !k.leave) return; const a = Math.max(D(l.s), gs), b = Math.min(D(l.e) + DAY, now + DAY); if (b > a) gg -= months(a, b); });
+    gg = Math.max(0, gg);
     const j = jangYears(st), sp = st.tt === 'sp';
     const items = [
       { k: 'edu', n: '교육경력', need: '12년 이상', ok: edu >= 144, have: edu, short: Math.max(0, 144 - edu) },
@@ -320,8 +372,8 @@
       const k = LEAVE[l.k]; if (!k) return;
       const a = Math.max(D(l.s), h), b = Math.min(D(l.e) + DAY, now + DAY);
       if (b > a) { const m = months(a, b); edu -= m; lp += m * k.pro; }
-      // 서울 정규교원 실 교육경력: 휴직 기간은 빠짐
-      const a2 = Math.max(D(l.s), se0); if (k.leave && b > a2) se -= months(a2, b);
+      // 서울 정규교원 실 교육경력(정규교원으로 실제 근무한 경력): 휴직과 파견 기간은 빠짐
+      const a2 = Math.max(D(l.s), se0); if (b > a2) se -= months(a2, b);
       if (k.leave && D(l.s) <= now && D(l.e) >= now) onLeave = true;
     });
     edu += Math.min(36, lp);
@@ -338,11 +390,10 @@
     if (st.lv === 'e') return { na: true, total: 0, max: 11, elig: seJangElig(st), career: { v: 0, main: 0, chY: 0 }, res: 0, aw: 0, pen: 0 };
     const sm = semesters(st), now = today();
     // 보직 월 0.1(6점까지), 담임·기획업무 월 0.05(3점까지, 5년). 같은 학기는 하나만
-    let bo = 0, dam = 0, boM = 0, damM = 0;
-    sm.forEach(x => {
-      if (x.bo && bo < 6 - 1e-9) { bo = Math.min(6, bo + 0.6); boM += 6; }
-      else if (x.dam && dam < 3 - 1e-9) { dam = Math.min(3, dam + 0.3); damM += 6; }
-    });
+    // 겹친 학기는 합이 가장 커지게 나눔: 보직만 한 학기 → 보직, 겹친 학기는 보직 6점까지 채우고 남으면 담임
+    const nB = sm.filter(x => x.bo && !x.dam).length, nD = sm.filter(x => !x.bo && x.dam).length, nX = sm.filter(x => x.bo && x.dam).length;
+    const xb = Math.min(nX, Math.max(0, 10 - nB)), sB = Math.min(10, nB + xb), sD = Math.min(10, nD + nX - xb);
+    const bo = r3(Math.min(6, sB * 0.6)), dam = r3(Math.min(3, sD * 0.3)), boM = sB * 6, damM = sD * 6;
     // 선택가산점: 학위(박사 2, 석사 1, 임용 뒤 취득)와 교육청·교육지원청 파견(월 0.03, 1.8점까지) 중 유리한 하나
     const deg = Math.max(0, ...(st.res || []).filter(x => x.t === 'd').map(x => x.lv === 'phd' ? 2 : 1));
     let dm = 0;
