@@ -79,7 +79,7 @@ function submit(b) {
   var goal = ['pro', 'jang', 'ret', 'stay'].indexOf(p.goal) >= 0 ? p.goal : 'stay';
   var row = [String(b.id), new Date(), p.lv === 'e' ? 'e' : 'm', num(p.band, 0, 4), goal,
     num(p.c, 0, 70), num(p.ys, 0, 27), num(p.r, 0, 3), num(p.cm, 0, 3.5), num(p.se, 0, 8), num(p.gp, 0, 100),
-    num(p.jt, 0, 20), num(p.jc, 0, 15), num(p.jr, 0, 2), num(p.ja, 0, 3), p.el ? 1 : 0, p.sido === 'se' ? 'se' : 'gg'];
+    num(p.jt, 0, 20), num(p.jc, 0, 15), num(p.jr, 0, 2), num(p.ja, 0, 3), p.el ? 1 : 0, p.sido === 'se' ? 'se' : p.sido === 'gn' ? 'gn' : 'gg'];
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var sh = ss.getSheetByName(SHEET_SCORES), r = findRow(sh, b.id);
