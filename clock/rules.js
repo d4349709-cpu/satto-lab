@@ -4,8 +4,6 @@
    국가공무원 명예퇴직수당 등 지급 규정 [별표 1].
    서울: 서울특별시교육청 교육공무원 승진가산점 평정 규정(공고 제2025-29호, 2025. 7. 1. 시행),
    2026 서울 중등 교육전문직원 임용후보자 선발 전형 시행 계획.
-   경남: 경상남도교육청 교육공무원가산점평정규정(중등)(고시 제2026-10호, 2027. 3. 1. 시행),
-   2027. 교육전문직원 공개전형 시행 공고(공고 제2026-311호).
    화면과 떨어진 순수 계산만 둡니다. (node로 시험할 수 있게) */
 (function (root) {
   'use strict';
@@ -193,7 +191,6 @@
   function regionPts(x) { return r3(regionMonths(x) * regionRate(x)); }
   function selectPts(st) {
     if (isSe(st)) return seSelect(st);
-    if (isGn(st)) return gnSelect(st);
     let bo = 0, dam = 0; const Y = yearRows(st);
     Object.keys(Y).forEach(y => { const r = Y[y] || {}; bo += Math.max(cellMonths(r.b), cellMonths(r.c)); dam += cellMonths(r.d); });
     const pb = Math.min(2, bo * 0.027), pd = Math.min(3, dam * 0.021);
@@ -249,106 +246,10 @@
     return { v: r3(bd + rs + js), bo: r3(bo + ex), dam: r3(dam), bd: r3(bd), reg: 0, rs: r3(rs), js: r3(js), cap: 5.25, boM: boM, damM: damM, se: true };
   }
 
-  // ---------- 경남 선택가산점 (경상남도교육청 고시 제2026-10호 교육공무원가산점평정규정(중등), 2027. 3. 1. 시행) ----------
-  function isGn(st) { return st && st.sido === 'gn'; }
-  const GNREG = {
-    nong: { n: '농어촌', s: '가~라 지역, 월 0.009~0.018', cap: 1.25 },
-    nisl: { n: '도서·벽지', s: '가~라 지역, 월 0.017~0.042', cap: 0.9 },
-    njun: { n: '준벽지', s: '월 0.0084', cap: 0.3 },
-    npa: { n: '교육기관 파견', s: '월 0.015 (2016. 2.까지 0.0105)', cap: 0.3 },
-    npa2: { n: '학생교육원·EBS·특수교육원', s: '월 0.017', cap: 0.4 }
-  };
-  const MI = (y, m) => y * 12 + m - 1;                       // 달 번호
-  function gnRate(x, i) {
-    const g = x.g || 'ga';
-    if (x.k === 'nong') {
-      if (i < MI(1998, 3)) return 0;                            // 1998. 2.까지는 명부 등재자만이라 빼요
-      if (i <= MI(2008, 12)) return 0.015;
-      if (i <= MI(2013, 12)) return { ga: 0.015, na: 0.012 }[g] || 0;
-      if (g === 'ra') return i >= MI(2016, 1) ? 0.009 : 0;
-      return { ga: 0.018, na: 0.015, da: 0.012 }[g] || 0;
-    }
-    if (x.k === 'nisl') {
-      const t = i < MI(1997, 3) ? [0.125, 0.096, 0.066, 0.037] : i <= MI(1997, 12) ? [0.084, 0.068, 0.05, 0.034] : [0.042, 0.034, 0.025, 0.017];
-      return t[['ga', 'na', 'da', 'ra'].indexOf(g)] || t[0];
-    }
-    if (x.k === 'njun') return i >= MI(2014, 1) ? 0.0084 : 0;
-    if (x.k === 'npa') return i < MI(2016, 3) ? 0.0105 : 0.015;
-    if (x.k === 'npa2') return 0.017;
-    return 0;
-  }
-  function gnSpan(x) { const a = /^(\d{4})-(\d{2})$/.exec(x.s || ''), b = /^(\d{4})-(\d{2})$/.exec(x.e || ''); if (!a || !b) return null; const s = MI(+a[1], +a[2]), e = MI(+b[1], +b[2]); return e < s ? null : [s, e]; }
-  function gnRegList(st) { return (st.reg || []).filter(x => GNREG[x.k]); }
-  // 한 기간만 따로 볼 때의 점수 (화면 목록용)
-  function gnRegPts(x) { const sp = gnSpan(x); if (!sp) return 0; let v = 0; for (let i = sp[0]; i <= sp[1]; i++) v += gnRate(x, i); const c = x.k === 'nisl' && x.g === 'ra' ? 0.6 : GNREG[x.k].cap; return r3(Math.min(c, v)); }
-  function gnRegion(st) {
-    const ab = common(st).ab, L = gnRegList(st);
-    const capAll = Math.max(0, 1.8 - ab), capPa = Math.max(0, 0.5 - ab);
-    const got = { nong: 0, nisl: 0, nislRa: 0, njun: 0, npa: 0, npa2: 0 };
-    let pa = 0, all = 0, lo = Infinity, hi = -Infinity;
-    const cov = {};
-    L.forEach(x => { const sp = gnSpan(x); if (!sp) return; lo = Math.min(lo, sp[0]); hi = Math.max(hi, sp[1]); for (let i = sp[0]; i <= sp[1]; i++) cov[i] = 1; });
-    // 같은 달에 겹치면 유리한 하나만 (제10조②2)
-    for (let i = lo; i <= hi; i++) {
-      const c = L.map(x => { const sp = gnSpan(x); return sp && i >= sp[0] && i <= sp[1] ? { x: x, r: gnRate(x, i) } : null; }).filter(o => o && o.r > 0).sort((a, b) => b.r - a.r);
-      for (const o of c) {
-        const k = o.x.k, isPa = k === 'npa' || k === 'npa2';
-        let room = Math.min(GNREG[k].cap - got[k], capAll - all);
-        if (k === 'nisl' && o.x.g === 'ra') room = Math.min(room, 0.6 - got.nislRa);
-        if (isPa) room = Math.min(room, capPa - pa);
-        const add = Math.max(0, Math.min(o.r, room));
-        if (add > 1e-12) { got[k] += add; if (k === 'nisl' && o.x.g === 'ra') got.nislRa += add; if (isPa) pa += add; all += add; break; }
-      }
-    }
-    // 도심지역 학교 교사 근무: 2017. 3.부터 월 0.004, 0.48점까지. 농어촌·도서벽지·준벽지·파견 기간과 휴직·파견 달은 빼요
-    const h = D(st.hire), dos = { m: 0, v: 0 };
-    if (h != null) {
-      const s0 = st.ggFrom === 'other' && st.ggDate ? Math.max(D(st.ggDate), h) : h;
-      const [sy, sm] = ymd(s0), [ty, tm] = ymd(today());
-      const off = {};
-      (st.leaves || []).forEach(l => { const a = D(l.s), b = D(l.e); if (a == null || b == null) return; const [ay, am] = ymd(a), [by, bm] = ymd(b); for (let i = MI(ay, am); i <= MI(by, bm); i++) off[i] = 1; });
-      // 시작 달은 1일에 시작했을 때만, 이번 달은 아직 안 끝났으니 빼요
-      let from = Math.max(MI(2017, 3), MI(sy, sm) + (ymd(s0)[2] > 1 ? 1 : 0));
-      for (let i = from; i < MI(ty, tm); i++) if (!cov[i] && !off[i]) dos.m++;
-      dos.v = Math.min(0.48, dos.m * 0.004);
-    }
-    const dv = Math.max(0, Math.min(dos.v, capAll - all));
-    return { v: r3(all + dv), dos: r3(dv), dosM: dos.m, reg: r3(all), got: got, cap: r3(capAll) };
-  }
-  function gnSelect(st) {
-    const sm = semesters(st), cm = st.cm || {};
-    // 장학사·교육연구사 월 0.015(0.75점까지), 보직 월 0.021, 둘 합 1.25점까지
-    const js = Math.min(0.75, (+cm.js || 0) * 0.015);
-    let bo = 0, boM = 0;
-    sm.forEach(x => {
-      x.ov = 0; if (!x.bo) return;
-      const add = Math.max(0, Math.min(6 * 0.021, 1.25 - js - bo));
-      bo += add; const cm2 = add / 0.021; boM += cm2; x.ov = 6 - cm2;   // 보직 점수를 넘친 달
-    });
-    // 담임교사 등 월 0.00595(0.5점까지): 2012. 9.부터 담임, 2016. 3.부터 보직 점수를 넘친 부장 경력. 이 경력을 합쳐 처음 3년은 빼요
-    let tong = 0, dam = 0, damM = 0;
-    sm.forEach(x => {
-      const dOk = x.dam && (x.y > 2012 || (x.y === 2012 && x.s === 2)), bOk = x.bo && x.y >= 2016;
-      if (!dOk && !bOk) return;
-      const before = tong; tong += 6;
-      const usable = Math.min(6, Math.max(0, tong - Math.max(36, before)));      // 학기 뒤쪽 달부터
-      const elig = x.bo ? x.ov : 6;                                              // 보직으로 친 달은 빼요
-      const m = Math.min(usable, elig);
-      if (m > 1e-9) { const add = Math.max(0, Math.min(m * 0.00595, 0.5 - dam)); if (add > 1e-12) { dam += add; damM += add / 0.00595; } }
-    });
-    const bd = Math.min(1.75, bo + js + dam);
-    // 교육감 지정 연구학교·꿈나르미·교육실습협력학교 월 0.0129, 교육부 연구학교와 합쳐 1점까지
-    const loc = Math.max(0, Math.min(1 - rschool(st).moe, (+cm.edu || 0) * 0.0129));
-    const rg = gnRegion(st);
-    // 실적가산점: 연구대회 입상 연 0.05(0.2점까지), 영재·발명교육 연 0.1(0.2점까지), 합쳐 0.5점까지
-    const sil = Math.min(0.5, Math.min(0.2, (+cm.gy || 0) * 0.05) + Math.min(0.2, (+cm.gf || 0) * 0.1));
-    return { v: r3(bd + loc + rg.v + sil), bo: r3(bo), dam: r3(dam), bd: r3(bd), js: r3(js), reg: rg.v, regB: rg.reg, dos: rg.dos, dosM: rg.dosM, regCap: rg.cap, rs: r3(loc), sil: r3(sil), cap: 5.35, boM: Math.round(boM), damM: Math.round(damM), gn: true };
-  }
-
   function proScore(st) {
     const c = career(st), y = yeonsu(st), r = researchPro(st), cm = common(st), se = selectPts(st), g = geunpyeong(st);
     const noGp = r3(c.v + y.part + r + cm.v + se.v);
-    return { career: c, ys: y, res: r, common: cm, sel: se, gp: g, total: noGp, totalGp: g.v == null ? null : r3(noGp + g.v), max: se.se || se.gn ? r3(103.5 + se.cap) : 111 };
+    return { career: c, ys: y, res: r, common: cm, sel: se, gp: g, total: noGp, totalGp: g.v == null ? null : r3(noGp + g.v), max: se.se ? r3(103.5 + se.cap) : 111 };
   }
 
   // ---------- 경기 장학사 서류 (20) ----------
@@ -454,51 +355,8 @@
       res: r3(sel), selK: sel <= 0 ? '' : deg >= disp ? 'deg' : 'disp', deg: deg, disp: r3(disp), dispM: Math.round(dm), aw: 0, pen: r3(pen), tries: n, bonus: bonus,
       total: r3(bonus - pen), max: 11, elig: seJangElig(st) };
   }
-  // ---------- 경남 장학사 (2027. 교육전문직원 공개전형 시행 공고, 공고 제2026-311호) ----------
-  // 휴직의 교육경력 인정 비율: 공무상질병·병역·육아 100%, 유학 50%, 그 밖 휴직은 빠짐
-  const GN_LV = { yuga: 1, sickw: 1, sick: 0, study: 0.5, care: 0, army: 1, self: 0, dedu: 1, disp: 1 };
-  function gnBoDam(st) {
-    let bo = 0, bd = 0;
-    semesters(st).forEach(x => { if (x.bo) bo += 6; if (x.bo || x.dam) bd += 6; });
-    return { boM: bo, bdM: bd, boY: Math.floor(bo / 12), bdY: Math.floor(bd / 12) };
-  }
-  function gnJangElig(st, now) {
-    now = now == null ? today() : now;
-    const h = D(st.hire); if (h == null) return null;
-    let edu = months(h, now + DAY) + (+st.gigan || 0) + (+st.sarip || 0) + Math.min(36, +st.army || 0), onLeave = false;
-    const g0 = st.ggFrom === 'other' && st.ggDate ? Math.max(D(st.ggDate), h) : h;
-    let gn = months(g0, now + DAY);
-    (st.leaves || []).forEach(l => {
-      const k = LEAVE[l.k]; if (!k) return;
-      const a = Math.max(D(l.s), h), b = Math.min(D(l.e) + DAY, now + DAY);
-      if (b > a) edu -= months(a, b) * (1 - (GN_LV[l.k] == null ? 0 : GN_LV[l.k]));
-      const a2 = Math.max(D(l.s), g0); if (k.leave && b > a2) gn -= months(a2, b);
-      if (k.leave && D(l.s) <= now && D(l.e) >= now) onLeave = true;
-    });
-    const j = gnBoDam(st);
-    const items = [
-      { k: 'edu', n: '교육경력', need: '17년 이상', ok: edu >= 204 - 1e-9, have: edu, short: Math.max(0, 204 - edu) },
-      { k: 'gg', n: '경남 정규교원 실근무', need: '3년 이상', ok: gn >= 36 - 1e-9, have: Math.max(0, gn), short: Math.max(0, 36 - gn) },
-      { k: 'bd', n: '보직+담임', need: '12년 이상', ok: j.bdY >= 12, have: j.bdY, short: Math.max(0, 12 - j.bdY) },
-      { k: 'bo', n: '그중 보직', need: '3년 이상', ok: j.boY >= 3, have: j.boY, short: Math.max(0, 3 - j.boY) },
-      { k: 'lv', n: '휴직 중이 아닐 것', need: '지금', ok: !onLeave, have: onLeave }
-    ];
-    let when = now;
-    items.forEach(it => {
-      if (it.ok || it.k === 'lv') return;
-      if (it.k === 'bd' || it.k === 'bo') when = Math.max(when, syEnd(schoolYear(now) + it.short));
-      else when = Math.max(when, addMonths(now, Math.ceil(it.short - 1e-9)));
-    });
-    return { items: items, n: items.filter(x => x.ok).length, ok: items.every(x => x.ok), when: when };
-  }
-  // 서류(교육활동 실적 10점) 환산표는 공개되지 않아 점수는 내지 않고 응시 조건과 감점만 봐요
-  function gnJangScore(st) {
-    const n = Math.max(0, Math.round(+st.seTry || 0)), pen = Math.min(2.8, n >= 4 ? (n - 3) * 0.7 : 0), j = gnBoDam(st);
-    return { gn: true, noScore: true, na: st.lv === 'e', career: { v: 0, main: j.bdY, bo: j.boY, chY: 0 }, bd: j, res: 0, aw: 0, pen: r3(pen), tries: n, total: 0, max: 0, elig: gnJangElig(st) };
-  }
   function jangScore(st) {
     if (isSe(st)) return seJangScore(st);
-    if (isGn(st)) return gnJangScore(st);
     const c = jangCareer(st), r = researchJang(st), a = jangAwards(st);
     return { career: c, res: r, aw: a, total: r3(c.v + r + a), max: 20, elig: jangElig(st) };
   }
@@ -551,7 +409,7 @@
     retireDate: retireDate, mtDate: mtDate, clockOf: clockOf, clockText: clockText, evalDate: evalDate,
     LEAVE: LEAVE, REGION: REGION, ISL: ISL, cellMonths: cellMonths, regionMonths: regionMonths, regionPts: regionPts, regionRate: regionRate,
     career: career, geunpyeong: geunpyeong, yeonsu: yeonsu, q1Score: q1Score, jmScore: jmScore, researchPro: researchPro, researchJang: researchJang,
-    common: common, selectPts: selectPts, isSe: isSe, semesters: semesters, seSelect: seSelect, seJangElig: seJangElig, seJangScore: seJangScore, isGn: isGn, GNREG: GNREG, gnRate: gnRate, gnRegPts: gnRegPts, gnRegion: gnRegion, gnSelect: gnSelect, gnBoDam: gnBoDam, gnJangElig: gnJangElig, gnJangScore: gnJangScore, proScore: proScore, jangCareer: jangCareer, jangAwards: jangAwards, jangElig: jangElig, jangScore: jangScore, jangYears: jangYears,
+    common: common, selectPts: selectPts, isSe: isSe, semesters: semesters, seSelect: seSelect, seJangElig: seJangElig, seJangScore: seJangScore, proScore: proScore, jangCareer: jangCareer, jangAwards: jangAwards, jangElig: jangElig, jangScore: jangScore, jangYears: jangYears,
     PAY: PAY, mtPay: mtPay, BANDS: BANDS, bandOf: bandOf, groupFor: groupFor, groupName: groupName, r3: r3
   };
 })(typeof window !== 'undefined' ? window : globalThis);

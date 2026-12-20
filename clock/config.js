@@ -14,8 +14,6 @@ window.CLOCK_CFG = {
     { k: 'g36', sido: 'gg', n: '제36차 교육전문직원 선발 전형기준', s: '경기도교육청, 2027년 선발부터', url: '' },
     { k: 'sa', sido: 'se', n: '서울특별시교육청 교육공무원 승진가산점 평정 규정', s: '공고 제2025-29호, 2025. 7. 1. 시행', url: 'https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsSn=1100&q_bbsDocNo=20250113191542700' },
     { k: 'sj', sido: 'se', n: '2026 서울 중등 교육전문직원 임용후보자 선발 전형 시행 계획', s: '서울특별시교육청 중등교육과, 2026. 4. 9.', url: 'https://www.sen.go.kr/user/bbs/BD_selectBbs.do?q_bbsSn=1100&q_bbsDocNo=20260409100227058' },
-    { k: 'na', sido: 'gn', n: '경상남도교육청 교육공무원가산점평정규정 (중등)', s: '고시 제2026-10호, 2027. 3. 1. 시행', url: 'https://www.gne.go.kr/works/user/bbs/BD_selectBbs.do?q_bbsSn=1238&q_bbsDocNo=20260706132036103' },
-    { k: 'nj', sido: 'gn', n: '2027. 교육전문직원 공개전형 시행 공고', s: '경상남도교육청 공고 제2026-311호, 2026. 9. 22.', url: 'https://www.gne.go.kr/works/user/bbs/BD_selectBbs.do?q_bbsSn=1250&q_bbsDocNo=20260922142028317' },
     { k: 'mt', n: '국가공무원 명예퇴직수당 등 지급 규정', s: '대통령령, 법제처 현행', url: 'https://www.law.go.kr/법령/국가공무원명예퇴직수당등지급규정' },
     { k: 'pay', n: '공무원보수규정 [별표 11] 교원 봉급표', s: '인사혁신처, 2026년', url: 'https://www.law.go.kr/법령/공무원보수규정' }
   ]
