@@ -67,21 +67,20 @@
   let subT = null;
   function queueSubmit() {
     if (!S.id || !S.st.done || !S.st.hire) return;
-    if (SD() !== 'gg' && !S.sidoOk) return;   // 시·도를 따로 저장하는 서버일 때만 서울·경남 점수를 보냄
+    if (S.st.sido === 'se' && !S.sidoOk) return;   // 시·도를 따로 저장하는 서버일 때만 서울 점수를 보냄
     clearTimeout(subT); subT = setTimeout(() => { api('submit', { id: S.id, row: myRow() }).then(() => { S.stats = null; if (!S.st.sent) { S.st.sent = true; try { localStorage.setItem(KEY, JSON.stringify(S.st)); } catch (_) { } } }).catch(() => { }); }, 2500);
   }
   function myRow() {
     const p = C.proScore(S.st), j = C.jangScore(S.st);
-    return { sido: SD(), lv: S.st.lv, band: C.bandOf(S.st.hire), goal: S.st.goal || 'stay', c: p.career.v, ys: p.ys.v, r: p.res, cm: p.common.v, se: p.sel.v, gp: p.gp.v, jt: j.noScore ? null : j.total, jc: j.career.v, jr: j.res, ja: j.aw, el: j.elig && j.elig.ok };
+    return { sido: S.st.sido === 'se' ? 'se' : 'gg', lv: S.st.lv, band: C.bandOf(S.st.hire), goal: S.st.goal || 'stay', c: p.career.v, ys: p.ys.v, r: p.res, cm: p.common.v, se: p.sel.v, gp: p.gp.v, jt: j.total, jc: j.career.v, jr: j.res, ja: j.aw, el: j.elig && j.elig.ok };
   }
   function getStats() {
     if (S.stats || S._sl) return;
     S._sl = true;
-    api('stats').then(r => { if (r.sido) S.sidoOk = true; S.stats = (r.rows || []).filter(x => (x[R.sido] || 'gg') === SD()); S.count = r.count; S._sl = false; render(); }).catch(() => { S._sl = false; S.stats = []; render(); });
+    api('stats').then(r => { if (r.sido) S.sidoOk = true; S.stats = (r.rows || []).filter(x => (x[R.sido] || 'gg') === (S.st.sido === 'se' ? 'se' : 'gg')); S.count = r.count; S._sl = false; render(); }).catch(() => { S._sl = false; S.stats = []; render(); });
   }
 
   // ---------- 통계 계산 ----------
-  const SD = () => S.st.sido === 'se' ? 'se' : S.st.sido === 'gn' ? 'gn' : 'gg', SN = () => ({ gg: '경기', se: '서울', gn: '경남' })[SD()];
   const R = { lv: 0, band: 1, goal: 2, c: 3, ys: 4, r: 5, cm: 6, se: 7, gp: 8, jt: 9, jc: 10, jr: 11, ja: 12, el: 13, sido: 14 };
   // 내 점수가 이미 서버 통계에 들어갔는지 (안 들어갔으면 나를 더해서 셈)
   function mine() { return !DEMO && !!S.st.sent; }
@@ -166,7 +165,7 @@
   // ---------- 공통 조각 ----------
   const NAV = [['home', '내 목표', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'], ['pro', '교감', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'], ['jang', '장학사', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'], ['ret', '명퇴·정년', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
   function header() {
-    return `<div class="hd"><img class="logo" src="../img/satto.png" alt="사또샘"><span class="bt"><b>사또샘의 교직 시계</b></span>${S.st.done ? `<button class="chip" data-a="go" data-v="in/1">${SD() !== 'gg' ? SN() + ' ' : ''}${S.st.lv === 'e' ? '초등' : '중등'}</button><button class="fz" data-a="sheet" data-v="set" aria-label="글자 크기와 설정">글자</button>` : ''}</div>`;
+    return `<div class="hd"><img class="logo" src="../img/satto.png" alt="사또샘"><span class="bt"><b>사또샘의 교직 시계</b></span>${S.st.done ? `<button class="chip" data-a="go" data-v="in/1">${S.st.sido === 'se' ? '서울 ' : ''}${S.st.lv === 'e' ? '초등' : '중등'}</button><button class="fz" data-a="sheet" data-v="set" aria-label="글자 크기와 설정">글자</button>` : ''}</div>`;
   }
   function nav(cur) { return `<nav class="nav">${NAV.map(n => `<a href="#/${n[0]}" class="${n[0] === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</a>`).join('')}</nav>`; }
   function demoBand() { return ''; }
@@ -197,7 +196,7 @@
     const cnt = S.count > 0 ? comma(S.count) : null;
     return `<main id="start">
       <div class="sth"><h1 class="q" style="margin:0">내 교직 생애는<br>현재 몇 시 몇 분일까요?</h1>
-        <div class="rgn">경기, 서울, 경남 선생님이 쓸 수 있어요.</div>${featRow('ftp')}
+        <div class="rgn">경기도와 서울 선생님이 쓸 수 있어요.</div>${featRow('ftp')}
         <div class="pcb" style="margin-top:26px">${cnt ? `<div style="font-size:16px;color:#3F3F3F">지금까지 <b style="font-size:22px;color:#100D0D">${cnt}명</b>이 썼어요</div>` : ''}
         <button class="btn" data-a="begin" style="margin-top:24px;max-width:360px;width:100%">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><div class="lock" style="text-align:left;margin-top:12px">입력한 내용은 이 기기에만 저장되고, 이름과 학교는 묻지 않아요.</div></div></div>
       <div class="card hero stc"><div id="clockS" data-live="clockS">${clockSvg(innerWidth >= 900 ? 300 : 190, ck ? ck.f : 0, ck && ck.mtOk ? ck.fmt : null)}</div>
@@ -279,24 +278,24 @@
     const st = S.st;
     return wzHead(1, '내 목표 정하기') + `<div class="wzb">
       <div class="q">선생님의 목표는 무엇인가요?</div><div class="qs">하나만 고르면 돼요. 다른 계산도 나중에 다 볼 수 있어요.</div>
-      <div style="display:grid;gap:8px">${opt('pro', '교감 승진', '근평, 경력, 실적')}${opt('jang', '장학사', st.sido === 'se' ? '담임·보직, 학위' : st.sido === 'gn' ? '응시 조건, 감점' : '경력, 실적, 포상')}${opt('ret', '명예퇴직', '생년월, 임용일, 호봉')}${opt('stay', '교사로 쭉', '교직 시계와 정년만')}</div>
-      <div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울'], ['gn', '경남']], SD())}
-      <div class="sl">학교급</div>${st.sido === 'gn' ? seg('lv', [['m', '중등']], 'm') : seg('lv', [['e', '초등'], ['m', '중등']], st.lv)}
-      <div style="font-size:12.5px;color:#5E5E5E;margin-top:6px">${st.sido === 'se' ? '서울은 가산점 규정이 경기와 달라서 서울 기준으로 계산해요' : st.sido === 'gn' ? '경남은 중등 가산점 규정으로 계산해요. 초등 기준은 준비하고 있어요' : '선택가산점 상한이 초등 8점, 중등 7.5점이라 따로 계산해요'}</div>
+      <div style="display:grid;gap:8px">${opt('pro', '교감 승진', '근평, 경력, 실적')}${opt('jang', '장학사', st.sido === 'se' ? '담임·보직, 학위' : '경력, 실적, 포상')}${opt('ret', '명예퇴직', '생년월, 임용일, 호봉')}${opt('stay', '교사로 쭉', '교직 시계와 정년만')}</div>
+      <div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울']], st.sido === 'se' ? 'se' : 'gg')}
+      <div class="sl">학교급</div>${seg('lv', [['e', '초등'], ['m', '중등']], st.lv)}
+      <div style="font-size:12.5px;color:#5E5E5E;margin-top:6px">${st.sido === 'se' ? '서울은 가산점 규정이 경기와 달라서 서울 기준으로 계산해요' : '선택가산점 상한이 초등 8점, 중등 7.5점이라 따로 계산해요'}</div>
       <div class="sl">날짜</div>${birthHire(false)}<div class="cerr" id="werr"></div></div>` + wzBot(1);
   }
   function in1b() {
-    const st = S.st, se = st.sido === 'se', gn = st.sido === 'gn', reg = SN();
+    const st = S.st, se = st.sido === 'se', reg = se ? '서울' : '경기';
     return wzHead(2, '경력에 더할 것 (선택)') + `<div class="wzb">
       <div class="q">해당하는 것만 넣어 주세요</div><div class="qs">정규 임용 전 경력이나 다른 시도 경력이 있으면 넣어요.</div>
-      ${se || gn ? '' : `<div class="ys"><div class="hdr"><b>교사 종류</b><span>장학사 보직 조건이 달라져요</span></div>${seg('tt', [['gen', '교과·담임'], ['sp', '보건·사서·상담·특수']], st.tt)}</div>`}
+      ${se ? '' : `<div class="ys"><div class="hdr"><b>교사 종류</b><span>장학사 보직 조건이 달라져요</span></div>${seg('tt', [['gen', '교과·담임'], ['sp', '보건·사서·상담·특수']], st.tt)}</div>`}
       <div class="ys"><div class="hdr"><b>정규 임용 전 학교 경력</b></div>
         <div class="fld2" style="gap:8px">${numInp('gigan', st.gigan, '기간제', '개월', ' style="margin-top:0"')}${numInp('sarip', st.sarip, '사립', '개월', ' style="margin-top:0"')}</div>
         <label class="cbl"><input type="checkbox" data-f="saripPension"${st.saripPension ? ' checked' : ''}>사립 경력을 연금 재직기간에 합산했어요</label>
         <div class="hint">기간제는 승진엔 조금 낮게, 명퇴엔 빠져요. 사립은 그대로 들어가고, 명퇴는 사학연금을 합산했을 때만이에요.</div></div>
-      <div class="ys"><div class="hdr"><b>임용 전 군복무</b><span>${se || gn ? '승진 경력에 들어가고, 장학사엔 3년까지 들어가요' : '승진 경력엔 들어가고, 장학사엔 빠져요'}</span></div>
+      <div class="ys"><div class="hdr"><b>임용 전 군복무</b><span>${se ? '승진 경력에 들어가고, 장학사엔 3년까지 들어가요' : '승진 경력엔 들어가고, 장학사엔 빠져요'}</span></div>
         ${numInp('army', st.army, '복무 기간', '개월')}<label class="cbl"><input type="checkbox" data-f="armyPension"${st.armyPension ? ' checked' : ''}>연금 재직기간에 합산했어요 (명퇴 20년에 들어가요)</label></div>
-      <div class="ys"><div class="hdr"><b>${reg} 근무</b><span>${se ? '장학사는 서울 정규교원 5년 이상' : gn ? '장학사는 경남 정규교원 3년 이상' : '장학사는 경기 5년 이상'}</span></div>${seg('ggFrom', [['start', '처음부터 ' + reg], ['other', '다른 시도에서 옴']], st.ggFrom)}
+      <div class="ys"><div class="hdr"><b>${reg} 근무</b><span>${se ? '장학사는 서울 정규교원 5년 이상' : '장학사는 경기 5년 이상'}</span></div>${seg('ggFrom', [['start', '처음부터 ' + reg], ['other', '다른 시도에서 옴']], st.ggFrom)}
         ${st.ggFrom === 'other' ? `<label class="inp">${reg} 전입일<input type="date" data-f="ggDate" value="${esc(st.ggDate)}"></label>` : ''}</div></div>` + wzBot(2, '<b>해당 없으면 건너뛰기</b>');
   }
   function in2() {
@@ -323,7 +322,7 @@
     return S.st.leaves.map((l, i) => Object.assign({ i: i }, l)).filter(l => C.D(l.s) <= b && C.D(l.e) >= a);
   }
   function in3() {
-    const ys = years(), show = S.ui.more ? ys : ys.slice(0, 6), se = S.st.sido === 'se', gn = S.st.sido === 'gn', j = se || gn ? null : C.jangCareer(S.st), gp = gn ? C.selectPts(S.st) : null, gj = gn ? C.gnBoDam(S.st) : null, sj = se ? C.jangScore(S.st) : null, sp = se ? C.selectPts(S.st) : null;
+    const ys = years(), show = S.ui.more ? ys : ys.slice(0, 6), se = S.st.sido === 'se', j = se ? null : C.jangCareer(S.st), sj = se ? C.jangScore(S.st) : null, sp = se ? C.selectPts(S.st) : null;
     const cell = (y, k) => { const v = (S.st.years[y] || {})[k] || 0; return `<button type="button" class="cell ${v ? (k === 'c' ? 'y' : 'on') : ''}" data-a="cell" data-v="${y}|${k}" aria-label="${y}년 ${{ d: '담임', b: '보직', c: '교무·연구 총괄' }[k]} ${CELL[v] || '없음'}">${CELL[v] || ''}</button>`; };
     const lv = y => { const l = leaveIn(y); return `<button type="button" class="cell ${l.length ? 'lv' : ''}" data-a="leave" data-v="${y}" aria-label="${y}년 휴직·파견">${l.length ? (C.LEAVE[l[0].k] || {}).n || '휴직' : ''}</button>`; };
     return wzHead(4, '담임·보직 경력') + `<div class="wzb">
@@ -333,10 +332,8 @@
         <tr><td colspan="5" style="text-align:center;font-size:13px">${ys.length > 6 ? `<button class="lk" data-a="more">${S.ui.more ? '최근 6년만 보기' : (ys[6]) + '년 이전 보기'}</button> &nbsp; ` : ''}<button class="lk" data-a="fillD">담임 모두 채우기</button></td></tr></table></div>` : '<div class="note">첫 화면에서 첫 임용일을 먼저 넣어 주세요.</div>'}
       ${se ? `<div class="live"><div><span class="lb">교감 담임·보직 가산</span><div style="font-size:12.5px;color:#5E5E5E">보직 ${n2(sp.bo)}, 담임 ${n2(sp.dam)}, 합쳐 3점까지</div></div><b>${n2(sp.bd)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 3</span></div>
       ${S.st.lv === 'e' ? '' : `<div class="live"><div><span class="lb">장학사 담임·보직 가산</span><div style="font-size:12.5px;color:#5E5E5E">보직 ${n1(sj.career.bo)}, 담임 ${n1(sj.career.dam)}</div></div><b>${n1(sj.career.v)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 9</span></div>`}` :
-      gn ? `<div class="live"><div><span class="lb">교감 보직·담임 가산</span><div style="font-size:12.5px;color:#5E5E5E">보직 ${n2(gp.bo)}, 담임 ${n2(gp.dam)}${gp.js ? ', 장학사 ' + n2(gp.js) : ''}</div></div><b>${n2(gp.bd)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 1.75</span></div>
-      <div class="live"><div><span class="lb">장학사 응시 조건</span><div style="font-size:12.5px;color:#5E5E5E">보직+담임 12년, 그중 보직 3년</div></div><b>${gj.bdY}년</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 12, 보직 ${gj.boY}년</span></div>` :
       `<div class="live"><div><span class="lb">장학사 경력 가산</span><div style="font-size:12.5px;color:#5E5E5E">담임·보직 ${j.main}년, 총괄 ${j.chY}년${S.st.tt === 'sp' ? '' : '<br>보직 3년은 응시 조건이라 빼요'}</div></div><b>${n1(j.v)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 15</span></div>`}
-      <div class="hint" style="margin-top:8px">${se ? '같은 학기에 담임과 보직을 함께 했으면 서울은 하나만 쳐요. ' : gn ? '경남 담임 가산점은 2012. 9. 이후 담임 경력 중 처음 3년을 빼고 쳐요. ' : ''}휴직 칸을 누르면 휴직·파견 종류와 날짜를 넣어요. 육아휴직은 승진 경력에 그대로 들어가요.</div></div>` + wzBot(4);
+      <div class="hint" style="margin-top:8px">${se ? '같은 학기에 담임과 보직을 함께 했으면 서울은 하나만 쳐요. ' : ''}휴직 칸을 누르면 휴직·파견 종류와 날짜를 넣어요. 육아휴직은 승진 경력에 그대로 들어가요.</div></div>` + wzBot(4);
   }
   function inyt() {
     const st = S.st, y = C.yeonsu(st), q1 = st.q1 || {}, jm = st.jm || {};
@@ -354,16 +351,14 @@
       wzBot(5, '<b>모르면 건너뛰기</b> (연수만 빼고 비교해요)');
   }
   function ingt() {
-    const st = S.st, cm = st.cm || {}, c = C.common(st), se = st.sido === 'se', gn = st.sido === 'gn';
+    const st = S.st, cm = st.cm || {}, c = C.common(st), se = st.sido === 'se';
     return wzHead(6, '공통가산점 (선택)') + `<div class="wzb">
       <div class="q">해당하는 것만 넣어 주세요</div><div class="qs">없으면 0으로 두고 넘어가면 돼요.</div>
       <div class="ys"><div class="hdr"><b>학교폭력 예방 실적</b><span>1년에 0.1점</span><em>${c.hak.toFixed(2)}<small> / 1</small></em></div>${stepper('cm.hak', cm.hak, 10, '인정받은 해')}</div>
       <div class="ys"><div class="hdr"><b>연수 이수 학점</b><span>1학점 0.02점, 한 해 4학점까지</span><em data-live="crv">${c.cr.toFixed(2)}<small> / 1</small></em></div>
         ${numInp('cm.cr', cm.cr, '모두 합쳐', '학점')}<div class="hint">연수 성적에 쓴 직무연수는 빼고 넣어요.</div></div>
       <div class="ys"><div class="hdr"><b>연구학교 근무</b><span>개월 수, 지정한 곳마다 달라요</span><em data-live="rsv">${n2(c.rs + C.selectPts(st).rs)}<small> / ${se ? 1.25 : 1}</small></em></div>
-        ${gn ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${numInp('cm.moe', cm.moe, '교육부', '', ' style="margin-top:0"')}${numInp('cm.edu', cm.edu, '교육감 지정', '', ' style="margin-top:0"')}</div>
-        <div class="hint">교육감 지정 연구학교, 꿈나르미학교, 교육실습협력학교는 월 0.0129점 선택가산점이에요. 교육부 연구학교와 합쳐 1점까지예요.</div></div>
-      <div class="ys"><div class="hdr"><b>장학사·교육연구사 근무</b><span>월 0.015점, 보직과 합쳐 1.25점까지</span><em data-live="jsv">${n2(C.selectPts(st).js)}<small> / 0.75</small></em></div>${numInp('cm.js', cm.js, '근무 기간', '개월')}</div>` : se ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${numInp('cm.moe', cm.moe, '교육부', '', ' style="margin-top:0"')}${numInp('cm.edu', cm.edu, '교육감 지정·유공', '', ' style="margin-top:0"')}</div>
+        ${se ? `<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${numInp('cm.moe', cm.moe, '교육부', '', ' style="margin-top:0"')}${numInp('cm.edu', cm.edu, '교육감 지정·유공', '', ' style="margin-top:0"')}</div>
         <div class="hint">교육감 지정 연구·시범·선도학교, 교육복지특별지원학교, 학교 교육력 유공 경력은 선택가산점이에요. 교육부 연구학교와 합쳐 1.25점까지예요.</div></div>
       <div class="ys"><div class="hdr"><b>장학사·교육연구사 근무</b><span>월 0.021점</span><em data-live="jsv">${n2(C.selectPts(st).js)}<small> / 1</small></em></div>${numInp('cm.js', cm.js, '근무 기간', '개월')}</div>` :
         `<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px">${numInp('cm.moe', cm.moe, '교육부', '', ' style="margin-top:0"')}${numInp('cm.edu', cm.edu, '교육감', '', ' style="margin-top:0"')}${numInp('cm.ed2', cm.ed2, '교육장', '', ' style="margin-top:0"')}</div>
@@ -371,25 +366,15 @@
       <div class="ys"><div class="hdr"><b>재외 한국학교 파견</b><span>월 0.015점</span><em data-live="abv">${c.ab.toFixed(2)}<small> / 0.5</small></em></div>${numInp('cm.ab', cm.ab, '파견 기간', '개월')}</div>
       <div class="live" style="margin-top:2px"><span class="lb">공통가산점</span><b data-live="cmv">${n2(c.v)}</b><span style="color:#5E5E5E;font-size:14px;margin-left:4px">/ 3.5</span></div></div>` + wzBot(6, '<b>모르면 건너뛰기</b>');
   }
-  function regName(x) { if (C.GNREG[x.k]) return C.GNREG[x.k].n + (x.k === 'nong' || x.k === 'nisl' ? ' ' + ({ ga: '가', na: '나', da: '다', ra: '라' }[x.g] || '가') + '지역' : ''); const r = C.REGION[x.k] || {}; return x.k === 'isl' ? '도서·벽지 ' + ({ ga: '가', na: '나', da: '다', ra: '라' }[x.g] || '가') + '지역' : (r.n || '') + (x.k === 'eup' || x.k === 'myeon' ? ' 지역' : ''); }
+  function regName(x) { const r = C.REGION[x.k] || {}; return x.k === 'isl' ? '도서·벽지 ' + ({ ga: '가', na: '나', da: '다', ra: '라' }[x.g] || '가') + '지역' : (r.n || '') + (x.k === 'eup' || x.k === 'myeon' ? ' 지역' : ''); }
   function in3b() {
     const st = S.st, tot = C.selectPts(st).reg;
-    if (st.sido === 'gn') return in3bGn();
     if (st.sido === 'se') return wzHead(7, '근무 지역') + `<div class="wzb"><div class="q">서울은 근무 지역 가산점이 없어요</div><div class="qs">읍·면·도서·벽지 가산점은 경기 같은 도 지역에만 있어요. 1997년 이전 도서·벽지 경력은 계산하지 않아요.</div></div>` + wzBot(7);
     return wzHead(7, '근무 지역') + `<div class="wzb">
       <div class="q">읍·면이나 도서·벽지에서 근무했나요?</div><div class="qs">지역과 기간만 넣으면 돼요. 학교 이름은 묻지 않아요.</div>
-      <div style="display:grid;gap:8px">${st.reg.map((x, i) => C.GNREG[x.k] ? '' : `<button type="button" class="ent" data-a="regEdit" data-v="${i}"><div><b>${regName(x)}</b><span>${x.s.replace('-', '. ')}.~${x.e.replace('-', '. ')}. (${C.regionMonths(x)}개월)</span></div><em>+${n2(C.regionPts(x))}</em></button>`).join('')}
+      <div style="display:grid;gap:8px">${st.reg.map((x, i) => `<button type="button" class="ent" data-a="regEdit" data-v="${i}"><div><b>${regName(x)}</b><span>${x.s.replace('-', '. ')}.~${x.e.replace('-', '. ')}. (${C.regionMonths(x)}개월)</span></div><em>+${n2(C.regionPts(x))}</em></button>`).join('')}
         <button type="button" class="ent" style="justify-content:center;font-weight:700" data-a="regEdit" data-v="new">+ 기간 추가</button></div>
-      ${st.reg.some(x => !C.GNREG[x.k]) ? `<div class="hint" style="margin-top:10px">지역·마이스터고 가산점은 모두 합쳐 1.50점까지예요. 지금 ${n2(tot)}점</div>` : ''}</div>` + wzBot(7, st.reg.some(x => !C.GNREG[x.k]) ? '' : '<b>해당 없으면 건너뛰기</b>');
-  }
-  function in3bGn() {
-    const st = S.st, sp = C.selectPts(st), L = st.reg.map((x, i) => ({ x: x, i: i })).filter(o => C.GNREG[o.x.k]);
-    return wzHead(7, '근무 지역') + `<div class="wzb">
-      <div class="q">농어촌·도서벽지 학교나 파견 근무가 있나요?</div><div class="qs">지역 급지와 기간만 넣으면 돼요. 학교 이름은 묻지 않아요.</div>
-      <div style="display:grid;gap:8px">${L.map(o => `<button type="button" class="ent" data-a="regEdit" data-v="${o.i}"><div><b>${regName(o.x)}</b><span>${o.x.s.replace('-', '. ')}.~${o.x.e.replace('-', '. ')}. (${C.regionMonths(o.x)}개월)</span></div><em>+${n2(C.gnRegPts(o.x))}</em></button>`).join('')}
-        <button type="button" class="ent" style="justify-content:center;font-weight:700" data-a="regEdit" data-v="new">+ 기간 추가</button></div>
-      <div class="live"><div><span class="lb">지역·파견 가산</span><div style="font-size:12.5px;color:#5E5E5E">넣은 기간 ${n2(sp.regB)}, 도심 학교 ${sp.dosM}개월 ${n2(sp.dos)}</div></div><b>${n2(sp.reg)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ ${sp.regCap}</span></div>
-      <div class="hint" style="margin-top:8px">넣은 기간이 아닌 2017. 3. 이후 경남 근무는 도심 학교로 보고 월 0.004점(0.48점까지)을 더해요. 같은 달에 겹치면 유리한 하나만 쳐요.${sp.regCap < 1.8 ? ' 재외 한국학교 파견 점수만큼 상한이 줄어요.' : ''}</div></div>` + wzBot(7, L.length ? '' : '<b>해당 없으면 건너뛰기</b>');
+      ${st.reg.length ? `<div class="hint" style="margin-top:10px">지역·마이스터고 가산점은 모두 합쳐 1.50점까지예요. 지금 ${n2(tot)}점</div>` : ''}</div>` + wzBot(7, st.reg.length ? '' : '<b>해당 없으면 건너뛰기</b>');
   }
   function resName(x) {
     if (x.t === 'd') return (x.lv === 'phd' ? '박사' : '석사') + (x.rel ? ' (직무 관련)' : ' (그 밖)');
@@ -403,13 +388,10 @@
       <div style="display:grid;gap:8px">${items.map(o => { const x = o.x; return `<button type="button" class="ent" data-a="resEdit" data-v="${o.kind}|${o.i}"><div><b>${resName(x)}</b><span>${x.t === 'c' ? x.y + ' ' + (x.sc === 'nat' ? '전국' : '시·도') + ' ' + x.g + '등급' + ((+x.p || 1) > 1 ? ', ' + x.p + '명 공동' : '') : x.t === 'd' ? (x.y ? x.y + '년 취득' : '') : x.y + '학년도'}</span></div><em>›</em></button>`; }).join('')}
         <button type="button" class="ent" style="justify-content:center;font-weight:700" data-a="resEdit" data-v="new">+ 입상·학위·표창 추가</button></div>
       <div class="live"><span class="lb">교감 연구실적</span><b>${n2(C.researchPro(st))}</b><span style="color:#5E5E5E;font-size:14px;margin-left:4px">/ 3</span></div>
-      ${st.sido === 'gn' ? `<div class="ys" style="margin-top:10px"><div class="hdr"><b>경남 실적가산점</b><span>합쳐 0.5점까지</span><em>${n2(C.selectPts(st).sil)}<small> / 0.5</small></em></div>
-        ${stepper('cm.gy', (st.cm || {}).gy, 4, '연구대회 입상한 해 (연 0.05)')}${stepper('cm.gf', (st.cm || {}).gf, 2, '영재·발명교육 한 해 (연 0.1)')}<div class="hint">연구실적 점수로 이미 친 입상은 빼고 세요.</div></div>
-      <div class="ys" style="margin-top:10px"><div class="hdr"><b>경남 장학사 응시</b><span>올해 응시까지 센 횟수, 4번째부터 감점</span></div>${stepper('seTry', st.seTry, 15, '응시 횟수')}</div>` :
-      st.sido === 'se' ? (st.lv === 'e' ? '' : `<div class="live"><span class="lb">장학사 학위·파견 가산</span><b>${n2(C.jangScore(st).res)}</b><span style="color:#5E5E5E;font-size:14px;margin-left:4px">/ 2</span></div>
+      ${st.sido === 'se' ? (st.lv === 'e' ? '' : `<div class="live"><span class="lb">장학사 학위·파견 가산</span><b>${n2(C.jangScore(st).res)}</b><span style="color:#5E5E5E;font-size:14px;margin-left:4px">/ 2</span></div>
       <div class="ys" style="margin-top:10px"><div class="hdr"><b>서울 장학사 응시</b><span>올해 응시까지 센 횟수, 4번째부터 감점</span></div>${stepper('seTry', st.seTry, 15, '응시 횟수')}</div>`) :
       `<div class="live"><span class="lb">장학사 연구 + 포상</span><b>${n2(C.researchJang(st) + C.jangAwards(st))}</b><span style="color:#5E5E5E;font-size:14px;margin-left:4px">/ 5</span></div>`}
-      <div class="hint" style="margin-top:8px">석사 학위로 1급 정교사 자격을 받았다면 그 학위는 넣지 않아요.${st.sido === 'se' ? ' 서울 장학사 가산점은 임용 뒤 받은 학위만 쳐요. 표창·위촉은 서울 계산에 쓰지 않아요.' : st.sido === 'gn' ? ' 학위·표창·위촉은 경남 계산에 쓰지 않아요.' : ''}</div></div>` + wzBot(8, items.length ? '' : '<b>없으면 건너뛰기</b>');
+      <div class="hint" style="margin-top:8px">석사 학위로 1급 정교사 자격을 받았다면 그 학위는 넣지 않아요.${st.sido === 'se' ? ' 서울 장학사 가산점은 임용 뒤 받은 학위만 쳐요. 표창·위촉은 서울 계산에 쓰지 않아요.' : ''}</div></div>` + wzBot(8, items.length ? '' : '<b>없으면 건너뛰기</b>');
   }
 
   // ---------- 아래에서 올라오는 시트 ----------
@@ -435,7 +417,6 @@
       <div class="sbtn">${sh.i != null ? '<button class="btn ghost" data-a="sdel">지우기</button>' : ''}<button class="btn" data-a="ssave">${sh.i == null ? '넣기' : '고치기'}</button></div>`;
   }
   function sheetReg(sh) {
-    if (S.st.sido === 'gn') return sheetRegGn(sh);
     const d = sh.d, pts = C.regionPts(d), mo = C.regionMonths(d), list = Object.keys(C.REGION).map(k => [k, C.REGION[k].n, C.REGION[k].s]);
     return `<b style="font-size:18px">근무 기간 ${sh.i == null ? '추가' : '고치기'}</b>
       <div class="sl">근무 기간</div><div class="fld2"><label class="fld" style="background:#F6F6F4"><span class="fl2">시작 (년-월)</span><input type="month" data-s="s" value="${esc(d.s)}" placeholder="2014-03"></label><label class="fld" style="background:#F6F6F4"><span class="fl2">끝 (년-월)</span><input type="month" data-s="e" value="${esc(d.e)}" placeholder="2018-02"></label></div>
@@ -443,17 +424,6 @@
       ${d.k === 'isl' ? `<div class="sl">도서·벽지 급지</div>${seg('g', [['ga', '가 0.045'], ['na', '나 0.039'], ['da', '다 0.033'], ['ra', '라 0.027']], d.g || 'ga', 'sm sset')}` : ''}
       <div class="live" style="background:#F6F6F4;margin-top:14px"><span class="lb">${mo}개월이라</span><b>+${n2(pts)}점</b></div>
       <div class="hint">지역·마이스터고 가산점은 모두 합쳐 1.50점까지예요.</div>
-      <div class="sbtn">${sh.i != null ? '<button class="btn ghost" data-a="sdel">지우기</button>' : ''}<button class="btn" data-a="ssave">${sh.i == null ? '추가하기' : '고치기'}</button></div>`;
-  }
-  function sheetRegGn(sh) {
-    const d = sh.d, pts = C.gnRegPts(d), mo = C.regionMonths(d), list = Object.keys(C.GNREG).map(k => [k, C.GNREG[k].n, C.GNREG[k].s]);
-    const gl = d.k === 'nong' ? [['ga', '가'], ['na', '나'], ['da', '다'], ['ra', '라']] : [['ga', '가 0.042'], ['na', '나 0.034'], ['da', '다 0.025'], ['ra', '라 0.017']];
-    return `<b style="font-size:18px">근무 기간 ${sh.i == null ? '추가' : '고치기'}</b>
-      <div class="sl">근무 기간</div><div class="fld2"><label class="fld" style="background:#F6F6F4"><span class="fl2">시작 (년-월)</span><input type="month" data-s="s" value="${esc(d.s)}" placeholder="2014-03"></label><label class="fld" style="background:#F6F6F4"><span class="fl2">끝 (년-월)</span><input type="month" data-s="e" value="${esc(d.e)}" placeholder="2018-02"></label></div>
-      <div class="sl">지역</div>${rg('k', list, d.k)}
-      ${d.k === 'nong' || d.k === 'nisl' ? `<div class="sl">${d.k === 'nong' ? '농어촌' : '도서·벽지'} 급지</div>${seg('g', gl, d.g || 'ga', 'sm sset')}` : ''}
-      <div class="live" style="background:#F6F6F4;margin-top:14px"><span class="lb">${mo}개월이라</span><b>+${n2(pts)}점</b></div>
-      <div class="hint">${d.k === 'nong' ? '농어촌은 2014년부터 가 0.018, 나 0.015, 다 0.012, 라 0.009(2016년부터)예요. 그 전은 시기마다 달라서 달마다 계산해요. 1.25점까지예요.' : '지역·파견 가산점은 도심 학교 근무까지 모두 합쳐 1.80점까지예요.'}</div>
       <div class="sbtn">${sh.i != null ? '<button class="btn ghost" data-a="sdel">지우기</button>' : ''}<button class="btn" data-a="ssave">${sh.i == null ? '추가하기' : '고치기'}</button></div>`;
   }
   function sheetRes(sh) {
@@ -465,7 +435,7 @@
       <div class="sl">등급</div>${seg('g', [[1, '1등급'], [2, '2등급'], [3, '3등급']], d.g, 'sset')}
       <div class="sl">함께 쓴 사람 (나 포함)</div><div class="stp"><button type="button" data-a="sstep" data-v="-1">−</button><b>${d.p || 1}</b><button type="button" data-a="sstep" data-v="1">+</button><span style="font-size:13px;color:#5E5E5E">2명 70%, 3명 50%, 4명 이상 30%</span></div>`;
     else if (t === 'd') body += `<div class="sl">학위</div>${seg('lv', [['ms', '석사'], ['phd', '박사']], d.lv, 'sset')}<div class="sl">전공</div>${seg('rel', [[1, '직무 관련'], [0, '그 밖']], d.rel ? 1 : 0, 'sset')}<div class="hint" style="margin-top:8px">학위는 가장 높은 하나만 반영돼요.</div>`;
-    else body += `<div class="sl">학년도</div><div class="fld" style="background:#F6F6F4">${sel('y', yrs, d.y, 'data-s="y"')}</div><div class="sl">구분</div>${seg('k', [['p', '표창'], ['w', '위촉']], d.k, 'sset')}<div class="sl">주는 곳</div>${seg('lv', [['gov', '교육감 이상'], ['jang', '교육장']], d.lv, 'sset')}<div class="hint" style="margin-top:8px">${SD() !== 'gg' ? '경기 장학사 서류점수에만 쓰는 항목이라 ' + SN() + ' 계산에는 들어가지 않아요.' : '장학사 서류점수에만 들어가요. 교육감 이상 0.4점, 교육장 0.2점, 학년도마다 1건.'}</div>`;
+    else body += `<div class="sl">학년도</div><div class="fld" style="background:#F6F6F4">${sel('y', yrs, d.y, 'data-s="y"')}</div><div class="sl">구분</div>${seg('k', [['p', '표창'], ['w', '위촉']], d.k, 'sset')}<div class="sl">주는 곳</div>${seg('lv', [['gov', '교육감 이상'], ['jang', '교육장']], d.lv, 'sset')}<div class="hint" style="margin-top:8px">${S.st.sido === 'se' ? '경기 장학사 서류점수에만 쓰는 항목이라 서울 계산에는 들어가지 않아요.' : '장학사 서류점수에만 들어가요. 교육감 이상 0.4점, 교육장 0.2점, 학년도마다 1건.'}</div>`;
     return `<b style="font-size:18px">입상·학위·표창 ${sh.i == null ? '추가' : '고치기'}</b>${body}
       <div class="sbtn">${sh.i != null ? '<button class="btn ghost" data-a="sdel">지우기</button>' : ''}<button class="btn" data-a="ssave">${sh.i == null ? '추가하기' : '고치기'}</button></div>`;
   }
@@ -478,18 +448,14 @@
     const st = S.st, p = C.proScore(st), j = C.jangScore(st), E = C.evalDate(); let h = '', src = '';
     if (sh.k === 'career') {
       h = `<b style="font-size:19px">경력평정 ${n2(p.career.v)} / 70</b><div class="sl">계산</div>` + li('기본경력 15년', '월 0.3555', n2(p.career.base)) + li('초과경력 5년까지', '월 0.1', '+' + n2(p.career.extra)) + li('인정 경력', '휴직 반영', ymk(p.career.ga + p.career.na)) + li('기준일', '학년도 끝', dk(E));
-      src = doc('law', '제9조~제12조') + (st.sido === 'se' || st.sido === 'gn' ? '' : doc(st.lv === 'e' ? 'ge' : 'gm', '경력평정'));
+      src = doc('law', '제9조~제12조') + (st.sido === 'se' ? '' : doc(st.lv === 'e' ? 'ge' : 'gm', '경력평정'));
     } else if (sh.k === 'ys') {
       h = `<b style="font-size:19px">연수 성적 ${n2(p.ys.part + p.res)} / 30</b><div class="sl">계산</div>` + li('1정 자격연수', '9점 만점', p.ys.q1 == null ? '모름' : n2(p.ys.q1)) + li('직무연수', '18점 만점', p.ys.jm == null ? '모름' : n2(p.ys.jm)) + li('연구실적', '3점 만점', n2(p.res)) +
         `<div class="hint" style="margin-top:6px">1정은 교감 자격연수 대상자 명부 기준, 9 − (100 − 성적) × 0.025예요. 직무연수는 가장 좋은 1개를 환산(95 초과 100, 90 초과 95, 85 초과 90, 그 밖 85)해 6점에 곱하고, 나머지는 1개에 6점씩이에요.</div>`;
-      src = doc('law', '제32조~제37조') + (st.sido === 'se' || st.sido === 'gn' ? '' : doc(st.lv === 'e' ? 'ge' : 'gm', '연수성적'));
+      src = doc('law', '제32조~제37조') + (st.sido === 'se' ? '' : doc(st.lv === 'e' ? 'ge' : 'gm', '연수성적'));
     } else if (sh.k === 'common') {
       const c = p.common; h = `<b style="font-size:19px">공통가산점 ${n2(c.v)} / 3.5</b><div class="sl">계산</div>` + li('학교폭력 예방', '1점까지', n2(c.hak)) + li('연수 이수 학점', '1점까지', n2(c.cr)) + li('교육부 연구학교', '월 0.018', n2(c.rs)) + li('재외 한국학교', '0.5점까지', n2(c.ab));
-      src = doc('law', '제41조') + (st.sido === 'se' ? doc('sa', '제4조') : st.sido === 'gn' ? doc('na', '제4조·제5조') : doc(st.lv === 'e' ? 'ge' : 'gm', '가산점'));
-    } else if (sh.k === 'sel' && st.sido === 'gn') {
-      const s = p.sel; h = `<b style="font-size:19px">선택가산점 ${n2(s.v)} / ${s.cap}</b><div class="sl">계산</div>` + li('보직교사', ymk(s.boM) + ', 월 0.021', n2(s.bo)) + li('장학사·연구사', '월 0.015', n2(s.js)) + li('담임교사 등', ymk(s.damM) + ', 월 0.00595', n2(s.dam)) + li('보직·담임 합', '1.75점까지', n2(s.bd)) + li('지역·파견', n2(s.regCap) + '점까지', n2(s.regB)) + li('도심 학교', s.dosM + '개월, 월 0.004', n2(s.dos)) + li('교육감 지정 연구학교 등', '월 0.0129', n2(s.rs)) + li('실적가산점', '0.5점까지', n2(s.sil)) +
-        `<div class="hint" style="margin-top:6px">보직과 장학사 경력은 합쳐 1.25점까지예요. 담임은 2012. 9. 이후, 2016. 3. 이후 보직 점수를 넘친 부장 경력과 합쳐 처음 3년을 빼고 쳐요. 같은 학기 담임과 보직은 하나만 쳐요. 특수학교·기숙사 사감·특수교육지원센터 경력은 넣지 않았어요.</div>`;
-      src = doc('na', '제6조~제10조');
+      src = doc('law', '제41조') + (st.sido === 'se' ? doc('sa', '제4조') : doc(st.lv === 'e' ? 'ge' : 'gm', '가산점'));
     } else if (sh.k === 'sel' && st.sido === 'se') {
       const s = p.sel; h = `<b style="font-size:19px">선택가산점 ${n2(s.v)} / ${s.cap}</b><div class="sl">계산</div>` + li('보직교사', ymk(s.boM) + ', 월 0.021', n2(s.bo)) + li('담임', st.lv === 'e' ? '중등만' : ymk(s.damM) + ', 월 0.006', n2(s.dam)) + li('담임·보직 합', '3점까지', n2(s.bd)) + li('교육감 지정 학교·유공', '월 0.01', n2(s.rs)) + li('장학사·연구사', '월 0.021', n2(s.js)) +
         `<div class="hint" style="margin-top:6px">같은 학기에 담임과 보직을 함께 했으면 하나만 쳐요. 담임은 2009. 3. 1. 이후 경력만, 2014. 2. 28.까지는 월 0.005점이에요.${st.lv === 'e' ? ' 초등은 보직 2점을 채운 뒤 2022. 3. 1. 이후 보직 경력을 월 0.01점(0.48점까지)으로 더 쳐요.' : ''} 서울은 근무 지역 가산점이 없어요.</div>`;
@@ -513,9 +479,6 @@
     } else if (sh.k === 'sjs') {
       h = `<b style="font-size:19px">학위·파견 가산 ${n2(j.res)} / 2</b><div class="sl">계산</div>` + li('학위', '박사 2, 석사 1', n2(j.deg)) + li('교육청·교육지원청 파견', ymk(j.dispM) + ', 월 0.03', n2(j.disp)) + '<div class="hint" style="margin-top:6px">둘 중 유리한 하나만 쳐요. 학위는 임용 뒤 받은 것만, 파견은 1.8점까지예요. 파견은 휴직 칸의 교육청 파견 기간으로 계산해요.</div>';
       src = doc('sj', '7. 가산점');
-    } else if (sh.k === 'gnp') {
-      h = `<b style="font-size:19px">응시 횟수 감점 −${n2(j.pen)}</b><div class="hint" style="margin-top:10px">2008년 1월 공개전형부터 센 응시 횟수가 4번이 되면 1번에 0.7점씩, 2.8점까지 빼요. 올해 응시도 1번으로 세고, 서류를 내고 시험을 안 본 해도 1번이에요.</div>`;
-      src = doc('nj', '교육전문직원 응시 횟수');
     } else if (sh.k === 'sjp') {
       h = `<b style="font-size:19px">응시 횟수 감점 −${n2(j.pen)}</b><div class="hint" style="margin-top:10px">2000년 이후 서울 교육전문직원 선발에 4번 이상 응시하면 (응시 횟수 − 3) × 1.5점을 빼요. 가산점보다 많이 빼지는 않아요. 서류 전형을 통과해 1차 시험 대상이 된 해만 1번으로 세요.</div>`;
       src = doc('sj', '7. 감점');
@@ -533,8 +496,8 @@
       <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
   }
   function sheetDocs() {
-    return `<b style="font-size:19px">계산에 쓴 기준 문서</b><div style="margin-top:10px">${(CFG.DOCS || []).filter(d => !d.sido || d.sido === SD()).map(d => doc(d.k)).join('')}</div>
-      <div class="hint" style="margin-top:10px">${S.st.sido === 'se' ? '서울 문서는 서울특별시교육청 누리집 공지사항에 있어요.' : S.st.sido === 'gn' ? '경남 문서는 경상남도교육청 누리집 인사 자료실에 있어요.' : '경기도교육청 문서는 교육청 누리집과 학교 공문으로 게시돼요.'} 기준이 바뀌면 계산도 바꿔 둡니다.</div>
+    return `<b style="font-size:19px">계산에 쓴 기준 문서</b><div style="margin-top:10px">${(CFG.DOCS || []).filter(d => !d.sido || d.sido === (S.st.sido === 'se' ? 'se' : 'gg')).map(d => doc(d.k)).join('')}</div>
+      <div class="hint" style="margin-top:10px">${S.st.sido === 'se' ? '서울 문서는 서울특별시교육청 누리집 공지사항에 있어요.' : '경기도교육청 문서는 교육청 누리집과 학교 공문으로 게시돼요.'} 기준이 바뀌면 계산도 바꿔 둡니다.</div>
       <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
   }
 
@@ -542,11 +505,10 @@
   function dday(t) { return Math.round((t - C.today()) / 86400000); }
   function dates() {
     const sy = C.schoolYear(C.today()), e = C.syEnd(sy), m = Date.UTC(sy + 1, 2, 31);
-    return [['D-' + dday(e), '근평·경력 기준일', dk(e)], ['D-' + dday(m), '승진 명부 기준일', dk(m)], [S.st.sido === 'gn' ? '9월' : '4월', SN() + ' 장학사 공고', '예정'], ['5월', '명퇴 신청', '5월, 11월']];
+    return [['D-' + dday(e), '근평·경력 기준일', dk(e)], ['D-' + dday(m), '승진 명부 기준일', dk(m)], ['4월', (S.st.sido === 'se' ? '서울' : '경기') + ' 장학사 공고', '예정'], ['5월', '명퇴 신청', '5월, 11월']];
   }
   function todo() {
     const st = S.st, p = C.proScore(st), j = C.jangScore(st), out = [], jang = st.goal === 'jang';
-    if (jang && j.gn) return [];
     if (jang && j.se) {
       if (j.na) return [];
       if (j.career.bo < 6) out.push(['보직교사 1년', '월 0.1점, 6점까지', C.r3(Math.min(1.2, 6 - j.career.bo))]);
@@ -559,11 +521,7 @@
       if (j.career.main < 12) out.push(['담임이나 보직 1년 더', '담임·보직 합쳐 12점까지', 1]);
     } else {
       if (p.res < 3) out.push(['시·도 연구대회 1등급', '연구실적 ' + n2(p.res) + '에서 ' + n2(Math.min(3, p.res + 1)) + '으로', C.r3(Math.min(3, p.res + 1) - p.res), 1]);
-      if (p.sel.gn) {
-        const room = 1.75 - p.sel.bd;
-        if (p.sel.bo + p.sel.js < 1.25 && room > 0) out.push(['보직교사 1년', '월 0.021점', C.r3(Math.min(1.25 - p.sel.bo - p.sel.js, 0.252, room))]);
-        if (p.sel.reg < p.sel.regCap) out.push(['농어촌 가지역 1년', '월 0.018점', C.r3(Math.min(0.216, p.sel.regCap - p.sel.reg))]);
-      } else if (p.sel.se) {
+      if (p.sel.se) {
         const room = 3 - p.sel.bd;
         if (p.sel.bo < 2 && room > 0) out.push(['보직교사 1년', '월 0.021점', C.r3(Math.min(2 - p.sel.bo, 0.252, room))]);
         if (st.lv !== 'e' && p.sel.dam < 1 && room > 0) out.push(['담임 1년', '월 0.006점', C.r3(Math.min(1 - p.sel.dam, 0.072, room))]);
@@ -585,8 +543,8 @@
     let goal = '';
     if (st.goal === 'jang') {
       const j = C.jangScore(st), cmp = jangCompare();
-      const jm = j.max, jn = j.se ? '서울 장학사 가산점' : '경기 장학사 서류점수', el = j.elig;
-      goal = j.gn ? `<div id="ring">${ring(el ? el.n / el.items.length : 0, pc ? 168 : 128, el ? el.n + ' / ' + el.items.length : '-', '응시 조건')}</div><div><div class="cap">경남 장학사 응시 조건</div><h2>${!el ? '첫 임용일을 넣어 주세요' : el.ok ? '지금 응시할 수 있어요' : el.items[el.items.length - 1].ok ? dk(el.when) + '부터 응시할 수 있어요' : '복직한 뒤에 응시할 수 있어요'}</h2><p>${j.pen > 0 ? `${j.tries}번째 응시라 <b>${n2(j.pen)}점</b> 감점이 있어요` : '경남 서류 점수는 환산표가 공개되지 않아 조건만 보여 드려요'}</p></div>` : j.na ? `<div><div class="cap">서울 장학사</div><h2>초등 기준은 준비하고 있어요</h2><p>지금은 서울 중등 기준만 계산해요</p></div>` : `<div id="ring">${ring(j.total / jm, pc ? 168 : 128, Math.round(j.total / jm * 100) + '%', n2(j.total) + ' / ' + jm + '점')}</div><div><div class="cap">${jn}</div><h2>${n2(jm - j.total)}점 남았어요</h2>
+      const jm = j.max, jn = j.se ? '서울 장학사 가산점' : '경기 장학사 서류점수';
+      goal = j.na ? `<div><div class="cap">서울 장학사</div><h2>초등 기준은 준비하고 있어요</h2><p>지금은 서울 중등 기준만 계산해요</p></div>` : `<div id="ring">${ring(j.total / jm, pc ? 168 : 128, Math.round(j.total / jm * 100) + '%', n2(j.total) + ' / ' + jm + '점')}</div><div><div class="cap">${jn}</div><h2>${n2(jm - j.total)}점 남았어요</h2>
         <p>${!j.elig.ok ? `응시 조건 <b>${j.elig.n} / ${j.elig.items.length}</b> 충족` : cmp && cmp.ok ? `같은 목표 ${cmp.n}명 중 <b>${cmp.pct <= 50 ? '상위 ' + cmp.pct + '%' : cmp.rank + '등'}</b><br>평균보다 <b>${n2(Math.abs(j.total - cmp.avg))}점</b> ${j.total >= cmp.avg ? '높아요' : '낮아요'}` : cmp ? `같은 목표 선생님이 ${cmp.n}명이에요. 30명이 되면 비교해 드려요` : ''}</p></div>`;
     } else if (st.goal === 'pro') {
       const p = C.proScore(st), cmp = proCompare(false);
@@ -682,7 +640,7 @@
     const tot = cmp.tot, e = all.filter(r => r[R.lv] === 'e').length;
     return `<main id="prost">${demoBand()}${tabs('pro', 'st')}
       <div class="card hero"><div class="seg sm">${[['0', '근평 미포함'], ['1', '근평 포함']].map(x => `<button type="button" class="${(gpOn ? '1' : '0') === x[0] ? 'on' : ''}" data-a="gp" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-        <div class="cap" style="margin-top:12px">교감 승진이 목표인 ${SD() !== 'gg' ? SN() + ' ' : ''}${st.lv === 'e' ? '초등' : '중등'} 선생님</div><div class="big">${comma(all.length)}<small>명</small></div>
+        <div class="cap" style="margin-top:12px">교감 승진이 목표인 ${st.sido === 'se' ? '서울 ' : ''}${st.lv === 'e' ? '초등' : '중등'} 선생님</div><div class="big">${comma(all.length)}<small>명</small></div>
         ${cmp.ok ? `<div class="tri"><div class="a">평균<b>${n1(cmp.avg)}</b></div><div>상위 10%선<b>${n1(cmp.top10)}</b></div><div>나<b>${n1(cmp.me)}</b></div></div><div class="note" style="padding:6px 0 0">${cmp.name} 임용 ${cmp.n}명끼리 비교했어요</div>` : `<div class="alt">비교 묶음이 ${cmp.n}명이에요. 30명이 되면 평균과 순위를 보여 드려요.</div>`}</div>
       <div class="card s2"><div class="lb">임용 연도별 점수</div><div class="cap" style="font-size:13px;font-weight:500">점은 평균, 막대는 가운데 80%</div>${s}</div>
       ${cmp.ok ? `<div class="card s2"><div class="lbr"><div class="lb">점수대별 선생님 수</div><div class="lg"><span>나</span><span class="a">평균</span></div></div>${histSvg(tot, cmp.me, cmp.avg, W, pc ? 170 : 96, Math.floor(Math.min(...tot, cmp.me)), Math.ceil(Math.max(...tot, cmp.me)) + 1, Math.max(1, Math.ceil((Math.max(...tot) - Math.min(...tot)) / 10)))}</div>` : ''}
@@ -693,7 +651,6 @@
   // ---------- 장학사 ----------
   function vJang() {
     if (S.st.sido === 'se') return vJangSe();
-    if (S.st.sido === 'gn') return vJangGn();
     const st = S.st, j = C.jangScore(st), el = j.elig, cmp = jangCompare(), pc = innerWidth >= 900;
     const rowsJ = [{ k: 'jc', n: '경력 가산', v: j.career.v, m: 15, a: cmp && cmp.ok ? cmp.a.jc : null }, { k: 'jr', n: '연구실적', v: j.res, m: 2, a: cmp && cmp.ok ? cmp.a.jr : null }, { k: 'ja', n: '포상·위촉', v: j.aw, m: 3, a: cmp && cmp.ok ? cmp.a.ja : null }];
     if (!el) return `<main id="jang">${tabs('jang', 'me')}<div class="card hero s3">첫 임용일을 먼저 넣어 주세요.</div></main>`;
@@ -756,42 +713,16 @@
       <div class="card s2"><div class="lb">이렇게 채우면</div>${wiUp.length < 2 ? `<div class="note" style="padding:6px 0 0">${j.pen > 0 ? '응시 횟수 감점 때문에 더 올라가지 않아요.' : '가산점을 모두 채웠어요.'}</div>` : ''}<div class="wi">${wiUp.map((d, i) => `<div class="wr"><span${i ? '' : ' class="on"'}>${d[0]}</span><div class="t"><s style="width:${d[1] / 11 * 100}%;background:${i ? '#8A8A86' : '#100D0D'}"></s>${avgL != null ? `<u style="left:${avgL}%"></u>` : ''}</div><b>${n1(d[1])}</b></div>`).join('')}</div></div>
       ${sheetHtml()}</main>`;
   }
-  function vJangGn() {
-    const st = S.st, j = C.jangScore(st), el = j.elig;
-    if (!el) return `<main id="jang">${tabs('jang', 'me')}<div class="card hero s3">첫 임용일을 먼저 넣어 주세요.</div></main>`;
-    const itemTxt = it => it.k === 'lv' ? (it.have ? '휴직 중' : '근무 중') : it.k === 'bd' || it.k === 'bo' ? it.have + '년' + (it.ok ? '' : ', ' + it.short + '년 더') : ymk(it.have) + (it.ok ? '' : ', ' + ymk(it.short) + ' 더');
-    const cond = el.items.map((it, i) => `<div class="li"${i ? '' : ' style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"'}>${it.n}<span>${it.need}</span><b${it.ok ? '' : ' style="color:var(--red)"'}>${itemTxt(it)}</b></div>`).join('');
-    const lvOk = el.items[el.items.length - 1].ok;
-    return `<main id="jang${el.ok ? '' : 'x'}">${demoBand()}${tabs('jang', 'me')}
-      <div class="card hero"><div class="cap">경남 장학사 응시 조건</div><div class="big">${el.n}<small>/ ${el.items.length} 충족</small></div>${cond}
-        <div class="alt">${el.ok ? '<b>지금 응시할 수 있어요</b>' : lvOk ? `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요` : '복직한 뒤에 응시할 수 있어요'}</div>${disc()}</div>
-      <div class="card s2"><div class="lb">응시 횟수 감점</div><div class="big" style="font-size:44px;margin-top:6px">${j.pen > 0 ? '−' + n2(j.pen) : '0'}<small>점</small></div>
-        <div class="note" style="padding:6px 0 0">${j.tries ? `올해까지 ${j.tries}번 응시로 셌어요. ` : ''}4번째 응시부터 0.7점씩, 2.8점까지 빼요. <button class="lk" data-a="basis" data-v="gnp">근거 ›</button></div></div>
-      <div class="card s2"><div class="lb">경남은 서류 점수를 미리 계산하지 않아요</div><div style="font-size:14px;color:var(--ink2);margin-top:6px">교육활동 실적 서류 10점의 환산표가 공개되지 않았어요. 1차는 서류 10, 동료평가 10, 논술 40, 기획 40이고 동료평가에서 불합격이면 탈락해요. 2차는 면접 60, 토론 40이에요.</div></div>
-      ${sheetHtml()}</main>`;
-  }
   function vJangSt() {
-    if (S.st.sido === 'gn') return vJangStGn();
     const cmp = jangCompare(), pc = innerWidth >= 900, W = pc ? 560 : 340;
     if (!cmp) return `<main id="jangst">${tabs('jang', 'st')}<div class="card hero s3">불러오고 있어요…</div></main>`;
     return `<main id="jangst">${demoBand()}${tabs('jang', 'st')}
-      <div class="card hero"><div class="cap">${SN()} 장학사를 준비하는 선생님</div><div class="big">${cmp.n}<small>명</small></div>
+      <div class="card hero"><div class="cap">${S.st.sido === 'se' ? '서울' : '경기'} 장학사를 준비하는 선생님</div><div class="big">${cmp.n}<small>명</small></div>
         ${cmp.ok ? `<div class="tri"><div class="a">평균<b>${n1(cmp.avg)}</b></div><div>상위 30%선<b>${n1(cmp.top30)}</b></div><div>나<b>${n1(cmp.me)}</b></div></div>` : '<div class="alt">30명이 되면 평균과 분포를 보여 드려요.</div>'}</div>
       ${cmp.ok ? `<div class="card s2"><div class="lbr"><div class="lb">${S.st.sido === 'se' ? '가산점 분포' : '서류점수 분포'}</div><div class="lg"><span>나</span><span class="a">평균 ${n1(cmp.avg)}</span></div></div>${S.st.sido === 'se' ? histSvg(cmp.tot, cmp.me, cmp.avg, W, pc ? 190 : 130, 0, 11, 1, '') : histSvg(cmp.tot, cmp.me, cmp.avg, W, pc ? 190 : 130, 6, 20, 1.4, '')}</div>
       ${S.st.sido === 'se' ? `<div class="card s2"><div class="lb">항목별 평균</div><div class="av2"><span class="h0"></span><span class="h">평균</span><span class="h">나</span><span class="k">담임·보직 (9)</span><em>${n1(cmp.a.jc)}</em><b>${n1(C.jangScore(S.st).career.v)}</b><span class="k">학위·파견 (2)</span><em>${n1(cmp.a.jr)}</em><b>${n1(C.jangScore(S.st).res)}</b></div></div>` :
       `<div class="card s2"><div class="lb">항목별 평균</div><div class="av2"><span class="h0"></span><span class="h">평균</span><span class="h">나</span><span class="k">경력 가산 (15)</span><em>${n1(cmp.a.jc)}</em><b>${n1(C.jangScore(S.st).career.v)}</b><span class="k">연구실적 (2)</span><em>${n1(cmp.a.jr)}</em><b>${n1(C.jangScore(S.st).res)}</b><span class="k">포상·위촉 (3)</span><em>${n1(cmp.a.ja)}</em><b>${n1(C.jangScore(S.st).aw)}</b></div></div>`}` : ''}
       <div class="card pc"><div class="lb">학교급</div><div class="tm4"><div style="background:#100D0D;color:#fff">초등<b>${cmp.e}</b></div><div style="background:#FFCF00">중등<b>${cmp.m}</b></div></div></div>
-    </main>`;
-  }
-
-  function vJangStGn() {
-    if (!S.stats) return `<main id="jangst">${tabs('jang', 'st')}<div class="card hero s3">불러오고 있어요…</div></main>`;
-    const rows = S.stats.filter(r => r[R.goal] === 'jang'), me = S.st.goal === 'jang' && !mine() ? 1 : 0, n = rows.length + me;
-    const ok = rows.filter(r => +r[R.el] === 1).length + (me && (C.jangScore(S.st).elig || {}).ok ? 1 : 0);
-    return `<main id="jangst">${demoBand()}${tabs('jang', 'st')}
-      <div class="card hero"><div class="cap">경남 장학사를 준비하는 선생님</div><div class="big">${n}<small>명</small></div>
-        ${n >= 30 ? `<div class="tri"><div class="a">응시 조건 충족<b>${ok}명</b></div><div>아직<b>${n - ok}명</b></div><div>비율<b>${Math.round(ok / n * 100)}%</b></div></div>` : '<div class="alt">30명이 되면 응시 조건을 채운 비율을 보여 드려요.</div>'}</div>
-      <div class="card s2"><div class="note">경남은 서류 점수 환산표가 공개되지 않아 점수 분포 대신 응시 조건을 채운 선생님 수만 보여요.</div></div>
     </main>`;
   }
 
@@ -856,7 +787,7 @@
     if (r === '' || r === 'start') liveStart();
     if (r === 'in/3') { const g = C.geunpyeong(st); const e = $('[data-live=gpV]'); if (e) e.textContent = g.v == null ? '-' : g.v.toFixed(3); st.gp.forEach((x, i) => { const b = $('[data-live=gpb' + i + ']'); if (b) { const on = g.use.indexOf(+x.y) >= 0; b.textContent = on ? '반영' : '제외'; b.parentNode.classList.toggle('on', on); } }); }
     if (r === 'in/5') { const y = C.yeonsu(st); const a = $('[data-live=q1v]'), b = $('[data-live=jmv]'); if (a) a.innerHTML = (y.q1 == null ? '모름' : n2(y.q1)) + '<small> / 9</small>'; if (b) b.innerHTML = (y.jm == null ? '모름' : n2(y.jm)) + '<small> / 18</small>'; }
-    if (r === 'in/6') { const c = C.common(st); const set = (k, v, m) => { const e = $('[data-live=' + k + ']'); if (e) e.innerHTML = v + (m ? '<small> / ' + m + '</small>' : ''); }; set('crv', c.cr.toFixed(2), 1); set('abv', c.ab.toFixed(2), 0.5); set('rsv', n2(c.rs + C.selectPts(st).rs), st.sido === 'se' ? 1.25 : 1); set('cmv', n2(c.v)); if (st.sido === 'se' || st.sido === 'gn') set('jsv', n2(C.selectPts(st).js), st.sido === 'gn' ? 0.75 : 1); }
+    if (r === 'in/6') { const c = C.common(st); const set = (k, v, m) => { const e = $('[data-live=' + k + ']'); if (e) e.innerHTML = v + (m ? '<small> / ' + m + '</small>' : ''); }; set('crv', c.cr.toFixed(2), 1); set('abv', c.ab.toFixed(2), 0.5); set('rsv', n2(c.rs + C.selectPts(st).rs), st.sido === 'se' ? 1.25 : 1); set('cmv', n2(c.v)); if (st.sido === 'se') set('jsv', n2(C.selectPts(st).js), 1); }
   }
   function flashSaved() { const e = $('.sv'); if (e) { e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 1200); } }
   function onInput(e) {
@@ -895,13 +826,13 @@
       if (n === 8) { st.done = true; save(); go('home'); return; }
       save(); go('in/' + (n + 1)); window.scrollTo(0, 0); return;
     }
-    if (a === 'set') { const [p, val] = v.split('|'); if (p === 'sido') { S.stats = null; if (val === 'gn') st.lv = 'm'; } if (p === 'fz') { st.fz = +val; } else setPath(st, p, isNaN(+val) || val === '' ? val : (p === 'lv' || p === 'tt' || p === 'goal' || p === 'ggFrom' || p === 'sido' || p.endsWith('.m') ? val : +val)); save(); render(); return; }
+    if (a === 'set') { const [p, val] = v.split('|'); if (p === 'sido') S.stats = null; if (p === 'fz') { st.fz = +val; } else setPath(st, p, isNaN(+val) || val === '' ? val : (p === 'lv' || p === 'tt' || p === 'goal' || p === 'ggFrom' || p === 'sido' || p.endsWith('.m') ? val : +val)); save(); render(); return; }
     if (a === 'step') { const [p, d, mx] = v.split('|'); setPath(st, p, Math.max(0, Math.min(+mx, (+getPath(st, p) || 0) + (+d)))); save(); render(); return; }
     if (a === 'cell') { const [y, k] = v.split('|'); st.years[y] = st.years[y] || {}; st.years[y][k] = cycle(st.years[y][k]); save(); render(); return; }
     if (a === 'more') { S.ui.more = !S.ui.more; render(); return; }
     if (a === 'fillD') { years().forEach(y => { st.years[y] = st.years[y] || {}; if (!st.years[y].d) st.years[y].d = 'y'; }); save(); render(); return; }
     if (a === 'leave') { const l = leaveIn(+v)[0]; S.ui.sheet = { t: 'leave', y: +v, i: l ? l.i : null, d: l ? { k: l.k, s: l.s, e: l.e } : { k: 'yuga', s: v + '-09-01', e: (+v + 1) + '-02-' + (((+v + 1) % 4 === 0) ? '29' : '28') } }; render(); return; }
-    if (a === 'regEdit') { S.ui.sheet = v === 'new' ? { t: 'reg', i: null, d: { k: st.sido === 'gn' ? 'nong' : 'myeon', s: '', e: '', g: 'ga' } } : { t: 'reg', i: +v, d: Object.assign({}, st.reg[+v]) }; render(); return; }
+    if (a === 'regEdit') { S.ui.sheet = v === 'new' ? { t: 'reg', i: null, d: { k: 'myeon', s: '', e: '', g: 'ga' } } : { t: 'reg', i: +v, d: Object.assign({}, st.reg[+v]) }; render(); return; }
     if (a === 'resEdit') {
       const sy = C.schoolYear(C.today());
       if (v === 'new') S.ui.sheet = { t: 'res', i: null, kind: 'res', d: { t: 'c', y: sy, sc: 'nat', g: 1, p: 1, lv: 'ms', rel: 1, k: 'p' } };
@@ -926,7 +857,7 @@
       const o = { k: d.k, s: d.s, e: d.e }; if (sh.i == null) st.leaves.push(o); else st.leaves[sh.i] = o;
     } else if (sh.t === 'reg') {
       if (!/^\d{4}-\d{2}$/.test(d.s) || !/^\d{4}-\d{2}$/.test(d.e) || d.e < d.s) { alertSheet('시작과 끝 달을 확인해 주세요.'); return; }
-      const o = { k: d.k, s: d.s, e: d.e }; if (d.k === 'isl' || d.k === 'nong' || d.k === 'nisl') o.g = d.g || 'ga'; if (sh.i == null) st.reg.push(o); else st.reg[sh.i] = o;
+      const o = { k: d.k, s: d.s, e: d.e }; if (d.k === 'isl') o.g = d.g || 'ga'; if (sh.i == null) st.reg.push(o); else st.reg[sh.i] = o;
     } else if (sh.t === 'res') {
       let o, list;
       if (d.t === 'aw') { o = { y: +d.y, k: d.k === 'w' ? 'w' : 'p', lv: d.lv === 'jang' ? 'jang' : 'gov' }; list = 'aw'; }
