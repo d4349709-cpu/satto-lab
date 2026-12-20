@@ -333,7 +333,7 @@
       ${se ? `<div class="live"><div><span class="lb">교감 담임·보직 가산</span><div style="font-size:12.5px;color:#5E5E5E">보직 ${n2(sp.bo)}, 담임 ${n2(sp.dam)}, 합쳐 3점까지</div></div><b>${n2(sp.bd)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 3</span></div>
       ${S.st.lv === 'e' ? '' : `<div class="live"><div><span class="lb">장학사 담임·보직 가산</span><div style="font-size:12.5px;color:#5E5E5E">보직 ${n1(sj.career.bo)}, 담임 ${n1(sj.career.dam)}</div></div><b>${n1(sj.career.v)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 9</span></div>`}` :
       `<div class="live"><div><span class="lb">장학사 경력 가산</span><div style="font-size:12.5px;color:#5E5E5E">담임·보직 ${j.main}년, 총괄 ${j.chY}년${S.st.tt === 'sp' ? '' : '<br>보직 3년은 응시 조건이라 빼요'}</div></div><b>${n1(j.v)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 15</span></div>`}
-      <div class="hint" style="margin-top:8px">${se ? '같은 학기에 담임과 보직을 함께 했으면 서울은 하나만 쳐요. ' : ''}휴직 칸을 누르면 휴직·파견 종류와 날짜를 넣어요. 육아휴직은 승진 경력에 그대로 들어가요.</div></div>` + wzBot(4);
+      <div class="hint" style="margin-top:8px">같은 학기에 담임과 보직을 함께 했으면 하나만 쳐요(점수가 커지는 쪽으로 나눠요). 휴직 칸을 누르면 휴직·파견 종류와 날짜를 넣어요. 육아휴직은 승진 경력에 그대로 들어가요.</div></div>` + wzBot(4);
   }
   function inyt() {
     const st = S.st, y = C.yeonsu(st), q1 = st.q1 || {}, jm = st.jm || {};
@@ -347,7 +347,7 @@
       <div class="ys"><div class="hdr"><b>직무연수</b><span>60시간 이상, 최근 10년, 3개까지</span><em data-live="jmv">${y.jm == null ? '모름' : n2(y.jm)}<small> / 18</small></em></div>
         ${stepper('jm.c', jm.c, 3, '들은 횟수')}
         ${+jm.c ? numInp('jm.b', jm.b, '가장 좋은 성적', '/ 100') : ''}</div>
-      <div class="tip">교감 자격연수 대상자 명부 기준이에요. 2020년부터 1정 연수는 합격·불합격만 나와요. 점수 없음과 아직 안 받음은 0점으로 계산하고, 평균은 점수가 있는 선생님끼리만 내요.</div></div>` +
+      <div class="tip">교감 자격연수 대상자 명부 기준이에요. 2020년부터 1정 연수는 합격·불합격만 나와요. 점수 없음은 규정대로 만점의 8할(8.5점)로, 아직 안 받음은 0점으로 계산해요.</div></div>` +
       wzBot(5, '<b>모르면 건너뛰기</b> (연수만 빼고 비교해요)');
   }
   function ingt() {
@@ -423,7 +423,7 @@
       <div class="sl">지역</div>${rg('k', list, d.k)}
       ${d.k === 'isl' ? `<div class="sl">도서·벽지 급지</div>${seg('g', [['ga', '가 0.045'], ['na', '나 0.039'], ['da', '다 0.033'], ['ra', '라 0.027']], d.g || 'ga', 'sm sset')}` : ''}
       <div class="live" style="background:#F6F6F4;margin-top:14px"><span class="lb">${mo}개월이라</span><b>+${n2(pts)}점</b></div>
-      <div class="hint">지역·마이스터고 가산점은 모두 합쳐 1.50점까지예요.</div>
+      <div class="hint">지역·마이스터고 가산점은 모두 합쳐 1.50점까지예요. 휴직·파견 달은 빼고, 같은 달에 겹치면 유리한 하나만 쳐요.</div>
       <div class="sbtn">${sh.i != null ? '<button class="btn ghost" data-a="sdel">지우기</button>' : ''}<button class="btn" data-a="ssave">${sh.i == null ? '추가하기' : '고치기'}</button></div>`;
   }
   function sheetRes(sh) {
