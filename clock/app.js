@@ -767,7 +767,7 @@
         <div class="alt">${el.ok ? '<b>지금 응시할 수 있어요</b>' : lvOk ? `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요` : '복직한 뒤에 응시할 수 있어요'}</div>${disc()}</div>
       <div class="card s2"><div class="lb">응시 횟수 감점</div><div class="big" style="font-size:44px;margin-top:6px">${j.pen > 0 ? '−' + n2(j.pen) : '0'}<small>점</small></div>
         <div class="note" style="padding:6px 0 0">${j.tries ? `올해까지 ${j.tries}번 응시로 셌어요. ` : ''}4번째 응시부터 0.7점씩, 2.8점까지 빼요. <button class="lk" data-a="basis" data-v="gnp">근거 ›</button></div></div>
-      <div class="card s2"><div class="lb">경남은 서류 점수를 미리 계산하지 않아요</div><div style="font-size:14px;color:var(--ink2);margin-top:6px">교육활동 실적 서류 10점의 환산표가 공개되지 않았어요. 1차는 서류 10, 논술 40, 기획 40, 동료평가는 합격·불합격이고, 2차는 면접 60, 토론 40이에요.</div></div>
+      <div class="card s2"><div class="lb">경남은 서류 점수를 미리 계산하지 않아요</div><div style="font-size:14px;color:var(--ink2);margin-top:6px">교육활동 실적 서류 10점의 환산표가 공개되지 않았어요. 1차는 서류 10, 동료평가 10, 논술 40, 기획 40이고 동료평가에서 불합격이면 탈락해요. 2차는 면접 60, 토론 40이에요.</div></div>
       ${sheetHtml()}</main>`;
   }
   function vJangSt() {
