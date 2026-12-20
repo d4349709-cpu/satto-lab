@@ -5,7 +5,7 @@
 
 var SHEET_USERS = '사용자';
 var SHEET_SCORES = '점수';
-var SCORE_HEAD = ['기기', '고친 때', '학교급', '임용묶음', '목표', '경력', '연수', '연구실적', '공통가산', '선택가산', '근평', '장학사합', '장학사경력', '장학사연구', '장학사포상', '응시조건'];
+var SCORE_HEAD = ['기기', '고친 때', '학교급', '임용묶음', '목표', '경력', '연수', '연구실적', '공통가산', '선택가산', '근평', '장학사합', '장학사경력', '장학사연구', '장학사포상', '응시조건', '시도'];
 
 function setup() {
   var ss = SpreadsheetApp.getActive();
@@ -16,13 +16,13 @@ function setup() {
   u.setFrozenRows(1); s.setFrozenRows(1);
 }
 
-function doGet(e) { return out({ ok: true, count: userCount() }); }
+function doGet(e) { return out({ ok: true, count: userCount(), sido: true }); }
 
 function doPost(e) {
   var b = {};
   try { b = JSON.parse(e.postData.contents); } catch (x) { return out({ ok: false, error: '요청을 읽지 못했어요.' }); }
   try {
-    if (b.action === 'boot') return out({ ok: true, count: userCount() });
+    if (b.action === 'boot') return out({ ok: true, count: userCount(), sido: true });
     if (b.action === 'enter') return out(enter(b));
     if (b.action === 'submit') return out(submit(b));
     if (b.action === 'stats') return out(stats());
@@ -79,7 +79,7 @@ function submit(b) {
   var goal = ['pro', 'jang', 'ret', 'stay'].indexOf(p.goal) >= 0 ? p.goal : 'stay';
   var row = [String(b.id), new Date(), p.lv === 'e' ? 'e' : 'm', num(p.band, 0, 4), goal,
     num(p.c, 0, 70), num(p.ys, 0, 27), num(p.r, 0, 3), num(p.cm, 0, 3.5), num(p.se, 0, 8), num(p.gp, 0, 100),
-    num(p.jt, 0, 20), num(p.jc, 0, 15), num(p.jr, 0, 2), num(p.ja, 0, 3), p.el ? 1 : 0];
+    num(p.jt, 0, 20), num(p.jc, 0, 15), num(p.jr, 0, 2), num(p.ja, 0, 3), p.el ? 1 : 0, p.sido === 'se' ? 'se' : 'gg'];
   var lock = LockService.getScriptLock(); lock.waitLock(10000);
   try {
     var sh = ss.getSheetByName(SHEET_SCORES), r = findRow(sh, b.id);
@@ -99,7 +99,7 @@ function stats() {
       return r.map(function (x) { return x === '' ? null : x; });
     });
   }
-  var o = { ok: true, count: userCount(), rows: rows, at: new Date().toISOString() };
+  var o = { ok: true, count: userCount(), rows: rows, sido: true, at: new Date().toISOString() };
   var s = JSON.stringify(o);
   if (s.length < 90000) c.put('stats', s, 600);
   return o;
