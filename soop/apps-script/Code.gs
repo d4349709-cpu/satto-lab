@@ -3,7 +3,8 @@
    ─ 비밀번호가 없습니다. 선생님 브라우저마다 만들어 둔 긴 열쇠가 있고, 그 열쇠로 만든 반만 그 브라우저에서 보여요.
      시트에는 열쇠가 아니라 열쇠로 셈한 표시('주인')만 남습니다.
    ─ 처음 한 번 setup 함수를 실행해 주세요.
-   ─ 저장 방식: 글을 고쳐 쓰지 않고 한 줄씩 덧붙입니다. 30명이 한꺼번에 내도 서로 기다리지 않아요. */
+   ─ 저장 방식: 글을 고쳐 쓰지 않고 한 줄씩 덧붙입니다. 한꺼번에 낸 글은 모아서 한 번에 적어요(add_).
+     시트의 appendRow 는 여럿이 동시에 쓰면 줄을 잃을 수 있어서, 시트에 적는 일은 모두 add_ 나 잠금 안에서만 합니다. */
 
 var T_CLASS = '반', T_LESSON = '수업', T_STU = '학생';
 var DURS = [240, 120, 300, 180, 60];              // 뿌리 내리기, 숲 둘러보기, 꽃 피우기, 열매 맺기, 씨앗 받기
@@ -52,7 +53,7 @@ var API = {
     var sid = 's' + hash_('s|' + c.cid + '|' + no, 12), old = roster_(c.cid)[sid];
     if (!old) old = roster_(c.cid, true)[sid];
     if (old && old.nick !== nick) say_('이미 들어온 학번이에요. 학번과 별명을 다시 확인해 주세요.', 'TAKEN');
-    if (!old) { sheet_(T_STU).appendRow([c.cid, sid, safe_(no), safe_(nick), new Date()]); cache_().remove('r:' + c.cid); }
+    if (!old) add_(T_STU, [c.cid, sid, safe_(no), safe_(nick), new Date()]);
     return { sid: sid, key: hash_('k|' + sid, 24), cls: c.name, subj: c.subj, code: c.code, nick: nick };
   },
 
@@ -88,7 +89,7 @@ var API = {
       o.to = String(d.to || '').slice(0, 20); if (o.to === b.sid) say_('내 나무에는 물을 줄 수 없어요.');
     } else say_('알 수 없는 요청이에요.');
     o.r = String(b.rid || '').slice(0, 24);
-    sheet_(c.lid).appendRow([new Date(), b.sid, t, JSON.stringify(o)]);
+    add_(c.lid, [new Date(), b.sid, t, JSON.stringify(o)]);
     return {};
   },
 
@@ -169,7 +170,7 @@ var API = {
   tact: function (b) {
     mine_(b);
     if (['sun', 'hide', 'show'].indexOf(b.op) < 0) say_('알 수 없는 요청이에요.');
-    sheet_(b.lid).appendRow([new Date(), String(b.sid || '').slice(0, 20), b.op, '{}']); return {};
+    add_(b.lid, [new Date(), String(b.sid || '').slice(0, 20), b.op, JSON.stringify({ r: String(b.rid || '').slice(0, 24) })]); return {};
   },
 
   tpoll: function (b) {
@@ -284,12 +285,38 @@ function roster_(cid, fresh) {
   c.put(k, JSON.stringify(o), 60); return o;
 }
 
+/* ───────── 잃어버리지 않게 적기 ─────────
+   낸 글을 잠깐 칸(q:)에 올려 두고 잠금을 기다려요. 잠금을 얻은 한 명이 올라온 글을 모두 모아 한 번에 적고,
+   나머지는 '적었음' 표시(d:)를 보고 바로 돌아가요. 칸이 겹치거나 사라져도 자기 글은 자기가 적으니 잃지 않아요. */
+var SLOT = 48;
+function add_(tab, row) {
+  var c = cache_(), id = Utilities.getUuid().slice(0, 13), q = 'q:' + tab + ':', slot = q + (parseInt(id.slice(0, 7), 16) % SLOT), lock = LockService.getScriptLock(), t0 = Date.now();
+  c.put(slot, JSON.stringify({ id: id, row: row.map(function (x) { return x instanceof Date ? { t: +x } : x; }) }), 60);
+  while (Date.now() - t0 < 12000) {
+    if (c.get('d:' + id)) return;
+    if (!lock.tryLock(300)) continue;
+    try {
+      if (c.get('d:' + id)) return;
+      var keys = [], i; for (i = 0; i < SLOT; i++) keys.push(q + i);
+      var got = c.getAll(keys), rows = [row], done = {}, used = [slot]; done['d:' + id] = '1';
+      for (var k in got) { var o = JSON.parse(got[k]); if (o.id === id) continue; rows.push(o.row.map(function (x) { return x && x.t ? new Date(x.t) : x; })); done['d:' + o.id] = '1'; used.push(k); }
+      if (tab !== T_STU) rows.sort(function (a, b) { return a[0] - b[0]; });
+      var sh = sheet_(tab), last = sh.getLastRow(), need = last + rows.length - sh.getMaxRows(); if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 200);
+      sh.getRange(last + 1, 1, rows.length, row.length).setValues(rows); SpreadsheetApp.flush();
+      c.putAll(done, 120); c.removeAll(used);
+      if (tab === T_STU) c.removeAll(rows.map(function (x) { return 'r:' + x[0]; }));
+      return;
+    } finally { lock.releaseLock(); }
+  }
+  say_('잠시 뒤 다시 해 주세요.', 'BUSY');
+}
+
 /* ───────── 작은 도구 ───────── */
 function code_(n, used) { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c; do { c = ''; while (c.length < n) c += A.charAt(parseInt(Utilities.getUuid().slice(0, 7), 16) % A.length); } while (used[c]); return c; }
 function cache_() { return CacheService.getScriptCache(); }
 function sheet_(n) { var s = SpreadsheetApp.getActive().getSheetByName(n); if (!s) say_('기록을 찾지 못했어요. setup 을 실행했는지 봐 주세요.'); return s; }
 function tab_(n, head) { var ss = SpreadsheetApp.getActive(), s = ss.getSheetByName(n) || ss.insertSheet(n); if (s.getLastRow() === 0) { s.appendRow(head); s.setFrozenRows(1); if (s.getMaxColumns() > 7) s.deleteColumns(8, s.getMaxColumns() - 7); } return s; }
-function locked_(f) { var l = LockService.getScriptLock(); if (!l.tryLock(10000)) say_('잠시 뒤 다시 해 주세요.', 'BUSY'); try { return f(); } finally { l.releaseLock(); } }
+function locked_(f) { var l = LockService.getScriptLock(); if (!l.tryLock(10000)) say_('잠시 뒤 다시 해 주세요.', 'BUSY'); try { var r = f(); SpreadsheetApp.flush(); return r; } finally { l.releaseLock(); } }
 function auth_(b) { if (!b.sid || b.key !== hash_('k|' + b.sid, 24)) say_('다시 들어와 주세요.', 'AUTH'); }
 /* 선생님 열쇠: 브라우저가 만든 24자(약 118비트). 주인 표시는 거꾸로 풀 수 없는 셈이에요 */
 function keyOk_(t) { return /^[A-HJ-NP-Z2-9]{24}$/.test(String(t || '')); }

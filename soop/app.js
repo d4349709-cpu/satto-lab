@@ -24,7 +24,7 @@ var diff = function (a, b) { var A = sents(a); return sents(b).map(function (s) 
 /* 서버와 이야기하기 */
 function httpApi(url) {
   return function (o, ms) {
-    var ab = new AbortController(), t = setTimeout(function () { ab.abort(); }, ms || 25000);
+    var ab = new AbortController(), t = setTimeout(function () { ab.abort(); }, ms || 16000);
     return fetch(url, { method: 'POST', body: JSON.stringify(o), signal: ab.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, credentials: 'omit' }).then(function (r) { return r.json(); }).finally(function () { clearTimeout(t); });
   };
 }
@@ -376,7 +376,7 @@ function Teacher(root, api, o) {
     tab: function (b) { tab = b.dataset.t; if (L) live(); },
     ct: function (b) { if (evq) return; evq = 1; b.disabled = true; var op = b.dataset.op; call({ a: 'tctl', lid: lid, op: op, i: op === 'next' ? C().i : undefined }).then(function (r) { evq = 0; if (r.ok) { L.st = r.st; if (op === 'start' && tab === 'qr') tab = 'time'; $('.lv').dataset.h = ''; live(); } else b.disabled = false; }); },
     see: function (b) { see(b.dataset.s); }, shut: function () { pick = null; var v = root.querySelector('.ov.see'); if (v) v.remove(); },
-    act: function (b) { var p = L.P[pick], op = b.dataset.op, s = pick; b.disabled = true; call({ a: 'tact', lid: lid, sid: s, op: op }).then(function (r) { if (!r.ok) { b.disabled = false; return; } if (op === 'sun') p.sun = p.sun ? 0 : 1; else p.hide = op === 'hide' ? 1 : 0; live(); }); },
+    act: function (b) { var p = L.P[pick], op = b.dataset.op, s = pick; b.disabled = true; call({ a: 'tact', lid: lid, sid: s, op: op, rid: rid() }).then(function (r) { if (!r.ok) { b.disabled = false; return; } if (op === 'sun') p.sun = p.sun ? 0 : 1; else p.hide = op === 'hide' ? 1 : 0; live(); }); },
     pk: function (b) { pick = b.dataset.s; rec(); },
     csv: function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' })); a.download = '생각이숲숲_수업기록.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); },
     names: function () { var v = document.createElement('div'), n = names(); v.className = 'ov left'; v.innerHTML = '<div role="dialog"><h2>이름 명단</h2><p>엑셀에서 학번과 이름 두 칸을 복사해 붙여 넣어요. <b>이 컴퓨터에만 저장</b>되고 서버로 보내지 않아요.</p><textarea class="ta" style="min-height:12em" placeholder="학번  이름">' + E(Object.keys(n).sort().map(function (k) { return k + '\t' + n[k]; }).join('\n')) + '</textarea><div class="two"><button class="btn big" data-x="0">닫기</button><button class="btn go big" data-x="1">저장</button></div></div>'; root.appendChild(v); v.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '1') { var o2 = {}; v.querySelector('textarea').value.split(/\n/).forEach(function (l) { var m = l.trim().match(/^(\d+)[\s,]+(.+)$/); if (m) o2[m[1]] = m[2].trim().slice(0, 12); }); db.set('soop.names.' + cid, o2); } v.remove(); go('cls'); }; }
