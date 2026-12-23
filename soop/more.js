@@ -14,7 +14,7 @@ window.SOOP_MORE = function (x) {
   var put = function (t, d, sid) { return x.call({ a: 'tfput', cid: x.cid(), t: t, d: d, sid: sid || '', rid: x.rid() }); };
 
   /* ───────── 오늘의 질문 정하기 ───────── */
-  var guess = function (q) { return /(왜|어떻게|무엇|무슨|누구|누가|어떤|언제|어디|얼마|몇)/.test(q) ? 'open' : 'pick'; };
+  var guess = function (q) { q = q.replace(/(언제|누구|어디|무엇|얼마)(에게|에서|서|에|이|을)?(나|든지|든|라도|도|보다)/g, '').replace(/어떤 [가-힣]+?(에도|라도|이든|든지|든|도)(?=\s)/g, '').replace(/몇몇/g, ''); return /(왜|어떻게|무엇|무슨|누구|누가|어떤|언제|어디|얼마|몇)/.test(q) ? 'open' : 'pick'; };   // '언제나·누구나'는 묻는 말이 아니에요
   function std() { return x.db.get('soop.std.' + x.cid()) || ''; }
   function head() { var s = std(), m = s.match(/^(\[[^\]]+\])\s*(.*)$/); return '<button class="mostd" data-do="mstd"><small>성취기준</small><span>' + (s ? (m ? '<b>' + E(m[1]) + '</b> ' + E(m[2]) : E(s)) : '고르지 않아도 돼요') + '</span><i>' + (s ? '바꾸기' : '고르기') + '</i></button><div class="seg mosrc">' + [['my', '선생님이 내기'], ['vote', '학생 투표로'], ['wood', '숲에서 고르기']].map(function (a) { return '<button data-do="msrc" data-k="' + a[0] + '" class="' + (M.src === a[0] ? 'on' : '') + '">' + a[1] + '</button>'; }).join('') + '</div>'; }
   function pane() {                                       // 투표로 / 숲에서 고르기 칸
