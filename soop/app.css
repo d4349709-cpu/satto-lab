@@ -123,3 +123,9 @@
 @container (max-height:480px) and (min-width:600px){.soop .hm0>.hero{grid-row:1/5}.soop .hm0>.ply{width:100%}}
 .soop .hm0:has(.ply){gap:min(2.4cqh,1.3em)}.soop .hm0:has(.ply) .hero img{height:min(27cqh,15em)}
 .soop.t .bar h2{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:4.4em}.soop.t .bar .seg{min-width:16em}@container (max-width:760px){.soop.t .bar .seg{min-width:11.5em!important}.soop.t .bar .seg button{padding:.2em .3em}}
+/* 입장: 칸과 단추를 한 덩어리로 가운데에 */
+.soop .jnb{display:flex;flex-direction:column;gap:.75em;width:min(100%,34em);align-self:center;padding:3px 3px 8px}.soop .jnb>:first-child{margin-top:auto}.soop .jnb>:last-child{margin-bottom:auto}.soop .jnb>*{flex:none}.soop .jnm{height:min(16cqh,9em);object-fit:contain;align-self:center}.soop .jnb .err:empty{display:none}
+@container (max-height:620px){.soop .jnm{display:none}.soop.s .pg>.jnb{flex:1 0 auto}}
+.soop .hw{display:flex;flex-direction:column;justify-content:space-evenly;gap:.3em}.soop .hw>div{display:flex;align-items:center;gap:.8em}.soop .hw img{width:3.4em;height:min(9.5cqh,4.6em);object-fit:contain;flex:none}.soop .hw b{display:block;font:400 1.1em/1.3 Jua,sans-serif}.soop .hw small{display:block}
+/* 눕힌 휴대폰의 선생님 화면: 눌러 담지 않고 위아래로 밀어 봐요 */
+@container (max-height:520px) and (min-width:761px){.soop.t .pg{overflow-y:auto;padding:.7em 1em}.soop.t .pg>*{flex-shrink:0}.soop.t .pg>.grow{flex:1 0 auto}.soop.t .live>*,.soop.t .rec>*{min-height:0}.soop.t .live .side .scroll{max-height:15em}.soop.t .live .wood{height:auto;row-gap:.5em}.soop.t .tr>img{height:3.2em}.soop.t .rec .scroll{max-height:22em}.soop.t #nq{min-height:4.4em;flex:none}.soop.t .bigt{font-size:5em}.soop.t .btn.big{min-height:2.6em}.soop.t .qrw svg{height:62cqh}.soop.t .list.grow{min-height:9em}.soop.t .pg>.btn.go.big{position:sticky;bottom:0;z-index:3}}
