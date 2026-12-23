@@ -16,6 +16,12 @@ var LOGO = '<div class="logo">생각이 <em><span class="ss">' + SP + '숲</span
 var mmss = function (ms) { var s = Math.max(0, Math.ceil(ms / 1000)); return ('0' + Math.floor(s / 60)).slice(-2) + ':' + ('0' + s % 60).slice(-2); };
 var cur = function (st, D, now) { if (!st) return { i: -1, left: 0 }; if (st.i > 4) return { i: 5, left: 0 }; if (st.paused) return { i: st.i, left: st.left, paused: 1 }; var i = st.i, e = st.end; while (now >= e && i < 5) { i++; if (i < 5) e += D[i] * 1000; } return i > 4 ? { i: 5, left: 0 } : { i: i, left: e - now }; };
 var store = function (box) { return { get: function (k) { try { return JSON.parse(box.getItem(k)); } catch (e) { return null; } }, set: function (k, v) { try { v === null ? box.removeItem(k) : box.setItem(k, JSON.stringify(v)); } catch (e) {} } }; };
+/* 누르는 사이에 화면이 새로 그려지면 누른 것이 사라져요 → 손을 뗄 때까지 미뤄요 */
+var PR = 0, PQ = [], flush = function () { PR = 0; var q = PQ; PQ = []; q.forEach(function (f) { f(); }); };
+window.addEventListener('pointerdown', function () { PR = Date.now(); }, true);
+window.addEventListener('click', function () { PR = 0; setTimeout(flush, 0); }, true);
+['pointerup', 'pointercancel'].forEach(function (n) { window.addEventListener(n, function () { setTimeout(flush, 120); }, true); });
+var held = function (f) { if (!PR || Date.now() - PR > 1500) return false; if (PQ.indexOf(f) < 0) PQ.push(f); return true; };
 var wait = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
 var sents = function (t) { return String(t || '').split(/(?<=[.!?。])\s+|\n+/).map(function (x) { return x.trim(); }).filter(Boolean); };
 var dice = function (a, b) { var g = function (s) { s = s.replace(/\s/g, ''); var o = []; for (var i = 0; i < s.length - 1; i++) o.push(s.substr(i, 2)); return o; }, x = g(a), y = g(b), n = 0, c = y.slice(); x.forEach(function (k) { var i = c.indexOf(k); if (i >= 0) { n++; c.splice(i, 1); } }); return x.length + y.length ? 2 * n / (x.length + y.length) : 0; };
@@ -134,7 +140,7 @@ function Student(root, api, o) {
     if (i === 0) return loc.edit ? 'write' : 'grown'; if (i === 1) return 'look'; if (i === 2) return ansTo ? 'answer' : 'flower';
     if (i === 3) return m.x1 ? 'fruited' : 'fruit'; return m.seed ? 'basket' : loc.skip ? 'end' : 'seed';
   }
-  function draw() { var w = which(); if (w !== view) { view = w; var f = document.activeElement; if (f && root.contains(f)) f.blur(); V[w](); pg.dataset.v = w; var t = pg.querySelector('.ta'); if (t) t.setSelectionRange(t.value.length, t.value.length); } else if (U[w]) U[w](); }
+  function draw() { var w = which(); if (w !== view) { view = w; var f = document.activeElement; if (f && root.contains(f)) f.blur(); V[w](); pg.dataset.v = w; var t = pg.querySelector('.ta'); if (t) t.setSelectionRange(t.value.length, t.value.length); } else if (U[w] && !held(draw)) U[w](); }
   var top = function (t, x) { var i = C().i; return '<div class="bar"><h2>' + t + '</h2><span class="clk" role="timer"></span><span class="stp">' + (x || (i >= 0 && i < 5 ? '<span class="chip">' + (i + 1) + ' / 5</span>' : '')) + '</span></div>'; }, qbox = function () { return '<div class="q"><small>오늘의 질문</small>' + E(L.q) + '</div>'; };
   var leaves = function (on, was) { return open() ? '' : '<div class="lfs" role="group" aria-label="내 잎 고르기">' + LN.map(function (n, i) { return '<button class="lf' + (on === i ? ' on' : '') + '" data-do="leaf" data-i="' + i + '" aria-pressed="' + (on === i) + '">' + leaf(i) + n + (was === i ? '<span class="was">처음</span>' : '') + '</button>'; }).join('') + '</div>'; };
   var $ = function (q) { return pg.querySelector(q); };
@@ -329,8 +335,9 @@ function Teacher(root, api, o) {
     };
     v.onclick = function (e) { var b = e.target.closest('[data-x]'); if (b && !b.disabled) Z[b.dataset.x](b); };
   }
-  function poll() { clearTimeout(tmr); if (dead || !lid) return; var my = lid; call({ a: 'tpoll', lid: lid }).then(function (r) { if (dead || my !== lid || (view !== 'live' && view !== 'rec')) return; if (r.ok) { L = r; L.stu.sort(function (a, b) { return (+a.no) - (+b.no); }); draw(); } if (view === 'live') tmr = setTimeout(poll, C().i > 4 ? 10000 : (o.fast || 3200)); }); }
-  function draw() { if (view === 'live') live(); else if (view === 'rec') rec(); }
+  var gen = 0;
+  function poll() { clearTimeout(tmr); if (dead || !lid) return; var my = lid, g = gen; call({ a: 'tpoll', lid: lid }).then(function (r) { if (dead || my !== lid || (view !== 'live' && view !== 'rec')) return; if (r.ok && (g !== gen || evq)) { tmr = setTimeout(poll, 400); return; } if (r.ok) { L = r; L.stu.sort(function (a, b) { return (+a.no) - (+b.no); }); draw(); } if (view === 'live') tmr = setTimeout(poll, C().i > 4 ? 10000 : (o.fast || 3200)); }); }
+  function draw() { if (dead || held(draw)) return; if (view === 'live') live(); else if (view === 'rec') rec(); }
   function tick() { var c = C(), e = $('.bigt'), x = c.i < 0 ? '준비' : c.i > 4 ? '끝' : mmss(c.left); if (e && e.textContent !== x) e.textContent = x; if (view === 'live' && L && stg !== c.i) { stg = c.i; live(); } }
 
   var V = {
@@ -406,9 +413,9 @@ function Teacher(root, api, o) {
     ls: function (b) { var q = $('#nq').value.trim(); if (q.length < 4) { $('.err').textContent = '질문을 써 주세요.'; return; } var du = [].map.call(pg.querySelectorAll('.du'), function (x) { return Math.min(60, Math.max(1, Math.round(+x.value) || 1)); }); db.set('soop.durs', du); b.disabled = true; b.textContent = '만드는 중…'; call({ a: 'tlesson', cid: cid, q: q, kind: kind, durs: du.map(function (x) { return x * 60; }) }).then(function (r) { if (!r.ok) { b.disabled = false; b.textContent = '이 질문으로 수업 만들기'; $('.err').textContent = r.error; return; } nextQ = ''; home(function () { lid = r.lid; tab = 'qr'; go('live'); }); }); },
     lv: function (b) { lid = b.dataset.l; tab = 'time'; go('live'); }, rc: function (b) { lid = b.dataset.l; seedTab = false; pick = null; L = null; home(function () { go('rec'); }); },
     tab: function (b) { tab = b.dataset.t; if (L) live(); },
-    ct: function (b) { if (evq) return; evq = 1; b.disabled = true; var op = b.dataset.op; call({ a: 'tctl', lid: lid, op: op, i: op === 'next' || op === 'back' ? C().i : undefined }).then(function (r) { evq = 0; if (r.ok) { L.st = r.st; if (op === 'start' && tab === 'qr') tab = 'time'; $('.lv').dataset.h = ''; live(); } else b.disabled = false; }); },
+    ct: function (b) { if (evq) return; evq = 1; b.disabled = true; var op = b.dataset.op; call({ a: 'tctl', lid: lid, op: op, i: op === 'next' || op === 'back' ? C().i : undefined }).then(function (r) { evq = 0; gen++; if (r.ok) { L.st = r.st; if (op === 'start' && tab === 'qr') tab = 'time'; $('.lv').dataset.h = ''; live(); } else b.disabled = false; }); },
     see: function (b) { see(b.dataset.s); }, shut: function () { pick = null; var v = root.querySelector('.ov.see'); if (v) v.remove(); },
-    act: function (b) { var p = L.P[pick], op = b.dataset.op, s = pick; b.disabled = true; call({ a: 'tact', lid: lid, sid: s, op: op, rid: rid() }).then(function (r) { if (!r.ok) { b.disabled = false; return; } if (op === 'sun') p.sun = p.sun ? 0 : 1; else p.hide = op === 'hide' ? 1 : 0; live(); }); },
+    act: function (b) { var p = L.P[pick], op = b.dataset.op, s = pick; b.disabled = true; call({ a: 'tact', lid: lid, sid: s, op: op, rid: rid() }).then(function (r) { gen++; if (!r.ok) { b.disabled = false; return; } if (op === 'sun') p.sun = p.sun ? 0 : 1; else p.hide = op === 'hide' ? 1 : 0; live(); }); },
     pk: function (b) { pick = b.dataset.s; rec(); },
     csv: function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' })); a.download = '생각이숲숲_수업기록.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); },
     names: function () { var v = document.createElement('div'), n = names(); v.className = 'ov left'; v.innerHTML = '<div role="dialog"><h2>이름 명단</h2><p>엑셀에서 학번과 이름 두 칸을 복사해 붙여 넣어요. <b>이 컴퓨터에만 저장</b>되고 서버로 보내지 않아요.</p><textarea class="ta" style="min-height:12em" placeholder="학번  이름">' + E(Object.keys(n).sort().map(function (k) { return k + '\t' + n[k]; }).join('\n')) + '</textarea><div class="two"><button class="btn big" data-x="0">닫기</button><button class="btn go big" data-x="1">저장</button></div></div>'; root.appendChild(v); v.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '1') { var o2 = {}; v.querySelector('textarea').value.split(/\n/).forEach(function (l) { var m = l.trim().match(/^(\d+)[\s,]+(.+)$/); if (m) o2[m[1]] = m[2].trim().slice(0, 12); }); db.set('soop.names.' + cid, o2); } v.remove(); go('cls'); }; }
