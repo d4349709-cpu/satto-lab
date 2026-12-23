@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><link rel="icon" href="img/fav32.png"><title>생각이 숲숲 · 연습 수업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet"><link rel="stylesheet" href="app.css">
+<style>*{box-sizing:border-box}html,body{height:100%}body{margin:0;background:#F7F0E2;color:#4A3426;font-family:Pretendard,system-ui,sans-serif;height:100dvh;display:flex;flex-direction:column;overflow:hidden;word-break:keep-all}
+header{display:flex;align-items:center;gap:8px 12px;padding:8px 12px;flex:none}header p{flex:1;min-width:0;margin:0;font-weight:700;font-size:16px;line-height:1.35}header p b{color:#38591f}header p small{display:block;font-size:13.5px;color:#6b5646;font-weight:600}
+header button{font:400 16px Jua,sans-serif;border:2.5px solid #4A3426;background:#fff;color:inherit;border-radius:12px;min-height:44px;padding:0 14px;cursor:pointer;white-space:nowrap}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,28vw,440px);gap:12px;padding:0 12px 12px}section{display:flex;flex-direction:column;min-width:0;min-height:0}h1{font:400 15px Jua,sans-serif;margin:0 0 4px 8px}
+.fr{flex:1;min-height:0;border:3px solid #4A3426;border-radius:20px;overflow:hidden;position:relative;background:#FFFDF8}.fr>div{position:absolute;inset:0}[data-t=qr],[data-do=leave],#T [data-do=exit],#T [data-do=move]{display:none!important}
+.pick{display:none;border:2.5px solid #4A3426;border-radius:12px;overflow:hidden;flex:none}.pick button{border:0;border-radius:0;position:relative}.pick button.on{background:#4A3426;color:#fff}.pick button.dot::after{content:"";position:absolute;right:5px;top:5px;width:10px;height:10px;border-radius:50%;background:#4F7D2F;border:2px solid #fff}
+@media(max-width:1099px){main{grid-template-columns:1fr;padding:0}h1{display:none}.fr{border:0;border-top:3px solid #4A3426;border-radius:0}.pick{display:flex}main[data-s=t] .ss2,main[data-s=s] .st{display:none}}
+@media(max-width:600px){header{flex-wrap:wrap}header p{order:3;flex:1 1 100%;font-size:15px}header .pick{flex:1}.pick button{flex:1}}@media(max-height:480px){header{padding:4px 10px}header p small{display:none}}</style></head>
+<body><header><div class="pick" role="group" aria-label="볼 화면"><button class="on" data-s="t">선생님</button><button data-s="s">학생</button></div><p role="status"></p><button class="x">나가기</button></header>
+<main data-s="t"><section class="st"><h1>선생님 화면</h1><div class="fr"><div id="T"></div></div></section><section class="ss2"><h1>학생 화면</h1><div class="fr"><div id="S"></div></div></section></main>
+<script src="sim.js"></script><script src="server.demo.js"></script><script src="qr.js"></script><script src="app.js"></script>
+<script>
+/* 연습 수업: 선생님 화면과 학생 화면을 함께. 모든 것은 이 창 안에서만 움직이고 저장되지 않아요 */
+(function(){var gas=makeGAS({}),sv=SOOP_SERVER(gas.env);sv.setup();
+var api=function(o){return new Promise(function(r){setTimeout(function(){r(sv.post(JSON.parse(JSON.stringify(o))))},80+Math.random()*120)})},mem=function(){var m={};return{get:function(k){return m[k]||null},set:function(k,v){m[k]=v}}};
+var ms=mem(),mt=mem(),A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789',tk='';for(var i=0;i<24;i++)tk+=A[Math.floor(Math.random()*32)];
+ms.set('soop.guide.s',1);mt.set('soop.guide.t',1);mt.set('soop.tkey',tk);
+var c=sv.post({a:'tclass',tk:tk,name:'3학년 1반',subj:'자유'}),code=sv.post({a:'thome',tk:tk}).classes[0].code,l=sv.post({a:'tlesson',tk:tk,cid:c.cid,q:'학교에서 휴대폰을 써도 될까?',kind:'pick',durs:[240,120,300,180,60]});
+var NK='은하수 도토리 바람개비 달콩 구름빵 솔방울 하늘 민트 콩떡 별빛 초코 보리 새벽 토끼 단풍 호두 나비 모래 수박 감귤 두부 하람 오리 연두 바다 해솔 봄비 꿀벌 노을'.split(' ');
+var LG=['매우 아니라고','아니라고','반반이라고','그렇다고','매우 그렇다고'],Y=['어려운 사람이 더 많아졌을 것 같기','힘든 일이 그대로 남아 있었기','좋은 점과 아쉬운 점이 함께 있기','도움을 받은 사람이 더 많기','함께할 수 있는 일이 훨씬 늘어나기'],Z=['한 사람의 이야기만 들어서는 알 수 없기','시간이 지나면 결과가 달라질 수 있기','모두에게 똑같이 좋을 수는 없기','작은 변화도 생활을 바꾸기'];
+var seen={},t0={};
+
+var B=NK.map(function(n,i){var j=sv.post({a:'join',code:code,no:30102+i,nick:n});return{sid:j.sid,key:j.key,i:i}}),j=sv.post({a:'join',code:code,no:30101,nick:'파란별'});
+ms.set('soop.me',{sid:j.sid,key:j.key,code:code,nick:'파란별',cls:'3학년 1반',subj:'자유'});
+var stu=new SOOP.Student(document.getElementById('S'),api,{store:ms,code:code,quiet:1,fast:900}),tea=new SOOP.Teacher(document.getElementById('T'),api,{store:mt,base:'https://example.com/',fast:1000,go:{cid:c.cid,lid:l.lid}});
+var M=document.querySelector('main'),bs=document.querySelectorAll('.pick button'),see=function(w){M.dataset.s=w;bs.forEach(function(x){x.classList.toggle('on',x.dataset.s===w);x.classList.remove('dot')})};
+bs.forEach(function(b){b.onclick=function(){see(b.dataset.s)}});document.querySelector('.x').onclick=function(){if(parent!==window)parent.postMessage('soop-play-exit','*');else location.href='index.html'};
+/* 지금 무엇을 누르면 되는지 한 줄 */
+var say=document.querySelector('header p'),H={wait:['t','<b>수업 시작</b>을 눌러 보세요'],write:['s','학생이 되어 <b>잎을 고르고 이유</b>를 써 보세요'],grown:['t','친구들 나무가 자라고 있어요. <b>다음 단계로</b>를 눌러 보세요'],look:['s','친구 글에 <b>물</b>을 주세요. 다음은 선생님이 넘겨요'],flower:['s','친구 글에 <b>답하기</b>를 해 보세요'],answer:['s','<b>내 이유</b>를 눌러 문장을 시작해요'],fruit:['s','친구 답을 읽고 <b>내 글을 고쳐</b> 보세요'],fruited:['t','<b>다음 단계로</b>를 눌러 보세요'],seed:['s','새로 궁금해진 <b>질문</b>을 남겨 보세요'],basket:['t','<b>마치기</b>를 누르면 기록이 남아요'],end:['t','<b>수업 기록 보기</b>에서 처음 글과 고친 글을 견줘 보세요'],fix:['s','선생님이 가린 글을 <b>고쳐서 다시</b> 내 보세요'],redo:['t','반 숲에서 그 나무를 눌러 <b>다시 보이기</b>를 눌러요']},last='';
+function hint(){var p=document.querySelector('#S .pg'),k=p&&p.dataset.v,h=H[k];if(!h)return;if(document.querySelector('#T .rec'))h=['t','학생을 눌러 <b>자란 과정</b>을 보세요'];if(k==='look'&&!document.querySelector('#S [data-do=drop]:not(:disabled)')&&document.querySelector('#S .post'))h=['t','<b>다음 단계로</b>를 눌러 보세요'];if(k==='flower'&&document.querySelectorAll('#S .chip.act').length)h=['t','답을 보냈어요. <b>다음 단계로</b>를 눌러 보세요'];if(h[1]===last)return;last=h[1];say.innerHTML=(h[0]==='t'?'선생님: ':'학생: ')+h[1]+'<small>연습이라 저장되지 않아요</small>';bs.forEach(function(x){x.classList.toggle('dot',x.dataset.s===h[0]&&M.dataset.s!==h[0])})}
+setInterval(function(){hint();
+B.forEach(function(u){var p=sv.post({a:'poll',code:code,sid:u.sid,key:u.key,n:0});if(!p.view)return;var s=SOOP.cur(p.st,p.durs,Date.now()),key=p.lid+s.i;if(s.i<0||s.i>4)return;if(!t0[key])t0[key]=Date.now();if(seen[key+u.sid]||Date.now()-t0[key]<1500+u.i*(u.i%5===0?260:120))return;seen[key+u.sid]=1;
+var op=p.kind==='open',put=function(t,d){sv.post({a:'put',code:code,sid:u.sid,key:u.key,lid:p.lid,t:t,d:d,rid:t+Math.random()})},l=(u.i*3+1)%5,V=p.view,me=V.me||{},P=V.posts||[];
+if(s.i===0)put('root',{l:op?-1:l,x:u.i===7?'그냥 그래요.':(op?'나는 이렇게 생각해. 왜냐하면 ':LG[l]+' 생각해. 왜냐하면 ')+Y[l]+' 때문이야.'});
+else if(!me.x)return;else if(s.i===1&&P.length)put('drop',{to:P[u.i*7%P.length].s});
+else if(s.i===2&&P.length){var q=P.slice().sort(function(a,b){return a.a[0]+a.a[1]-b.a[0]-b.a[1]})[0],g=u.i%2;put('ans',{to:q.s,g:g,x:(g?'나도 같은 생각이야. 왜냐하면 ':'네 말도 맞아. 그런데 나는 다르게 생각해. 왜냐하면 ')+Z[u.i%4]+' 때문이야.'})}
+else if(s.i===3)put('fruit',u.i%4===0?{l:me.l,x:me.x}:{l:op?-1:Math.max(1,Math.min(3,me.l)),x:me.x+' 그런데 친구 말처럼 '+Z[u.i%4]+' 때문에 한 번 더 생각해 봐야 해.'});
+else if(s.i===4&&u.i%2)put('seed',{x:['그때 사람들은 어떤 마음이었을까?','다른 나라에서는 어떻게 했을까?','지금이라면 결과가 달라졌을까?'][u.i%3]})})},500)})();
+</script></body></html>
