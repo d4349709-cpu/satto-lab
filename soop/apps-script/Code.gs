@@ -126,7 +126,7 @@ var API = {
       if (all.filter(function (c) { return c.at > day; }).length >= CAP.clsAll) say_('오늘은 새 반을 더 만들 수 없어요. 내일 다시 해 주세요.');
       var code = code_(5, used);
       var cid = 'C' + Date.now().toString(36);
-      sheet_(T_CLASS).appendRow([cid, safe_(code), safe_(subj), safe_(name), new Date(), '', b.own]); cache_().remove('cls2');
+      write_(T_CLASS, [[cid, safe_(code), safe_(subj), safe_(name), new Date(), '', b.own]]); cache_().remove('cls2');
       return { cid: cid, code: code };
     });
   },
@@ -141,8 +141,8 @@ var API = {
       var day = Date.now() - 864e5, L = lessons_().filter(function (x) { return x.date > day; });
       if (L.length >= CAP.dayAll || L.filter(function (x) { return x.cid === b.cid; }).length >= CAP.day) say_('오늘은 수업을 더 만들 수 없어요. 내일 다시 해 주세요.');
       var lid = 'L' + Date.now().toString(36);
-      tab_(lid, ['때', '학생키', '한 일', '내용']).appendRow([new Date(), '', 'open', JSON.stringify({ q: q, kind: kind, durs: durs, cid: b.cid })]);
-      sheet_(T_LESSON).appendRow([lid, b.cid, new Date(), safe_(q), kind, durs.join(',')]);
+      tab_(lid, ['때', '학생키', '한 일', '내용']); write_(lid, [[new Date(), '', 'open', JSON.stringify({ q: q, kind: kind, durs: durs, cid: b.cid })]]);
+      write_(T_LESSON, [[lid, b.cid, new Date(), safe_(q), kind, durs.join(',')]]);
       sh.getRange(r + 1, 6).setValue(lid); cache_().remove('cls2');
       return { lid: lid };
     });
@@ -162,7 +162,7 @@ var API = {
       else if (b.op === 'resume') st = c.paused ? { i: c.i, end: now + c.left } : m.st;
       else if (b.op === 'plus') st = c.paused ? { i: c.i, left: c.left + 60000, paused: 1 } : { i: c.i, end: now + c.left + 60000 };
       else say_('알 수 없는 요청이에요.');
-      sheet_(b.lid).appendRow([new Date(), '', 'ctl', JSON.stringify(st)]);
+      write_(b.lid, [[new Date(), '', 'ctl', JSON.stringify(st)]]);
       build_(b.lid); return { st: st };
     });
   },
@@ -174,7 +174,8 @@ var API = {
   },
 
   tpoll: function (b) {
-    var m = mine_(b), R = raw_(b.lid, m), ros = roster_(R.cid), ids = Object.keys(ros), live = {};
+    var m = mine_(b), R = raw_(b.lid, m), ros = roster_(R.cid); if (Object.keys(R.P).some(function (s) { return !ros[s]; })) ros = roster_(R.cid, true);
+    var ids = Object.keys(ros), live = {};
     var got = ids.length ? cache_().getAll(ids.map(function (s) { return 'h:' + b.lid + ':' + s; })) : {};
     Object.keys(got).forEach(function (k) { live[k.split(':')[2]] = JSON.parse(got[k]); });
     return { q: R.q, kind: R.kind, durs: m.durs, st: m.st, P: R.P, A: R.A, W: R.W, SW: R.SW, live: live,
@@ -282,13 +283,20 @@ function lessons_() {
 function roster_(cid, fresh) {
   var c = cache_(), k = 'r:' + cid, v = !fresh && c.get(k); if (v) return JSON.parse(v);
   var o = {}; sheet_(T_STU).getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] === cid && !o[r[1]]) o[r[1]] = { no: unsafe_(r[2]), nick: unsafe_(r[3]) }; });
-  c.put(k, JSON.stringify(o), 60); return o;
+  c.put(k, JSON.stringify(o), 15); return o;
 }
 
 /* ───────── 잃어버리지 않게 적기 ─────────
    낸 글을 잠깐 칸(q:)에 올려 두고 잠금을 기다려요. 잠금을 얻은 한 명이 올라온 글을 모두 모아 한 번에 적고,
    나머지는 '적었음' 표시(d:)를 보고 바로 돌아가요. 칸이 겹치거나 사라져도 자기 글은 자기가 적으니 잃지 않아요. */
 var SLOT = 48;
+/* 잠금을 가진 동안에만 부르기. 한 번 실행하는 동안 시트는 마지막 줄을 기억해 두어서, 그 사이 남이 적은 줄을 모를 수 있어요.
+   그래서 마지막 줄 번호를 따로 적어 두고 큰 쪽을 믿습니다. */
+function write_(tab, rows) {
+  var c = cache_(), sh = sheet_(tab), last = Math.max(sh.getLastRow(), +c.get('n:' + tab) || 0), need = last + rows.length - sh.getMaxRows(); if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 200);
+  sh.getRange(last + 1, 1, rows.length, rows[0].length).setValues(rows); SpreadsheetApp.flush();
+  c.put('n:' + tab, String(last + rows.length), 21600);
+}
 function add_(tab, row) {
   var c = cache_(), id = Utilities.getUuid().slice(0, 13), q = 'q:' + tab + ':', slot = q + (parseInt(id.slice(0, 7), 16) % SLOT), lock = LockService.getScriptLock(), t0 = Date.now();
   c.put(slot, JSON.stringify({ id: id, row: row.map(function (x) { return x instanceof Date ? { t: +x } : x; }) }), 60);
@@ -301,8 +309,7 @@ function add_(tab, row) {
       var got = c.getAll(keys), rows = [row], done = {}, used = [slot]; done['d:' + id] = '1';
       for (var k in got) { var o = JSON.parse(got[k]); if (o.id === id) continue; rows.push(o.row.map(function (x) { return x && x.t ? new Date(x.t) : x; })); done['d:' + o.id] = '1'; used.push(k); }
       if (tab !== T_STU) rows.sort(function (a, b) { return a[0] - b[0]; });
-      var sh = sheet_(tab), last = sh.getLastRow(), need = last + rows.length - sh.getMaxRows(); if (need > 0) sh.insertRowsAfter(sh.getMaxRows(), need + 200);
-      sh.getRange(last + 1, 1, rows.length, row.length).setValues(rows); SpreadsheetApp.flush();
+      write_(tab, rows);
       c.putAll(done, 120); c.removeAll(used);
       if (tab === T_STU) c.removeAll(rows.map(function (x) { return 'r:' + x[0]; }));
       return;
