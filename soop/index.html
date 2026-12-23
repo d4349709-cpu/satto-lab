@@ -12,7 +12,8 @@
 var fresh=function(){var a=document.getElementById('app'),b=document.createElement('div');b.id='app';a.replaceWith(b);return b};
 var ok=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url||'')||/^http:\/\/localhost(:\d+)?\//.test(url||'');
 /* 서버 주소가 아직 없어도 첫 화면과 체험하기는 열립니다 */
-if(!ok){new SOOP.Student(fresh(),null,{store:{get:function(){return null},set:function(){}},onTry:SOOP.Try,onPlay:SOOP.Play,demo:dm,off:'아직 준비 중이에요. 체험하기로 먼저 둘러보세요.'});return}
-var api=SOOP.httpApi(url),stu=function(){if(now)now.kill();now=new SOOP.Student(fresh(),api,{code:code,onTeacher:tea,onTry:SOOP.Try,onPlay:SOOP.Play,demo:dm})},tea=function(){if(now)now.kill();now=new SOOP.Teacher(fresh(),api,{onPlay:SOOP.Play,onExit:function(){code='';stu()}})};
-location.hash==='#t'?tea():stu()})();
+if(!ok){now=new SOOP.Student(fresh(),null,{store:{get:function(){return null},set:function(){}},onTry:SOOP.Try,onPlay:SOOP.Play,demo:dm,off:'아직 준비 중이에요. 체험하기로 먼저 둘러보세요.'});SOOP.nav(function(){return now.depth()},function(){now.back()});return}
+var api=SOOP.httpApi(url),stu=function(){if(now)now.kill();now=new SOOP.Student(fresh(),api,{code:code,onTeacher:tea,onTry:SOOP.Try,onPlay:SOOP.Play,demo:dm})},tea=function(){if(now)now.kill();now=new SOOP.Teacher(fresh(),api,{onPlay:SOOP.Play,onExit:function(){code='';stu()}});now.isT=1};
+location.hash==='#t'?tea():stu();
+SOOP.nav(function(){return now.isT?1+now.depth():now.depth()},function(){if(now.isT&&!now.depth()){code='';stu()}else now.back()})})();
 </script></body></html>
