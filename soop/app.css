@@ -1,3 +1,4 @@
+:root{color-scheme:light only}
 .soop{--b:#4A3426;--c:#F7F0E2;--card:#FFFDF8;--g:#5E8C3A;--g2:#3f6526;--mu:#7d6757;--ln:#E2D5C2;--red:#C8432B;container-type:size;position:relative;width:100%;height:100%;overflow:hidden;background:var(--card);color:var(--b);font-family:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
 .soop *{box-sizing:border-box}
 .soop button,.soop input,.soop textarea,.soop select{font:inherit;color:inherit}
