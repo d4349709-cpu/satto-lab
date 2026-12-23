@@ -121,26 +121,34 @@ function Student(root, api, o) {
   function offline(on) { var e = root.querySelector('.off:not(.bx)'); if (on && !e) { e = document.createElement('div'); e.className = 'off'; e.textContent = '다시 연결하는 중 · 글은 이 기기에 남아 있어요'; root.appendChild(e); } else if (!on && e) e.remove(); }
 
   function tick() {
-    if (dead) return; var c = C(), k = pg.querySelector('.clk'); if (k) { var ct = c.paused ? '잠깐 멈춤' : mmss(c.left); if (k.textContent !== ct) k.textContent = ct; k.classList.toggle('hot', !c.paused && c.left < 30000); }
-    if (L && stg !== c.i) { var was = stg; stg = c.i; tab = -1; if (was !== null && was >= 0 && c.i > was) autoSend(was); draw(); if (was !== null) { clearTimeout(tmr); tmr = setTimeout(poll, 300 + Math.random() * (o.fast ? 100 : 3500)); } }
+    if (dead) return; var c = C(), k = pg.querySelector('.clk'); if (k) { var ov = over(), ct = ov ? '계속 써도 돼요' : c.paused ? '잠깐 멈춤' : mmss(c.left); if (k.textContent !== ct) k.textContent = ct; k.classList.toggle('hot', !ov && !c.paused && c.left < 30000); }
+    if (L && stg !== c.i) { var was = stg; stg = c.i; tab = -1; if (was !== null && was >= 0 && c.i > was) { if (sup() && c.i > 4) [0, 2, 3, 4].forEach(autoSend); else if (!over()) autoSend(was); } draw(); if (was !== null) { clearTimeout(tmr); tmr = setTimeout(poll, 300 + Math.random() * (o.fast ? 100 : 3500)); } }
   }
   /* 시간이 끝나면 쓰던 글을 저절로 내요. 30명이 같은 순간에 몰리지 않게 조금씩 어긋나게 */
   function later(t, d, j) { (loc.box = loc.box || []).push({ t: t, d: d, r: rid(), at: Date.now() + j }); save(); setTimeout(flushBox, j); }
   function autoSend(was) {
     var dr = loc.dr || {}, m = my(), j = o.fast ? 50 : Math.random() * 6000;
-    if (was === 0 && !m.x && (dr.x || '').trim().length >= 10 && (open() || dr.l >= 0)) { var r0 = { x: dr.x.trim(), l: open() ? -1 : dr.l }; loc.root = r0; save(); later('root', r0, j); }
+    if (was === 0 && !m.x && (dr.x || '').trim().length >= (sup() ? 2 : 10) && (open() || dr.l >= 0)) { var r0 = { x: dr.x.trim(), l: open() ? -1 : dr.l }; loc.root = r0; save(); later('root', r0, j); }
     if (was === 2 && loc.adr && ansOk(loc.adr.x)) { var a = { to: loc.adr.to, g: loc.adr.g, x: loc.adr.x.trim() }; loc.sent = (loc.sent || []).concat(a); loc.adr = null; save(); later('ans', a, j); }
     if (was === 3 && m.x && !m.x1 && dr.x1 && dr.x1.trim().length >= 10) { var f = { x: dr.x1.trim(), l: open() ? -1 : (dr.l1 === undefined ? m.l : dr.l1) }; loc.fruit = f; save(); later('fruit', f, j); }
     if (was === 4 && !m.seed && (dr.sd || '').trim().length >= 5) { loc.seed = dr.sd.trim(); save(); later('seed', { x: loc.seed }, j); }
   }
 
+  /* 지지대: 선생님이 세워 준 학생은 시간이 끝나도 쓰던 것을 계속 써요 (화면에 지지대라는 말은 안 나와요) */
+  var sup = function () { return !!(L && L.view && L.view.sup); };
+  var over = function () { var i = C().i; return sup() && i < 5 && ((view === 'write' && i > 0 && !my().x) || (view === 'answer' && i > 2) || (view === 'fruit' && i > 3)); };
+  function sunny() {                                       // 햇살을 받으면 화면에 빛이 한 번 내려와요. 쓰던 것은 막지 않아요
+    var on = my().sun; pg.classList.toggle('lit', !!on); if (!on) { if (loc.sf) { loc.sf = 0; save(); } return; } if (loc.sf) return; loc.sf = 1; save();
+    var v = document.createElement('div'); v.className = 'sfx'; v.setAttribute('role', 'status'); v.innerHTML = '<p>' + im('acc_sun2') + '선생님이 햇살을 비춰 줬어요</p>'; root.appendChild(v); setTimeout(function () { v.remove(); }, 4600);
+  }
   function which() {
     if (!me) return S.at || 'home'; if (!L) return 'wait'; var i = C().i, m = my();
     if (i < 0) return 'wait'; if (i > 4) return 'end'; if (m.hide) return m.redo ? 'redo' : 'fix'; if (!m.x) return 'write';
+    if (sup() && view === 'answer' && ansTo && i > 2 && (loc.adr || {}).x) return 'answer'; if (sup() && view === 'fruit' && !m.x1 && i > 3 && (loc.dr || {}).x1 !== m.x) return 'fruit';
     if (i === 0) return loc.edit ? 'write' : 'grown'; if (i === 1) return 'look'; if (i === 2) return ansTo ? 'answer' : 'flower';
     if (i === 3) return m.x1 ? 'fruited' : 'fruit'; return m.seed ? 'basket' : loc.skip ? 'end' : 'seed';
   }
-  function draw() { var w = which(); if (w !== view) { view = w; var f = document.activeElement; if (f && root.contains(f)) f.blur(); V[w](); pg.dataset.v = w; var t = pg.querySelector('.ta'); if (t) t.setSelectionRange(t.value.length, t.value.length); } else if (U[w] && !held(draw)) U[w](); }
+  function draw() { var w = which(); if (w !== view) { view = w; var f = document.activeElement; if (f && root.contains(f)) f.blur(); V[w](); pg.dataset.v = w; var t = pg.querySelector('.ta'); if (t) t.setSelectionRange(t.value.length, t.value.length); } else if (U[w] && !held(draw)) U[w](); if (L) { sunny(); if (loc.sp !== sup()) { loc.sp = sup(); var tk = pg.querySelector('.ta'); if (tk && tk._ck) tk._ck(); } } }
   var top = function (t, x) { var i = C().i; return '<div class="bar"><h2>' + t + '</h2><span class="clk" role="timer"></span><span class="stp">' + (x || (i >= 0 && i < 5 ? '<span class="chip">' + (i + 1) + ' / 5</span>' : '')) + '</span></div>'; }, qbox = function () { return '<div class="q"><small>오늘의 질문</small>' + E(L.q) + '</div>'; };
   var leaves = function (on, was) { return open() ? '' : '<div class="lfs" role="group" aria-label="내 잎 고르기">' + LN.map(function (n, i) { return '<button class="lf' + (on === i ? ' on' : '') + '" data-do="leaf" data-i="' + i + '" aria-pressed="' + (on === i) + '">' + leaf(i) + n + (was === i ? '<span class="was">처음</span>' : '') + '</button>'; }).join('') + '</div>'; };
   var $ = function (q) { return pg.querySelector(q); };
@@ -187,7 +195,7 @@ function Student(root, api, o) {
       s.onkeydown = function (e) { if (e.key === 'Enter' || e.key === ' ') plant(50, 60); };
     },
     write: function () {
-      var dr = loc.dr = loc.dr || {}, m = my(), late = C().i > 0; if (loc.edit) { dr.x = m.x; dr.l = m.l; }
+      var dr = loc.dr = loc.dr || {}, m = my(), late = C().i > 0 && !sup(); if (loc.edit) { dr.x = m.x; dr.l = m.l; }
       if (dr.x === undefined) dr.x = ''; if (dr.l === undefined) dr.l = -1;
       pg.innerHTML = top('뿌리 내리기') + qbox() + (late ? '<p><b>먼저 내 생각을 써야 친구 숲에 들어갈 수 있어요.</b></p>' : '') + leaves(dr.l) + '<textarea class="ta grow" maxlength="300" placeholder="' + (open() ? '내 생각과 이유를 써요. 왜냐하면 ' : '잎을 고르고 이유를 써요. 왜냐하면 ') + '">' + E(dr.x) + '</textarea><div class="cnt"><span><b></b> / 300자<i></i></span><button class="btn sm" data-do="more">뿌리 하나 더</button></div><p class="err" role="alert"></p><button class="btn go big" data-do="root">나무로 키우기</button>'; wr();
     },
@@ -233,12 +241,12 @@ function Student(root, api, o) {
   function list(act) {
     var P = (L.view || {}).posts, m = my(), e = $('.list'); if (!P) { e.innerHTML = '<p class="mid"><b>숲을 여는 중이에요…</b></p>'; return; }
     pg.querySelectorAll('.tb button').forEach(function (b) { var i = +b.dataset.i; b.classList.toggle('on', i === tab); b.querySelector('span').textContent = P.filter(function (p) { return i < 0 || p.l === i; }).length; });
-    var h = P.filter(function (p) { return tab < 0 || p.l === tab; }).map(function (p) { return '<div class="card post">' + im(tree(p, p.b)) + '<div class="hd">' + E(p.n) + (p.l >= 0 ? '<small>' + LN[p.l] + '</small>' : '') + (p.a[0] + p.a[1] ? '<span class="chip">답 ' + (p.a[0] + p.a[1]) + '</span>' : '') + (p.sun ? im('acc_sun2') : '') + act(p, m) + '</div><p>' + E(p.x) + '</p></div>'; }).join('') || '<p class="mid"><small>아직 글이 없어요.</small></p>';
+    var h = P.filter(function (p) { return tab < 0 || p.l === tab; }).map(function (p) { return '<div class="card post' + (p.sun ? ' lit' : '') + '">' + im(tree(p, p.b)) + '<div class="hd">' + E(p.n) + (p.l >= 0 ? '<small>' + LN[p.l] + '</small>' : '') + (p.a[0] + p.a[1] ? '<span class="chip">답 ' + (p.a[0] + p.a[1]) + '</span>' : '') + (p.sun ? im('acc_sun2') : '') + act(p, m) + '</div><p>' + E(p.x) + '</p></div>'; }).join('') || '<p class="mid"><small>아직 글이 없어요.</small></p>';
     if (e.dataset.h !== h) { var y = e.scrollTop; e.innerHTML = h; e.dataset.h = h; e.scrollTop = y; }
   }
   function wr() {                                          // 쓰기·고쳐 쓰기 공통
     var t = $('.ta'), dr = loc.dr, fr = view === 'fruit' || which() === 'fruit', K = fr ? 'x1' : 'x', m = my();
-    var ck = function () { var n = t.value.trim().length, lf = fr ? dr.l1 : dr.l, b = $(fr ? '[data-do=fruit]' : '[data-do=root]'); $('.cnt b').textContent = t.value.length; $('.cnt i').textContent = n ? ' · ' + sents(t.value).length + '문장' : ''; if (busy) return; b.disabled = n < 10 || (!open() && !(lf >= 0)) || (fr && t.value.trim() === m.x); if (!fr) b.textContent = !open() && !(lf >= 0) ? '잎을 먼저 골라요' : n < 10 ? '이유를 써요' : '나무로 키우기'; };
+    var ck = function () { var n = t.value.trim().length, lf = fr ? dr.l1 : dr.l, b = $(fr ? '[data-do=fruit]' : '[data-do=root]'); $('.cnt b').textContent = t.value.length; $('.cnt i').textContent = n ? ' · ' + sents(t.value).length + '문장' : ''; if (busy) return; b.disabled = n < (sup() ? 2 : 10) || (!open() && !(lf >= 0)) || (fr && t.value.trim() === m.x); if (!fr) b.textContent = !open() && !(lf >= 0) ? '잎을 먼저 골라요' : n < (sup() ? 2 : 10) ? '이유를 써요' : '나무로 키우기'; };
     t.oninput = function () { dr[K] = t.value; save(); ck(); }; t._ck = ck; ck();
   }
   function ak() {
@@ -335,8 +343,11 @@ function Teacher(root, api, o) {
     };
     v.onclick = function (e) { var b = e.target.closest('[data-x]'); if (b && !b.disabled) Z[b.dataset.x](b); };
   }
-  var gen = 0;
-  function poll() { clearTimeout(tmr); if (dead || !lid) return; var my = lid, g = gen; call({ a: 'tpoll', lid: lid }).then(function (r) { if (dead || my !== lid || (view !== 'live' && view !== 'rec')) return; if (r.ok && (g !== gen || evq)) { tmr = setTimeout(poll, 400); return; } if (r.ok) { L = r; L.stu.sort(function (a, b) { return (+a.no) - (+b.no); }); draw(); } if (view === 'live') tmr = setTimeout(poll, C().i > 4 ? 10000 : (o.fast || 3200)); }); }
+  var gen = 0, pend = 0, mine = {};
+  /* 서버가 몇 초 늦게 따라와도 방금 누른 것이 화면에서 되돌아가지 않게 붙들어 둬요 */
+  function keep1(s, f, v) { mine[s + '|' + f] = { v: v, t: Date.now() + 9000 }; }
+  function apply1() { Object.keys(mine).forEach(function (k) { var m = mine[k], a = k.split('|'), p = L.P[a[0]], c = a[1] === 'S' ? ((L.S || {})[a[0]] ? 1 : 0) : p ? (p[a[1]] ? 1 : 0) : m.v; if (c === m.v || Date.now() > m.t) { delete mine[k]; return; } if (a[1] !== 'S') p[a[1]] = m.v; else { L.S = L.S || {}; if (m.v) L.S[a[0]] = 1; else delete L.S[a[0]]; } }); }
+  function poll() { clearTimeout(tmr); if (dead || !lid) return; var my = lid, g = gen; call({ a: 'tpoll', lid: lid }).then(function (r) { if (dead || my !== lid || (view !== 'live' && view !== 'rec')) return; if (r.ok && (g !== gen || evq || pend)) { tmr = setTimeout(poll, 400); return; } if (r.ok) { L = r; apply1(); L.stu.sort(function (a, b) { return (+a.no) - (+b.no); }); draw(); } if (view === 'live') tmr = setTimeout(poll, C().i > 4 ? 10000 : (o.fast || 3200)); }); }
   function draw() { if (dead || held(draw)) return; if (view === 'live') live(); else if (view === 'rec') rec(); }
   function tick() { var c = C(), e = $('.bigt'), x = c.i < 0 ? '준비' : c.i > 4 ? '끝' : mmss(c.left); if (e && e.textContent !== x) e.textContent = x; if (view === 'live' && L && stg !== c.i) { stg = c.i; live(); } }
 
@@ -349,11 +360,25 @@ function Teacher(root, api, o) {
   var dt = function (t) { var d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 (' + '일월화수목금토'[d.getDay()] + ')'; };
   function kd() { pg.querySelectorAll('[data-do=kd]').forEach(function (b) { b.classList.toggle('on', b.dataset.k === kind); }); $('.kh').textContent = kind === 'pick' ? '‘~일까?’로 물으면 그렇다~아니다 다섯 잎 가운데 골라요.' : '잎을 고르지 않고 내 생각을 바로 써요.'; }
   var ansN = function (s) { return L.A.filter(function (a) { return a.from === s; }).length; };
+  /* 지지대: 시간 안에 혼자 쓰기 어려운 학생에게 선생님이 직접 세워요. 다음 수업에도 이어져요 */
+  var PROP = !(window.SOOP_CFG && !(SOOP_CFG.V >= 6)), prop = function (s) { return !!(L && L.S && L.S[s]); };
+  var sw = function (s) { var on = prop(s); return '<button class="sw' + (on ? ' on' : '') + '" role="switch" aria-checked="' + on + '" aria-label="지지대" data-do="prop" data-s="' + s + '"><i></i><span>' + (on ? '세움' : '없음') + '</span></button>'; };
+  function props() {
+    var v = root.querySelector('.ov.prs'); if (!v) return; var y = (v.querySelector('.prl') || {}).scrollTop || 0;
+    var h = '<div role="dialog" aria-label="지지대"><div class="prh">' + im('acc_prop') + '<div><h2>지지대</h2><p>시간 안에 혼자 쓰기 어려운 학생에게 세워요.</p></div></div><ul class="pre"><li><b>시간</b>타이머가 끝나도 계속 써요</li><li><b>분량</b>짧거나 늦어도 알림이 없어요</li></ul><div class="prl scroll">' + (L.stu.map(function (s) { return '<div class="row"><span>' + E(full(s)) + (nm(s) === s.nick ? '' : ' <small>' + E(s.nick) + '</small>') + '</span>' + sw(s.sid) + '</div>'; }).join('') || '<p>학생이 들어오면 여기에 보여요.</p>') + '</div><small>친구 화면에는 안 보여요.</small><button class="btn go big" data-do="shutp">닫기</button></div>';
+    if (v.dataset.h !== h) { v.innerHTML = h; v.dataset.h = h; v.querySelector('.prl').scrollTop = y; }
+  }
+  function burst(e) {                                      // 햇살을 주는 순간: 나무가 커지며 반짝여요
+    if (!e || !e.animate || matchMedia('(prefers-reduced-motion:reduce)').matches) return; var t = e.querySelector('img');
+    t.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.25)', filter: 'drop-shadow(0 0 14px #F2C14E)' }, { transform: 'scale(1)' }], { duration: 900 });
+    for (var q = 0; q < 8; q++) (function (q) { var s = document.createElement('s'), a = q / 8 * Math.PI * 2, x = Math.cos(a) * 46, y = Math.sin(a) * 40; e.appendChild(s); s.animate([{ transform: 'translate(-50%,-50%) scale(0)', opacity: 0 }, { transform: 'translate(calc(-50% + ' + x + 'px),calc(-50% + ' + y + 'px)) scale(1)', opacity: 1, offset: .5 }, { transform: 'translate(calc(-50% + ' + x * 1.3 + 'px),calc(-50% + ' + y * 1.3 + 'px)) scale(.3)', opacity: 0 }], { duration: 1000, delay: 120 + q * 40, easing: 'ease-out', fill: 'both' }).onfinish = function () { s.remove(); }; })(q);
+  }
   function watch() {                                       // 지금 살펴볼 학생 (단계마다 다름: 못 쓴 학생 → 답 안 한 학생 → 안 고친 학생)
     var c = C(), i = c.i, r = [], z = [], half = i >= 0 && i < 5 && c.left < L.durs[i] * 600, an = {}; if (i < 0 || i > 4) return r; L.A.forEach(function (a) { an[a.from] = 1; });
     L.stu.forEach(function (s) {
       var p = L.P[s.sid], h = L.live[s.sid];
       if (p && p.hide) r.push([s, p.redo ? '다시 냈어요' : '가림', 1]); if (h && h.out && i < 5) r.push([s, '화면 나감', 0]);
+      if (prop(s.sid)) return;                             // 지지대를 세운 학생은 늦거나 짧아도 알리지 않아요
       if (!p || !p.x) { if (i > 0 || c.left < L.durs[0] * 1000 - 45000) r.push([s, h && h.n ? '쓰는 중 ' + h.n + '자' : '아직 0자', 0]); } else if ((p.x1 || p.x).length < 20) r.push([s, '짧음 · ' + (p.x1 || p.x).length + '자', 1]);
       else if (half && i === 2 && !an[s.sid]) z.push([s, '답 아직', 0]); else if (half && i === 3 && !p.x1) z.push([s, '고치기 아직', 1]);
     }); return r.concat(z);
@@ -361,22 +386,22 @@ function Teacher(root, api, o) {
   function live() {
     var e = $('.lv'), i = C().i, W, h; if (!e) return; pg.querySelectorAll('[data-do=tab]').forEach(function (b) { b.classList.toggle('on', b.dataset.t === tab); });
     var n = L.stu.length, w = Object.keys(L.P).filter(function (s) { return L.P[s].x; }).length, an = {}; L.A.forEach(function (a) { an[a.from] = 1; });
-    var side = function () { W = watch(); return '<div class="side"><div class="nums"><div><b>' + n + '</b>들어옴</div><div><b>' + w + '</b>글 냄</div><div><b>' + Object.keys(an).length + '</b>답 보냄</div></div>' + (L.kind === 'pick' && w ? dist(function (p) { return p.l1 === undefined ? p.l : p.l1; }) : '') + '<div class="card grow side" style="gap:.2em"><h3>지금 살펴볼 학생 <span class="chip">' + W.length + '</span></h3><div class="grow scroll wl">' + (W.length ? W.map(function (x) { return '<div class="row"><span>' + E(nm(x[0])) + '</span><span class="why">' + E(x[1]) + '</span>' + (x[2] ? '<button class="btn sm" data-do="see" data-s="' + x[0].sid + '">글 보기</button>' : '') + '</div>'; }).join('') : '<small>' + (i < 0 ? '수업을 시작하면 여기에 보여요.' : i === 0 ? '글을 쓰는 중이에요. 늦는 학생이 있으면 여기에 보여요.' : '모두 잘하고 있어요.') + '</small>') + '</div></div></div>'; };
+    var side = function () { W = watch(); return '<div class="side"><div class="nums"><div><b>' + n + '</b>들어옴</div><div><b>' + w + '</b>글 냄</div><div><b>' + Object.keys(an).length + '</b>답 보냄</div></div>' + (L.kind === 'pick' && w ? dist(function (p) { return p.l1 === undefined ? p.l : p.l1; }) : '') + '<div class="card grow side" style="gap:.2em"><div class="wh"><h3>지금 살펴볼 학생 <span class="chip">' + W.length + '</span></h3>' + (PROP ? '<button class="btn sm" data-do="props">지지대 ' + L.stu.filter(function (s) { return prop(s.sid); }).length + '</button>' : '') + '</div><div class="grow scroll wl">' + (W.length ? W.map(function (x) { return '<div class="row"><span>' + E(nm(x[0])) + '</span><span class="why">' + E(x[1]) + '</span>' + (x[2] ? '<button class="btn sm" data-do="see" data-s="' + x[0].sid + '">글 보기</button>' : '') + '</div>'; }).join('') : '<small>' + (i < 0 ? '수업을 시작하면 여기에 보여요.' : i === 0 ? '글을 쓰는 중이에요. 늦는 학생이 있으면 여기에 보여요.' : '모두 잘하고 있어요.') + '</small>') + '</div></div></div>'; };
     if (tab === 'qr') h = '<div class="grow qrw">' + qr() + '<div><small>반 코드</small><div class="code">' + E(cls().code) + '</div><h2 style="margin-top:.5em">' + n + '명 들어왔어요</h2></div></div>' + (i < 0 ? '<button class="btn go big" data-do="ct" data-op="start">수업 시작</button>' : '');
     else {
       var c = C(), flow = '<div class="flow">' + SN.map(function (s, k) { return '<button tabindex="-1" class="' + (k < i ? 'done' : k === i ? 'on' : '') + '">' + s + ' ' + Math.round(L.durs[k] / 6) / 10 + '분<small>' + SD[k] + '</small></button>'; }).join('') + '</div>';
       if (tab === 'time') h = flow + '<div class="live grow"><div class="side" style="justify-content:space-evenly"><div class="q"><small>오늘의 질문</small>' + E(L.q) + '</div><div class="bigt"></div>' + (i < 0 ? '<button class="btn go big" data-do="ct" data-op="start">수업 시작</button>' : i > 4 ? '<button class="btn go big" data-do="rc" data-l="' + lid + '">수업 기록 보기</button>' : '<p style="text-align:center;font-weight:700;color:var(--g)">시간이 끝나면 ' + (i < 4 ? SN[i + 1] + '로 넘어가요' : '수업을 마쳐요') + '</p><div class="two" style="grid-template-columns:1fr 1fr 1.6fr"><button class="btn" data-do="ct" data-op="' + (c.paused ? 'resume' : 'pause') + '">' + (c.paused ? '이어서' : '멈춤') + '</button><button class="btn" data-do="ct" data-op="plus">+1분</button><button class="btn go" data-do="ct" data-op="next">' + (i < 4 ? '다음 단계로' : '마치기') + '</button></div>') + (i > 0 && !(window.SOOP_CFG && !(SOOP_CFG.V >= 5)) ? '<button class="btn sm bk" data-do="ct" data-op="back">‹ ' + SN[i - 1] + ' 1분 더 하기</button>' : '') + '</div>' + side() + '</div>';
-      else { var g = n <= 24 ? 6 : n <= 35 ? 7 : 8; h = '<div class="live grow"><div class="wood" style="--n:' + g + ';--r:' + Math.max(3, Math.ceil(n / g)) + ';background-image:url(img/bg_myforest.webp)">' + L.stu.map(function (s) { var p = L.P[s.sid], k = L.live[s.sid]; return '<button class="tr' + (k && k.out && i >= 0 && i < 5 ? ' out' : '') + '" data-do="see" data-s="' + s.sid + '">' + im(p && p.hide ? 'cloud_cover' : tree(p, an[s.sid])) + (p && p.sun ? '<i>' + im('acc_sun2') + '</i>' : '') + '<b>' + E(nm(s)) + '</b></button>'; }).join('') + '</div>' + side() + '</div>'; }
+      else { var g = n <= 24 ? 6 : n <= 35 ? 7 : 8; h = '<div class="live grow"><div class="wood" style="--n:' + g + ';--r:' + Math.max(3, Math.ceil(n / g)) + ';background-image:url(img/bg_myforest.webp)">' + L.stu.map(function (s) { var p = L.P[s.sid], k = L.live[s.sid]; return '<button class="tr' + (p && p.sun ? ' lit' : '') + (k && k.out && i >= 0 && i < 5 ? ' out' : '') + '" data-do="see" data-s="' + s.sid + '">' + im(p && p.hide ? 'cloud_cover' : tree(p, an[s.sid])) + (p && p.sun ? '<i>' + im('acc_sun2') + '</i>' : '') + (prop(s.sid) ? '<u>' + im('acc_prop') + '</u>' : '') + '<b>' + E(nm(s)) + '</b></button>'; }).join('') + '</div>' + side() + '</div>'; }
     }
     if (e.dataset.h !== h) { var y = $('.wl') ? $('.wl').scrollTop : 0; e.innerHTML = h; e.dataset.h = h; if ($('.wl')) $('.wl').scrollTop = y; } tick0();
-    if (pick) see(pick, true);
+    if (pick) see(pick, true); props();
   }
   function tick0() { var c = C(), e = $('.bigt'); if (e) e.textContent = c.i < 0 ? '준비' : c.i > 4 ? '끝' : mmss(c.left); }
   function dist(f) { var c = [0, 0, 0, 0, 0]; Object.keys(L.P).forEach(function (s) { var l = f(L.P[s]); if (l >= 0) c[l]++; }); return '<div class="dist">' + c.map(function (n, i) { return n ? '<i style="flex:' + n + ';background:' + LC[i] + (i === 0 || i === 4 ? ';color:#fff' : '') + '" title="' + LN[i] + '">' + n + '</i>' : ''; }).join('') + '</div>'; }
   function qr() { try { var q = window.qrcode(0, 'M'); q.addData(link()); q.make(); return q.createSvgTag({ cellSize: 4, margin: 12, scalable: true }); } catch (e) { return ''; } }
   function see(sid, upd) {
     var s = L.stu.filter(function (x) { return x.sid === sid; })[0], p = L.P[sid], v = root.querySelector('.ov.see'); if (!s) return; pick = sid; if (upd && !v) { pick = null; return; }
-    var h = '<div role="dialog"><h2>' + E(full(s)) + (nm(s) === s.nick ? '' : ' <small>' + E(s.nick) + '</small>') + '</h2>' + (p && p.x ? body(sid) + '<div class="two"><button class="btn" data-do="act" data-op="sun">' + (p.sun ? '햇살 거두기' : '햇살 주기') + '</button><button class="btn" data-do="act" data-op="' + (p.hide ? 'show' : 'hide') + '">' + (p.hide ? '다시 보이기' : '잠깐 가리기') + '</button></div>' : '<p>아직 글을 내지 않았어요.</p>') + '<button class="btn go big" data-do="shut">닫기</button></div>';
+    var h = '<div role="dialog"><div class="seh"><span class="sun' + (p && p.sun ? ' lit' : '') + '">' + im(p && p.hide ? 'cloud_cover' : tree(p, L.A.some(function (a) { return a.from === sid; }))) + '</span><h2>' + E(full(s)) + (nm(s) === s.nick ? '' : ' <small>' + E(s.nick) + '</small>') + '</h2></div>' + (PROP ? '<div class="row prr"><span>' + im('acc_prop') + '<b>지지대</b></span>' + sw(sid) + '</div>' : '') + (p && p.x ? body(sid) + '<div class="two"><button class="btn" data-do="act" data-op="sun">' + im('acc_sun2') + (p.sun ? '햇살 거두기' : '햇살 주기') + '</button><button class="btn" data-do="act" data-op="' + (p.hide ? 'show' : 'hide') + '">' + (p.hide ? '다시 보이기' : '잠깐 가리기') + '</button></div>' : '<p>아직 글을 내지 않았어요.</p>') + '<button class="btn go big" data-do="shut">닫기</button></div>';
     if (!v) { v = document.createElement('div'); v.className = 'ov left see'; root.appendChild(v); v.onclick = function (e) { if (e.target === v) A.shut(); }; } if (v.dataset.h !== h) { v.innerHTML = h; v.dataset.h = h; }
   }
   function body(sid) {
@@ -415,7 +440,11 @@ function Teacher(root, api, o) {
     tab: function (b) { tab = b.dataset.t; if (L) live(); },
     ct: function (b) { if (evq) return; evq = 1; b.disabled = true; var op = b.dataset.op; call({ a: 'tctl', lid: lid, op: op, i: op === 'next' || op === 'back' ? C().i : undefined }).then(function (r) { evq = 0; gen++; if (r.ok) { L.st = r.st; if (op === 'start' && tab === 'qr') tab = 'time'; $('.lv').dataset.h = ''; live(); } else b.disabled = false; }); },
     see: function (b) { see(b.dataset.s); }, shut: function () { pick = null; var v = root.querySelector('.ov.see'); if (v) v.remove(); },
-    act: function (b) { var p = L.P[pick], op = b.dataset.op, s = pick; b.disabled = true; call({ a: 'tact', lid: lid, sid: s, op: op, rid: rid() }).then(function (r) { gen++; if (!r.ok) { b.disabled = false; return; } if (op === 'sun') p.sun = p.sun ? 0 : 1; else p.hide = op === 'hide' ? 1 : 0; live(); }); },
+    act: function (b) { var p = L.P[pick], op = b.dataset.op, s = pick;
+      if (op === 'sun') { var fl = function () { p = (L && L.P[s]) || p; p.sun = p.sun ? 0 : 1; keep1(s, 'sun', p.sun); gen++; live(); }; fl(); if (p.sun) burst(root.querySelector('.ov.see .sun')); pend++; call({ a: 'tact', lid: lid, sid: s, op: op, rid: rid() }).then(function (r) { pend--; gen++; if (!r.ok) fl(); }); return; }
+      b.disabled = true; call({ a: 'tact', lid: lid, sid: s, op: op, rid: rid() }).then(function (r) { gen++; if (!r.ok) { b.disabled = false; return; } p.hide = op === 'hide' ? 1 : 0; keep1(s, 'hide', p.hide); live(); }); },
+    props: function () { var v = document.createElement('div'); v.className = 'ov left prs'; root.appendChild(v); v.onclick = function (e) { if (e.target === v) v.remove(); }; props(); }, shutp: function () { var v = root.querySelector('.ov.prs'); if (v) v.remove(); },
+    prop: function (b) { var s = b.dataset.s, on = !prop(s), set = function (x) { L.S = L.S || {}; if (x) L.S[s] = 1; else delete L.S[s]; keep1(s, 'S', x ? 1 : 0); gen++; live(); }; set(on); pend++; call({ a: 'tact', lid: lid, sid: s, op: on ? 'prop' : 'unprop', rid: rid() }).then(function (r) { pend--; if (r.ok) gen++; else set(!on); }); },
     pk: function (b) { pick = b.dataset.s; rec(); },
     csv: function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' })); a.download = '생각이숲숲_수업기록.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 5000); },
     names: function () { var v = document.createElement('div'), n = names(); v.className = 'ov left'; v.innerHTML = '<div role="dialog"><h2>이름 명단</h2><p>엑셀에서 학번과 이름 두 칸을 복사해 붙여 넣어요. <b>이 컴퓨터에만 저장</b>되고 서버로 보내지 않아요.</p><textarea class="ta" style="min-height:12em" placeholder="학번  이름">' + E(Object.keys(n).sort().map(function (k) { return k + '\t' + n[k]; }).join('\n')) + '</textarea><div class="two"><button class="btn big" data-x="0">닫기</button><button class="btn go big" data-x="1">저장</button></div></div>'; root.appendChild(v); v.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b) return; if (b.dataset.x === '1') { var o2 = {}; v.querySelector('textarea').value.split(/\n/).forEach(function (l) { var m = l.trim().match(/^(\d+)[\s,]+(.+)$/); if (m) o2[m[1]] = m[2].trim().slice(0, 12); }); db.set('soop.names.' + cid, o2); } v.remove(); go('cls'); }; }
