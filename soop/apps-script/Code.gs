@@ -1,21 +1,21 @@
 /** @OnlyCurrentDoc */
 /* 생각이 숲숲 – 서버 (구글 Apps Script + 구글 시트)
-   ─ 선생님 비밀번호는 setup 이 만들어 시트의 '설정' 탭에 적어 둡니다. 거기서 바꾸면 바로 적용돼요.
-     (스크립트 속성 TEACHER_PW 가 있으면 그것을 먼저 씁니다)
+   ─ 비밀번호가 없습니다. 선생님 브라우저마다 만들어 둔 긴 열쇠가 있고, 그 열쇠로 만든 반만 그 브라우저에서 보여요.
+     시트에는 열쇠가 아니라 열쇠로 셈한 표시('주인')만 남습니다.
    ─ 처음 한 번 setup 함수를 실행해 주세요.
    ─ 저장 방식: 글을 고쳐 쓰지 않고 한 줄씩 덧붙입니다. 30명이 한꺼번에 내도 서로 기다리지 않아요. */
 
-var T_CLASS = '반', T_LESSON = '수업', T_STU = '학생', T_SET = '설정';
+var T_CLASS = '반', T_LESSON = '수업', T_STU = '학생';
 var DURS = [240, 120, 300, 180, 60];              // 뿌리 내리기, 숲 둘러보기, 꽃 피우기, 열매 맺기, 씨앗 받기
 var FRESH = 2500;                                 // 이 시간(밀리초) 안에는 시트를 다시 읽지 않아요
 var LIM = { text: 300, ans: 200, seed: 60, q: 80, nick: 6 };
+var CAP = { cls: 30, day: 20, clsAll: 150, dayAll: 300 };   // 한 선생님 반 수, 한 반 하루 수업 수, 앱 전체 하루 새 반·새 수업 수
 
 function setup() {
-  tab_(T_CLASS, ['반번호', '코드', '과목', '반 이름', '만든 때', '지금 수업']);
+  tab_(T_CLASS, ['반번호', '코드', '과목', '반 이름', '만든 때', '지금 수업', '주인']);
+  sheet_(T_CLASS).getRange(1, 7).setValue('주인');
   tab_(T_LESSON, ['수업번호', '반번호', '날짜', '질문', '종류', '시간(초)']);
   tab_(T_STU, ['반번호', '학생키', '학번', '별명', '처음 들어온 때']);
-  var set = tab_(T_SET, ['이름', '값']);
-  if (set.getLastRow() < 2) set.appendRow(['선생님 비밀번호', 'soop-' + code_(8, {}).toLowerCase()]);
   var p = PropertiesService.getScriptProperties();
   if (!p.getProperty('SECRET')) p.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
 }
@@ -28,7 +28,10 @@ function doPost(e) {
   try {
     var f = API[b && b.a];
     if (!f || !Object.prototype.hasOwnProperty.call(API, b.a)) return out_({ ok: false, error: '알 수 없는 요청이에요.' });
-    if (b.a.charAt(0) === 't' && b.a !== 'tlogin' && !tokenOk_(b.tk)) return out_({ ok: false, code: 'LOGIN', error: '다시 들어와 주세요.' });
+    if (b.a.charAt(0) === 't') {
+      if (!keyOk_(b.tk)) return out_({ ok: false, code: 'KEY', error: '처음 화면에서 다시 들어와 주세요.' });
+      b.own = own_(b.tk);                       // 주인은 언제나 열쇠로 다시 셈해요 (보낸 값은 믿지 않음)
+    }
     var r = f(b); r.now = Date.now(); if (r.ok === undefined) r.ok = true;
     return out_(r);
   } catch (err) {
@@ -46,10 +49,10 @@ var API = {
     var c = classByCode_(b.code), no = String(b.no || '').replace(/\D/g, '').slice(0, 8), nick = clean_(b.nick, LIM.nick);
     if (!no) say_('학번을 써 주세요.');
     if (nick.length < 2) say_('별명을 2자 이상 써 주세요.');
-    var sid = hash_('s|' + c.cid + '|' + no, 12), old = roster_(c.cid)[sid];
+    var sid = 's' + hash_('s|' + c.cid + '|' + no, 12), old = roster_(c.cid)[sid];
     if (!old) old = roster_(c.cid, true)[sid];
     if (old && old.nick !== nick) say_('이미 들어온 학번이에요. 학번과 별명을 다시 확인해 주세요.', 'TAKEN');
-    if (!old) { sheet_(T_STU).appendRow([c.cid, sid, "'" + no, safe_(nick), new Date()]); cache_().remove('r:' + c.cid); }
+    if (!old) { sheet_(T_STU).appendRow([c.cid, sid, safe_(no), safe_(nick), new Date()]); cache_().remove('r:' + c.cid); }
     return { sid: sid, key: hash_('k|' + sid, 24), cls: c.name, subj: c.subj, code: c.code, nick: nick };
   },
 
@@ -90,16 +93,26 @@ var API = {
   },
 
 /* ───────── 교사 ───────── */
-  tlogin: function (b) {
-    var pw = PropertiesService.getScriptProperties().getProperty('TEACHER_PW') || setting_('선생님 비밀번호');
-    if (!pw || String(b.pw || '') !== pw) { Utilities.sleep(700); say_(pw ? '비밀번호가 맞지 않아요.' : '시트의 설정 탭에 선생님 비밀번호를 적어 주세요.', 'PW'); }
-    var tk = Utilities.getUuid().replace(/-/g, ''); cache_().put('t:' + tk, '1', 21600);
+  /* 다른 컴퓨터로 옮기기: 10분 동안 쓰는 짧은 코드 */
+  tmove: function (b) { var k = code_(8, {}); cache_().put('v:' + k, b.tk, 600); return { code: k }; },
+
+  /* 옮기기 코드(8자)나 보관 코드(24자)로 내 반 불러오기. 이 컴퓨터에서 만든 반도 함께 합쳐요 */
+  tuse: function (b) {
+    var k = String(b.code || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), tk = k.length === 8 ? cache_().get('v:' + k) : keyOk_(k) ? k : null;
+    if (!tk) say_(k.length === 8 ? '맞지 않거나 10분이 지난 코드예요.' : '코드를 다시 확인해 주세요.');
+    var own = own_(tk), all = classes_(true);
+    if (k.length !== 8 && !all.some(function (c) { return c.own === own; })) say_('이 코드로 만든 반이 없어요.');
+    if (own !== b.own && all.some(function (c) { return c.own === b.own; })) locked_(function () {
+      var sh = sheet_(T_CLASS), rows = sh.getDataRange().getValues();
+      for (var i = 1; i < rows.length; i++) if (rows[i][6] === b.own) sh.getRange(i + 1, 7).setValue(own);
+      cache_().remove('cls2');
+    });
     return { tk: tk };
   },
 
-  thome: function () {
+  thome: function (b) {
     var L = lessons_();
-    return { classes: classes_(true).map(function (c) {
+    return { classes: classes_(true).filter(function (c) { return c.own === b.own; }).map(function (c) {
       return { cid: c.cid, code: c.code, subj: c.subj, name: c.name, lid: c.lid, lessons: L.filter(function (x) { return x.cid === c.cid; }).map(function (x) { return { lid: x.lid, date: x.date, q: x.q, kind: x.kind }; }).reverse() };
     }).reverse() };
   },
@@ -107,10 +120,12 @@ var API = {
   tclass: function (b) {
     var name = clean_(b.name, 12), subj = clean_(b.subj, 10); if (!name) say_('반 이름을 써 주세요.');
     return locked_(function () {
-      var used = {}; classes_(true).forEach(function (c) { used[c.code] = 1; });
+      var used = {}, all = classes_(true), day = Date.now() - 864e5; all.forEach(function (c) { used[c.code] = 1; });
+      if (all.filter(function (c) { return c.own === b.own; }).length >= CAP.cls) say_('반은 ' + CAP.cls + '개까지 만들 수 있어요.');
+      if (all.filter(function (c) { return c.at > day; }).length >= CAP.clsAll) say_('오늘은 새 반을 더 만들 수 없어요. 내일 다시 해 주세요.');
       var code = code_(5, used);
       var cid = 'C' + Date.now().toString(36);
-      sheet_(T_CLASS).appendRow([cid, code, safe_(subj), safe_(name), new Date(), '']); cache_().remove('cls');
+      sheet_(T_CLASS).appendRow([cid, safe_(code), safe_(subj), safe_(name), new Date(), '', b.own]); cache_().remove('cls2');
       return { cid: cid, code: code };
     });
   },
@@ -120,17 +135,20 @@ var API = {
     var durs = DURS.map(function (d, i) { var v = Math.round(+((b.durs || [])[i])); return v >= 30 && v <= 3600 ? v : d; });
     return locked_(function () {
       var sh = sheet_(T_CLASS), rows = sh.getDataRange().getValues(), r = -1;
-      for (var i = 1; i < rows.length; i++) if (rows[i][0] === b.cid) r = i;
-      if (r < 0) say_('반을 찾지 못했어요.');
+      for (var i = 1; i < rows.length; i++) if (rows[i][0] === b.cid && rows[i][6] === b.own) r = i;
+      if (r < 0) say_('내 반에서 찾지 못했어요.', 'MINE');
+      var day = Date.now() - 864e5, L = lessons_().filter(function (x) { return x.date > day; });
+      if (L.length >= CAP.dayAll || L.filter(function (x) { return x.cid === b.cid; }).length >= CAP.day) say_('오늘은 수업을 더 만들 수 없어요. 내일 다시 해 주세요.');
       var lid = 'L' + Date.now().toString(36);
       tab_(lid, ['때', '학생키', '한 일', '내용']).appendRow([new Date(), '', 'open', JSON.stringify({ q: q, kind: kind, durs: durs, cid: b.cid })]);
       sheet_(T_LESSON).appendRow([lid, b.cid, new Date(), safe_(q), kind, durs.join(',')]);
-      sh.getRange(r + 1, 6).setValue(lid); cache_().remove('cls');
+      sh.getRange(r + 1, 6).setValue(lid); cache_().remove('cls2');
       return { lid: lid };
     });
   },
 
   tctl: function (b) {
+    mine_(b);
     return locked_(function () {
       var m = build_(b.lid), now = Date.now(), c = cur_(m.st, m.durs, now), d = m.durs, st;
       var run = function (i) { return i > 4 ? { i: 5 } : { i: i, end: now + d[i] * 1000 }; };
@@ -149,12 +167,13 @@ var API = {
   },
 
   tact: function (b) {
+    mine_(b);
     if (['sun', 'hide', 'show'].indexOf(b.op) < 0) say_('알 수 없는 요청이에요.');
     sheet_(b.lid).appendRow([new Date(), String(b.sid || '').slice(0, 20), b.op, '{}']); return {};
   },
 
   tpoll: function (b) {
-    var m = meta_(b.lid), R = raw_(b.lid, m), ros = roster_(R.cid), ids = Object.keys(ros), live = {};
+    var m = mine_(b), R = raw_(b.lid, m), ros = roster_(R.cid), ids = Object.keys(ros), live = {};
     var got = ids.length ? cache_().getAll(ids.map(function (s) { return 'h:' + b.lid + ':' + s; })) : {};
     Object.keys(got).forEach(function (k) { live[k.split(':')[2]] = JSON.parse(got[k]); });
     return { q: R.q, kind: R.kind, durs: m.durs, st: m.st, P: R.P, A: R.A, W: R.W, SW: R.SW, live: live,
@@ -216,25 +235,25 @@ function cur_(st, durs, now) {
 /* ───────── 잠깐 기억해 두기 (시트를 덜 읽으려고) ───────── */
 function meta_(lid) {
   if (!/^L[a-z0-9]+$/.test(String(lid))) say_('수업을 찾지 못했어요.');
-  var c = cache_(), m = JSON.parse(c.get('m:' + lid) || 'null');
+  var c = cache_(), m = JSON.parse(c.get('m2:' + lid) || 'null');
   if (m && Date.now() - m.at < FRESH) return m;
   var lock = LockService.getScriptLock();
   if (m) {                                    // 한 명만 새로 읽고, 나머지는 방금 것을 그대로 봐요
     if (!lock.tryLock(10)) return m;
     try {
-      if (sheet_(lid).getLastRow() === m.v) { m.at = Date.now(); c.put('m:' + lid, JSON.stringify(m), 21600); return m; }
+      if (sheet_(lid).getLastRow() === m.v) { m.at = Date.now(); c.put('m2:' + lid, JSON.stringify(m), 21600); return m; }
       return build_(lid);
     } finally { lock.releaseLock(); }
   }
   if (!lock.tryLock(8000)) say_('잠시 뒤 다시 해 주세요.', 'BUSY');
-  try { m = JSON.parse(c.get('m:' + lid) || 'null'); return m || build_(lid); } finally { lock.releaseLock(); }
+  try { m = JSON.parse(c.get('m2:' + lid) || 'null'); return m || build_(lid); } finally { lock.releaseLock(); }
 }
 function build_(lid) {
   var rows = sheet_(lid).getDataRange().getValues(), R = fold_(rows.slice(1));
-  var m = { v: rows.length, at: Date.now(), st: R.st, durs: R.durs };
+  var m = { v: rows.length, at: Date.now(), st: R.st, durs: R.durs, cid: R.cid };
   var z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(R), 'text/plain', 'r')).getBytes()), o = {}, n = 0;
   for (var i = 0; i < z.length; i += 90000) o['w:' + lid + ':' + m.v + ':' + n++] = z.substr(i, 90000);
-  m.n = n; var c = cache_(); c.putAll(o, 600); c.put('m:' + lid, JSON.stringify(m), 21600);
+  m.n = n; var c = cache_(); c.putAll(o, 600); c.put('m2:' + lid, JSON.stringify(m), 21600);
   return m;
 }
 function raw_(lid, m) {
@@ -246,9 +265,9 @@ function raw_(lid, m) {
 function beat_(lid, b) { cache_().put('h:' + lid + ':' + b.sid, JSON.stringify({ n: Math.min(999, b.n | 0), out: b.out ? 1 : 0, os: Math.min(9999, b.os | 0), t: Date.now() }), 900); }
 
 function classes_(fresh) {
-  var c = cache_(), v = !fresh && c.get('cls'); if (v) return JSON.parse(v);
-  var L = sheet_(T_CLASS).getDataRange().getValues().slice(1).map(function (r) { return { cid: r[0], code: String(r[1]), subj: unsafe_(r[2]), name: unsafe_(r[3]), lid: r[5] || '' }; });
-  c.put('cls', JSON.stringify(L), 300); return L;
+  var c = cache_(), v = !fresh && c.get('cls2'); if (v) return JSON.parse(v);
+  var L = sheet_(T_CLASS).getDataRange().getValues().slice(1).map(function (r) { return { cid: r[0], code: unsafe_(r[1]), subj: unsafe_(r[2]), name: unsafe_(r[3]), at: +new Date(r[4]), lid: r[5] || '', own: String(r[6] || '') }; });
+  c.put('cls2', JSON.stringify(L), 300); return L;
 }
 function classByCode_(code) {
   code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
@@ -267,19 +286,26 @@ function roster_(cid, fresh) {
 
 /* ───────── 작은 도구 ───────── */
 function code_(n, used) { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c; do { c = ''; while (c.length < n) c += A.charAt(parseInt(Utilities.getUuid().slice(0, 7), 16) % A.length); } while (used[c]); return c; }
-function setting_(k) { var r = sheet_(T_SET).getDataRange().getValues().filter(function (x) { return x[0] === k; })[0]; return r ? String(r[1]).trim() : ''; }
 function cache_() { return CacheService.getScriptCache(); }
 function sheet_(n) { var s = SpreadsheetApp.getActive().getSheetByName(n); if (!s) say_('기록을 찾지 못했어요. setup 을 실행했는지 봐 주세요.'); return s; }
-function tab_(n, head) { var ss = SpreadsheetApp.getActive(), s = ss.getSheetByName(n) || ss.insertSheet(n); if (s.getLastRow() === 0) { s.appendRow(head); s.setFrozenRows(1); } return s; }
+function tab_(n, head) { var ss = SpreadsheetApp.getActive(), s = ss.getSheetByName(n) || ss.insertSheet(n); if (s.getLastRow() === 0) { s.appendRow(head); s.setFrozenRows(1); if (s.getMaxColumns() > 7) s.deleteColumns(8, s.getMaxColumns() - 7); } return s; }
 function locked_(f) { var l = LockService.getScriptLock(); if (!l.tryLock(10000)) say_('잠시 뒤 다시 해 주세요.', 'BUSY'); try { return f(); } finally { l.releaseLock(); } }
 function auth_(b) { if (!b.sid || b.key !== hash_('k|' + b.sid, 24)) say_('다시 들어와 주세요.', 'AUTH'); }
-function tokenOk_(t) { return /^[0-9a-f]{32}$/.test(String(t || '')) && cache_().get('t:' + t) === '1'; }
+/* 선생님 열쇠: 브라우저가 만든 24자(약 118비트). 주인 표시는 거꾸로 풀 수 없는 셈이에요 */
+function keyOk_(t) { return /^[A-HJ-NP-Z2-9]{24}$/.test(String(t || '')); }
+function own_(tk) { return 'o' + hash_('o|' + tk, 24); }
+/* 이 수업이 내 반의 수업인지. 모든 수업 요청은 여기를 지나요 */
+function mine_(b) {
+  var m = meta_(b.lid), has = function (L) { return L.some(function (c) { return c.cid === m.cid && c.own === b.own; }); };
+  if (!m.cid || !(has(classes_()) || has(classes_(true)))) say_('내 반의 수업이 아니에요.', 'MINE');
+  return m;
+}
 function hash_(s, n) {
   var k = PropertiesService.getScriptProperties().getProperty('SECRET'); if (!k) say_('setup 함수를 먼저 실행해 주세요.');
   return Utilities.computeHmacSha256Signature(s, k).map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('').slice(0, n);
 }
 function clean_(s, n) { return String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, n); }
-function safe_(s) { return /^[=+\-@']/.test(s) ? "'" + s : s; }     // 시트가 글을 계산식으로 읽지 않게
+function safe_(s) { return "'" + s; }     // 시트가 글을 계산식·날짜('3-1')·숫자로 바꾸지 않게
 function unsafe_(s) { return String(s).replace(/^'/, ''); }
 function say_(m, code) { throw { say: m, code: code }; }
 function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
