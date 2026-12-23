@@ -1,0 +1,284 @@
+/* 생각이 숲숲 – 서버 (구글 Apps Script + 구글 시트)
+   ─ 선생님 비밀번호는 setup 이 만들어 시트의 '설정' 탭에 적어 둡니다. 거기서 바꾸면 바로 적용돼요.
+     (스크립트 속성 TEACHER_PW 가 있으면 그것을 먼저 씁니다)
+   ─ 처음 한 번 setup 함수를 실행해 주세요.
+   ─ 저장 방식: 글을 고쳐 쓰지 않고 한 줄씩 덧붙입니다. 30명이 한꺼번에 내도 서로 기다리지 않아요. */
+
+var T_CLASS = '반', T_LESSON = '수업', T_STU = '학생', T_SET = '설정';
+var DURS = [240, 120, 300, 180, 60];              // 뿌리 내리기, 숲 둘러보기, 꽃 피우기, 열매 맺기, 씨앗 받기
+var FRESH = 2500;                                 // 이 시간(밀리초) 안에는 시트를 다시 읽지 않아요
+var LIM = { text: 300, ans: 200, seed: 60, q: 80, nick: 6 };
+
+function setup() {
+  tab_(T_CLASS, ['반번호', '코드', '과목', '반 이름', '만든 때', '지금 수업']);
+  tab_(T_LESSON, ['수업번호', '반번호', '날짜', '질문', '종류', '시간(초)']);
+  tab_(T_STU, ['반번호', '학생키', '학번', '별명', '처음 들어온 때']);
+  var set = tab_(T_SET, ['이름', '값']);
+  if (set.getLastRow() < 2) set.appendRow(['선생님 비밀번호', 'soop-' + code_(8, {}).toLowerCase()]);
+  var p = PropertiesService.getScriptProperties();
+  if (!p.getProperty('SECRET')) p.setProperty('SECRET', Utilities.getUuid() + Utilities.getUuid());
+}
+
+function doGet() { return out_({ ok: true, app: 'soop', now: Date.now() }); }
+
+function doPost(e) {
+  var b;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return out_({ ok: false, error: '요청을 읽지 못했어요.' }); }
+  try {
+    var f = API[b && b.a];
+    if (!f || !Object.prototype.hasOwnProperty.call(API, b.a)) return out_({ ok: false, error: '알 수 없는 요청이에요.' });
+    if (b.a.charAt(0) === 't' && b.a !== 'tlogin' && !tokenOk_(b.tk)) return out_({ ok: false, code: 'LOGIN', error: '다시 들어와 주세요.' });
+    var r = f(b); r.now = Date.now(); if (r.ok === undefined) r.ok = true;
+    return out_(r);
+  } catch (err) {
+    if (err && err.say) return out_({ ok: false, code: err.code || '', error: err.say, now: Date.now() });
+    console.error(err && err.stack || err);
+    return out_({ ok: false, code: 'BUSY', error: '잠시 뒤 다시 해 주세요.' });
+  }
+}
+
+/* ───────── 학생 ───────── */
+var API = {
+  peek: function (b) { var c = classByCode_(b.code); return { cls: c.name, subj: c.subj }; },
+
+  join: function (b) {
+    var c = classByCode_(b.code), no = String(b.no || '').replace(/\D/g, '').slice(0, 8), nick = clean_(b.nick, LIM.nick);
+    if (!no) say_('학번을 써 주세요.');
+    if (nick.length < 2) say_('별명을 2자 이상 써 주세요.');
+    var sid = hash_('s|' + c.cid + '|' + no, 12), old = roster_(c.cid)[sid];
+    if (!old) old = roster_(c.cid, true)[sid];
+    if (old && old.nick !== nick) say_('이미 들어온 학번이에요. 학번과 별명을 다시 확인해 주세요.', 'TAKEN');
+    if (!old) { sheet_(T_STU).appendRow([c.cid, sid, "'" + no, safe_(nick), new Date()]); cache_().remove('r:' + c.cid); }
+    return { sid: sid, key: hash_('k|' + sid, 24), cls: c.name, subj: c.subj, code: c.code, nick: nick };
+  },
+
+  poll: function (b) {
+    auth_(b); var c = classByCode_(b.code), lid = c.lid;
+    if (!lid) return { wait: 1 };
+    var m = meta_(lid);
+    if (b.lid === lid || !b.lid) beat_(lid, b);
+    var s = cur_(m.st, m.durs, Date.now()), k = lid + '.' + m.v + '.' + s.i;
+    if (b.k === k) return { same: 1, st: m.st, durs: m.durs, lid: lid };
+    var R = raw_(lid, m);
+    return { k: k, lid: lid, q: R.q, kind: R.kind, durs: m.durs, st: m.st, view: studentView_(R, c, b.sid, s.i) };
+  },
+
+  put: function (b) {
+    auth_(b); var c = classByCode_(b.code);
+    if (!c.lid || c.lid !== b.lid) say_('수업이 바뀌었어요. 새 수업으로 들어갈게요.', 'MOVED');
+    var m = meta_(c.lid), i = cur_(m.st, m.durs, Date.now()).i, d = b.d || {}, o = {}, t = String(b.t || '');
+    if (i < 0) say_('아직 수업이 시작되지 않았어요.');
+    if (t === 'root' || t === 'fruit' || t === 'fix') {
+      o.x = clean_(d.x, LIM.text); if (o.x.length < 2) say_('글을 조금 더 써 주세요.');
+      o.l = (d.l >= 0 && d.l <= 4) ? d.l | 0 : -1;
+      if (t === 'fruit' && i < 3) say_('아직 열매 맺기 시간이 아니에요.');
+    } else if (t === 'ans') {
+      if (i < 2) say_('아직 답하기 시간이 아니에요.');
+      o.x = clean_(d.x, LIM.ans); if (o.x.length < 2) say_('답을 조금 더 써 주세요.');
+      o.to = String(d.to || '').slice(0, 20); o.g = d.g ? 1 : 0; if (o.to === b.sid) say_('내 글에는 답할 수 없어요.');
+    } else if (t === 'seed') {
+      if (i < 4) say_('아직 씨앗 받기 시간이 아니에요.');
+      o.x = clean_(d.x, LIM.seed); if (o.x.length < 2) say_('질문을 조금 더 써 주세요.');
+    } else if (t === 'drop' || t === 'sdrop') {
+      if (i < (t === 'drop' ? 1 : 4)) say_('아직 물을 줄 수 없어요.');
+      o.to = String(d.to || '').slice(0, 20); if (o.to === b.sid) say_('내 나무에는 물을 줄 수 없어요.');
+    } else say_('알 수 없는 요청이에요.');
+    o.r = String(b.rid || '').slice(0, 24);
+    sheet_(c.lid).appendRow([new Date(), b.sid, t, JSON.stringify(o)]);
+    return {};
+  },
+
+/* ───────── 교사 ───────── */
+  tlogin: function (b) {
+    var pw = PropertiesService.getScriptProperties().getProperty('TEACHER_PW') || setting_('선생님 비밀번호');
+    if (!pw || String(b.pw || '') !== pw) { Utilities.sleep(700); say_(pw ? '비밀번호가 맞지 않아요.' : '시트의 설정 탭에 선생님 비밀번호를 적어 주세요.', 'PW'); }
+    var tk = Utilities.getUuid().replace(/-/g, ''); cache_().put('t:' + tk, '1', 21600);
+    return { tk: tk };
+  },
+
+  thome: function () {
+    var L = lessons_();
+    return { classes: classes_(true).map(function (c) {
+      return { cid: c.cid, code: c.code, subj: c.subj, name: c.name, lid: c.lid, lessons: L.filter(function (x) { return x.cid === c.cid; }).map(function (x) { return { lid: x.lid, date: x.date, q: x.q, kind: x.kind }; }).reverse() };
+    }).reverse() };
+  },
+
+  tclass: function (b) {
+    var name = clean_(b.name, 12), subj = clean_(b.subj, 10); if (!name) say_('반 이름을 써 주세요.');
+    return locked_(function () {
+      var used = {}; classes_(true).forEach(function (c) { used[c.code] = 1; });
+      var code = code_(5, used);
+      var cid = 'C' + Date.now().toString(36);
+      sheet_(T_CLASS).appendRow([cid, code, safe_(subj), safe_(name), new Date(), '']); cache_().remove('cls');
+      return { cid: cid, code: code };
+    });
+  },
+
+  tlesson: function (b) {
+    var q = clean_(b.q, LIM.q), kind = b.kind === 'open' ? 'open' : 'pick'; if (q.length < 4) say_('질문을 써 주세요.');
+    var durs = DURS.map(function (d, i) { var v = Math.round(+((b.durs || [])[i])); return v >= 30 && v <= 3600 ? v : d; });
+    return locked_(function () {
+      var sh = sheet_(T_CLASS), rows = sh.getDataRange().getValues(), r = -1;
+      for (var i = 1; i < rows.length; i++) if (rows[i][0] === b.cid) r = i;
+      if (r < 0) say_('반을 찾지 못했어요.');
+      var lid = 'L' + Date.now().toString(36);
+      tab_(lid, ['때', '학생키', '한 일', '내용']).appendRow([new Date(), '', 'open', JSON.stringify({ q: q, kind: kind, durs: durs, cid: b.cid })]);
+      sheet_(T_LESSON).appendRow([lid, b.cid, new Date(), safe_(q), kind, durs.join(',')]);
+      sh.getRange(r + 1, 6).setValue(lid); cache_().remove('cls');
+      return { lid: lid };
+    });
+  },
+
+  tctl: function (b) {
+    return locked_(function () {
+      var m = build_(b.lid), now = Date.now(), c = cur_(m.st, m.durs, now), d = m.durs, st;
+      var run = function (i) { return i > 4 ? { i: 5 } : { i: i, end: now + d[i] * 1000 }; };
+      if (b.op === 'start') { if (c.i >= 0) return { st: m.st }; st = run(0); }
+      else if (c.i < 0) say_('먼저 수업을 시작해 주세요.');
+      else if (b.op === 'end') st = { i: 5 };
+      else if (c.i > 4) return { st: m.st };
+      else if (b.op === 'next') { if (b.i !== undefined && b.i !== c.i) return { st: m.st }; st = run(c.i + 1); }
+      else if (b.op === 'pause') st = c.paused ? m.st : { i: c.i, left: c.left, paused: 1 };
+      else if (b.op === 'resume') st = c.paused ? { i: c.i, end: now + c.left } : m.st;
+      else if (b.op === 'plus') st = c.paused ? { i: c.i, left: c.left + 60000, paused: 1 } : { i: c.i, end: now + c.left + 60000 };
+      else say_('알 수 없는 요청이에요.');
+      sheet_(b.lid).appendRow([new Date(), '', 'ctl', JSON.stringify(st)]);
+      build_(b.lid); return { st: st };
+    });
+  },
+
+  tact: function (b) {
+    if (['sun', 'hide', 'show'].indexOf(b.op) < 0) say_('알 수 없는 요청이에요.');
+    sheet_(b.lid).appendRow([new Date(), String(b.sid || '').slice(0, 20), b.op, '{}']); return {};
+  },
+
+  tpoll: function (b) {
+    var m = meta_(b.lid), R = raw_(b.lid, m), ros = roster_(R.cid), ids = Object.keys(ros), live = {};
+    var got = ids.length ? cache_().getAll(ids.map(function (s) { return 'h:' + b.lid + ':' + s; })) : {};
+    Object.keys(got).forEach(function (k) { live[k.split(':')[2]] = JSON.parse(got[k]); });
+    return { q: R.q, kind: R.kind, durs: m.durs, st: m.st, P: R.P, A: R.A, W: R.W, SW: R.SW, live: live,
+      stu: ids.map(function (s) { return { sid: s, no: ros[s].no, nick: ros[s].nick }; }) };
+  }
+};
+
+/* ───────── 화면에 줄 내용 ───────── */
+function studentView_(R, c, me, i) {
+  var ros = roster_(c.cid), mine = R.P[me] || null, v = { n: Object.keys(R.P).length, total: Object.keys(ros).length, me: mine };
+  if (mine && !ros[me]) ros = roster_(c.cid, true);
+  if (i >= 1) {
+    var cnt = {}; R.A.forEach(function (a) { cnt[a.to] = cnt[a.to] || [0, 0]; cnt[a.to][a.g]++; });
+    v.posts = Object.keys(R.P).filter(function (s) { return s !== me && !R.P[s].hide; }).map(function (s) {
+      var p = R.P[s]; return { s: s, n: ros[s] ? ros[s].nick : '친구', l: p.l1 === undefined ? p.l : p.l1, x: p.x1 || p.x, a: cnt[s] || [0, 0], w: (R.W[s] || []).length, sun: p.sun ? 1 : 0, f: p.x1 && p.x1 !== p.x ? 1 : 0, b: R.A.some(function (a) { return a.from === s; }) ? 1 : 0 };
+    }).sort(function (x, y) { return (y.a[0] + y.a[1] + y.sun) - (x.a[0] + x.a[1] + x.sun); });
+    v.got = R.A.filter(function (a) { return a.to === me && !(R.P[a.from] || {}).hide; }).map(function (a) { return { n: ros[a.from] ? ros[a.from].nick : '친구', g: a.g, x: a.x }; });
+    v.sent = R.A.filter(function (a) { return a.from === me; }).map(function (a) { return { to: a.to, g: a.g, x: a.x }; });
+    v.wet = Object.keys(R.W).filter(function (s) { return R.W[s].indexOf(me) >= 0; });
+    v.mw = (R.W[me] || []).length;
+  }
+  // 씨앗 바구니는 내 씨앗을 낸 뒤에 열려요
+  if (i >= 4 && ((mine && mine.seed) || i > 4)) v.seeds = Object.keys(R.P).filter(function (s) { return R.P[s].seed && !R.P[s].hide && s !== me; }).map(function (s) { return { s: s, x: R.P[s].seed, w: (R.SW[s] || []).length, on: (R.SW[s] || []).indexOf(me) >= 0 ? 1 : 0 }; });
+  return v;
+}
+
+/* 한 줄씩 쌓인 기록을 차례로 읽어 지금 모습을 만듭니다 */
+function fold_(rows) {
+  var R = { P: {}, A: [], W: {}, SW: {}, st: null, durs: DURS, q: '', kind: 'pick', cid: '' }, seen = {};
+  rows.forEach(function (r) {
+    var t = r[2], s = r[1], d; try { d = JSON.parse(r[3]); } catch (e) { return; }
+    if (d.r) { if (seen[s + d.r]) return; seen[s + d.r] = 1; }
+    var p = R.P[s];
+    if (t === 'open') { R.q = d.q; R.kind = d.kind; R.durs = d.durs; R.cid = d.cid; }
+    else if (t === 'ctl') R.st = d;
+    else if (t === 'root') { if (!p) p = R.P[s] = {}; if (p.x1) return; p.x = d.x; p.l = d.l; }
+    else if (t === 'fruit') { if (!p) p = R.P[s] = { x: d.x, l: d.l }; p.x1 = d.x; p.l1 = d.l; }
+    else if (t === 'fix') { if (!p) return; if (p.x1) { p.x1 = d.x; p.l1 = d.l; } else { p.x = d.x; p.l = d.l; } if (p.hide) p.redo = 1; }
+    else if (t === 'seed') { if (!p) p = R.P[s] = { x: '', l: -1 }; p.seed = d.x; }
+    else if (t === 'ans') { if (R.P[d.to] && R.A.filter(function (a) { return a.from === s; }).length < 5) R.A.push({ from: s, to: d.to, g: d.g, x: d.x }); }
+    else if (t === 'drop') { var w = R.W[d.to] = R.W[d.to] || [], n = 0; for (var k in R.W) if (R.W[k].indexOf(s) >= 0) n++; if (w.indexOf(s) < 0 && n < 3) w.push(s); }
+    else if (t === 'sdrop') { var z = R.SW[d.to] = R.SW[d.to] || []; if (z.indexOf(s) < 0) z.push(s); }
+    else if (t === 'sun') { if (p) p.sun = p.sun ? 0 : 1; }
+    else if (t === 'hide') { if (p) { p.hide = 1; p.redo = 0; } }
+    else if (t === 'show') { if (p) { p.hide = 0; p.redo = 0; } }
+  });
+  return R;
+}
+
+/* 지금 단계: 선생님이 따로 넘기지 않아도 시간이 되면 다음 단계로 셈해요 */
+function cur_(st, durs, now) {
+  if (!st) return { i: -1, left: 0 };
+  if (st.i > 4) return { i: 5, left: 0 };
+  if (st.paused) return { i: st.i, left: st.left, paused: 1 };
+  var i = st.i, end = st.end; while (now >= end && i < 5) { i++; if (i < 5) end += durs[i] * 1000; }
+  return i > 4 ? { i: 5, left: 0 } : { i: i, left: end - now };
+}
+
+/* ───────── 잠깐 기억해 두기 (시트를 덜 읽으려고) ───────── */
+function meta_(lid) {
+  if (!/^L[a-z0-9]+$/.test(String(lid))) say_('수업을 찾지 못했어요.');
+  var c = cache_(), m = JSON.parse(c.get('m:' + lid) || 'null');
+  if (m && Date.now() - m.at < FRESH) return m;
+  var lock = LockService.getScriptLock();
+  if (m) {                                    // 한 명만 새로 읽고, 나머지는 방금 것을 그대로 봐요
+    if (!lock.tryLock(10)) return m;
+    try {
+      if (sheet_(lid).getLastRow() === m.v) { m.at = Date.now(); c.put('m:' + lid, JSON.stringify(m), 21600); return m; }
+      return build_(lid);
+    } finally { lock.releaseLock(); }
+  }
+  if (!lock.tryLock(8000)) say_('잠시 뒤 다시 해 주세요.', 'BUSY');
+  try { m = JSON.parse(c.get('m:' + lid) || 'null'); return m || build_(lid); } finally { lock.releaseLock(); }
+}
+function build_(lid) {
+  var rows = sheet_(lid).getDataRange().getValues(), R = fold_(rows.slice(1));
+  var m = { v: rows.length, at: Date.now(), st: R.st, durs: R.durs };
+  var z = Utilities.base64Encode(Utilities.gzip(Utilities.newBlob(JSON.stringify(R), 'text/plain', 'r')).getBytes()), o = {}, n = 0;
+  for (var i = 0; i < z.length; i += 90000) o['w:' + lid + ':' + m.v + ':' + n++] = z.substr(i, 90000);
+  m.n = n; var c = cache_(); c.putAll(o, 600); c.put('m:' + lid, JSON.stringify(m), 21600);
+  return m;
+}
+function raw_(lid, m) {
+  var keys = [], s = '', i; for (i = 0; i < m.n; i++) keys.push('w:' + lid + ':' + m.v + ':' + i);
+  var g = cache_().getAll(keys);
+  for (i = 0; i < keys.length; i++) { if (!g[keys[i]]) return fold_(sheet_(lid).getDataRange().getValues().slice(1)); s += g[keys[i]]; }
+  return JSON.parse(Utilities.ungzip(Utilities.newBlob(Utilities.base64Decode(s), 'application/x-gzip', 'r.gz')).getDataAsString('UTF-8'));
+}
+function beat_(lid, b) { cache_().put('h:' + lid + ':' + b.sid, JSON.stringify({ n: Math.min(999, b.n | 0), out: b.out ? 1 : 0, os: Math.min(9999, b.os | 0), t: Date.now() }), 900); }
+
+function classes_(fresh) {
+  var c = cache_(), v = !fresh && c.get('cls'); if (v) return JSON.parse(v);
+  var L = sheet_(T_CLASS).getDataRange().getValues().slice(1).map(function (r) { return { cid: r[0], code: String(r[1]), subj: unsafe_(r[2]), name: unsafe_(r[3]), lid: r[5] || '' }; });
+  c.put('cls', JSON.stringify(L), 300); return L;
+}
+function classByCode_(code) {
+  code = String(code || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  var hit = function (L) { return L.filter(function (c) { return c.code === code; })[0]; }, c = hit(classes_());
+  if (!c) say_('반 코드가 맞지 않아요. 선생님 화면을 다시 봐 주세요.', 'CODE');
+  return c;
+}
+function lessons_() {
+  return sheet_(T_LESSON).getDataRange().getValues().slice(1).map(function (r) { return { lid: r[0], cid: r[1], date: +new Date(r[2]), q: unsafe_(r[3]), kind: r[4] }; });
+}
+function roster_(cid, fresh) {
+  var c = cache_(), k = 'r:' + cid, v = !fresh && c.get(k); if (v) return JSON.parse(v);
+  var o = {}; sheet_(T_STU).getDataRange().getValues().slice(1).forEach(function (r) { if (r[0] === cid && !o[r[1]]) o[r[1]] = { no: unsafe_(r[2]), nick: unsafe_(r[3]) }; });
+  c.put(k, JSON.stringify(o), 60); return o;
+}
+
+/* ───────── 작은 도구 ───────── */
+function code_(n, used) { var A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', c; do { c = ''; while (c.length < n) c += A.charAt(parseInt(Utilities.getUuid().slice(0, 7), 16) % A.length); } while (used[c]); return c; }
+function setting_(k) { var r = sheet_(T_SET).getDataRange().getValues().filter(function (x) { return x[0] === k; })[0]; return r ? String(r[1]).trim() : ''; }
+function cache_() { return CacheService.getScriptCache(); }
+function sheet_(n) { var s = SpreadsheetApp.getActive().getSheetByName(n); if (!s) say_('기록을 찾지 못했어요. setup 을 실행했는지 봐 주세요.'); return s; }
+function tab_(n, head) { var ss = SpreadsheetApp.getActive(), s = ss.getSheetByName(n) || ss.insertSheet(n); if (s.getLastRow() === 0) { s.appendRow(head); s.setFrozenRows(1); } return s; }
+function locked_(f) { var l = LockService.getScriptLock(); if (!l.tryLock(10000)) say_('잠시 뒤 다시 해 주세요.', 'BUSY'); try { return f(); } finally { l.releaseLock(); } }
+function auth_(b) { if (!b.sid || b.key !== hash_('k|' + b.sid, 24)) say_('다시 들어와 주세요.', 'AUTH'); }
+function tokenOk_(t) { return /^[0-9a-f]{32}$/.test(String(t || '')) && cache_().get('t:' + t) === '1'; }
+function hash_(s, n) {
+  var k = PropertiesService.getScriptProperties().getProperty('SECRET'); if (!k) say_('setup 함수를 먼저 실행해 주세요.');
+  return Utilities.computeHmacSha256Signature(s, k).map(function (x) { return ('0' + (x & 255).toString(16)).slice(-2); }).join('').slice(0, n);
+}
+function clean_(s, n) { return String(s === undefined || s === null ? '' : s).replace(/[\u0000-\u0009\u000b-\u001f\u200b-\u200f\u202a-\u202e]/g, ' ').trim().slice(0, n); }
+function safe_(s) { return /^[=+\-@']/.test(s) ? "'" + s : s; }     // 시트가 글을 계산식으로 읽지 않게
+function unsafe_(s) { return String(s).replace(/^'/, ''); }
+function say_(m, code) { throw { say: m, code: code }; }
+function out_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
