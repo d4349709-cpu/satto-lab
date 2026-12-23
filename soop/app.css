@@ -46,7 +46,7 @@
 .soop .post .hd img{width:1.3em;height:1.3em;object-fit:contain}
 .soop .btn.wet{background:#E8F2F9;border-color:#7FB2D3;color:#2C6FA8}
 .soop .seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:2.5px solid var(--b);border-radius:14px;overflow:hidden;flex:none}.soop .seg button{border:0;background:#fff;min-height:44px;font:400 1.05em Jua,sans-serif;padding:.2em .5em}.soop .seg button.on{background:var(--b);color:#fff}
-.soop .quote{background:#F3E6CF;border-radius:16px;padding:.7em .9em;font-weight:600;max-height:9em;flex:none;white-space:pre-wrap}
+.soop .quote{background:#F3E6CF;border-radius:16px;padding:.7em .9em;font-weight:600;max-height:9em;flex:0 1 auto;min-height:4em;white-space:pre-wrap}
 .soop .mid{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:.6em}.soop .mid img.tree{height:min(34cqh,14em);object-fit:contain}
 .soop .ov{position:absolute;inset:0;z-index:50;background:rgba(43,29,20,.45);display:flex;align-items:center;justify-content:center;padding:1.2em;font-size:clamp(16px,calc(12.5px + .95cqw),20px)}
 .soop .ov>div{background:var(--card);border:3px solid var(--b);border-radius:24px;padding:1.3em;width:min(26em,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:.8em;text-align:center}
@@ -115,7 +115,7 @@
 .soop.s .pg{overflow-y:auto;scroll-padding:1em 0 4.2em;padding:.6em 1em;gap:.55em}.soop.s .pg>*{flex-shrink:0}.soop.s .pg>.grow{flex:1 0 auto}.soop.s .pg>.list,.soop.s .pg>.scroll{overflow:visible}
 .soop.s .pg>.ta{min-height:5.6em}.soop.s .pg>.field{flex:1 1 0;min-height:7em}.soop.s .mid img.tree{height:5.5em}.soop.s .btn.big{min-height:2.5em}
 .soop.s .pg>.btn.go.big,.soop.s .pg>.two:last-child{position:sticky;bottom:-.1em;z-index:4;box-shadow:0 0 0 .5em var(--card)}.soop.s .pg>.two:last-child{background:var(--card)}
-.soop .lf{min-height:48px;flex-direction:row;justify-content:center}.soop .lf svg{width:1.7em;height:1.7em}.soop .quote{max-height:none}}
+.soop .lf{min-height:48px;flex-direction:row;justify-content:center}.soop .lf svg{width:1.7em;height:1.7em}.soop .quote{max-height:none;flex:none;min-height:0}}
 @container (max-height:620px) and (max-width:600px){.soop .lf{flex-direction:column}}
 /* 선생님 화면: 불러오는 중 줄 */
 .soop .bsy{position:absolute;left:0;top:0;right:0;height:5px;z-index:70;overflow:hidden;background:#DDEBC8}.soop .bsy::after{content:"";position:absolute;inset:0 60% 0 0;background:var(--g);animation:soopbsy 1.1s ease-in-out infinite}@keyframes soopbsy{from{transform:translateX(-100%)}to{transform:translateX(260%)}}
@@ -129,3 +129,5 @@
 .soop .hw{display:flex;flex-direction:column;justify-content:space-evenly;gap:.3em}.soop .hw>div{display:flex;align-items:center;gap:.8em}.soop .hw img{width:3.4em;height:min(9.5cqh,4.6em);object-fit:contain;flex:none}.soop .hw b{display:block;font:400 1.1em/1.3 Jua,sans-serif}.soop .hw small{display:block}
 /* 눕힌 휴대폰의 선생님 화면: 눌러 담지 않고 위아래로 밀어 봐요 */
 @container (max-height:520px) and (min-width:761px){.soop.t .pg{overflow-y:auto;padding:.7em 1em}.soop.t .pg>*{flex-shrink:0}.soop.t .pg>.grow{flex:1 0 auto}.soop.t .live>*,.soop.t .rec>*{min-height:0}.soop.t .live .side .scroll{max-height:15em}.soop.t .live .wood{height:auto;row-gap:.5em}.soop.t .tr>img{height:3.2em}.soop.t .rec .scroll{max-height:22em}.soop.t #nq{min-height:4.4em;flex:none}.soop.t .bigt{font-size:5em}.soop.t .btn.big{min-height:2.6em}.soop.t .qrw svg{height:62cqh}.soop.t .list.grow{min-height:9em}.soop.t .pg>.btn.go.big{position:sticky;bottom:0;z-index:3}}
+/* 낮은 노트북의 질문 정하기: 도움말을 접어 단추가 늘 보이게 */
+@container (max-height:720px) and (min-width:761px){.soop.t #nq{min-height:3.2em!important}.soop.t .card:has(>#nq){gap:.4em;padding-top:.6em;padding-bottom:.6em}.soop.t .card>.kh,.soop.t .card>.two:has(.du)+small,.soop.t .card:has(>#nq)>.err:empty{display:none}}
