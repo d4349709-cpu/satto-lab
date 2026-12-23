@@ -2,7 +2,7 @@
 (function () {
 'use strict';
 window.SOOP_MORE = function (x) {
-  var E = x.E, im = x.im, LN = x.LN, LC = x.LC, W = window.SOOP_WORLD, F = null, fcid = '', M = { src: 'my' }, STD = null, vt = null, vtm = 0, tv = 0;
+  var E = x.E, im = x.im, LN = x.LN, LC = x.LC, W = window.SOOP_WORLD, F = null, fcid = '', M = { src: 'my' }, STD = {}, vt = null, vtm = 0, tv = 0;
   var pg = x.pg, $ = function (q) { return pg.querySelector(q); };
   var I = function (d) { return '<svg class="hbi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>'; };
   var DOWN = I('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'), DROP = '<svg class="hbd" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z" fill="#8CC4E8" stroke="#4A3426" stroke-width="2"/></svg>';
@@ -30,13 +30,30 @@ window.SOOP_MORE = function (x) {
     else h = '<div class="movn"><span class="chip">투표 결과</span><span>' + v.voted + '명이 투표</span></div>' + (v.qs.length ? '<div class="scroll molst">' + v.qs.map(function (q, i) { return '<div class="row' + (i ? '' : ' top') + '"><em>' + (i + 1) + '</em><span>' + E(q.x) + '<br><small>' + (q.v || 0) + '표</small></span><button class="btn sm' + (i ? '' : ' go') + '" data-do="mtake" data-v="1" data-i="' + i + '">이 질문 쓰기</button></div>'; }).join('') + '</div>' : '<small>올라온 질문이 없어요.</small>') + '<button class="btn sm" data-do="mvre">다시 투표하기</button>';
     if (e.dataset.h !== h) { var y = (e.querySelector('.molst') || {}).scrollTop || 0; e.innerHTML = h; e.dataset.h = h; if (e.querySelector('.molst')) e.querySelector('.molst').scrollTop = y; }
   }
+  /* 성취기준: 중학교는 영역별로 모두, 고등학교는 과목이 많아 과목을 한 번 더 골라요. 목록은 누를 때 불러와요 */
   function pickStd() {
-    var draw = function (v, sj) {
-      var S = STD ? STD.subjects : [], c = x.cls(), cur = sj || (S.filter(function (s) { return s.name === c.subj || (c.subj && s.name.indexOf(c.subj) >= 0); })[0] || {}).name || '', s = S.filter(function (y) { return y.name === cur; })[0], q = v.querySelector('.mosl');
-      q.innerHTML = '<select class="in" aria-label="과목"><option value="">과목 고르기</option>' + S.map(function (y) { return '<option' + (y.name === cur ? ' selected' : '') + '>' + E(y.name) + '</option>'; }).join('') + '</select><div class="scroll molst">' + (s ? s.areas.map(function (a) { return '<h3>' + E(a.name) + '</h3>' + a.standards.map(function (t) { return '<button data-x="pick" data-s="' + E(t[0] + ' ' + t[1]) + '"><b>' + E(t[0]) + '</b> ' + E(t[1]) + '</button>'; }).join(''); }).join('') : '<p>과목을 고르면 성취기준이 보여요.</p>') + '</div>'; q.querySelector('select').onchange = function () { draw(v, this.value); };
+    var lv = x.db.get('soop.stdlv') === 'h' ? 'h' : 'm';
+    var row = function (t) { return '<button data-x="pick" data-s="' + E(t[0] + ' ' + t[1]) + '"><b>' + E(t[0]) + '</b> ' + E(t[1]) + '</button>'; };
+    var sel = function (label, list, cur) { return '<select class="in" aria-label="' + label + '"><option value="">' + label + ' 고르기</option>' + list.map(function (y) { return '<option' + (y.name === cur ? ' selected' : '') + '>' + E(y.name) + '</option>'; }).join('') + '</select>'; };
+    var find = function (list, n) { return list.filter(function (y) { return y.name === n; })[0]; };
+    var draw = function (v, sj, ar) {
+      var S = STD[lv].subjects, c = x.cls(), hi = lv === 'h', q = v.querySelector('.mosl');
+      var cur = sj != null ? sj : (find(S, c.subj) || S.filter(function (s) { return c.subj && s.name.indexOf(c.subj) >= 0; })[0] || {}).name || '', s = find(S, cur), a = hi && s && find(s.areas, ar);
+      var list = !s ? '<p>교과를 고르면 성취기준이 보여요.</p>' : !hi ? s.areas.map(function (y) { return '<h3>' + E(y.name) + '</h3>' + y.standards.map(row).join(''); }).join('') : a ? a.standards.map(row).join('') : '<p>과목을 고르면 성취기준이 보여요.</p>';
+      q.innerHTML = '<div class="mosc">' + sel('교과', S, cur) + (hi && s ? sel('과목', s.areas, ar) : '') + '</div><div class="scroll molst">' + list + '</div>';
+      var e = q.querySelectorAll('select'); e[0].onchange = function () { draw(v, this.value); }; if (e[1]) e[1].onchange = function () { draw(v, cur, this.value); };
     };
-    var v = pop('<div class="bar"><h2>성취기준</h2><button class="btn sm" data-x="shut">닫기</button></div><div class="mosl"><p>여는 중…</p></div><div class="cdw"><input class="in" maxlength="190" placeholder="직접 쓰기 (고등학교 등)" aria-label="성취기준 직접 쓰기" value="' + E(std()) + '"><button class="btn go" data-x="own">넣기</button></div><small>2022 개정 중학교 교육과정 · 국가교육과정정보센터(NCIC)</small>', function (k, b, v) { x.db.set('soop.std.' + x.cid(), (k === 'pick' ? b.dataset.s : v.querySelector('.cdw .in').value.trim()).slice(0, 200) || null); v.remove(); $('.mohd').innerHTML = head(); }, 'left mostp');
-    if (STD) draw(v); else fetch('std.json').then(function (r) { return r.json(); }).then(function (j) { STD = j; draw(v); }, function () { v.querySelector('.mosl').innerHTML = '<p>목록을 불러오지 못했어요. 아래에 직접 써 주세요.</p>'; });
+    var load = function (v) {
+      var w = lv; v.querySelectorAll('[data-x=lv]').forEach(function (b) { b.classList.toggle('on', b.dataset.v === w); });
+      v.querySelector('.moss').textContent = '2022 개정 ' + (w === 'h' ? '고등학교' : '중학교') + ' 교육과정 · 국가교육과정정보센터(NCIC)';
+      if (STD[w]) return draw(v); v.querySelector('.mosl').innerHTML = '<p>여는 중…</p>';
+      fetch(w === 'h' ? 'std_h.json' : 'std.json').then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { STD[w] = j; if (lv === w) draw(v); }).catch(function () { if (lv === w) v.querySelector('.mosl').innerHTML = '<p>목록을 불러오지 못했어요. 아래에 직접 써 주세요.</p>'; });
+    };
+    var v = pop('<div class="bar"><h2>성취기준</h2><div class="seg"><button data-x="lv" data-v="m">중학교</button><button data-x="lv" data-v="h">고등학교</button></div><button class="btn sm" data-x="shut">닫기</button></div><div class="mosl"></div><div class="cdw"><input class="in" maxlength="190" placeholder="직접 쓰기" aria-label="성취기준 직접 쓰기" value="' + E(std()) + '"><button class="btn go" data-x="own">넣기</button></div><small class="moss"></small>', function (k, b, v) {
+      if (k === 'lv') { if (lv === b.dataset.v) return; lv = b.dataset.v; x.db.set('soop.stdlv', lv); load(v); return; }
+      x.db.set('soop.std.' + x.cid(), (k === 'pick' ? b.dataset.s : v.querySelector('.cdw .in').value.trim()).slice(0, 200) || null); v.remove(); $('.mohd').innerHTML = head();
+    }, 'left mostp');
+    load(v);
   }
   /* 학습지용 QR: 하나로 충분해요. 학생이 언제 찍어도 지금 단계가 열려요 */
   function sheet() {
