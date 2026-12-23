@@ -142,8 +142,9 @@ var API = {
       if (r < 0) say_('내 반에서 찾지 못했어요.', 'MINE');
       var day = Date.now() - 864e5, L = lessons_().filter(function (x) { return x.date > day; });
       if (L.length >= CAP.dayAll || L.filter(function (x) { return x.cid === b.cid; }).length >= CAP.day) say_('오늘은 수업을 더 만들 수 없어요. 내일 다시 해 주세요.');
-      var lid = 'L' + Date.now().toString(36);
-      tab_(lid, ['때', '학생키', '한 일', '내용']); write_(lid, [[new Date(), '', 'open', JSON.stringify({ q: q, kind: kind, durs: durs, cid: b.cid })]]);
+      var lid = 'L' + Date.now().toString(36), prop = [];
+      if (rows[r][5]) try { prop = Object.keys(fold_(sheet_(rows[r][5]).getDataRange().getValues().slice(1)).S); } catch (e) { prop = []; }   // 지지대는 다음 수업에도 이어져요
+      tab_(lid, ['때', '학생키', '한 일', '내용']); write_(lid, [[new Date(), '', 'open', JSON.stringify({ q: q, kind: kind, durs: durs, cid: b.cid, prop: prop })]]);
       write_(T_LESSON, [[lid, b.cid, new Date(), safe_(q), kind, durs.join(',')]]);
       sh.getRange(r + 1, 6).setValue(lid); cache_().remove('cls2');
       return { lid: lid };
@@ -172,7 +173,7 @@ var API = {
 
   tact: function (b) {
     mine_(b);
-    if (['sun', 'hide', 'show'].indexOf(b.op) < 0) say_('알 수 없는 요청이에요.');
+    if (['sun', 'hide', 'show', 'prop', 'unprop'].indexOf(b.op) < 0) say_('알 수 없는 요청이에요.');
     add_(b.lid, [new Date(), String(b.sid || '').slice(0, 20), b.op, JSON.stringify({ r: String(b.rid || '').slice(0, 24) })]); return {};
   },
 
@@ -181,7 +182,7 @@ var API = {
     var ids = Object.keys(ros), live = {};
     var got = ids.length ? cache_().getAll(ids.map(function (s) { return 'h:' + b.lid + ':' + s; })) : {};
     Object.keys(got).forEach(function (k) { live[k.split(':')[2]] = JSON.parse(got[k]); });
-    return { q: R.q, kind: R.kind, durs: m.durs, st: m.st, P: R.P, A: R.A, W: R.W, SW: R.SW, live: live,
+    return { q: R.q, kind: R.kind, durs: m.durs, st: m.st, P: R.P, A: R.A, W: R.W, SW: R.SW, S: R.S || {}, live: live,
       stu: ids.map(function (s) { return { sid: s, no: ros[s].no, nick: ros[s].nick }; }) };
   }
 };
@@ -190,6 +191,7 @@ var API = {
 function studentView_(R, c, me, i) {
   var ros = roster_(c.cid), mine = R.P[me] || null, v = { n: Object.keys(R.P).length, total: Object.keys(ros).length, me: mine };
   if (mine && !ros[me]) ros = roster_(c.cid, true);
+  if ((R.S || {})[me]) v.sup = 1;                        // 지지대: 본인 기기에만 알려요 (시간이 끝나도 계속 쓰기)
   if (i >= 1) {
     var cnt = {}; R.A.forEach(function (a) { cnt[a.to] = cnt[a.to] || [0, 0]; cnt[a.to][a.g]++; });
     v.posts = Object.keys(R.P).filter(function (s) { return s !== me && !R.P[s].hide; }).map(function (s) {
@@ -207,12 +209,12 @@ function studentView_(R, c, me, i) {
 
 /* 한 줄씩 쌓인 기록을 차례로 읽어 지금 모습을 만듭니다 */
 function fold_(rows) {
-  var R = { P: {}, A: [], W: {}, SW: {}, st: null, durs: DURS, q: '', kind: 'pick', cid: '' }, seen = {};
+  var R = { P: {}, A: [], W: {}, SW: {}, S: {}, st: null, durs: DURS, q: '', kind: 'pick', cid: '' }, seen = {};
   rows.forEach(function (r) {
     var t = r[2], s = r[1], d; try { d = JSON.parse(r[3]); } catch (e) { return; }
     if (d.r) { if (seen[s + d.r]) return; seen[s + d.r] = 1; }
     var p = R.P[s];
-    if (t === 'open') { R.q = d.q; R.kind = d.kind; R.durs = d.durs; R.cid = d.cid; }
+    if (t === 'open') { R.q = d.q; R.kind = d.kind; R.durs = d.durs; R.cid = d.cid; (d.prop || []).forEach(function (x) { R.S[x] = 1; }); }
     else if (t === 'ctl') R.st = d;
     else if (t === 'root') { if (!p) p = R.P[s] = {}; if (p.x1) return; p.x = d.x; p.l = d.l; }
     else if (t === 'fruit') { if (!p) p = R.P[s] = { x: d.x, l: d.l }; p.x1 = d.x; p.l1 = d.l; }
@@ -222,6 +224,8 @@ function fold_(rows) {
     else if (t === 'drop') { var w = R.W[d.to] = R.W[d.to] || [], n = 0; for (var k in R.W) if (R.W[k].indexOf(s) >= 0) n++; if (w.indexOf(s) < 0 && n < 3) w.push(s); }
     else if (t === 'sdrop') { var z = R.SW[d.to] = R.SW[d.to] || []; if (z.indexOf(s) < 0) z.push(s); }
     else if (t === 'sun') { if (p) p.sun = p.sun ? 0 : 1; }
+    else if (t === 'prop') R.S[s] = 1;
+    else if (t === 'unprop') delete R.S[s];
     else if (t === 'hide') { if (p) { p.hide = 1; p.redo = 0; } }
     else if (t === 'show') { if (p) { p.hide = 0; p.redo = 0; } }
   });
