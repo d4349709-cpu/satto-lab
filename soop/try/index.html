@@ -2979,7 +2979,7 @@ __f11(cur())})();
 (()=>{const w=document.querySelector('figure[data-fig="5"] .wall');if(!w)return;const cv=t=>t.replace(/^\s*[^.]*?생각해\.\s*왜냐하면\s*/,'').replace(/([았었였했갔졌됐왔켰쳤렸])기 때문이야\.\s*$/,'$1어.').replace(/것이기 때문이야\.\s*$/,'거야.').replace(/이기 때문이야\.\s*$/,'이야.').replace(/기 때문이야\.\s*$/,'다고 생각해.');
 const ap=()=>{const o=document.body.dataset.qk==='open';w.querySelectorAll('.post').forEach(p=>{const it=document.createTreeWalker(p,NodeFilter.SHOW_TEXT);let n;while(n=it.nextNode()){if(n._o==null&&/때문이야/.test(n.data))n._o=n.data;if(n._o!=null){const v=o?cv(n._o):n._o;if(n.data!==v)n.data=v}}})};
 new MutationObserver(ap).observe(w,{childList:true});new MutationObserver(ap).observe(document.body,{attributes:true,attributeFilter:['data-qk']});ap()})()</script><script>(function () {
-  var B = document.body, D = document.documentElement, tea = location.hash === '#t', left = false, raf = 0;
+  var B = document.body, D = document.documentElement, tea = location.hash === '#t', left = false, raf = 0, rt = 0;
   /* 화면 크기에 맞는 배치 고르기: 세로로 긴 화면은 휴대폰 배치를 키워서 씁니다 */
   function device() { var w = innerWidth, h = innerHeight; return w < h * 1.1 ? 'phone' : w < 1200 ? 'tab' : 'pc'; }
   function fit() {
@@ -2993,6 +2993,16 @@ new MutationObserver(ap).observe(w,{childList:true});new MutationObserver(ap).ob
     D.style.setProperty('--tz', z.toFixed(4));
     p.style.setProperty('width', (W / z).toFixed(2) + 'px', 'important');
     p.style.setProperty('height', (H / z).toFixed(2) + 'px', 'important');
+    clearTimeout(rt); rt = setTimeout(read, 60);
+  }
+  /* 화면 위에서 12.5px 보다 작게 보이는 글자는 그만큼 키웁니다 (큰 TV 화면을 줄여 보여 주는 곳은 빼고) */
+  function read() {
+    var f = document.querySelector('figure.cur'); if (!f || f.dataset.fig === '31') return;
+    f.querySelectorAll('*').forEach(function (e) {
+      if (e.closest('svg') || e.dataset.rd) return; var t = false; for (var n = e.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && n.data.trim()) t = true; if (!t || !e.offsetHeight) return;
+      var fs = parseFloat(getComputedStyle(e).fontSize), px = fs * (e.currentCSSZoom || e.getBoundingClientRect().height / e.offsetHeight);
+      if (px < 12.6 && px > 5) { e.dataset.rd = 1; e.style.setProperty('font-size', (fs * Math.min(1.3, 12.6 / px)).toFixed(2) + 'px', 'important'); }
+    });
   }
   function later() { if (!raf) raf = requestAnimationFrame(fit); }
   function set() { var d = device(); if (B.dataset.try !== d) { B.dataset.try = d; setST(d); var b = document.querySelector('.dvsw [data-dv="' + d + '"]'); if (b) b.click(); } later(); }

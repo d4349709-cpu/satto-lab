@@ -156,6 +156,7 @@ var API = {
       if (b.op === 'start') { if (c.i >= 0) return { st: m.st }; st = run(0); }
       else if (c.i < 0) say_('먼저 수업을 시작해 주세요.');
       else if (b.op === 'end') st = { i: 5 };
+      else if (b.op === 'back') { if (c.i < 1 || (b.i !== undefined && b.i !== c.i)) return { st: m.st }; st = { i: c.i - 1, end: now + 60000 }; }   // 잘못 넘겼을 때: 앞 단계를 1분 더
       else if (c.i > 4) return { st: m.st };
       else if (b.op === 'next') { if (b.i !== undefined && b.i !== c.i) return { st: m.st }; st = run(c.i + 1); }
       else if (b.op === 'pause') st = c.paused ? m.st : { i: c.i, left: c.left, paused: 1 };
