@@ -136,7 +136,7 @@ function Student(root, api, o) {
 
   function which() {
     if (!me) return S.at || 'home'; if (!L) return 'wait'; var i = C().i, m = my();
-    if (i < 0) return 'wait'; if (m.hide) return m.redo ? 'redo' : 'fix'; if (i > 4) return 'end'; if (!m.x) return 'write';
+    if (i < 0) return 'wait'; if (i > 4) return 'end'; if (m.hide) return m.redo ? 'redo' : 'fix'; if (!m.x) return 'write';
     if (i === 0) return loc.edit ? 'write' : 'grown'; if (i === 1) return 'look'; if (i === 2) return ansTo ? 'answer' : 'flower';
     if (i === 3) return m.x1 ? 'fruited' : 'fruit'; return m.seed ? 'basket' : loc.skip ? 'end' : 'seed';
   }
