@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><link rel="icon" href="img/seed32.png"><title>생각이 숲숲 · 체험하기</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet"><link rel="stylesheet" href="app.css"><style>html,body{margin:0;height:100%;background:#FFFDF8}#app{height:100dvh}/* 휴대폰에선 오른쪽 끝 손잡이가 글을 가리지 않게 */@media(max-width:700px){.soop .pg,.soop.s .pg,.soop.t .pg{padding-left:20px;padding-right:20px}}</style></head>
+<body><div id="app"></div><script src="sim.js"></script><script src="server.demo.js"></script><script src="qr.js"></script><script src="world.js"></script><script src="demo.js"></script><script src="hub.js"></script><script src="more.js"></script><script src="tmenu.js"></script><script src="app.js"></script>
+<script>
+/* 체험하기: 진짜 앱과 같은 화면에 예시 반(3학년 1반)을 넣어 보여 줘요. 저장되지 않아요. #s 학생, #t 선생님 */
+(function(){var who=location.hash==='#t'?'t':'s',D=SOOP_DEMO({who:who,today:who==='s'?0:1}),mem=SOOP_MEM(),el=document.getElementById('app'),now,out=function(){if(parent!==window)parent.postMessage('soop-try-exit','*');else location.href='index.html'};
+/* 할 일을 마치면 남은 시간을 20초(친구 글을 읽는 단계는 40초)로 줄여, 기다려도 곧 다음 단계가 열려요. 고쳐 쓰기를 누르면 1분을 더 줘요 */
+var STEP={done:function(i){cut(i===1||i===2?40:20)},more:function(){if(D.left(0)<6e4)ctl('plus')},go:function(){ctl('next')},away:function(){ctl('pause')},stay:function(){ctl('resume')}},cut=function(n){D.left(n);now.poll()};
+mem.set('soop.guide.s',1);mem.set('soop.guide.t',1);
+if(who==='s'){mem.set('soop.me',D.mine[0]);mem.set('soop.mine',D.mine);now=new SOOP.Student(el,D.api,{store:mem,fast:900,quiet:1,onLeave:out,step:STEP})}
+else{mem.set('soop.tkey',D.tk);D.post({a:'thome',tk:D.tk}).classes.forEach(function(c){mem.set('soop.names.'+c.cid,D.names)});now=new SOOP.Teacher(el,D.api,{store:mem,fast:1000,base:location.href.split(/try\.html/)[0],onExit:out,demo:1})}
+var used=0;addEventListener('pointerdown',function(){used=1;try{parent.SOOP.touch()}catch(e){}},true);
+window.SOOP_BACK={depth:function(){return Math.max(0,now.depth()-(who==='s'?1:0))*used},back:function(){now.back()}};if(parent===window)SOOP.nav(SOOP_BACK.depth,SOOP_BACK.back);
+/* 학생 체험: 씨앗을 심으면 선생님이 시작한 것처럼 수업이 열려요. '다음'을 누르면 다음 단계로 넘어가요 */
+var ctl=function(op){D.post({a:'tctl',tk:D.tk,lid:D.lid,op:op});now.poll()},st=function(){var p=D.post({a:'tpoll',tk:D.tk,lid:D.lid});return SOOP.cur(p.st,p.durs,Date.now()).i},pl=0;
+/* 안 쓰고 넘기면 파란별의 예시 글을 대신 내요. 그래야 다음 단계가 이어져요 */
+var fill=function(){var i=st(),u=D.U[0],p=D.post({a:'tpoll',tk:D.tk,lid:D.lid}).P[u.sid]||{},t=D.TEN.filter(function(x){return x.n===u.nick})[0],put=function(k,d){D.post({a:'put',code:D.c.code,sid:u.sid,key:u.key,lid:D.lid,t:k,d:d,rid:'fill'+k})};if(i===0&&!p.x)put('root',{x:t.a,l:t.l0});if(i===3&&!p.x1)put('fruit',{x:t.b,l:t.l1})};
+if(who==='s')window.SOOP_STEP={show:function(){return !!(document.querySelector('.pg')||{dataset:{}}).dataset.v&&!document.querySelector('.hasnav,.nxb')&&st()<5&&st()>=0},go:function(){fill();ctl('next')}};
+setInterval(function(){D.bots();if(who==='s'&&!pl&&document.querySelector('.field .mine')){pl=1;setTimeout(function(){if(st()<0)ctl('start')},3200)}},500);window.SOOP_NOW=now;window.SOOP_M=mem;window.SOOP_D=D})();
+</script></body></html>

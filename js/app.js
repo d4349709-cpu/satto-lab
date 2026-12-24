@@ -69,13 +69,13 @@
         <b style="font-size:18px">${title}</b>
         <span class="small mute">${desc} 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.</span>
         <div style="text-align:left">${codeBox(tag)}</div>
-        <span class="tiny mute">코드는 인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></span></div>`;
+        <span class="tiny mute">코드는 인스타그램 @ssattosam을 팔로우하고 게시물에 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></span></div>`;
   }
   function openLogin(why) {
     sheet(`<h2>코드로 입장해요</h2>
       <p class="lead small">${esc(why || '받은 코드를 한 번만 넣으면 이 기기에서는 계속 쓸 수 있어요.')}</p>
       <div style="margin:16px 0 10px">${codeBox('sheet')}</div>
-      <p class="tiny mute">코드는 인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></p>`);
+      <p class="tiny mute">코드는 인스타그램 @ssattosam을 팔로우하고 게시물에 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요. <a href="#/unlock">받는 방법 ›</a></p>`);
   }
   async function redeem(tag) {
     const inp = $('#code-' + (tag || 'page')), err = $('#cerr-' + (tag || 'page'));
@@ -892,7 +892,7 @@
     const s = (S.boot && S.boot.settings) || {};
     return `<section class="sec stack" id="start-sec">${secHead('START', validCred() ? '입장했어요' : '코드로 시작해요')}
       <div class="start-card">
-        <div class="st-row"><span class="st-n">1</span><div><b>코드 받기</b><span>인스타그램 게시물에 좋아요를 누르고 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요.</span>
+        <div class="st-row"><span class="st-n">1</span><div><b>코드 받기</b><span>인스타그램 @ssattosam을 팔로우하고 게시물에 '코드'로 댓글을 달거나, 블로그 이웃추가 후 글에 댓글을 남기면 받아요.</span>
           <a class="link small" href="#/unlock">${validCred() ? '코드 받는 곳 ›' : '코드 넣기 ›'}</a></div></div>
         <div class="st-row"><span class="st-n">2</span><div><b>한 번 넣으면 이 기기에서 계속</b><span>횟수 제한 없이 4개 대회 수상작을 분석해요. 코드는 관심 키워드 통계를 실제 준비하는 선생님들의 검색으로 채우기 위해서예요.</span></div></div>
         <button type="button" class="st-row st-gift" data-act="go-reviews"><img class="bk3d" src="img/book3d.webp?v=1" alt="" width="40" height="54"><div><b>후기 남기고 연구대회 책 선물 받기</b><span>써 보신 소감을 남겨 주시면, 몇 분을 골라 곧 나올 책을 보내 드려요.</span></div><span class="st-go" aria-hidden="true">›</span></button>
@@ -1188,7 +1188,7 @@
         <h2 style="margin:0">코드 받는 곳</h2><div class="small mute">편한 곳 한 군데만 들러 주세요.</div>
         <div class="notice">${ICON.shield}<span>${esc(s['코드 안내 문구'] || '통계의 신뢰도를 위해 코드는 주기적으로 바뀌어요. 받으신 코드는 다른 분과 공유하지 말아 주세요. 한 번 넣으면 이 기기에서는 계속 쓸 수 있어요.')}</span></div>
         <div class="card stack" style="gap:10px"><b class="row" style="gap:10px"><span class="ic ic-ig sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span>인스타그램 @ssattosam</b>
-          <div class="row small"><span class="step">1</span><span>아래 게시물에 <b>좋아요</b>를 누르고 <b>'코드'로 댓글</b>을 달아 주세요</span></div>
+          <div class="row small"><span class="step">1</span><span><b>@ssattosam을 팔로우</b>하고 아래 게시물에 <b>'코드'로 댓글</b>을 달아 주세요</span></div>
           <div class="row small"><span class="step">2</span><span>사또샘이 <b>DM으로 코드</b>를 보내 드려요</span></div>
           <a class="link" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener">댓글 달 게시물 열기 ›</a></div>
         <div class="card stack" style="gap:10px"><b class="row" style="gap:10px"><span class="ic ic-bl sm" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span>네이버 블로그</b>
@@ -1567,7 +1567,7 @@
         <div><div class="small mute b">중등 역사교사</div><h2 style="margin:2px 0">사또샘</h2>
         <div class="small"><b>2026 수업혁신사례연구대회 <span style="white-space:nowrap">전국 1등급</span></b><br>연구대회 4년 연속 입상</div></div></section>
       <section class="sec"><h2>입장 코드 받는 곳</h2><p class="small mute" style="margin:0 0 6px">코드는 '관심 키워드' 통계를 믿을 수 있게 하려는 거예요. 편한 곳에서 받아 가세요.</p><div class="card">
-        <a class="ch" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener"><span class="ic ic-ig" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">이 게시물에 좋아요 누르고 '코드'로 댓글 달아 주세요</span></span></a>
+        <a class="ch" href="${esc(CODE_INSTA)}" target="_blank" rel="noopener"><span class="ic ic-ig" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#fff" stroke-width="2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r="1.1" fill="#fff" stroke="none"/></svg></span><span><b>인스타그램 @ssattosam</b><br><span class="tiny mute">팔로우하고 이 게시물에 '코드'로 댓글 달아 주세요</span></span></a>
         <a class="ch" href="${esc(CODE_POST)}" target="_blank" rel="noopener"><span class="ic ic-bl" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H13l-3.5 3.6V16h-3A2.5 2.5 0 0 1 4 13.5z" fill="#fff"/><text x="12" y="12.9" text-anchor="middle" font-size="7.2" font-weight="900" fill="#03A94E" font-family="Arial,sans-serif">blog</text></svg></span><span><b>네이버 블로그</b><br><span class="tiny mute">이웃추가하고 이 글에 댓글 남겨 주세요</span></span></a>
       </div></section>
       ${reviewsBlock(S.boot && S.boot.reviews)}

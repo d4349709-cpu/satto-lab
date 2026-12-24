@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<title>생각이 숲숲</title><link rel="icon" type="image/png" sizes="32x32" href="img/seed32.png"><link rel="icon" type="image/png" sizes="64x64" href="img/seed64.png"><link rel="apple-touch-icon" href="img/seed180.png"><link rel="manifest" href="app.webmanifest"><meta name="theme-color" content="#FFFDF8">
+<meta name="description" content="질문 하나로 쓰고, 나누고, 고치는 토론 수업. 이유를 쓰면 나무가 자라고 친구의 답으로 꽃이 피어요.">
+<!-- 카카오톡 등으로 보낼 때 보이는 그림과 글 (주소를 옮기면 아래 두 주소도 바꿔 주세요) -->
+<meta property="og:type" content="website"><meta property="og:site_name" content="생각이 숲숲"><meta property="og:title" content="생각이 숲숲"><meta property="og:description" content="질문 하나로 쓰고, 나누고, 고치는 토론 수업"><meta property="og:url" content="https://d4349709-cpu.github.io/satto-lab/soop/"><meta property="og:image" content="https://d4349709-cpu.github.io/satto-lab/soop/img/share2.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="생각이 숲숲: 이유 쓰기, 친구 글 읽기, 답하기, 고쳐 쓰기로 나무가 자라는 그림"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css"><link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css"><style>html,body{margin:0;height:100%;background:#FFFDF8}#app{height:100dvh}</style></head>
+<body><div id="app"></div><script src="config.js"></script><script src="qr.js"></script><script src="world.js"></script><script src="hub.js"></script><script src="more.js"></script><script src="tmenu.js"></script><script src="app.js"></script>
+<script>
+(function(){var url=(window.SOOP_CFG||{}).API,code=(new URLSearchParams(location.search).get('c')||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,8),now=null,dm=/[?&]try\b/.test(location.search); /* 주소 끝에 ?try 를 붙이면 '체험하기'가 골라진 채 열려요 */
+var fresh=function(){var a=document.getElementById('app'),b=document.createElement('div');b.id='app';a.replaceWith(b);return b};
+var ok=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url||'')||/^http:\/\/localhost(:\d+)?\//.test(url||'');
+/* 서버 주소가 아직 없어도 첫 화면과 체험하기는 열립니다 */
+if(!ok){now=new SOOP.Student(fresh(),null,{store:{get:function(){return null},set:function(){}},onTry:SOOP.Try,onPlay:SOOP.Play,demo:dm,off:'아직 준비 중이에요. 체험하기로 먼저 둘러보세요.'});SOOP.nav(function(){return now.depth()},function(){now.back()});return}
+var api=SOOP.httpApi(url),stu=function(){if(now)now.kill();now=new SOOP.Student(fresh(),api,{code:code,onTeacher:tea,onTry:SOOP.Try,onPlay:SOOP.Play,demo:dm})},tea=function(){if(now)now.kill();now=new SOOP.Teacher(fresh(),api,{onPlay:SOOP.Play,onExit:function(){code='';stu()}});now.isT=1};
+location.hash==='#t'?tea():stu();
+SOOP.nav(function(){return now.isT?1+now.depth():now.depth()},function(){if(now.isT&&!now.depth()){code='';stu()}else now.back()})})();
+</script></body></html>

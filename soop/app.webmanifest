@@ -1,0 +1,30 @@
+{
+ "name": "생각이 숲숲",
+ "short_name": "생각이 숲숲",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#FFFDF8",
+ "theme_color": "#FFFDF8",
+ "lang": "ko",
+ "icons": [
+  {
+   "src": "img/seed192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "img/seed512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "img/seedmask.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
