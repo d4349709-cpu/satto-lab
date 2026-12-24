@@ -350,17 +350,21 @@
     // 본도 재직 교육경력: 휴직과 그 밖의 파견 기간은 빠짐(경기도교육청 파견은 인정)
     (st.leaves || []).forEach(l => { const k = LEAVE[l.k]; if (!k || k.jang) return; const a = Math.max(D(l.s), gs), b = Math.min(D(l.e) + DAY, now + DAY); if (b > a) gg -= months(a, b); });
     gg = Math.max(0, gg);
+    // 전형기준 제5조②6: 전형 시행 직전년도 자율연수휴직자는 추천할 수 없어요. 전형은 해마다 4월 공고라 5월부터는 다음 해 전형으로 봐요
+    const ny = ymd(now)[0] + (ymd(now)[1] >= 5 ? 1 : 0), py = ny - 1;
+    const selfPrev = (st.leaves || []).some(l => l.k === 'self' && D(l.s) != null && D(l.s) <= Date.UTC(py, 11, 31) && D(l.e) >= Date.UTC(py, 0, 1));
     const j = jangYears(st), sp = st.tt === 'sp';
     const items = [
       { k: 'edu', n: '교육경력', need: '12년 이상', ok: edu >= 144, have: edu, short: Math.max(0, 144 - edu) },
       { k: 'gg', n: '경기 근무', need: '5년 이상', ok: gg >= 60, have: gg, short: Math.max(0, 60 - gg) },
       { k: 'bo', n: '보직', need: sp ? '해당 없음' : '3년 이상', ok: sp || j.boY >= 3, have: Math.round(j.boY * 10) / 10, short: sp ? 0 : Math.ceil(Math.max(0, 3 - j.boY) * 10) / 10 },
-      { k: 'lv', n: '휴직 중이 아닐 것', need: '지금', ok: !onLeave, have: onLeave }
+      { k: 'lv', n: '휴직 중이 아닐 것', need: '지금', ok: !onLeave, have: onLeave },
+      { k: 'self', n: '직전년도 자율연수휴직 아님', need: '지난해', ok: !selfPrev, have: selfPrev }
     ];
     // 언제 응시할 수 있나 (개월 부족분은 날짜로, 보직은 학년도 끝으로)
     let when = now;
     items.forEach(it => {
-      if (it.ok || it.k === 'lv') return;
+      if (it.ok || it.k === 'lv' || it.k === 'self') return;
       if (it.k === 'bo') when = Math.max(when, syEnd(schoolYear(now) + Math.ceil(it.short - 1e-9)));
       else when = Math.max(when, addMonths(now, Math.ceil(it.short)));
     });
