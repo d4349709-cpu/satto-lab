@@ -199,9 +199,10 @@ B.A = {
   hdew: function (b) { var c = mine().filter(function (y) { return y.sid === b.dataset.s; })[0], h = c.sid === me().sid ? H : HL[c.sid]; b.disabled = true; ask({ a: 'fput', t: 'dew', d: {}, rid: x.rid() }, c).then(function (r) { if (!r.ok) { x.toast(r.error); b.disabled = false; return; } h.miss = 0; h.dew--; x.grow('forest' + Math.max(1, sums(h).lv), '숲이 깨어났어요', '이슬 방울이 숲을 적셨어요.'); draw(); }); },
   hadd: function () { x.add(); }
 };
-B.nav = function (on) {
+B.tabs = TABS.map(function (t) { return [t[0], t[1], IC[t[0]]]; });
+B.nav = function (on, bak) {
   var n = root.querySelector('.hbnav'); root.classList.toggle('hasnav', !!on); if (!on) { if (n) n.remove(); return; } if (!n) { n = document.createElement('nav'); n.className = 'hbnav'; n.setAttribute('aria-label', '학생 메뉴'); root.appendChild(n); }
-  var h = TABS.map(function (t) { return '<button data-do="htab" data-k="' + t[0] + '" class="' + (x.tab() === t[0] ? 'on' : '') + '"' + (x.tab() === t[0] ? ' aria-current="page"' : '') + '>' + IC[t[0]] + t[1] + '</button>'; }).join(''); if (n.dataset.h !== h) { n.dataset.h = h; n.innerHTML = h; }
+  var h = TABS.map(function (t) { return '<button data-do="htab" data-k="' + t[0] + '" class="' + (x.tab() === t[0] ? 'on' : '') + '"' + (x.tab() === t[0] ? ' aria-current="page"' : '') + '>' + IC[t[0]] + (bak && t[0] === 'cls' ? '수업으로' : t[1]) + '</button>'; }).join(''); n.classList.toggle('bak', !!bak); if (n.dataset.h !== h) { n.dataset.h = h; n.innerHTML = h; }
 };
 B.tick = tickClk; B.load = load; B.depth = function () { return sub ? 1 : 0; }; B.back = function () { if (sub) { sub = null; draw(); return true; } return false; };
 B.reset = function () { H = null; HL = {}; FV = {}; sub = null; wl = null; err = ''; clearTimeout(tmr); busy = 0; B.vd = {}; };
