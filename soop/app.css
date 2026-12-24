@@ -287,7 +287,7 @@
 /* 첫 화면: 낮은 창에서는 캐릭터를 옆으로, 작은 휴대폰에서는 캐릭터를 줄여요 */
 @container (max-height:600px) and (max-width:599.9px){.soop .hm0 .hero img{height:26cqh}}
 @container (max-height:560px) and (min-width:600px){.soop .hm0{grid-template-rows:1fr auto auto auto 1fr;align-content:stretch}.soop .hm0>.hero{grid-row:1/-1;align-self:center}.soop .hm0>.seg{grid-area:2/2}.soop .hm0>.role{grid-area:3/2}.soop .hm0>.ply{grid-area:4/2}}
-@container sp (max-height:460px) and (min-width:740px){.soop.s.hasnav>.pg>.hbwk{min-height:8.2em;flex-basis:8.2em}.soop .hbwk>.btn{min-height:34px;padding:.1em .6em;font-size:.8em}.soop .hbwk>.chip{font-size:.75em}}
+@container sp (max-height:460px) and (min-width:740px){.soop.s.hasnav>.pg>.hbwk{min-height:8.2em;flex-basis:8.2em}.soop .hbwk>.btn{min-height:36px;padding:.1em .6em;font-size:.8em}.soop .hbwk>.chip{font-size:.75em}}
 /* 질문 숲: 어디부터 어디까지가 질문 목록인지 보이게 옅은 테두리를 둘러요 */
 .soop .hbqf{border:2px solid #D3C1A4;border-radius:18px;background:#F8F1E3;padding:.6em}
 @container (max-height:640px) and (min-height:470px){.soop.s.hasnav>.pg:has(.hbqf){overflow:hidden;gap:.45em;padding-top:.5em}.soop.s.hasnav>.pg>.hbqf{flex:1 1 0;min-height:0;overflow-y:auto}.soop.s.hasnav>.pg:has(.hbqf) :is(.hbql small,.hbwt small){display:none}}
@@ -295,7 +295,7 @@
 .soop .hbwt.gd{align-items:center}.soop .hbwt.gd>p{align-self:center}
 @container (max-height:700px) and (min-height:620.1px) and (min-width:740px) and (max-width:899.9px){.soop.s.hasnav>.pg>.hbwk{min-height:9em;flex-basis:9em}}
 @container (max-height:460px) and (min-width:560px){.soop.s.hasnav>.pg:has(.hbwk){gap:.35em;padding-top:.35em;padding-bottom:.35em}.soop.s.hasnav>.pg:has(.hbwk) .hbmq{padding:.05em .6em;border-radius:14px}.soop.s.hasnav>.pg:has(.hbwk) .hbmq .btn{min-height:36px;padding-top:.15em;padding-bottom:.15em}.soop.s.hasnav>.pg:has(.hbwk) .hbwt .btn.big{min-height:44px;padding-top:.2em;padding-bottom:.2em}.soop.s.hasnav>.pg:has(.hbwk) .hbcan{height:44px}}
-@container sp (max-height:700px) and (min-width:740px) and (max-width:899.9px){.soop .hbwk>.btn{min-height:34px;padding:.1em .6em;font-size:.85em}}
+@container sp (max-height:700px) and (min-width:740px) and (max-width:899.9px){.soop .hbwk>.btn{min-height:36px;padding:.1em .6em;font-size:.85em}}
 /* 선생님 타이머: 질문은 위, 시계는 가운데, 단추는 아래 칸에 늘 같은 자리 */
 .soop .tmd{display:inline-block;width:.62em;text-align:center;font-style:normal}
 .soop .tmi{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
