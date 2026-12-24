@@ -612,7 +612,7 @@
     if (sc === 'jang') return se ? (st.lv === 'e' ? '서울 초등 전형 시행 계획(공고 제2026-188호)' : '서울 중등 전형 시행 계획(2026. 4. 9.)') : '경기 제36차 교육전문직원 전형기준';
     return se ? '교육공무원 승진규정, 서울 승진가산점 평정 규정(공고 제2025-29호)' : '교육공무원 승진규정, 경기 평정업무처리요령(' + (st.lv === 'e' ? '초등' : '중등') + ', 2026. 2. 28.)';
   }
-  function disc(scope) { return `<div class="disc">근거 ${discBasis(scope || 'pro')}.<br>참고용 계산이라 실제와 다를 수 있어요. <button class="lk" data-a="sheet" data-v="docs">원문 확인 ›</button></div>`; }
+  function disc(scope) { return `<div class="disc"><button class="lk bs" data-a="sheet" data-v="docs"><b>근거</b> ${discBasis(scope || 'pro')} ›</button><br>참고용 계산이라 실제와 다를 수 있어요.</div>`; }
   function ymHtml(m) { const o = C.ym(m); return (o.y ? o.y + '<small>년</small> ' : '') + o.m + '<small>개월</small>'; }
 
   // ---------- 교감 ----------

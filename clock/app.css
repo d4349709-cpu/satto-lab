@@ -310,7 +310,7 @@ h1.q{font-weight:800}
 .inp input{width:100%}
 .inp{white-space:nowrap}
 @media(min-width:900px){.bot.mo{display:none!important}}
-.disc{font-size:11.5px;color:#8A8A86;line-height:1.4;margin-top:8px}.disc .lk{font-size:11.5px;color:#5E5E5E;text-decoration:none;font-weight:700}
+.disc{font-size:11.5px;color:#8A8A86;line-height:1.4;margin-top:8px}.disc .lk{font-size:11.5px;color:#5E5E5E;text-decoration:none;font-weight:700}.disc .lk.bs{font-weight:500;text-align:left;line-height:1.45}.disc .lk.bs b{color:#100D0D;margin-right:4px}
 .wi{display:grid;gap:9px;margin-top:10px}
 .wr{display:grid;grid-template-columns:118px 1fr 40px;align-items:center;gap:8px;font-size:13px;color:var(--ink2)}
 .wr span.on{font-weight:800;color:var(--ink)}.wr b{text-align:right;font-size:15px}
