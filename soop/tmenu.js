@@ -2,11 +2,12 @@
    학생 화면(hub.js)을 읽기만 하는 모습으로 함께 쓰고, 학생 기록(누가기록)은 여기서 그려요. */
 window.SOOP_TMENU = function (x, m) {
 'use strict';
-var E = x.E, im = x.im, LN = x.LN, F = null, fc = '', at = 0, busy = 0, err = '', tab = 'wood', sid = null, day = null, wl = null, term = '', FV = {}, all = 0;
+var E = x.E, im = x.im, LN = x.LN, F = null, fc = '', at = 0, busy = 0, err = '', tab = 'wood', sid = null, day = null, wl = null, term = '', FV = {}, all = 0, from = '';
 var sd = function (t) { var d = new Date(t); return (d.getMonth() + 1) + '/' + d.getDate(); }, dt = function (t) { var d = new Date(t); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
 var HB = window.SOOP_HUB({ ro: 1, E: E, im: im, leaf: x.leaf, tree: x.tree, LN: LN, LC: x.LC, root: x.root, pg: x.pg, db: x.db, now: x.now, mmss: x.mmss, tmSet: x.tmSet, toast: x.toast, draw: draw, load: load, me: function () { return { sid: '', nick: '', cls: x.cls().name }; }, tab: function () { return x.view() === 'hub' ? tab : 'cls'; }, asked: asked, csel: function () { return csel(); } });
 var csel = function () { var H = x.all(); return H.length < 2 || x.bak() ? '' : '<select class="in tmcs" aria-label="반 고르기">' + H.map(function (c) { return '<option value="' + c.cid + '"' + (c.cid === x.cid() ? ' selected' : '') + '>' + E(c.name) + '</option>'; }).join('') + '</select>'; };
-var bar = function (t, r) { return '<div class="bar" data-hub>' + x.nb + '<h2>' + t + '</h2>' + csel() + (r || '') + '</div>'; };
+/* 아래 메뉴로 바로 오가는 화면이라 위에는 이전·메뉴를 두지 않아요. 다른 화면에서 한 학생을 눌러 들어왔을 때만 '이전' */
+var bar = function (t, r) { return '<div class="bar" data-hub>' + (tab === 'stu' && from ? '<button class="btn sm bk" data-do="thbk">‹ 이전</button>' : '') + '<h2>' + t + '</h2>' + csel() + (r || '') + '</div>'; };
 function set(h, k) {                                      // data-keep 칸의 스크롤 자리는 다시 그려도 그대로. 학생 목록(list)은 학생을 바꿔도 그대로
   var pg = x.pg, Y = {}, ks = function () { return [].slice.call(pg.querySelectorAll('[data-keep]')); }; if (pg.dataset.hh === h && pg.querySelector('[data-hub]')) return;
   ks().forEach(function (e) { var n = e.dataset.keep; if (n === 'list' || pg.dataset.hk === k) Y[n] = [e.scrollTop, e.scrollLeft]; }); pg.innerHTML = h; pg.dataset.hh = h; pg.dataset.hk = k;
@@ -62,7 +63,7 @@ function card(s, S, T, L) {
   set(bar('학생 기록', sel(T) + XB) + '<div class="rec grow tmst"><div class="rl scroll" data-keep="list">' + S.map(function (y) { var d = D ? D.s[y.sid] : (L.filter(function (l) { return l.s[y.sid]; })[0] || { s: {} }).s[y.sid]; return '<button class="' + (y.sid === s.sid ? 'on' : '') + '" data-do="thst" data-s="' + y.sid + '">' + tr(d) + '<span>' + E(x.full(y)) + '</span></button>'; }).join('') + '</div><div class="tmsr"><div class="wh"><h2>' + E(x.full(s)) + (x.nm(s) === s.nick ? '' : ' <small>' + E(s.nick) + '</small>') + '</h2>' + (D && D.s[s.sid] ? '<button class="btn sm go" data-do="threr" data-k="grd" data-l="' + day + '" data-s="' + s.sid + '">채점·세특 메모</button>' : '') + '</div>' + (L.length ? '<div class="hbd0" data-keep="c"><button class="' + (D ? '' : 'on') + '" data-do="thone" data-l="" data-s="' + s.sid + '">한 학기</button>' + L.map(function (l) { return '<button class="' + (l === D ? 'on' : '') + '" data-do="thone" data-l="' + l.lid + '" data-s="' + s.sid + '">' + sd(l.date) + '</button>'; }).join('') + '</div>' : '') + h + '</div></div>', 'tc' + s.sid + term + (day || ''));
   if (keep !== null) { var e = x.pg.querySelector('#thm'); if (e) e.value = keep; }
 }
-x.root.addEventListener('change', function (e) { if (x.view() !== 'hub') return; var v = e.target.value; if (e.target.matches('.tmcs')) { memo(); sid = null; day = null; wl = null; term = ''; HB.feed(null); FV = {}; err = ''; x.setC(v); } else if (e.target.matches('.tmt')) { memo(); term = v; draw(); } });
+x.root.addEventListener('change', function (e) { if (x.view() !== 'hub') return; var v = e.target.value; if (e.target.matches('.tmcs')) { memo(); sid = null; day = null; wl = null; term = ''; if (from === 'rec') from = ''; HB.feed(null); FV = {}; err = ''; x.setC(v); } else if (e.target.matches('.tmt')) { memo(); term = v; draw(); } });
 function memo(say) {                                      // 고친 메모는 다른 곳으로 갈 때도 저장해요
   var e = x.pg.querySelector('#thm'); if (!e || !F) return; var s = e.dataset.s, t = e.value.trim(), old = (F.M || {})[s] || ''; if (t === old) { if (say) say('저장했어요'); return; }
   F.M = F.M || {}; F.M[s] = t; e.defaultValue = t; m.put('memo', { x: t }, s).then(function (r) { if (!r.ok) { F.M[s] = old; x.toast('메모를 저장하지 못했어요. ' + r.error); } else if (say) say('저장했어요'); });
@@ -79,17 +80,18 @@ function draw() {
   if (tab === 'wood') wood(); else if (tab === 'stu') stu(); else HB[tab]();
 }
 var A = {
-  htab: function (b) { var k = b.dataset.k; memo(); if (k === 'cls') return x.toCls(); if (x.view() === 'hub' && k === tab) sid = null; tab = k; sid = null; day = null; x.open(); },
+  htab: function (b) { var k = b.dataset.k; memo(); if (k === 'cls') return x.toCls(); if (x.view() === 'hub' && k === tab) sid = null; tab = k; sid = null; day = null; from = ''; x.open(); },
+  thbk: function () { memo(); if (from === 'rec') { from = ''; return x.prev(); } tab = 'wood'; from = ''; day = null; x.mark(); draw(); },
   thre: function () { err = ''; draw(); }, thday: function (b) { wl = b.dataset.l; draw(); }, thmore: function () { all = !all; draw(); },
   thst: function (b) { go(b.dataset.s); }, 
-  thone: function (b) { var l = b.dataset.l || null, T = m.terms(); if (l) Object.keys(T).forEach(function (k) { if (T[k].some(function (y) { return y.lid === l; })) term = k; }); tab = 'stu'; go(b.dataset.s, l); },
-  thsem: function (b) { tab = 'stu'; sid = b.dataset.s; day = null; term = ''; x.open(); },
+  thone: function (b) { var l = b.dataset.l || null, T = m.terms(); if (l) Object.keys(T).forEach(function (k) { if (T[k].some(function (y) { return y.lid === l; })) term = k; }); if (tab === 'wood') from = 'wood'; tab = 'stu'; go(b.dataset.s, l); },
+  thsem: function (b) { from = 'rec'; tab = 'stu'; sid = b.dataset.s; day = null; term = ''; x.open(); },
   thsv: function () { memo(function (t) { var e = x.pg.querySelector('.thms'); if (e) e.textContent = t; }); }, threr: function (b) { memo(); delete FV[b.dataset.l]; x.rec(b.dataset.l, b.dataset.k, b.dataset.s); },
   thq: function (b) { var q = b.dataset.x; m.pop('<h2>이 질문으로 수업할까요?</h2><div class="q">' + E(q) + '</div><p>‘오늘의 질문’ 칸에 넣어 드려요. 고쳐 쓸 수 있어요.</p><div class="two"><button class="btn big" data-x="shut">닫기</button><button class="btn go big" data-x="ok">오늘의 질문에 넣기</button></div>', function (k, y, v) { v.remove(); x.useQ(q); }, ''); },
   threc: function (b) { var id = b.dataset.id, i = F.rec.indexOf(id), on = i >= 0, q = F.Q[id].x, name = x.cls().name; if (on) { F.rec.splice(i, 1); F.sc = (F.sc || []).filter(function (z) { return z.id !== id; }); } else { F.rec.push(id); F.sc = (F.sc || []).concat([{ id: id, x: q, w: 0, cl: name }]); } feed(); draw(); m.put('rec', { id: id, x: q, off: on ? 1 : 0 }).then(function (r) { if (!r.ok) x.toast(r.error); load(); }); },
   thx: function () { m.save('생각이숲숲_누가기록.csv', csv(), 'text/csv;charset=utf-8'); }
 };
 ['hseg', 'hqt', 'hpath', 'hft', 'hfull', 'horig'].forEach(function (k) { A[k] = HB.A[k]; });
-return { A: A, tabs: HB.tabs, draw: function () { if (F && Date.now() - at > 5000) load(); draw(); }, state: function (v) { if (v) { var a = v.split('|'); tab = a[0]; sid = a[1] || null; day = a[2] || null; } return tab + '|' + (sid || '') + '|' + (day || ''); }, csv: csv, leave: memo,
+return { A: A, tabs: HB.tabs, draw: function () { if (F && Date.now() - at > 5000) load(); draw(); }, state: function (v) { if (v) { var a = v.split('|'); tab = a[0]; sid = a[1] || null; day = a[2] || null; from = a[3] || ''; } return tab + '|' + (sid || '') + '|' + (day || '') + '|' + from; }, csv: csv, leave: memo,
   nav: function (on, bak) { if (!on || x.view() !== 'hub') { x.root.classList.remove('s'); x.root.classList.add('t'); } HB.nav(on, bak); }, fresh: function () { FV = {}; at = 0; F = null; err = ''; } };
 };
