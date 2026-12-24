@@ -654,7 +654,7 @@
     const st = S.st, j = C.jangScore(st), el = j.elig, cmp = jangCompare(), pc = innerWidth >= 900;
     const rowsJ = [{ k: 'jc', n: '경력 가산', v: j.career.v, m: 15, a: cmp && cmp.ok ? cmp.a.jc : null }, { k: 'jr', n: '연구실적', v: j.res, m: 2, a: cmp && cmp.ok ? cmp.a.jr : null }, { k: 'ja', n: '포상·위촉', v: j.aw, m: 3, a: cmp && cmp.ok ? cmp.a.ja : null }];
     if (!el) return `<main id="jang">${tabs('jang', 'me')}<div class="card hero s3">첫 임용일을 먼저 넣어 주세요.</div></main>`;
-    const itemTxt = it => it.k === 'edu' || it.k === 'gg' ? ymk(it.have) : it.k === 'bo' ? (st.tt === 'sp' ? '면제' : it.have + '년' + (it.ok ? '' : ', ' + it.short + '년 더')) : (it.have ? '휴직 중' : '근무 중');
+    const itemTxt = it => it.k === 'edu' || it.k === 'gg' ? ymk(it.have) : it.k === 'bo' ? (st.tt === 'sp' ? '면제' : ymk(it.have * 12) + (it.ok ? '' : ', ' + ymk(it.short * 12) + ' 더')) : (it.have ? '휴직 중' : '근무 중');
     if (!el.ok) {
       const add = [];
       if (j.aw < 3) add.push(['교육감 표창이나 위촉 1건', '포상', '+' + n2(Math.min(3, j.aw + 0.4) - j.aw)]);
