@@ -14,9 +14,9 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(
 <script src="sim.js"></script><script src="server.demo.js"></script><script src="qr.js"></script><script src="world.js"></script><script src="demo.js"></script><script src="hub.js"></script><script src="more.js"></script><script src="tmenu.js"></script><script src="app.js"></script>
 <script>
 /* 연습 수업: 선생님 화면과 학생 화면을 함께. 모든 것은 이 창 안에서만 움직이고 저장되지 않아요 */
-(function(){var D=SOOP_DEMO({play:1}),api=D.api,ms=SOOP_MEM(),mt=SOOP_MEM(),c=D.c,l={lid:D.lid},U=D.U[0];
-ms.set('soop.guide.s',1);mt.set('soop.guide.t',1);mt.set('soop.tkey',D.tk);mt.set('soop.names.'+c.cid,D.names);
-ms.set('soop.me',{sid:U.sid,key:U.key,code:c.code,nick:'파란별',cls:'3학년 1반',subj:'자유'});
+(function(){var D=SOOP_DEMO({play:1}),api=D.api,ms=SOOP_MEM(),mt=SOOP_MEM(),c=D.c,l={lid:D.lid};
+ms.set('soop.guide.s',1);mt.set('soop.guide.t',1);mt.set('soop.tkey',D.tk);D.post({a:'thome',tk:D.tk}).classes.forEach(function(x){mt.set('soop.names.'+x.cid,D.names)});
+ms.set('soop.me',D.mine[0]);ms.set('soop.mine',D.mine);
 var stu=new SOOP.Student(document.getElementById('S'),api,{store:ms,code:c.code,quiet:1,fast:900}),tea=new SOOP.Teacher(document.getElementById('T'),api,{store:mt,base:'https://example.com/',fast:1000,demo:1,go:{cid:c.cid,lid:l.lid}});
 /* 뒤로 가기: 무언가 누른 다음부터 선생님 화면이 지나온 길을 거슬러 가요 */
 var used=0;addEventListener('pointerdown',function(){used=1;try{parent.SOOP.touch()}catch(e){}},true);window.SOOP_BACK={depth:function(){return used?tea.depth():0},back:function(){tea.back()}};if(parent===window)SOOP.nav(SOOP_BACK.depth,SOOP_BACK.back);
@@ -26,6 +26,6 @@ bs.forEach(function(b){b.onclick=function(){see(b.dataset.s)}});document.querySe
 var say=document.querySelector('header p'),H={wait:['t','<b>수업 시작</b>을 눌러 보세요'],write:['s','학생이 되어 <b>잎을 고르고 이유</b>를 써 보세요'],grown:['t','<b>반 숲</b>에서 나무를 눌러 햇살을 주고 지지대를 세워 보세요'],look:['s','친구 글에 <b>물</b>을 주세요. 다음은 선생님이 넘겨요'],flower:['s','친구 글에 <b>답하기</b>를 해 보세요'],answer:['s','<b>내 이유</b>를 눌러 문장을 시작해요'],fruit:['s','친구 답을 읽고 <b>내 글을 고쳐</b> 보세요'],fruited:['t','<b>다음 단계로</b>를 눌러 보세요'],seed:['s','새로 궁금해진 <b>질문</b>을 남겨 보세요'],basket:['t','<b>마치기</b>를 누르면 기록이 남아요'],end:['t','<b>수업 기록 보기</b>에서 처음 글과 고친 글을 견줘 보세요'],fix:['s','선생님이 가린 글을 <b>고쳐서 다시</b> 내 보세요'],redo:['t','반 숲에서 그 나무를 눌러 <b>다시 보이기</b>를 눌러요']},last='',saw=0,again=0;
 document.getElementById('T').addEventListener('click',function(e){var b=e.target.closest('[data-do]');if(!b)return;if(/^(pk|mgo|mtb)$/.test(b.dataset.do))saw=1;if(b.dataset.do==='rc'&&document.querySelector('#T #nq'))again=1},true);
 function hint(){var p=document.querySelector('#S .pg'),k=p&&p.dataset.v,h=H[k];if(!h)return;if(k==='look'&&!document.querySelector('#S [data-do=drop]:not(:disabled)')&&document.querySelector('#S .post'))h=['t','<b>다음 단계로</b>를 눌러 보세요'];if(k==='flower'&&document.querySelectorAll('#S .chip.act').length)h=['t','답을 보냈어요. <b>다음 단계로</b>를 눌러 보세요'];if(document.querySelector('#T #rd'))h=['t',saw?'다 봤으면 <b>메뉴</b>를 눌러 반으로 나가요':'학생을 누르면 <b>자란 기록</b>이 열려요'];else if(document.querySelector('#T #nq'))h=['t',k!=='end'?'<b>이어 하기</b>를 누르면 수업으로 돌아가요':again?'여기까지예요. <b>나가기</b>를 누르면 첫 화면으로 가요':'지난 수업의 <b>기록 보기</b>로 언제든 다시 봐요'];else if(document.querySelector('#T [data-do=cls]'))h=['t','반마다 수업과 기록이 모여요. <b>열기</b>를 눌러 보세요'];
-if(h[1]===last)return;last=h[1];say.innerHTML=(h[0]==='t'?'선생님: ':'학생: ')+h[1]+'<small>연습이라 저장되지 않아요</small>';bs.forEach(function(x){x.classList.toggle('dot',x.dataset.s===h[0]&&M.dataset.s!==h[0])})}
+if(document.querySelector('#T .hbnav [aria-current=page]:not([data-k=cls])'))h=['t','다 둘러봤으면 아래 <b>수업</b>을 눌러 돌아가요'];if(h[1]===last)return;last=h[1];say.innerHTML=(h[0]==='t'?'선생님: ':'학생: ')+h[1]+'<small>연습이라 저장되지 않아요</small>';bs.forEach(function(x){x.classList.toggle('dot',x.dataset.s===h[0]&&M.dataset.s!==h[0])})}
 setInterval(function(){hint();D.bots()},500);window.SOOP_D=D})();
 </script></body></html>
