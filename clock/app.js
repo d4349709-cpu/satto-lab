@@ -512,8 +512,24 @@
       <button class="li lib" data-a="wipe">이 기기에서 내 기록 지우기<b>›</b></button>
       <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
   }
+  // 원문만으로 정하지 못했거나 아직 반영하지 않은 곳(화면에 확인된 것처럼 보이지 않게 따로 적어요)
+  function interpList() {
+    const st = S.st, se = st.sido === 'se', e = st.lv === 'e', L = [];
+    if (se) {
+      L.push('서울 평정업무 처리요령 최신판은 구하지 못해, 승진가산점 평정 규정으로만 계산했어요.');
+      if (e) L.push('연구교사 공동연구 비율은 공고의 비율을 그대로 적용했어요. 보직 3년에서 파견 기간 인정과 15일 기준은 반영하지 않았어요.');
+    } else {
+      L.push('접경·공단 근무 중 일부 시기는 입력만으로 점수 구간을 가를 수 없어 한쪽으로 정해 계산했어요.');
+      L.push('장학사 연구대회 공동 입상은 인원 비율을 적용했어요.');
+      L.push('전형기준 제5조의 파견 호수별 응시 제한은 반영하지 않았어요.');
+      if (e) L.push('초등의 돌봄교실, 영재, 청소년단체 같은 가산점은 입력칸이 없어 빠져요. 보직 초과 달은 시간순으로 정했어요.');
+    }
+    L.push('응시 조건은 오늘 기준, 점수는 학년도 끝 기준으로 봐요.');
+    return L;
+  }
   function sheetDocs() {
-    return `<b style="font-size:19px">계산에 쓴 기준 문서</b><div style="margin-top:10px">${(CFG.DOCS || []).filter(d => !d.sido || d.sido === (S.st.sido === 'se' ? 'se' : 'gg')).map(d => doc(d.k)).join('')}</div>
+    return `<b style="font-size:19px">계산에 쓴 기준 문서</b><div style="margin-top:10px">${(CFG.DOCS || []).filter(d => (!d.sido || d.sido === (S.st.sido === 'se' ? 'se' : 'gg')) && !(S.st.sido !== 'se' && (d.k === 'gm' || d.k === 'ge') && d.k !== (S.st.lv === 'e' ? 'ge' : 'gm')) && !(S.st.sido === 'se' && (d.k === 'sj' || d.k === 'sje') && d.k !== (S.st.lv === 'e' ? 'sje' : 'sj'))).map(d => doc(d.k)).join('')}</div>
+      <div class="sl">해석해서 계산했거나 빠진 곳</div><div class="hint" style="margin-top:4px">${interpList().map(esc).join('<br>')}</div>
       <div class="hint" style="margin-top:10px">${S.st.sido === 'se' ? '서울 문서는 서울특별시교육청 누리집 공지사항에 있어요.' : '경기도교육청 문서는 교육청 누리집과 학교 공문으로 게시돼요.'} 기준이 바뀌면 계산도 바꿔 둡니다.</div>
       <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
   }
