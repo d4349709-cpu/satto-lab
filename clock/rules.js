@@ -166,7 +166,7 @@
   function rschool(st) {
     const cm = st.cm || {};
     const moe = Math.min(1, (+cm.moe || 0) * 0.018);
-    const loc = Math.min(1 - moe, (+cm.edu || 0) * 0.015 + (+cm.ed2 || 0) * 0.0075);
+    const loc = st.lv === 'e' && st.sido !== 'se' ? Math.min(1 - moe, (+cm.edu || 0) * 0.018 + (+cm.ed2 || 0) * 0.009) : Math.min(1 - moe, (+cm.edu || 0) * 0.015 + (+cm.ed2 || 0) * 0.0075);
     return { moe: moe, loc: Math.max(0, loc) };
   }
   function common(st) {
@@ -192,11 +192,22 @@
   const ISL = { ga: 0.045, na: 0.039, da: 0.033, ra: 0.027 };
   function regionRate(x) { return x.k === 'isl' ? (ISL[x.g] || 0.045) : (REGION[x.k] ? REGION[x.k].r : 0); }
   function regionMonths(x) { const a = D(x.s + '-01'), b = D(x.e + '-01'); if (a == null || b == null || b < a) return 0; return Math.round(months(a, addMonths(b, 1))); }
-  function regionPts(x) { const sp = gnSpan(x); if (!sp) return 0; let v = 0; for (let i = sp[0]; i <= sp[1]; i++) v += ggRegRate(x, i); return r3(Math.min(GG_CAP[x.k] != null ? GG_CAP[x.k] : 1.5, 1.5, v)); }
+  function regionPts(x, e) { const sp = gnSpan(x); if (!sp) return 0; let v = 0; for (let i = sp[0]; i <= sp[1]; i++) v += ggRegRate(x, i, e); return r3(Math.min(GG_CAP[x.k] != null && !e ? GG_CAP[x.k] : 1.5, e ? 2 : 1.5, v)); }
   const MI = (y, m) => y * 12 + m - 1;                       // 달 번호
   function gnSpan(x) { const a = /^(\d{4})-(\d{2})$/.exec(x.s || ''), b = /^(\d{4})-(\d{2})$/.exec(x.e || ''); if (!a || !b) return null; const s = MI(+a[1], +a[2]), e = MI(+b[1], +b[2]); return e < s ? null : [s, e]; }
   // 지역 가산점 월 점수: 시기마다 다름 (요령 145~146쪽)
-  function ggRegRate(x, i) {
+  const ISL_E = { ga: 0.045, na: 0.036, da: 0.027, ra: 0.018 };
+  // 초등 요령(2026. 2. 28.): 도서·벽지 급지와 읍·면·접경·공단 월 점수가 중등보다 높고, 지역 합산 상한은 2.00점
+  function ggRegRateE(x, i) {
+    if (x.k === 'isl') return ISL_E[x.g] || 0.045;
+    if (x.k === 'myeon') return 0.018;
+    if (x.k === 'eup') return i < MI(2009, 3) ? 0.018 : 0.015;
+    if (x.k === 'gongdan') return i < MI(2002, 1) ? 0 : i < MI(2009, 3) ? 0.015 : 0.012;
+    if (x.k === 'border') return i < MI(2004, 1) ? 0 : i < MI(2014, 3) ? 0.018 : 0.015;
+    return 0;
+  }
+  function ggRegRate(x, i, e) {
+    if (e) return ggRegRateE(x, i);
     if (x.k === 'isl') return ISL[x.g] || 0.045;
     if (x.k === 'myeon') return 0.015;
     if (x.k === 'eup') return i < MI(2009, 3) ? 0.015 : 0.012;               // '09. 2. 28. 이전 읍 학교는 면과 같음
@@ -216,22 +227,44 @@
     return off;
   }
   function ggRegion(st) {
+    const e = st.lv === 'e', capAll = e ? 2 : 1.5;
     const L = (st.reg || []).filter(x => REGION[x.k] && x.k !== 'none'), off = leaveMonths(st), got = {};
     let all = 0, lo = Infinity, hi = -Infinity;
     L.forEach(x => { const sp = gnSpan(x); if (sp) { lo = Math.min(lo, sp[0]); hi = Math.max(hi, sp[1]); } });
     const hd = D(st.hire), hM = hd == null ? -Infinity : MI(...ymd(hd).slice(0, 2)), eM = MI(...ymd(evalDate()).slice(0, 2));
     for (let i = Math.max(lo, hM); i <= Math.min(hi, eM); i++) {   // 임용 전과 학년도 끝 뒤는 셈에서 뺌
       if (off[i]) continue;                                                  // 휴직·파견 기간은 지역 가산점에서 뺌 (요령 143쪽)
-      const c = L.map(x => { const sp = gnSpan(x); return sp && i >= sp[0] && i <= sp[1] ? { x: x, r: ggRegRate(x, i) } : null; }).filter(o => o && o.r > 0).sort((a, b) => b.r - a.r);
+      const c = L.map(x => { const sp = gnSpan(x); return sp && i >= sp[0] && i <= sp[1] ? { x: x, r: ggRegRate(x, i, e) } : null; }).filter(o => o && o.r > 0).sort((a, b) => b.r - a.r);
       for (const o of c) {                                                   // 같은 달에 겹치면 유리한 하나만 (18.라)
-        const k = o.x.k, room = Math.min(GG_CAP[k] != null ? GG_CAP[k] - (got[k] || 0) : Infinity, 1.5 - all), add = Math.max(0, Math.min(o.r, room));
+        const k = o.x.k, room = Math.min(GG_CAP[k] != null && !e ? GG_CAP[k] - (got[k] || 0) : Infinity, capAll - all), add = Math.max(0, Math.min(o.r, room));
         if (add > 1e-12) { got[k] = (got[k] || 0) + add; all += add; break; }
       }
     }
     return r3(all);
   }
+  // 경기 초등 선택가산점: 보직 월 0.027(2점), 보직 초과 월 0.021(1.4점, 2020. 3.부터), 담임 월 0.009(1.62점, 2020. 3.부터),
+  // 초과+담임 합산 3점. 기본 보직과 담임은 같은 달에 함께 인정하고, 초과 보직과 담임은 한 달에 하나만
+  function ggSelectE(st) {
+    const sm = semesters(st), MX = (y, m) => y * 12 + m - 1, off = leaveMonths(st), eM = MI(...ymd(evalDate()).slice(0, 2));
+    const Bs = new Set(), Ds = new Set();
+    sm.forEach(x => { const a = x.s === 1 ? MX(x.y, 3) : MX(x.y, 9); for (let k = 0; k < 6; k++) { if (x.bo) Bs.add(a + k); if (x.dam) Ds.add(a + k); } });
+    const B = Array.from(Bs).filter(m => m <= eM && !off[m]).sort((p, q) => p - q), Dm = new Set(Array.from(Ds).filter(m => m <= eM && !off[m]));
+    const bo = Math.min(2, 0.027 * B.length), nb = 2 / 0.027, start = MX(2020, 3), exw = {};
+    B.forEach((m, i) => { const w = Math.min(1, Math.max(0, i + 1 - nb)); if (m >= start && w > 0) exw[m] = w; });
+    const Dd = Array.from(Dm).filter(m => m >= start);
+    let exOnly = 0, shared = 0, damFree = 0;
+    Object.keys(exw).forEach(m => { if (Dm.has(+m) && +m >= start) shared += exw[m]; else exOnly += exw[m]; });
+    Dd.forEach(m => { damFree += 1 - (exw[m] || 0); });
+    const val = x => { const ex = Math.min(1.4, 0.021 * (exOnly + x)), dm = Math.min(1.62, 0.009 * (damFree + shared - x)); return [Math.min(3, ex + dm), ex, dm]; };
+    const cand = [0, shared]; [1.4 / 0.021 - exOnly, damFree + shared - 1.62 / 0.009, (3 - 0.021 * exOnly - 0.009 * (damFree + shared)) / 0.012].forEach(x => cand.push(Math.min(Math.max(x, 0), shared)));
+    let best = val(0); cand.forEach(x => { const r = val(x); if (r[0] > best[0]) best = r; });
+    const ex = best[1], dam = Math.min(best[2], 3 - ex), reg = ggRegion(st), loc = rschool(st).loc, cap = 8;
+    const damM = Math.round(dam / 0.009), exM = Math.round(ex / 0.021);
+    return { v: r3(Math.min(cap, bo + ex + dam + reg + loc)), bo: r3(bo), ex: r3(ex), dam: r3(dam), reg: reg, rs: r3(loc), cap: cap, boM: Math.round(B.length), damM: damM, exM: exM, e: true };
+  }
   function selectPts(st) {
     if (isSe(st)) return seSelect(st);
+    if (st.lv === 'e') return ggSelectE(st);
     // 보직 월 0.027(2점), 담임 등 월 0.021(3점). 같은 기간 보직과 담임은 하나만 (18.다): 보직만 한 기간을 먼저 보직으로, 겹친 기간은 보직 2점까지 채우고 남으면 담임
     const sm = semesters(st), MX = (y, m) => y * 12 + m - 1;
     // 달 단위로 펴서 보직 달(B)과 담임 달(D)을 만들어요. 경기도교육청·직속기관 파견교사 근무경력은 담임과 같이 월 0.021 (11.라)이고,
@@ -387,17 +420,42 @@
       if (k.leave && D(l.s) <= now && D(l.e) >= now) onLeave = true;
     });
     edu += Math.min(36, lp);
+    const e = st.lv === 'e', need = e ? 180 : 156;
+    // 초등은 보직교사 경력 3년이 필요해요(실제 보직 기간, 오늘 달까지)
+    const nM = MI(...ymd(now).slice(0, 2)), bs = new Set();
+    semesters(st).forEach(x => { if (!x.bo) return; const a = x.s === 1 ? MI(x.y, 3) : MI(x.y, 9); for (let k = 0; k < 6; k++) if (a + k <= nM) bs.add(a + k); });
+    const boM = bs.size;
     const items = [
-      { k: 'edu', n: '교육경력', need: '13년 이상', ok: edu >= 156 - 1e-9, have: edu, short: Math.max(0, 156 - edu) },
-      { k: 'gg', n: '서울 정규교원 근무', need: '5년 이상', ok: se >= 60 - 1e-9, have: Math.max(0, se), short: Math.max(0, 60 - se) },
-      { k: 'lv', n: '휴직 중이 아닐 것', need: '지금', ok: !onLeave, have: onLeave }
+      { k: 'edu', n: '교육경력', need: e ? '15년 이상' : '13년 이상', ok: edu >= need - 1e-9, have: edu, short: Math.max(0, need - edu) },
+      { k: 'gg', n: '서울 정규교원 근무', need: '5년 이상', ok: se >= 60 - 1e-9, have: Math.max(0, se), short: Math.max(0, 60 - se) }
     ];
+    if (e) items.push({ k: 'bo', n: '보직교사', need: '3년 이상', ok: boM >= 36, have: boM / 12, short: Math.max(0, 3 - boM / 12) });
+    items.push({ k: 'lv', n: '휴직 중이 아닐 것', need: '지금', ok: !onLeave, have: onLeave });
     let when = now;
-    items.forEach(it => { if (!it.ok && it.k !== 'lv') when = Math.max(when, addMonths(now, Math.ceil(it.short - 1e-9))); });
+    items.forEach(it => { if (!it.ok && it.k !== 'lv') when = Math.max(when, addMonths(now, Math.ceil(it.short * (it.k === 'bo' ? 12 : 1) - 1e-9))); });
     return { items: items, n: items.filter(x => x.ok).length, ok: items.every(x => x.ok), when: when };
   }
+  // 서울 초등 장학사 가산점 (2026 초등 교육전문직원 전형 시행계획 공고 제2026-188호): 보직교사 월 0.0417(3.5점), 파견 월 0.0417(1.5점),
+  // 학위 박사 3·석사 1.5(유리한 1개)와 연구교사 1·0.75·0.5(공동연구 비율)는 합쳐 5점, 응시 횟수 감점은 (횟수 - 3) × 1.0 (가산점 안에서만)
+  function seJangElem(st) {
+    const sm = semesters(st), now = today(), boM = sm.filter(x => x.bo).length * 6;
+    const P = m => Math.floor(m / 12) * 0.5 + (m % 12) * 0.0417;   // 1년 0.5점, 1년 미만은 월 0.0417
+    const bo = r3(Math.min(3.5, P(boM)));
+    const deg = Math.max(0, ...(st.res || []).filter(x => x.t === 'd').map(x => x.lv === 'phd' ? 3 : 1.5));
+    const CO = p => { p = +p || 1; return p >= 4 ? 0.3 : p === 3 ? 0.5 : p === 2 ? 0.7 : 1; };
+    const teach = r3((st.res || []).filter(x => x.t === 't').reduce((a, x) => a + ({ 1: 1, 2: 0.75, 3: 0.5 }[+x.g] || 0) * CO(x.p), 0));
+    const res = r3(Math.min(5, deg + teach));
+    const h0 = D(st.hire), g0 = st.ggFrom === 'other' && st.ggDate ? Math.max(D(st.ggDate), h0 == null ? 0 : h0) : h0;
+    let dm = 0;
+    (st.leaves || []).forEach(l => { if (l.k !== 'dedu') return; const a = Math.max(D(l.s), g0 == null ? 0 : g0), b = Math.min(D(l.e) + DAY, now + DAY); if (b > a) dm += months(a, b); });
+    const disp = r3(Math.min(1.5, P(Math.round(dm))));
+    const bonus = r3(bo + res + disp);
+    const n = Math.max(0, Math.round(+st.seTry || 0)), pen = Math.min(bonus, n >= 4 ? (n - 3) * 1 : 0);
+    return { se: true, elem: true, career: { v: bo, bo: bo, dam: 0, boM: boM, damM: 0, main: Math.round(boM / 12), chY: 0 }, res: res, deg: deg, teach: teach, disp: disp, dispM: Math.round(dm), aw: 0, pen: r3(pen), tries: n, bonus: bonus,
+      total: r3(bonus - pen), max: 10, elig: seJangElig(st) };
+  }
   function seJangScore(st) {
-    if (st.lv === 'e') return { na: true, total: 0, max: 11, elig: seJangElig(st), career: { v: 0, main: 0, chY: 0 }, res: 0, aw: 0, pen: 0 };
+    if (st.lv === 'e') return seJangElem(st);
     const sm = semesters(st), now = today();
     // 보직 월 0.1(6점까지), 담임·기획업무 월 0.05(3점까지, 5년). 같은 학기는 하나만
     // 겹친 학기는 합이 가장 커지게 나눔: 보직만 한 학기 → 보직, 겹친 학기는 보직 6점까지 채우고 남으면 담임
