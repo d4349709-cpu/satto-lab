@@ -245,7 +245,7 @@ var API = {
   tctl: function (b) {
     mine_(b);
     return locked_(function () {
-      var m = build_(b.lid), now = Date.now(), c = cur_(m.st, m.durs, now), d = m.durs, st;
+      var m = build_(b.lid), T = Date.now(), now = Math.max(T - 20000, Math.min(T, +b.at || T)), c = cur_(m.st, m.durs, now), d = m.durs, st;   // at: 누른 때. 늦게 닿아도 시계가 되돌아가지 않아요
       var run = function (i) { return i > 4 ? { i: 5 } : { i: i, end: now + d[i] * 1000 }; };
       if (b.op === 'start') { if (c.i >= 0) return { st: m.st }; st = run(0); }
       else if (c.i < 0) say_('먼저 수업을 시작해 주세요.');
