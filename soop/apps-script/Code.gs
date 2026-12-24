@@ -155,7 +155,9 @@ var API = {
   tforest: function (b) {
     var c = mineC_(b), F = wood_(c.cid), ros = roster_(c.cid, true), all = open_(c), L = lessons_(), used = {};
     L.forEach(function (x) { used[x.q] = (used[x.q] || 0) + 1; });
-    return { cid: c.cid, lessons: L.filter(function (x) { return x.cid === c.cid; }).map(function (x) { var g = digest_(x.lid, x.lid === c.lid); return { lid: x.lid, date: x.date, q: x.q, kind: x.kind, i: g.i, s: g.s }; }),
+    var M = month_(Date.now()), T = F.T[M] || {};
+    return { cid: c.cid, m: M, goal: goal_(c, ''), sc: all.sc, na: all.na, trees: Object.keys(T).filter(function (s) { return ros[s]; }).map(function (s) { return { s: s, x: T[s].x, l: T[s].l, w: (F.W[M + s] || []).length }; }),
+      lessons: L.filter(function (x) { return x.cid === c.cid; }).map(function (x) { var g = digest_(x.lid, x.lid === c.lid); return { lid: x.lid, date: x.date, q: x.q, kind: x.kind, i: g.i, s: g.s }; }),
       stu: Object.keys(ros).map(function (s) { return { sid: s, no: ros[s].no, nick: ros[s].nick }; }),
       Q: F.Q, G: F.G, M: F.M, rub: F.rub, rec: Object.keys(all.R), pool: all.sc.concat(all.na.filter(function (q) { return !all.sc.some(function (z) { return z.id === q.id; }); })).map(function (q) { return { x: q.x, w: q.w, cl: q.cl || '', used: used[q.x] || 0 }; }), vote: tvote_(F, ros) };
   },
