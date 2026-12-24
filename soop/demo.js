@@ -93,6 +93,8 @@ G.SOOP_DEMO = function (o) {
   for (var k in gas.C) delete gas.C[k];
   function month(t) { return new Date(t + KST).toISOString().slice(0, 7); }
 
+  /* 학생 체험: 할 일을 마치면 남은 시간을 줄여요. 더 남았을 때만 줄이고, 늘리지는 않아요 */
+  out.left = function (sec) { var p = post({ a: 'tpoll', tk: tk, lid: out.lid }), c = SOOP.cur(p.st, p.durs, Date.now()); if (c.i < 0 || c.i > 4 || c.paused) return 0; if (sec && c.left > sec * 1000) { S[out.lid].push([new Date(), '', 'ctl', JSON.stringify({ i: c.i, end: Date.now() + sec * 1000 })]); for (var k in gas.C) delete gas.C[k]; } return c.left; };
   /* 가상 친구: 어느 수업이든 단계에 맞춰 써요 */
   var seen = {}, t0 = {}, PR = o.play ? [3, 6] : [], B = out.U.slice(1); if (o.play) PR.forEach(function (i) { post({ a: 'tact', tk: tk, lid: out.lid, sid: out.U[i].sid, op: 'prop', rid: 'p' + i }); });
   out.bots = function () {

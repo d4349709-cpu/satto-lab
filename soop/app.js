@@ -144,14 +144,14 @@ function Student(root, api, o) {
   }
   var live = function () { var i = C().i; return !!L && i >= 0 && i < 5; };
   function which() {
-    if (!me) return S.at || 'home'; if (HB) { if (live()) S.tab = 'cls'; else if (S.tab !== 'cls') return 'h_' + S.tab; else if (vt && now() < vt.ve + 18e5) return 'vote'; } if (!L) return 'wait'; var i = C().i, m = my();
+    if (!me) return S.at || 'home'; if (HB) { if (live() && !S.free) S.tab = 'cls'; else if (S.tab !== 'cls') return 'h_' + S.tab; else if (vt && now() < vt.ve + 18e5) return 'vote'; } if (!L) return 'wait'; var i = C().i, m = my();
     if (i < 0) return 'wait'; if (i > 4) return 'end'; if (m.hide) return m.redo ? 'redo' : 'fix'; if (!m.x) return 'write';
     if (sup() && view === 'answer' && ansTo && i > 2 && (loc.adr || {}).x) return 'answer'; if (sup() && view === 'fruit' && !m.x1 && i > 3 && (loc.dr || {}).x1 !== m.x) return 'fruit';
     if (i === 0) return loc.edit ? 'write' : 'grown'; if (i === 1) return 'look'; if (i === 2) return ansTo ? 'answer' : 'flower';
     if (i === 3) return m.x1 ? 'fruited' : 'fruit'; return m.seed ? 'basket' : loc.skip ? 'end' : 'seed';
   }
-  function draw() { var w = which(); if (HB) HB.nav(!!me && !live() && w !== 'home' && w !== 'join'); if (w !== view) { delete pg.dataset.hh; view = w; var f = document.activeElement; if (f && root.contains(f)) f.blur(); V[w](); pg.dataset.v = w; var t = pg.querySelector('.ta'); if (t) t.setSelectionRange(t.value.length, t.value.length); } else if (U[w] && !held(draw)) U[w](); if (L) { sunny(); if (loc.sp !== sup()) { loc.sp = sup(); var tk = pg.querySelector('.ta'); if (tk && tk._ck) tk._ck(); } } }
-  var top = function (t, x) { var i = C().i; return '<div class="bar"><h2>' + t + '</h2><span class="clk" role="timer"></span><span class="stp">' + (x || (i >= 0 && i < 5 ? '<span class="chip">' + (i + 1) + ' / 5</span>' : '')) + '</span></div>'; }, qbox = function () { return '<div class="q"><small>오늘의 질문</small>' + E(L.q) + '</div>'; };
+  function draw() { if (S.free && (S.tab === 'cls' || !live())) { S.free = 0; if (live()) o.step.stay(); } var w = which(); if (HB) HB.nav(!!me && (!live() || S.free) && w !== 'home' && w !== 'join', S.free); if (w !== view) { delete pg.dataset.hh; view = w; var f = document.activeElement; if (f && root.contains(f)) f.blur(); V[w](); pg.dataset.v = w; var t = pg.querySelector('.ta'); if (t) t.setSelectionRange(t.value.length, t.value.length); } else if (U[w] && !held(draw)) U[w](); nextBar(); if (L) { sunny(); if (loc.sp !== sup()) { loc.sp = sup(); var tk = pg.querySelector('.ta'); if (tk && tk._ck) tk._ck(); } } }
+  var top = function (t, x) { var i = C().i; return '<div class="bar"><h2>' + t + '</h2><span class="clk" role="timer"></span><span class="stp">' + (x || (i >= 0 && i < 5 ? '<span class="chip">' + (i + 1) + ' / 5</span>' : '')) + '</span>' + (o.step ? '<button class="btn sm mnb" data-do="away">메뉴</button>' : '') + '</div>'; }, qbox = function () { return '<div class="q"><small>오늘의 질문</small>' + E(L.q) + '</div>'; };
   var leaves = function (on, was) { return open() ? '' : '<div class="lfs" role="group" aria-label="내 잎 고르기">' + LN.map(function (n, i) { return '<button class="lf' + (on === i ? ' on' : '') + '" data-do="leaf" data-i="' + i + '" aria-pressed="' + (on === i) + '">' + leaf(i) + n + (was === i ? '<span class="was">처음</span>' : '') + '</button>'; }).join('') + '</div>'; };
   var $ = function (q) { return pg.querySelector(q); };
   /* 답하기 문장 단추: 누르면 문장 틀이 들어가고, 쓰면 체크돼요. 이유는 꼭 있어야 보내져요 */
@@ -179,6 +179,16 @@ function Student(root, api, o) {
   function late() { var x = (loc.box || [])[0], on = x && Date.now() - x.at > 7000, e = root.querySelector('.off.bx'); if (on && !e && !root.querySelector('.off')) { e = document.createElement('div'); e.className = 'off bx'; e.textContent = '글을 보내는 중이에요 · 화면을 닫지 마세요'; root.appendChild(e); } else if (!on && e) e.remove(); }
   function toast(t) { var e = document.createElement('div'); e.className = 'off'; e.setAttribute('role', 'alert'); e.textContent = t; root.appendChild(e); setTimeout(function () { e.remove(); }, 4500); }
 
+  /* 체험하기에서만: 누르면 바로 다음 단계로 가는 단추. 할 일을 마치면 초록이 되고 시계도 빨라져요 */
+  function nextBar() {
+    if (!o.step) return; var i = C().i, w = view, m = L ? my() : null, old = pg.querySelector('.nxb');
+    var ok = i >= 0 && i < 5 && ({ grown: 1, fruited: 1, basket: 1, look: 1, flower: 1 }[w] || (w === 'end' && i === 4)), did = ok && !(w === 'look' && !m.wet.length || w === 'flower' && !m.sent.length);
+    if (!ok) { if (old) old.remove(); return; }
+    if (!old) { old = document.createElement('button'); old.className = 'btn go big nxb'; old.dataset.do = 'nx'; var ed = w === 'grown' && $('[data-do=edit]'); if (ed) { var tw = document.createElement('div'); tw.className = 'two'; ed.replaceWith(tw); tw.append(ed, old); } else pg.appendChild(old); }
+    old.classList.toggle('go', !!did); if (did && !old._d) { old._d = 1; o.step.done(i); }
+    var t = i < 4 ? '다음 · ' + SN[i + 1] : '수업 마치기'; if (old.textContent !== t) old.textContent = t;
+  }
+
   var V = {
     vote: function () { HB.vote(); }, h_wood: function () { HB.wood(); }, h_world: function () { HB.world(); }, h_goal: function () { HB.goal(); }, h_me: function () { HB.me(); },
     home: function () {
@@ -199,7 +209,7 @@ function Student(root, api, o) {
       var near = function (e) { var b = null, m = 1e9; H.forEach(function (h) { var r = h.getBoundingClientRect(), k = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (k < m) { m = k; b = h; } }); return b; }, hot = function (h) { H.forEach(function (x) { x.classList.toggle('hot', x === h); }); };
       var inF = function (e) { var r = f.getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; };
       var plant = function (h) {
-        if (done) return; done = true; var x = h.at[0], y = h.at[1]; loc.pl = [x, y]; if (L) save(); else loc.pl0 = loc.pl; hot(null); s.classList.remove('drag'); s.style.transform = ''; s.hidden = true; H.forEach(function (q) { q.classList.add('off'); }); msg.hidden = true;
+        if (done) return; done = true; var x = h.at[0], y = h.at[1]; loc.pl = [x, y]; if (L) save(); else loc.pl0 = loc.pl; hot(null); s.classList.remove('drag'); s.style.transform = ''; s.hidden = true; H.forEach(function (q) { q.classList.add('hoff'); }); h.hidden = true; msg.hidden = true;
         var g = put('img', 'spr sd', x, y, 't1');
         an(g, [{ transform: 'translateY(-5em) scale(.8)', opacity: .5 }, { transform: 'translateY(0) scale(1.18,.78)', offset: .6, opacity: 1 }, { transform: 'scale(.94,1.1)', offset: .8 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.4,0,.6,1)' });
         setTimeout(function () {                          // 톡: 흙이 튀고 이름표가 붙어요
@@ -285,11 +295,13 @@ function Student(root, api, o) {
     leaf: function (b) { var i = +b.dataset.i, fr = view === 'fruit'; loc.dr[fr ? 'l1' : 'l'] = i; save(); pg.querySelectorAll('.lf').forEach(function (x) { var on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); }); var t = $('.ta'); if (!fr && (!t.value.trim() || /^(매우 )?(아니|반반이|그렇다)[^.]{0,3}고 생각해\. 왜냐하면 ?$/.test(t.value))) { t.value = loc.dr.x = LG[i] + ' 생각해. 왜냐하면 '; } t._ck(); },
     more: function () { var t = $('.ta'), v = t.value.replace(/\s+$/, ''); if ((v.match(/왜냐하면/g) || []).length >= 4 || v.length > 285) return; t.value = (v ? v + ' 또 ' : '') + '왜냐하면 '; t.oninput(); t.focus(); t.setSelectionRange(t.value.length, t.value.length); },
     root: function (b) { var d = { x: $('.ta').value.trim(), l: open() ? -1 : loc.dr.l }, first = !my().x; send(b, 'root', d, function () { loc.root = d; loc.edit = 0; if (first) grow(tree(d), '어린 나무가 됐어요', '이유가 뿌리가 되어 나무를 키웠어요.'); }); },
-    edit: function () { loc.edit = 1; view = ''; draw(); },
+    /* 체험하기: 수업 중에 다른 곳을 둘러보고 와요. 그동안 시간은 멈춰요 (진짜 수업에서는 수업 화면에 머물러요) */
+    away: function () { var v = document.createElement('div'); v.className = 'ov awy'; v.innerHTML = '<div role="dialog" aria-label="메뉴"><h2>메뉴</h2><p>다녀오는 동안 수업 시간은 멈춰요.</p><div class="awg">' + HB.tabs.slice(1).map(function (t) { return '<button class="btn" data-x="' + t[0] + '">' + t[2] + t[1] + '</button>'; }).join('') + '</div><button class="btn go big" data-x="0">수업 계속하기</button></div>'; root.appendChild(v); v.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b && e.target !== v) return; v.remove(); if (b && b.dataset.x !== '0') { o.step.away(); S.free = 1; S.go(b.dataset.x); } }; },
+    nx: function (b) { b.disabled = true; o.step.go(); }, edit: function () { if (o.step) o.step.more(); loc.edit = 1; view = ''; draw(); },
     tab: function (b) { var i = +b.dataset.i; tab = b.classList.contains('lkc') && tab === i ? -1 : i; $('.list').scrollTop = 0; U[view](); },
-    drop: function (b) { var s = b.dataset.s; loc.wet = (loc.wet || []).concat(s); save(); U.look(); put('drop', { to: s }).then(function (r) { if (!r.ok) { loc.wet = loc.wet.filter(function (x) { return x !== s; }); save(); if (view === 'look') U.look(); } }); },
+    drop: function (b) { var s = b.dataset.s; loc.wet = (loc.wet || []).concat(s); save(); U.look(); nextBar(); put('drop', { to: s }).then(function (r) { if (!r.ok) { loc.wet = loc.wet.filter(function (x) { return x !== s; }); save(); if (view === 'look') U.look(); } }); },
     sdrop: function (b) { var s = b.dataset.s; loc.sw = (loc.sw || []).concat(s); save(); U.basket(); put('sdrop', { to: s }).then(function (r) { if (!r.ok) { loc.sw = loc.sw.filter(function (x) { return x !== s; }); save(); if (view === 'basket') U.basket(); } }); },
-    to: function (b) { ansTo = b.dataset.s; draw(); }, list: function () { ansTo = null; draw(); },
+    to: function (b) { if (o.step) o.step.more(); ansTo = b.dataset.s; draw(); }, list: function () { ansTo = null; draw(); },
     kind: function (b) { var d = loc.adr, t = $('.ta'), g = +b.dataset.g; d.g = g; d.x = t.value; save(); ak(); },
     ans: function (b) { var d = { to: ansTo, g: loc.adr.g, x: $('.ta').value.trim() }, n = my().sent.length; send(b, 'ans', d, function () { loc.sent = (loc.sent || []).concat(d); loc.adr = null; ansTo = null; if (!n) grow(tree(my(), 1), '꽃이 피었어요', '친구에게 답해서 내 나무에 꽃이 피었어요.'); }); },
     fr: function (b) { var t = $('.ta'), f = FR[loc.adr.g][+b.dataset.i][1], v = t.value.replace(/\s+$/, ''), k; if ((v + f).length > 198) return; if (v.indexOf(f) < 0) t.value = (v ? v + ' ' : '') + f; t.oninput(); k = t.value.indexOf('___', Math.max(0, t.value.indexOf(f))); t.focus(); if (k >= 0) t.setSelectionRange(k, k + 3); },
@@ -338,7 +350,7 @@ function inner(f, end) { var k = function () { try { return f().contentWindow.SO
 /* ════════ 체험하기: 예시 학생·선생님 화면(try.html)을 앱 위에 엽니다. 서버를 쓰지 않아요 ════════ */
 function Try(who) {                                       // 체험 화면이 온 화면을 쓰고, 메뉴는 오른쪽 끝에 접혀 있어요
   var v = document.createElement('div'); v.className = 'tryv';
-  v.innerHTML = '<div class="tryf"></div><div class="tryk"><button class="tryp">이전</button><button class="tryn" hidden>다음</button><button class="tryh" aria-label="체험하기 메뉴 열기">메뉴</button></div><div class="tryb" role="group" aria-label="체험하기 메뉴"><b>체험하기</b><div class="trys"><button data-w="s">학생</button><button data-w="t">선생님</button></div><button class="tryq">이전 화면</button><button class="tryx">첫 화면으로</button><button class="tryc">메뉴 접기</button></div>';
+  v.innerHTML = '<div class="tryf"></div><div class="tryk"><button class="tryp">이전</button><button class="tryn" hidden>다음</button><button class="tryh" aria-label="체험하기 메뉴 열기">체험</button></div><div class="tryb" role="group" aria-label="체험하기 메뉴"><b>체험하기</b><div class="trys"><button data-w="s">학생</button><button data-w="t">선생님</button></div><button class="tryq">이전 화면</button><button class="tryx">첫 화면으로</button><button class="tryc">메뉴 접기</button></div>';
   var q = function (x) { return v.querySelector(x); }, bar = q('.tryb'), box = q('.tryk'), han = q('.tryh'), tm = 0, d = null;
   var fold = function (on) { clearTimeout(tm); bar.classList.toggle('fold', on); box.hidden = !on; }, soon = function () { clearTimeout(tm); tm = setTimeout(function () { fold(true); }, 2600); };
   var open = function (w) { who = w; v.querySelectorAll('.trys button').forEach(function (b) { b.classList.toggle('on', b.dataset.w === w); b.setAttribute('aria-pressed', b.dataset.w === w); }); var f = document.createElement('iframe'); f.title = '체험 화면'; f.allow = 'fullscreen'; f.src = 'try.html#' + w; q('.tryf').replaceChildren(f); };
