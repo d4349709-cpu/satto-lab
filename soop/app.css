@@ -296,3 +296,13 @@
 @container (max-height:700px) and (min-height:620.1px) and (min-width:740px) and (max-width:899.9px){.soop.s.hasnav>.pg>.hbwk{min-height:9em;flex-basis:9em}}
 @container (max-height:460px) and (min-width:560px){.soop.s.hasnav>.pg:has(.hbwk){gap:.35em;padding-top:.35em;padding-bottom:.35em}.soop.s.hasnav>.pg:has(.hbwk) .hbmq{padding:.05em .6em;border-radius:14px}.soop.s.hasnav>.pg:has(.hbwk) .hbmq .btn{min-height:36px;padding-top:.15em;padding-bottom:.15em}.soop.s.hasnav>.pg:has(.hbwk) .hbwt .btn.big{min-height:44px;padding-top:.2em;padding-bottom:.2em}.soop.s.hasnav>.pg:has(.hbwk) .hbcan{height:44px}}
 @container sp (max-height:700px) and (min-width:740px) and (max-width:899.9px){.soop .hbwk>.btn{min-height:34px;padding:.1em .6em;font-size:.85em}}
+/* 선생님 타이머: 질문은 위, 시계는 가운데, 단추는 아래 칸에 늘 같은 자리 */
+.soop .tmd{display:inline-block;width:.62em;text-align:center;font-style:normal}
+.soop .tmi{width:1.35em;height:1.35em;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;display:block;flex:none}
+.soop .tmb{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.5em}.soop .tmb p{font-weight:700;color:var(--g);min-height:1.5em;text-align:center}.soop .tmb.off1 .bigt{opacity:.45}.soop .tmb.off1 p{color:var(--mu)}
+.soop .tmx{flex:none;display:grid;grid-template-columns:auto auto 1fr 1.7fr;gap:.5em;background:#F3EADB;border-radius:20px;padding:.6em}.soop .tmx .btn{min-height:52px;padding-left:.8em;padding-right:.8em;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+.soop .flow .done{cursor:pointer;position:relative}.soop .flow .done .tmi{position:absolute;right:1.2em;top:.55em;width:1.1em;height:1.1em;opacity:.6}@media(hover:hover){.soop .flow .done:hover{background:#C9DFA9}}.soop .flow .done:active{background:#B9D494}
+@container (max-width:900px){.soop .flow .done .tmi{display:none}}
+@container (max-height:660px) and (min-width:761px){.soop .tmx{padding:.4em}.soop .tmx .btn{min-height:44px}.soop .tmb{gap:.2em}}
+@container (max-width:420px){.soop .tmx{gap:.35em;padding:.45em}.soop .tmx .btn{padding-left:.6em;padding-right:.6em}}
+@container (max-height:520px) and (min-width:761px){.soop.t .tmb{flex:1 0 auto;padding:.3em 0}.soop.t .tmc{min-height:auto!important}}

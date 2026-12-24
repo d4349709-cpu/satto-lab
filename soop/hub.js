@@ -45,7 +45,7 @@ B.vote = function () {
   } else { n = (v.qs || []); set(bar('투표 결과') + (v.top ? '<div class="grow scroll list" data-keep><div class="mid">' + im('big1', 'tree') + '</div><div class="q"><small>가장 많은 물을 받은 질문</small>' + E(v.top) + '</div>' + n.slice(1).map(function (q, i) { return '<div class="card row1"><span><b>' + (i + 2) + '</b>&nbsp; ' + E(q.x) + '</span><span class="chip">' + IC.drop + (q.v || 0) + '</span></div>'; }).join('') + '</div>' : none('mascot', '결과를 모으는 중이에요', '잠깐만 기다려요.')) + '<p class="mid"><b>선생님이 시작하면 이 질문으로 나무를 키워요</b></p>', 'v2' + v.id); }
   tickClk();
 };
-function tickClk() { var c = x.pg.querySelector('.hbc'); if (!c) return; var l = +c.dataset.end - x.now(), t = x.mmss(l); if (c.textContent !== t) c.textContent = t; c.classList.toggle('hot', l < 20000); }
+function tickClk() { var c = x.pg.querySelector('.hbc'); if (!c) return; var l = +c.dataset.end - x.now(), t = x.mmss(l); x.tmSet(c, t); c.classList.toggle('hot', l < 20000); }
 B.stage = function () { var v = x.vt(), n = x.now(); return v ? v.id + (n < v.ce ? 0 : n < v.ve ? 1 : 2) : ''; };
 
 /* ── 반 목표 ── */
