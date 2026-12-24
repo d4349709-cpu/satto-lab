@@ -345,3 +345,4 @@
 @container sp (min-width:761px) and (min-height:521px){.soop.t .lvl>.wood{container-type:size;padding:.5em .7em}.soop.t .lvl>.wood .tr>img{height:min(5.6em,calc((100cqh - 1em)/var(--r) - 2.1em))}.soop .lvgo{min-height:3em}}
 @container sp (min-width:761px) and (max-width:900px) and (min-height:900px){.soop.t .lvl>.wood{grid-template-columns:repeat(var(--n5,5),minmax(0,1fr))}.soop.t .lvl>.wood .tr>img{height:min(5.6em,calc((100cqh - 1em)/var(--r5) - 2.1em))}}
 @container sp (max-width:560px){.soop.t .pg>.bar h2:has(.lvq){flex:1 1 55%}.soop.t .pg>.bar h2:has(.lvq)~.btn{flex:1 1 40%}}
+@container sp (min-width:761px) and (min-height:521px){.soop.t .lvl>.wood .tr>u{top:auto;bottom:1.75em;height:min(3.2em,calc((100cqh - 1em)/var(--r) - 2.4em))}}
