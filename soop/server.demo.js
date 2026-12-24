@@ -186,7 +186,7 @@ var API = {
     return locked_(function () {
       var ss = SpreadsheetApp.getActive(), L = lessons_().filter(function (x) { return x.cid === c.cid; }), k = cache_();
       cut_(T_CLASS, 0, c.cid); cut_(T_STU, 0, c.cid); if (ss.getSheetByName(T_WOOD)) cut_(T_WOOD, 1, c.cid); cut_(T_LESSON, 1, c.cid);
-      L.forEach(function (x) { var s = /^L[a-z0-9]+$/.test(x.lid) && ss.getSheetByName(x.lid); if (s) ss.deleteSheet(s); k.removeAll(['m2:' + x.lid, 'dg2:' + x.lid, 'n:' + x.lid]); });
+      L.forEach(function (x) { var s = /^L[a-z0-9]+$/.test(x.lid) && ss.getSheetByName(x.lid); if (s) ss.deleteSheet(s); k.removeAll(['m2:' + x.lid, 'dg2:' + x.lid, 'n:' + x.lid]); PropertiesService.getScriptProperties().deleteProperty('g:' + x.lid); });
       k.removeAll(['cls2', 'r:' + c.cid, 'f2:' + c.cid, 'fg2']); return { n: L.length };
     });
   },
@@ -400,23 +400,27 @@ function digest_(lid, live) {
       sent.length, sent.filter(function (a) { return R.P[a.to] && side(R.P[a.to]) * side(p) < 0; }).length, 0, p.sun ? 1 : 0, p.seed ? 1 : 0, R.A.filter(function (a) { return a.to === s; }).length];
   });
   Object.keys(R.W).forEach(function (t) { R.W[t].forEach(function (s) { if (o.s[s]) o.s[s][10]++; }); });
+  if (i > 4) { var gp = PropertiesService.getScriptProperties(), gv = String(pts_(o)); if (gp.getProperty('g:' + lid) !== gv) gp.setProperty('g:' + lid, gv); }
   v = JSON.stringify(o); if (v.length < 95000) k.put('dg2:' + lid, v, live && i < 5 ? 8 : live ? 60 : 3600); return o;
 }
 function sents_(t) { return String(t || '').split(/[.!?。]\s+|\n+/).map(function (x) { return x.replace(/[.!?。\s]+$/, '').trim(); }).filter(function (x) { return x; }); }
 function near_(a, b) { var g = function (s) { s = s.replace(/\s/g, ''); var o = []; for (var i = 0; i < s.length - 1; i++) o.push(s.substr(i, 2)); return o; }, x = g(a), y = g(b), c = y.slice(), n = 0; x.forEach(function (k) { var i = c.indexOf(k); if (i >= 0) { n++; c.splice(i, 1); } }); return x.length + y.length ? 2 * n / (x.length + y.length) : 0; }
-/* 반 목표: 이번 주(월요일부터) 고쳐 쓰기·답·물 주기·햇살을 더해요. 목표는 한 사람에 넷씩 */
+/* 반 목표: 고쳐 쓰기·답·물 주기·햇살을 계속 더해요(다시 0이 되지 않아요). 한 사람에 열씩 모일 때마다 큰 나무 한 그루
+   우리 반은 그때그때 세고, 다른 반은 수업마다 적어 둔 합(g:수업)을 써서 빨리 답해요 */
 function goal_(c, me) {
-  var mon = week_(Date.now()), L = lessons_().filter(function (x) { return x.date >= mon; }), own = null; classes_().forEach(function (x) { if (x.cid === c.cid) own = x.own; });
-  var sum = function (cid) { var t = [0, 0, 0, 0], my = [0, 0, 0, 0]; L.forEach(function (x) { if (x.cid !== cid) return; var g = digest_(x.lid, x.lid === c.lid); Object.keys(g.s).forEach(function (s) { var d = g.s[s], a = [d[6], d[8], d[10], d[11]]; a.forEach(function (v, i) { t[i] += v; if (s === me) my[i] += v; }); }); }); return { t: t, my: my, n: t[0] + t[1] + t[2] + t[3] }; };
-  var A = sum(c.cid), rows = classes_().filter(function (x) { return x.own === own && x.subj === c.subj; }).slice(0, 12).map(function (x) { return { name: x.name, n: x.cid === c.cid ? A.n : sum(x.cid).n, me: x.cid === c.cid ? 1 : 0 }; });
+  var L = lessons_(), P = PropertiesService.getScriptProperties().getProperties(), own = null, t = 0, my = [0, 0, 0, 0], end = Date.now() + 5000; classes_().forEach(function (x) { if (x.cid === c.cid) own = x.own; });
+  L.forEach(function (x) { if (x.cid !== c.cid) return; var g = digest_(x.lid, x.lid === c.lid); t += pts_(g); if (g.s[me]) act_(g.s[me]).forEach(function (v, i) { my[i] += v; }); });
+  var sum = function (y) { return L.reduce(function (n, x) { if (x.cid !== y.cid) return n; var v = P['g:' + x.lid]; return n + (v !== undefined ? +v : Date.now() < end ? pts_(digest_(x.lid, x.lid === y.lid)) : 0); }, 0); };
+  var rows = classes_().filter(function (x) { return x.own === own && x.subj === c.subj; }).slice(0, 12).map(function (x) { return { name: x.name, n: x.cid === c.cid ? t : sum(x), me: x.cid === c.cid ? 1 : 0 }; });
   rows.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko', { numeric: true }); });
-  return { n: A.n, max: Math.max(10, Math.ceil(Object.keys(roster_(c.cid)).length * 4 / 10) * 10), my: A.my, rows: rows };
+  return { n: t, max: Math.max(10, Object.keys(roster_(c.cid)).length * 10), my: my, rows: rows };
 }
+function act_(d) { return [d[6], d[8], d[10], d[11]]; }
+function pts_(g) { return Object.keys(g.s).reduce(function (n, s) { return n + act_(g.s[s]).reduce(function (a, b) { return a + b; }, 0); }, 0); }
 var KST = 324e5;
 function day_(t) { return new Date(t + KST).toISOString().slice(0, 10); }
 function month_(t) { return day_(t).slice(0, 7); }
 function sem_(t) { var m = +month_(t).slice(5), y = +month_(t).slice(0, 4); return m >= 3 && m <= 8 ? y + '-1' : (m < 3 ? y - 1 : y) + '-2'; }
-function week_(t) { var d = Math.floor((t + KST) / 864e5); return (d - (d + 3) % 7) * 864e5 - KST; }
 function stu_(b) { auth_(b); var c = classByCode_(b.code); if (!roster_(c.cid)[b.sid] && !roster_(c.cid, true)[b.sid]) say_('다시 들어와 주세요.', 'AUTH'); return c; }
 function mineC_(b) { var f = function (L) { return L.filter(function (c) { return c.cid === b.cid && c.own === b.own; })[0]; }, c = f(classes_()) || f(classes_(true)); if (!c) say_('내 반에서 찾지 못했어요.', 'MINE'); return c; }
 function past_(c, lid) { var m = meta_(lid); if (m.cid !== c.cid) say_('우리 반의 수업이 아니에요.', 'MINE'); if (cur_(m.st, m.durs, Date.now()).i < 5) say_('아직 끝나지 않은 수업이에요.'); return m; }

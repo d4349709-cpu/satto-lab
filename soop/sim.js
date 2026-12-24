@@ -12,7 +12,7 @@
     var uid = function () { return 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, function () { return (Math.random() * 16 | 0).toString(16); }); };
     return { S: S, C: C, P: P, ops: ops, env: {
       SpreadsheetApp: { getActive: function () { return ss; }, flush: function () {} }, CacheService: { getScriptCache: function () { return cache; } },
-      PropertiesService: { getScriptProperties: function () { return { getProperty: function (k) { return P[k] || null; }, setProperty: function (k, v) { P[k] = v; } }; } },
+      PropertiesService: { getScriptProperties: function () { return { getProperty: function (k) { return P[k] || null; }, setProperty: function (k, v) { P[k] = v; }, deleteProperty: function (k) { delete P[k]; }, getProperties: function () { return Object.assign({}, P); } }; } },
       LockService: { getScriptLock: function () { var own = false; return { tryLock: function () { if (locked) return false; return own = locked = true; }, releaseLock: function () { if (own) locked = own = false; } }; } },
       Utilities: { getUuid: uid, sleep: function () {}, newBlob: function (d) { return { d: d, getBytes: function () { return d; }, getDataAsString: function () { return d; } }; }, gzip: function (b) { return b; }, ungzip: function (b) { return b; }, base64Encode: function (d) { return d; }, base64Decode: function (d) { return d; }, computeHmacSha256Signature: function (s, k) { return h(k + '|' + s); } },
       ContentService: { MimeType: { JSON: 1 }, createTextOutput: function (t) { return { t: t, setMimeType: function () { return this; } }; } } } };
