@@ -609,7 +609,7 @@
   function discBasis(scope) {
     const st = S.st, se = st.sido === 'se', sc = scope === 'home' ? (st.goal || 'pro') : scope;
     if (sc === 'ret') return '국가공무원 명예퇴직수당 등 지급 규정, 공무원보수규정 별표 11';
-    if (sc === 'jang') return se ? (st.lv === 'e' ? '서울 초등 전형 시행 계획(공고 제2026-188호)' : '서울 중등 전형 시행 계획(2026. 4. 9.)') : '경기 제36차 교육전문직원 전형기준';
+    if (sc === 'jang') return se ? (st.lv === 'e' ? '서울 초등 전형 시행 계획(공고 제2026-188호) Ⅴ 응시 자격, 라 가산점' : '서울 중등 전형 시행 계획(2026. 4. 9.) 5 응시 자격, 7 가산점') : '경기 제36차 전형기준 제4조·제5조(응시), 제9조~제14조(점수)';
     return se ? '교육공무원 승진규정, 서울 승진가산점 평정 규정(공고 제2025-29호)' : '교육공무원 승진규정, 경기 평정업무처리요령(' + (st.lv === 'e' ? '초등' : '중등') + ', 2026. 2. 28.)';
   }
   function disc(scope) { return `<div class="disc"><button class="lk bs" data-a="sheet" data-v="docs"><b>근거</b> ${discBasis(scope || 'pro')} ›</button><br>참고용 계산이라 실제와 다를 수 있어요.</div>`; }
