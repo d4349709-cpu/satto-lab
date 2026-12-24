@@ -320,3 +320,11 @@
 .soop .mnu .tmgo{grid-template-columns:repeat(4,1fr);gap:.4em}.soop .mnu .tmgo .btn{min-width:0;padding:.35em .1em;font-size:max(13px,.85em);min-height:56px}
 .soop .hbtw{display:flex;align-items:center;gap:.3em 1em;flex-wrap:wrap;font:400 1.05em Jua,sans-serif}.soop .hbtw span{display:flex;gap:.2em;flex-wrap:wrap}.soop .hbtw img{height:2.9em}.soop .hbrt{margin:0;font:400 1.05em Jua,sans-serif}.soop .hbig{gap:.4em;align-items:flex-end}.soop .hbig b{font:400 1.05em Jua,sans-serif;background:#fff;border-radius:99px;padding:.1em .7em}
 .soop .hbig img{height:min(13cqh,5.4em)}
+/* 단계 이름 옆 작은 숲 이름 */
+.soop .fnm{display:block;font-size:max(13px,.58em);line-height:1.15;color:var(--mu);font-weight:400}.soop.s .bar h2:has(.fnm){line-height:1.1;white-space:nowrap}.soop .motf em small{font-size:.62em;opacity:.85;margin-left:.5em}
+@container (max-width:560px){.soop .flow button{padding:.55em .15em .55em 1.05em;word-break:keep-all}.soop .flow button:first-child{padding-left:.6em}.soop .flow .flm{display:block}.soop .flow em{display:none}}
+@container (max-width:480px){.soop.s .bar:has(.fnm){flex-wrap:nowrap;gap:.35em}.soop.s .bar h2:has(.fnm){font-size:1.15em}.soop.s .bar:has(.fnm) .btn.sm{padding-left:.6em;padding-right:.6em;white-space:nowrap}.soop.s .bar:has(.fnm) .stp{white-space:nowrap}}
+.soop .motf em small{color:inherit}.soop .flow .flm{white-space:nowrap}
+@container (max-width:1000px) and (min-width:761px){.soop .flow button{font-size:max(13px,.84em);padding-left:1.35em;padding-right:.2em}}
+@container (min-width:561px) and (max-width:760px){.soop .flow button{word-break:keep-all}}
+@container (max-width:560px){.soop .motf{flex-wrap:wrap;gap:.2em .6em}.soop .motf span{order:3;flex:1 0 100%;padding-left:.5em}.soop .motf .motc{margin-left:auto}}
