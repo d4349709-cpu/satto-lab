@@ -654,7 +654,7 @@
     const st = S.st, j = C.jangScore(st), el = j.elig, cmp = jangCompare(), pc = innerWidth >= 900;
     const rowsJ = [{ k: 'jc', n: '경력 가산', v: j.career.v, m: 15, a: cmp && cmp.ok ? cmp.a.jc : null }, { k: 'jr', n: '연구실적', v: j.res, m: 2, a: cmp && cmp.ok ? cmp.a.jr : null }, { k: 'ja', n: '포상·위촉', v: j.aw, m: 3, a: cmp && cmp.ok ? cmp.a.ja : null }];
     if (!el) return `<main id="jang">${tabs('jang', 'me')}<div class="card hero s3">첫 임용일을 먼저 넣어 주세요.</div></main>`;
-    const itemTxt = it => it.k === 'edu' || it.k === 'gg' ? ymk(it.have) : it.k === 'bo' ? (st.tt === 'sp' ? '면제' : it.have + '년' + (it.ok ? '' : ', ' + it.short + '년 더')) : (it.have ? '휴직 중' : '근무 중');
+    const itemTxt = it => it.k === 'edu' || it.k === 'gg' ? ymk(it.have) : it.k === 'bo' ? (st.tt === 'sp' ? '면제' : ymk(it.have * 12) + (it.ok ? '' : ', ' + ymk(it.short * 12) + ' 더')) : (it.k === 'self' ? (it.have ? '이력 있음' : '해당 없음') : it.have ? '휴직 중' : '근무 중');
     if (!el.ok) {
       const add = [];
       if (j.aw < 3) add.push(['교육감 표창이나 위촉 1건', '포상', '+' + n2(Math.min(3, j.aw + 0.4) - j.aw)]);
@@ -662,7 +662,7 @@
       return `<main id="jangx">${demoBand()}${tabs('jang', 'me')}
         <div class="card hero"><div class="cap">경기 장학사 응시 조건</div><div class="big">${el.n}<small>/ 4 충족</small></div>
           ${el.items.map((it, i) => `<div class="li"${i ? '' : ' style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"'}>${it.n}<span>${it.need}</span><b${it.ok ? '' : ' style="color:var(--red)"'}>${itemTxt(it)}</b></div>`).join('')}
-          <div class="alt">${el.items[3].ok ? `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요` : '복직한 뒤에 응시할 수 있어요'}</div>${disc()}</div>
+          <div class="alt">${!el.items[3].ok ? '복직한 뒤에 응시할 수 있어요' : !el.items[4].ok ? '자율연수휴직을 한 다음 해에는 응시할 수 없어요. 그다음 해 전형부터 가능해요' : `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요`}</div>${disc()}</div>
         <div class="card s2"><div class="lb">서류점수는 미리 볼 수 있어요</div><div class="big" style="font-size:44px;margin-top:6px">${n1(j.total)}<small>/ 20</small></div><div class="bl" style="margin-top:8px">${bars(rowsJ.map(r => Object.assign({}, r, { a: null })))}</div></div>
         ${add.length ? `<div class="card s2"><div class="lb">조건을 채우는 동안 더 쌓으면</div>${add.map((a, i) => `<div class="li"${i ? '' : ' style="padding-top:4px"'}>${a[0]}<span>${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div>` : ''}
         ${sheetHtml()}</main>`;
@@ -675,7 +675,7 @@
     return `<main id="jang">${demoBand()}${tabs('jang', 'me')}
       <div class="card hero"><div class="cap">경기 장학사 서류점수</div><div class="big">${n1(j.total)}<small>/ 20</small></div>
         <div style="margin-top:6px;display:flex;align-items:center"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>${cmp.pct <= 50 ? ', 상위 ' + cmp.pct + '%' : ''}` : cmp ? `준비하는 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : ''}</span><b class="mo" style="margin-left:auto;font-size:14px">응시 조건 충족</b></div>${disc()}
-        <div class="alt pc"><b>응시 조건 충족</b> 교육경력 ${ymk(el.items[0].have)}/12년, 경기 ${ymk(el.items[1].have)}/5년, 보직 ${st.tt === 'sp' ? '면제' : el.items[2].have + '년/3년'}, 지금 근무 중</div>
+        <div class="alt pc"><b>응시 조건 충족</b> 교육경력 ${ymk(el.items[0].have)}/12년, 경기 ${ymk(el.items[1].have)}/5년, 보직 ${st.tt === 'sp' ? '면제' : ymk(el.items[2].have * 12) + '/3년'}, 지금 근무 중</div>
         <div class="pc" style="margin-top:16px"><div class="lb">1차 반영</div><div style="font-size:14px;color:var(--ink2);margin-top:4px">현장 실천 평가 50, 동료평가 30, <b style="color:var(--ink)">서류 20</b></div>
         <div class="comp"><i style="width:50%;background:#D6D6D2"></i><i style="width:30%;background:#EEEEEE"></i><i style="width:20%;background:#100D0D"></i></div></div></div>
       <div class="card s2"><div class="lbr"><div class="lb">항목별 점수</div>${cmp && cmp.ok ? '<div class="lg"><span class="a">파란 선은 평균</span></div>' : ''}</div><div class="bl">${bars(rowsJ)}</div></div>

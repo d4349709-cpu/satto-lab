@@ -219,7 +219,8 @@
     const L = (st.reg || []).filter(x => REGION[x.k] && x.k !== 'none'), off = leaveMonths(st), got = {};
     let all = 0, lo = Infinity, hi = -Infinity;
     L.forEach(x => { const sp = gnSpan(x); if (sp) { lo = Math.min(lo, sp[0]); hi = Math.max(hi, sp[1]); } });
-    for (let i = lo; i <= hi; i++) {
+    const hd = D(st.hire), hM = hd == null ? -Infinity : MI(...ymd(hd).slice(0, 2)), eM = MI(...ymd(evalDate()).slice(0, 2));
+    for (let i = Math.max(lo, hM); i <= Math.min(hi, eM); i++) {   // 임용 전과 학년도 끝 뒤는 셈에서 뺌
       if (off[i]) continue;                                                  // 휴직·파견 기간은 지역 가산점에서 뺌 (요령 143쪽)
       const c = L.map(x => { const sp = gnSpan(x); return sp && i >= sp[0] && i <= sp[1] ? { x: x, r: ggRegRate(x, i) } : null; }).filter(o => o && o.r > 0).sort((a, b) => b.r - a.r);
       for (const o of c) {                                                   // 같은 달에 겹치면 유리한 하나만 (18.라)
@@ -232,11 +233,18 @@
   function selectPts(st) {
     if (isSe(st)) return seSelect(st);
     // 보직 월 0.027(2점), 담임 등 월 0.021(3점). 같은 기간 보직과 담임은 하나만 (18.다): 보직만 한 기간을 먼저 보직으로, 겹친 기간은 보직 2점까지 채우고 남으면 담임
-    const sm = semesters(st), BM = 2 / 0.027;
-    const nB = sm.filter(x => x.bo && !x.dam).length * 6, nX = sm.filter(x => x.bo && x.dam).length * 6, nD = sm.filter(x => !x.bo && x.dam).length * 6;
-    // 경기도교육청·직속기관 파견교사 근무경력은 담임과 같이 월 0.021 (11.라)
-    const off = leaveMonths(st), eM = MI(...ymd(evalDate()).slice(0, 2)), pa = Object.keys(off).filter(i => off[i] === 'dedu' && +i <= eM).length;
-    const xb = Math.min(nX, Math.max(0, BM - nB)), bo = nB + xb, dam = nD + nX - xb + pa;
+    const sm = semesters(st), MX = (y, m) => y * 12 + m - 1;
+    // 달 단위로 펴서 보직 달(B)과 담임 달(D)을 만들어요. 경기도교육청·직속기관 파견교사 근무경력은 담임과 같이 월 0.021 (11.라)이고,
+    // 담임 칸과 파견 달이 겹쳐도 한 달은 한 번만 쳐요
+    const B = new Set(), D = new Set(), off = leaveMonths(st), eM = MI(...ymd(evalDate()).slice(0, 2));
+    sm.forEach(x => { const a = x.s === 1 ? MX(x.y, 3) : MX(x.y, 9); for (let k = 0; k < 6; k++) { if (x.bo) B.add(a + k); if (x.dam) D.add(a + k); } });
+    Object.keys(off).forEach(i => { if (off[i] === 'dedu') D.add(+i); });
+    const Bm = Array.from(B).filter(m => m <= eM), Dm = new Set(Array.from(D).filter(m => m <= eM));
+    let both = 0, nB = 0; Bm.forEach(m => { if (Dm.has(m)) both++; else nB++; });
+    const nD = Dm.size - both;
+    // 같은 달에 보직과 담임을 함께 했으면 하나만: 점수가 커지는 쪽으로 나눠요
+    let bestV = -1, bo = 0, dam = 0;
+    for (let x = 0; x <= both; x++) { const pb = Math.min(2, 0.027 * (nB + x)), pd = Math.min(3, 0.021 * (nD + both - x)); if (pb + pd > bestV + 1e-12) { bestV = pb + pd; bo = nB + x; dam = nD + both - x; } }
     const pb = Math.min(2, bo * 0.027), pd = Math.min(3, dam * 0.021);
     const reg = ggRegion(st);
     const loc = rschool(st).loc;
@@ -257,41 +265,39 @@
     return out;
   }
   function seSelect(st) {
-    const sm = semesters(st), mid = st.lv !== 'e';
-    let bo = 0, boPre = 0, boPre14 = 0, boM = 0;
-    // 보직: 월 0.021, 2점까지 (2009. 2. 28.까지 경력은 1.75점까지). 같은 학기 담임과 겹치면 유리한 하나만
-    sm.forEach(x => {
-      x.ov = 0; if (!x.bo) return;
-      let add = 6 * 0.021;
-      if (x.y <= 2008) add = Math.min(add, 1.75 - boPre);
-      add = Math.max(0, Math.min(add, 2 - bo));
-      const m = add / 0.021; x.ov = 6 - m;                                     // 보직 점수를 넘친 달
-      if (add > 1e-9) { bo += add; boM += m; if (x.y <= 2008) boPre += add; if (x.y <= 2013) boPre14 += add; }
-    });
-    const over = sm.filter(x => x.bo && x.ov > 1e-9);
-    // 담임(중등만): 2009. 3. 1. 이후, 2014. 2. 28.까지 월 0.005, 그 뒤 월 0.006, 1점까지
-    // 보직 점수를 넘친 달 중 담임도 한 달은 담임으로 치고, 2016. 3. 1. 이후 보직 경력은 담임이 아니어도 담임 경력으로 칠 수 있음
-    let dam = 0, damPre14 = 0, damM = 0;
-    if (mid) {
-      sm.forEach(x => {
-        if (x.y < 2009) return;
-        const m = !x.bo ? (x.dam ? 6 : 0) : (x.dam || x.y >= 2016 ? x.ov : 0);
-        if (m <= 1e-9) return;
-        const add = Math.max(0, Math.min(m * (x.y <= 2013 ? 0.005 : 0.006), 1 - dam));
-        if (add > 1e-9) { dam += add; damM += add / (x.y <= 2013 ? 0.005 : 0.006); if (x.y <= 2013) damPre14 += add; }
+    const sm = semesters(st), mid = st.lv !== 'e', MX = (y, m) => y * 12 + m - 1;
+    const S09 = MX(2009, 3), S14 = MX(2014, 3), S16 = MX(2016, 3), S22 = MX(2022, 3);
+    // 학기 칸을 달 단위로 펴요: B 보직(총괄 포함) 달, D 담임 달
+    const B = new Set(), D = new Set();
+    sm.forEach(x => { const a = x.s === 1 ? MX(x.y, 3) : MX(x.y, 9); for (let k = 0; k < 6; k++) { if (x.bo) B.add(a + k); if (x.dam) D.add(a + k); } });
+    const all = Array.from(new Set(Array.from(B).concat(Array.from(D)))).sort((p, q) => p - q);
+    // 달 순서로 쌓아요. 보직 월 0.021(2점, 2009. 2.까지 1.75점), 담임 월 0.005(2014. 2.까지)·0.006(1점),
+    // 2014. 2. 28.까지의 경력은 합쳐 2점, 보직·담임 합 3점. forced 달은 보직 대신 담임으로 쳐요
+    function accrue(forced) {
+      let bo09 = 0, bo = 0, dam = 0, pre14 = 0, bo3 = 0, boM = 0, damM = 0;
+      all.forEach(m => {
+        const isb = B.has(m), isd = D.has(m), damOk = mid && ((isd && m >= S09) || (isb && m >= S16));
+        const rate = m < S14 ? 0.005 : 0.006, preRoom = m < S14 ? 2 - pre14 : 9, totRoom = 3 - (bo + dam + bo3);
+        if (isb && !forced.has(m)) {
+          let room = Math.min(2 - bo, preRoom, totRoom); if (m < S09) room = Math.min(room, 1.75 - bo09);
+          if (room > 1e-12) { const add = Math.min(0.021, room); bo += add; boM += add / 0.021; if (m < S09) bo09 += add; if (m < S14) pre14 += add; return; }
+          if (!mid && m >= S22 && bo >= 2 - 1e-9) { const add = Math.min(0.01, 0.48 - bo3, totRoom); if (add > 0) bo3 += add; return; }   // 초등: 보직 2점 뒤 월 0.01, 0.48점까지
+        }
+        if (damOk) { const room = Math.min(1 - dam, preRoom, totRoom); if (room > 1e-12) { const add = Math.min(rate, room); dam += add; damM += add / rate; if (m < S14) pre14 += add; } }
       });
+      return { bo: bo + bo3, dam: dam, boM: boM, damM: damM };
     }
-    // 초등: 보직 2점을 채운 뒤 2022. 3. 1. 이후 보직 경력은 월 0.01, 0.48점까지
-    let ex = 0;
-    if (!mid) over.filter(x => x.y >= 2022).forEach(x => { ex = Math.min(0.48, ex + 0.06); });
-    const pre = Math.min(2, boPre14 + damPre14), post = bo + dam + ex - boPre14 - damPre14;
-    const bd = Math.min(3, pre + post);
+    // 보직 달 가운데 어느 달을 담임으로 돌리면 점수가 가장 커지는지 찾아요(월 0.005·0.006 높은 달, 늦은 달부터)
+    const cands = Array.from(B).filter(m => mid && ((D.has(m) && m >= S09) || m >= S16)).sort((p, q) => ((q < S14 ? 0.005 : 0.006) - (p < S14 ? 0.005 : 0.006)) || (q - p));
+    let best = null;
+    for (let k = 0; k <= cands.length; k++) { const r = accrue(new Set(cands.slice(0, k))); if (!best || r.bo + r.dam > best.bo + best.dam + 1e-9) best = r; if (!cands.length) break; }
+    const bo = best.bo, dam = best.dam, bd = Math.min(3, bo + dam);
     // 교육감 지정 연구·시범·선도학교, 교육복지 등 유공교원: 월 0.01, 교육부 연구학교와 합쳐 1.25점까지
     const cm = st.cm || {}, moe = Math.min(1, (+cm.moe || 0) * 0.018);
     const rs = Math.max(0, Math.min(1.25 - moe, (+cm.edu || 0) * 0.01));
     // 장학사·교육연구사 경력: 월 0.021, 1점까지
     const js = Math.min(1, (+cm.js || 0) * 0.021);
-    return { v: r3(bd + rs + js), bo: r3(bo + ex), dam: r3(dam), bd: r3(bd), reg: 0, rs: r3(rs), js: r3(js), cap: 5.25, boM: Math.round(boM), damM: Math.round(damM), se: true };
+    return { v: r3(bd + rs + js), bo: r3(bo), dam: r3(dam), bd: r3(bd), reg: 0, rs: r3(rs), js: r3(js), cap: 5.25, boM: Math.round(best.boM), damM: Math.round(best.damM), se: true };
   }
 
   function proScore(st) {
@@ -306,7 +312,7 @@
     Object.keys(Y).forEach(y => {
       const r = Y[y] || {}, b = Math.max(cellMonths(r.b), cellMonths(r.c)) >= 6, d = cellMonths(r.d) >= 6;
       if (b && d) C++; else if (b) A++; else if (d) B++;
-      if (b) boY++;
+      if (b) boY += Math.max(cellMonths(r.b), cellMonths(r.c)) / 12;   // 응시 요건의 보직 3년은 실제 보직 기간(달)으로 셈
       if (cellMonths(r.c) >= 6) ch++;
     });
     return { A: A, B: B, C: C, ch: ch, boY: boY };
@@ -341,21 +347,25 @@
     });
     const gs = st.ggFrom === 'other' && st.ggDate ? Math.max(D(st.ggDate), h) : h;
     let gg = months(gs, now + DAY);
-    // 본도 재직 교육경력: 휴직 기간은 빠짐
-    (st.leaves || []).forEach(l => { const k = LEAVE[l.k]; if (!k || !k.leave) return; const a = Math.max(D(l.s), gs), b = Math.min(D(l.e) + DAY, now + DAY); if (b > a) gg -= months(a, b); });
+    // 본도 재직 교육경력: 휴직과 그 밖의 파견 기간은 빠짐(경기도교육청 파견은 인정)
+    (st.leaves || []).forEach(l => { const k = LEAVE[l.k]; if (!k || k.jang) return; const a = Math.max(D(l.s), gs), b = Math.min(D(l.e) + DAY, now + DAY); if (b > a) gg -= months(a, b); });
     gg = Math.max(0, gg);
+    // 전형기준 제5조②6: 전형 시행 직전년도 자율연수휴직자는 추천할 수 없어요. 전형은 해마다 4월 공고라 5월부터는 다음 해 전형으로 봐요
+    const ny = ymd(now)[0] + (ymd(now)[1] >= 5 ? 1 : 0), py = ny - 1;
+    const selfPrev = (st.leaves || []).some(l => l.k === 'self' && D(l.s) != null && D(l.s) <= Date.UTC(py, 11, 31) && D(l.e) >= Date.UTC(py, 0, 1));
     const j = jangYears(st), sp = st.tt === 'sp';
     const items = [
       { k: 'edu', n: '교육경력', need: '12년 이상', ok: edu >= 144, have: edu, short: Math.max(0, 144 - edu) },
       { k: 'gg', n: '경기 근무', need: '5년 이상', ok: gg >= 60, have: gg, short: Math.max(0, 60 - gg) },
-      { k: 'bo', n: '보직', need: sp ? '해당 없음' : '3년 이상', ok: sp || j.boY >= 3, have: j.boY, short: sp ? 0 : Math.max(0, 3 - j.boY) },
-      { k: 'lv', n: '휴직 중이 아닐 것', need: '지금', ok: !onLeave, have: onLeave }
+      { k: 'bo', n: '보직', need: sp ? '해당 없음' : '3년 이상', ok: sp || j.boY >= 3, have: Math.round(j.boY * 10) / 10, short: sp ? 0 : Math.ceil(Math.max(0, 3 - j.boY) * 10) / 10 },
+      { k: 'lv', n: '휴직 중이 아닐 것', need: '지금', ok: !onLeave, have: onLeave },
+      { k: 'self', n: '직전년도 자율연수휴직 아님', need: '지난해', ok: !selfPrev, have: selfPrev }
     ];
     // 언제 응시할 수 있나 (개월 부족분은 날짜로, 보직은 학년도 끝으로)
     let when = now;
     items.forEach(it => {
-      if (it.ok || it.k === 'lv') return;
-      if (it.k === 'bo') when = Math.max(when, syEnd(schoolYear(now) + it.short));
+      if (it.ok || it.k === 'lv' || it.k === 'self') return;
+      if (it.k === 'bo') when = Math.max(when, syEnd(schoolYear(now) + Math.ceil(it.short - 1e-9)));
       else when = Math.max(when, addMonths(now, Math.ceil(it.short)));
     });
     return { items: items, n: items.filter(x => x.ok).length, ok: items.every(x => x.ok), when: when };
@@ -397,7 +407,8 @@
     // 선택가산점: 학위(박사 2, 석사 1, 임용 뒤 취득)와 교육청·교육지원청 파견(월 0.03, 1.8점까지) 중 유리한 하나
     const deg = Math.max(0, ...(st.res || []).filter(x => x.t === 'd').map(x => x.lv === 'phd' ? 2 : 1));
     let dm = 0;
-    (st.leaves || []).forEach(l => { if (l.k !== 'dedu') return; const a = D(l.s), b = Math.min(D(l.e) + DAY, now + DAY); if (b > a) dm += months(a, b); });
+    const h0 = D(st.hire), g0 = st.ggFrom === 'other' && st.ggDate ? Math.max(D(st.ggDate), h0 == null ? 0 : h0) : h0;   // 서울 소속이 된 뒤의 파견만
+    (st.leaves || []).forEach(l => { if (l.k !== 'dedu') return; const a = Math.max(D(l.s), g0 == null ? 0 : g0), b = Math.min(D(l.e) + DAY, now + DAY); if (b > a) dm += months(a, b); });
     const disp = Math.min(1.8, Math.round(dm) * 0.03), sel = Math.max(deg, disp);
     const bonus = r3(bo + dam + sel);
     // 감점: 4번째 응시부터 (응시 횟수 - 3) × 1.5, 가산점 안에서만
