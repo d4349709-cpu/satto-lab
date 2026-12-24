@@ -513,7 +513,7 @@ function Teacher(root, api, o) {
       else {
         if ((op === 'next' || op === 'back') && T - hop < 900) return; if (op === 'next' || op === 'back') { q.i = c.i; hop = T; } if (op === 'back') q.to = to;
         st = op === 'pause' ? { i: c.i, left: c.left, paused: 1 } : op === 'resume' ? { i: c.i, end: T + c.left } : op === 'plus' ? (c.paused ? { i: c.i, left: c.left + 60000, paused: 1 } : { i: c.i, end: T + c.left + 60000 }) : run(op === 'back' ? to : c.i + 1);
-        L.st = st; live();
+        q.at = Math.round(T); L.st = st; live();
       }
       evq++; gen++; ctq = ctq.then(function () { return call(q); }).then(function (r) {
         evq--; gen++; if (q.lid !== lid || view !== 'live') return; if (!r.ok) { b.disabled = false; toast(r.error || '다시 눌러 주세요.'); return; } if (evq) return;
