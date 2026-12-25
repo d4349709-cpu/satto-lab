@@ -4,7 +4,7 @@ window.CLOCK_CFG = {
   API: 'https://script.google.com/macros/s/AKfycbwLOpXaaCIRLf8TykW1oH35keqVK8ESOSrjAQyW_b7N_JL7AIZm4SMrhEY9UlPvds7kIg/exec',
   // 코드 받는 곳
   INSTA: 'https://www.instagram.com/ssattosam/p/DhWh85PmN2Z/',   // 인스타그램 게시글 주소 (팔로우 + 댓글 → 사또샘이 DM)
-  BLOG: '',    // 블로그 안내 글 주소
+  BLOG: 'https://blog.naver.com/ssattosam/224530309641',    // 블로그 안내 글 주소
   LAB: 'https://d4349709-cpu.github.io/satto-lab/',
   // 계산에 쓴 기준 문서
   DOCS: [
