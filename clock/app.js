@@ -273,7 +273,7 @@
   // ---------- 입력 8단계 ----------
   const STEPS = ['1', '2', '3', '4', '5', '6', '7', '8'];
   function wzHead(n, title) {
-    return `<div class="wzh"><button class="bk" data-a="back" aria-label="뒤로">‹</button><b>${title}</b><span class="st"><em class="sv">저장됨</em>${n} / 8</span></div><div class="prog"><s style="width:${Math.round(n / 8 * 100)}%"></s></div>`;
+    return `<div class="wzh"><button class="bk" data-a="back" aria-label="뒤로">‹</button><b>${title}</b><span class="st"><em class="sv">저장됨</em>${n} / 8</span>${S.st.done ? '' : '<button type="button" class="xt" data-a="peek">나가기</button>'}</div><div class="prog"><s style="width:${Math.round(n / 8 * 100)}%"></s></div>`;
   }
   function wzBot(n, skip) {
     return `<div class="bot"><button class="btn" data-a="next" data-v="${n}">${n === 8 ? '다 넣었어요' : '다음'}</button>${skip ? `<button class="btn2" data-a="next" data-v="${n}">${skip}</button>` : ''}</div>`;
@@ -585,6 +585,18 @@
     }
     return out.filter(x => x[2] > 0).sort((a, b) => b[2] - a[2]).slice(0, 3);
   }
+  // 입력을 끝내지 않고 나온 선생님에게는 점수 대신 기준과 배점을 보여 줘요
+  function vPeek(k) {
+    const st = S.st, se = st.sido === 'se', e = st.lv === 'e', cap = C.selectPts(st).cap;
+    const rows = k === 'pro' ? (se ? [['경력평정', 70], ['연수성적', 30], ['공통 가산점', 3.5], ['선택 가산점', cap]] : [['경력평정', 70], ['연수성적', 30], ['공통 가산점', 3.5], ['선택 가산점', cap]])
+      : k === 'jang' ? (se ? (e ? [['보직교사', 3.5], ['학위·연구교사', 5], ['교육청 파견', 1.5]] : [['담임·보직', 9], ['학위·파견', 2]]) : [['경력 가산', 15], ['연구실적', 2], ['포상·위촉', 3]]) : [];
+    const sum = rows.reduce((a, r) => a + r[1], 0), title = { pro: '교감 승진 점수 기준', jang: '장학사 서류 점수 기준', ret: '명예퇴직·정년' }[k];
+    let body;
+    if (k === 'home') body = `<div class="card hero s3"><div class="lb">입력 없이 둘러보는 중이에요</div><div style="display:grid;gap:8px;margin-top:12px"><a class="li lib" href="#/pro">교감 점수 기준<b>›</b></a><a class="li lib" href="#/jang">장학사 서류 점수 기준<b>›</b></a><a class="li lib" href="#/ret">명퇴·정년 안내<b>›</b></a></div></div>`;
+    else if (k === 'ret') body = `<div class="card hero s3"><div class="lb">${title}</div><div style="margin-top:10px;line-height:1.7">명퇴는 재직 20년을 채우고 정년까지 1년 넘게 남았을 때 신청할 수 있어요. 시기별 수당은 생년월, 임용일, 호봉을 넣으면 계산해요.</div>${disc('ret')}</div>`;
+    else body = `<div class="card hero s3"><div class="lb">${title}</div><div style="margin-top:8px">${rows.map(r => li(r[0], '', '만점 ' + n2(r[1]))).join('')}</div><div class="hint" style="margin-top:8px">합계 ${n2(sum)}점${k === 'pro' ? ', 근무성적평정은 따로 더해져요' : ''}</div>${disc(k)}</div>`;
+    return `<main id="peek"><div class="note" style="padding:0 4px 10px">입력하기 전이라 내 점수는 보여 드리지 않아요.</div>${body}<button class="btn" style="margin-top:14px;width:100%" data-a="resume">이어서 입력하기</button></main>`;
+  }
   function vHome() {
     const st = S.st, ck = C.clockOf(st), pc = innerWidth >= 900, now = C.today();
     if (!ck) return `<main id="home"><div class="card hero s3"><div class="lb">생년월과 첫 임용일을 먼저 넣어 주세요</div><button class="btn" style="margin-top:12px" data-a="go" data-v="in/1">넣으러 가기</button></div></main>`;
@@ -707,6 +719,18 @@
   }
 
   // ---------- 장학사 ----------
+  // 응시 조건 한 줄: 왼쪽은 조건 이름과 기준, 오른쪽은 지금 값(검정)과 모자란 만큼(빨강) 또는 충족
+  function eligRows(items) {
+    const st = S.st, nm = { self: '지난해 자율연수휴직' }, nd = { self: '없을 것' };
+    return items.map((it, i) => {
+      let v, sub;
+      if (it.k === 'edu' || it.k === 'gg') { v = ymk(it.have); sub = it.ok ? '충족' : ymk(Math.ceil(it.short - 1e-9)) + ' 더 필요'; }
+      else if (it.k === 'bo') { if (st.tt === 'sp') { v = '면제'; sub = '충족'; } else { v = ymk(it.have * 12); sub = it.ok ? '충족' : ymk(Math.ceil(it.short * 12 - 1e-9)) + ' 더 필요'; } }
+      else if (it.k === 'self') { v = it.have ? '이력 있음' : '해당 없음'; sub = it.ok ? '충족' : '올해는 응시 불가'; }
+      else { v = it.have ? '휴직 중' : '근무 중'; sub = it.ok ? '충족' : '복직 뒤에 응시'; }
+      return `<div class="el"${i ? '' : ' style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"'}><div class="elL"><b>${nm[it.k] || it.n}</b><span>${nd[it.k] || it.need}</span></div><div class="elR"><b>${v}</b><em class="${it.ok ? 'ok' : 'no'}">${sub}</em></div></div>`;
+    }).join('');
+  }
   function vJang() {
     if (S.st.sido === 'se') return vJangSe();
     const st = S.st, j = C.jangScore(st), el = j.elig, cmp = jangCompare(), pc = innerWidth >= 900;
@@ -719,7 +743,7 @@
       if (j.res < 2) add.push(['시·도 연구대회 입상', '연구실적', '+' + n2(Math.min(2, j.res + 0.5) - j.res)]);
       return `<main id="jangx">${demoBand()}${tabs('jang', 'me')}
         <div class="card hero"><div class="cap">경기 장학사 응시 조건</div><div class="big">${el.n}<small>/ ${el.items.length} 충족</small></div>
-          ${el.items.map((it, i) => `<div class="li"${i ? '' : ' style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"'}>${it.n}<span>${it.need}</span><b${it.ok ? '' : ' style="color:var(--red)"'}>${itemTxt(it)}</b></div>`).join('')}
+          ${eligRows(el.items)}
           <div class="alt">${!el.items[3].ok ? '복직한 뒤에 응시할 수 있어요' : !el.items[4].ok ? '자율연수휴직을 한 다음 해에는 응시할 수 없어요. 그다음 해 전형부터 가능해요' : `<b>${dk(el.when)}</b>이 지나면 응시할 수 있어요`}</div>${disc('jang')}</div>
         <div class="card s2"><div class="lb">서류점수는 미리 볼 수 있어요</div><div class="big" style="font-size:44px;margin-top:6px">${n1(j.total)}<small>/ 20</small></div><div class="bl" style="margin-top:8px">${bars(rowsJ.map(r => Object.assign({}, r, { a: null })))}</div></div>
         ${add.length ? `<div class="card s2"><div class="lb">조건을 채우는 동안 더 쌓으면</div>${add.map((a, i) => `<div class="li"${i ? '' : ' style="padding-top:4px"'}>${a[0]}<span>${a[1]}</span><b>${a[2]}</b></div>`).join('')}</div>` : ''}
@@ -747,7 +771,7 @@
     const E = !!j.elem, mx = j.max, rowsJ = E ? [{ k: 'sjb', n: '보직교사', v: j.career.v, m: 3.5, a: cmp && cmp.ok ? cmp.a.jc : null }, { k: 'sjs', n: '학위·연구', v: j.res, m: 5, a: cmp && cmp.ok ? cmp.a.jr : null }, { k: 'sjd', n: '교육청 파견', v: j.disp, m: 1.5, a: null }] : [{ k: 'sjb', n: '담임·보직', v: j.career.v, m: 9, a: cmp && cmp.ok ? cmp.a.jc : null }, { k: 'sjs', n: '학위·파견', v: j.res, m: 2, a: cmp && cmp.ok ? cmp.a.jr : null }];
     const penTxt = j.pen > 0 ? `<div class="alt">${j.tries}번째 응시라 ${n2(j.pen)}점을 빼고 계산했어요. <button class="lk" data-a="basis" data-v="sjp">근거 ›</button></div>` : '';
     const itemTxt = it => it.k === 'lv' ? (it.have ? '휴직 중' : '근무 중') : it.k === 'bo' ? ymk(it.have * 12) + (it.ok ? '' : ', ' + ymk(it.short * 12) + ' 더') : ymk(it.have) + (it.ok ? '' : ', ' + ymk(it.short) + ' 더');
-    const cond = `${el.items.map((it, i) => `<div class="li"${i ? '' : ' style="margin-top:10px;border-top:1px solid var(--line);padding-top:12px"'}>${it.n}<span>${it.need}</span><b${it.ok ? '' : ' style="color:var(--red)"'}>${itemTxt(it)}</b></div>`).join('')}`;
+    const cond = `${eligRows(el.items)}`;
     const how = `<div class="pc" style="margin-top:16px"><div class="lb">서울은 서류 점수가 없어요</div><div style="font-size:14px;color:var(--ink2);margin-top:4px">서류는 합격·불합격만 보고, 가산점은 1차 시험 80점에 더해요. 1차 논술 30, 사업기획 20, 현장지원 30, 2차 현장실태 50, 면접·토의 50</div></div>`;
     if (!el.ok) {
       return `<main id="jangx">${demoBand()}${tabs('jang', 'me')}
@@ -821,6 +845,7 @@
     if (r === '' || r === 'start') html = vStart();
     else if (r === 'code') html = vCode();
     else if (/^in\/\d$/.test(r)) { if (!S.id) { location.hash = '#/code'; return; } html = vIn(r.slice(3)); wiz = true; }
+    else if (need && S.id && S.ui.peek && /^(home|pro|jang|ret)(\/st)?$/.test(r)) { const k = r.split('/')[0]; html = vPeek(k); navOn = k; }
     else if (need) { location.hash = S.id ? '#/in/1' : '#/'; return; }
     else if (r === 'home') { html = vHome(); navOn = 'home'; }
     else if (r === 'pro') { html = vPro(); navOn = 'pro'; }
@@ -886,6 +911,8 @@
       if (n === 8) { st.done = true; save(); go('home'); return; }
       save(); go('in/' + (n + 1)); window.scrollTo(0, 0); return;
     }
+    if (a === 'peek') { save(); S.ui.peek = true; go('home'); return; }
+    if (a === 'resume') { S.ui.peek = false; go('in/1'); return; }
     if (a === 'fzc') { st.fz = ((st.fz || 0) + 1) % 3; save(); render(); return; }
     if (a === 'set') { const [p, val] = v.split('|'); if (p === 'sido') S.stats = null; if (p === 'fz') { st.fz = +val; } else setPath(st, p, isNaN(+val) || val === '' ? val : (p === 'lv' || p === 'tt' || p === 'goal' || p === 'ggFrom' || p === 'sido' || p.endsWith('.m') ? val : +val)); save(); render(); return; }
     if (a === 'step') { const [p, d, mx] = v.split('|'); setPath(st, p, Math.max(0, Math.min(+mx, (+getPath(st, p) || 0) + (+d)))); save(); render(); return; }
