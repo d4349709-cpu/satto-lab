@@ -241,7 +241,7 @@
         <div class="cerr" id="cerr"></div>
         <div class="sl" style="text-align:left;margin-top:28px">코드가 없으면</div><div class="card" style="text-align:left;padding:6px 18px">
           ${ig ? `<a class="lr" href="${esc(ig)}" target="_blank" rel="noopener">` : '<div class="lr">'}<div><b>인스타그램에서 받기</b><span>${ig ? '@ssattosam 팔로우하고 이 게시글에 “코드”라고 댓글을 남기면 DM으로 보내 드려요' : '안내 게시글을 준비하고 있어요'}</span></div><span class="gt">›</span>${ig ? '</a>' : '</div>'}
-          ${bl ? `<a class="lr" style="border-top:1px solid var(--line)" href="${esc(bl)}" target="_blank" rel="noopener"><div><b>블로그에서 받기</b><span>이웃 추가하고 안내 글에 댓글을 남겨 주세요</span></div><span class="gt">›</span></a>` : ''}
+          ${bl ? `<a class="lr" style="border-top:1px solid var(--line)" href="${esc(bl)}" target="_blank" rel="noopener"><div><b>블로그에서 받기</b><span>블로그 이웃 추가하고 이 글에 댓글을 남겨 주세요. 코드를 보내 드려요</span></div><span class="gt">›</span></a>` : ''}
         </div>
         
       </div>
