@@ -323,11 +323,11 @@
   }
   function in3() {
     const ys = years(), show = S.ui.more ? ys : ys.slice(0, 6), se = S.st.sido === 'se', j = se ? null : C.jangCareer(S.st), sj = se ? C.jangScore(S.st) : null, sp = se ? C.selectPts(S.st) : null;
-    const cell = (y, k) => { const v = (S.st.years[y] || {})[k] || 0; return `<button type="button" class="cell ${v ? (k === 'c' ? 'y' : 'on') : ''}" data-a="cell" data-v="${y}|${k}" aria-label="${y}년 ${{ d: '담임', b: '보직', c: '교무·연구 총괄' }[k]} ${CELL[v] || '없음'}">${CELL[v] || ''}</button>`; };
+    const cell = (y, k) => { const v = (S.st.years[y] || {})[k] || 0; return `<button type="button" class="cell ${v ? (k === 'c' ? 'y' : 'on') : ''}" data-a="cell" data-v="${y}|${k}" aria-label="${y}년 ${{ d: '담임', b: '보직', c: '총괄 보직(교무·연구·생활인권)' }[k]} ${CELL[v] || '없음'}">${CELL[v] || ''}</button>`; };
     const lv = y => { const l = leaveIn(y); return `<button type="button" class="cell ${l.length ? 'lv' : ''}" data-a="leave" data-v="${y}" aria-label="${y}년 휴직·파견">${l.length ? (C.LEAVE[l[0].k] || {}).n || '휴직' : ''}</button>`; };
     return wzHead(4, '담임·보직 경력') + `<div class="wzb">
-      <div class="q">해마다 눌러 주세요</div><div class="qs">한 번 누르면 1년, 또 누르면 1학기, 2학기로 바뀌어요. 교무·연구는 총괄 보직(교무·연구·생활인권부장)일 때만 눌러요.</div>
-      ${ys.length ? `<div class="grid"><table><tr><th></th><th>담임</th><th>보직</th><th>교무·연구</th><th>휴직</th></tr>
+      <div class="q">해마다 눌러 주세요</div><div class="qs">한 번 누르면 1년, 또 누르면 1학기, 2학기로 바뀌어요. 총괄은 교무·연구·생활인권부장 같은 총괄 보직일 때만 눌러요.</div>
+      ${ys.length ? `<div class="grid"><table><tr><th></th><th>담임</th><th>보직</th><th>총괄</th><th>휴직</th></tr>
         ${show.map(y => `<tr><td>${y}</td><td>${cell(y, 'd')}</td><td>${cell(y, 'b')}</td><td>${cell(y, 'c')}</td><td>${lv(y)}</td></tr>`).join('')}
         <tr><td colspan="5" style="text-align:center;font-size:13px">${ys.length > 6 ? `<button class="lk" data-a="more">${S.ui.more ? '최근 6년만 보기' : (ys[6]) + '년 이전 보기'}</button> &nbsp; ` : ''}<button class="lk" data-a="fillD">담임 모두 채우기</button></td></tr></table></div>` : '<div class="note">첫 화면에서 첫 임용일을 먼저 넣어 주세요.</div>'}
       ${se ? `<div class="live"><div><span class="lb">교감 담임·보직 가산</span><div style="font-size:12.5px;color:#5E5E5E">보직 ${n2(sp.bo)}, 담임 ${n2(sp.dam)}, 합쳐 3점까지</div></div><b>${n2(sp.bd)}</b><span style="white-space:nowrap;color:#5E5E5E;font-size:14px;margin-left:4px">/ 3</span></div>
@@ -473,7 +473,7 @@
         (st.lv === 'e' ? '<div class="hint" style="margin-top:6px">초등은 상한 8점으로 계산하지만, 항목 점수는 중등 요령 기준이에요. 학교 승진 담당 선생님 계산과 다를 수 있어요.</div>' : '');
       src = doc(st.lv === 'e' ? 'ge' : 'gm', '선택가산점');
     } else if (sh.k === 'jc') {
-      const c = j.career; h = `<b style="font-size:19px">장학사 경력 가산 ${n2(c.v)} / 15</b><div class="sl">계산</div>` + li('보직', '응시 조건 3년 빼고, 7점까지', c.bo) + li('담임', '7점까지', c.dam) + li('총괄 보직', '1년 0.2점', n2(c.ch)) + '<div class="hint" style="margin-top:6px">학년도마다 6개월 이상이면 1년이에요. 같은 해 담임과 보직은 하나만 쳐요. 담임과 보직을 합쳐 12점까지예요.</div>';
+      const c = j.career; h = `<b style="font-size:19px">장학사 경력 가산 ${n2(c.v)} / 15</b><div class="sl">계산</div>` + li('보직', '응시 조건 3년 빼고, 7점까지', c.bo) + li('담임', '7점까지', c.dam) + li('총괄 보직', '교무·연구·생활인권 등, 1년 0.2점', n2(c.ch)) + '<div class="hint" style="margin-top:6px">학년도마다 6개월 이상이면 1년이에요. 같은 해 담임과 보직은 하나만 쳐요. 담임과 보직을 합쳐 12점까지예요.</div>';
       src = doc('g36', '제9조~제11조');
     } else if (sh.k === 'jr') {
       h = `<b style="font-size:19px">장학사 연구실적 ${n2(j.res)} / 2</b><div class="hint" style="margin-top:10px">연구대회 입상은 등급과 상관없이 전국 1.00점, 시·도 0.50점이에요. 학위는 박사 직무 관련 1.00, 그 밖 0.50, 석사 직무 관련 0.50, 그 밖 0.25점 중 높은 하나예요.</div>`;
@@ -554,7 +554,7 @@
     } else if (jang) {
       if (j.aw < 3) out.push(['교육감 표창이나 위촉 1건', '한 해 1건만 쳐요, ' + n2(j.aw) + '에서 ' + n2(Math.min(3, j.aw + 0.4)) + '으로', C.r3(Math.min(3, j.aw + 0.4) - j.aw)]);
       if (j.res < 2) out.push(['시·도 연구대회 입상 1회', '등급과 상관없이 0.5점', C.r3(Math.min(2, j.res + 0.5) - j.res), 1]);
-      if (j.career.ch < 1) out.push(['교무·연구 총괄 보직 1년', '경력 ' + n2(j.career.v) + '에서 ' + n2(Math.min(15, j.career.v + 0.2)) + '으로', 0.2]);
+      if (j.career.ch < 1) out.push(['총괄 보직 1년', '경력 ' + n2(j.career.v) + '에서 ' + n2(Math.min(15, j.career.v + 0.2)) + '으로', 0.2]);
       if (j.career.main < 12) out.push(['담임이나 보직 1년 더', '담임·보직 합쳐 12점까지', 1]);
     } else {
       if (p.res < 3) out.push(['시·도 연구대회 1등급', '연구실적 ' + n2(p.res) + '에서 ' + n2(Math.min(3, p.res + 1)) + '으로', C.r3(Math.min(3, p.res + 1) - p.res), 1]);
