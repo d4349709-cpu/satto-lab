@@ -181,6 +181,11 @@
     return `<div class="fld2 bh"><div class="fld"${bg ? ' style="background:#F6F6F4"' : ''}><label>생년월</label><div class="bsel">${sel('birthY', yrs, by, 'aria-label="태어난 해"')}${sel('birthM', ms, bm, 'aria-label="태어난 달"')}</div></div>
       <div class="fld"${bg ? ' style="background:#F6F6F4"' : ''}><label>첫 임용일</label><div class="bsel hsel">${sel('hireY', hys, hy, 'aria-label="임용 연도"')}${sel('hireM', ms, hm, 'aria-label="임용 월"')}${sel('hireD', ds, hd, 'aria-label="임용 날짜"')}</div></div></div>`;
   }
+  // 첫 화면은 입력 없이 보여 주기만 해요. 직접 넣기는 코드로 들어간 뒤에 해요
+  function startDates(ck) {
+    const ex = !ck || ck.ex, bd = ex ? '1984년 5월' : (S.st.birth || '').slice(0, 4) + '년 ' + (+(S.st.birth || '').slice(5, 7)) + '월', hd = ex ? '2011년 3월 1일' : (S.st.hire || '').replace(/^(\d+)-0?(\d+)-0?(\d+)$/, '$1년 $2월 $3일');
+    return `<div class="fld2 bh"><div class="fld" style="background:#F6F6F4"><label>${ex ? '예시 생년월' : '생년월'}</label><b style="font-size:16px">${bd}</b></div><div class="fld" style="background:#F6F6F4"><label>${ex ? '예시 첫 임용일' : '첫 임용일'}</label><b style="font-size:16px">${hd}</b></div></div>`;
+  }
   function numInp(path, val, label, unit, extra) {
     return `<label class="inp"${extra || ''}>${label}<input type="number" inputmode="decimal" min="0" step="any" data-f="${path}" value="${esc(val)}" placeholder="0">${unit ? `<span>${unit}</span>` : ''}</label>`;
   }
@@ -201,7 +206,7 @@
         <button class="btn" data-a="begin" style="margin-top:24px;max-width:360px;width:100%">${S.id ? '내 점수 넣으러 가기' : '입장 코드 넣고 시작하기'}</button><div class="lock" style="text-align:left;margin-top:12px">입력한 내용은 이 기기에만 저장되고, 이름과 학교는 묻지 않아요.</div></div></div>
       <div class="card hero stc"><div id="clockS" data-live="clockS">${clockSvg(innerWidth >= 900 ? 300 : 190, ck ? ck.f : 0, ck && ck.mtOk ? ck.fmt : null)}</div>
         <div data-live="dgS">${digitalS(ck)}</div>
-        <div style="margin-top:12px">${birthHire(true)}</div>
+        <div style="margin-top:12px">${startDates(ck)}</div>
         <div class="stl" data-live="stlS">${stlS(ck)}</div></div>
       ${featRow('ftm')}
       ${cnt ? `<div class="mo usr"><span>지금까지 <b>${cnt}명</b>이 썼어요</span></div>` : ''}
