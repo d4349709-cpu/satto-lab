@@ -237,7 +237,7 @@
       <div style="padding:0 18px;text-align:center;max-width:460px;margin:0 auto">
         <img class="logo" src="../img/satto.png" style="width:72px;height:72px;margin:34px auto 0;display:block" alt="">
         <div class="q" style="margin-top:16px">입장 코드를 넣어 주세요</div><div class="qs">교직 시계 전용 코드예요. 한 번 넣으면 이 기기에서는 계속 쓸 수 있어요.</div>
-        <input id="codeIn" class="codein" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="받은 코드" aria-label="입장 코드">
+        <input id="codeIn" class="codein" type="password" autocomplete="new-password" autocapitalize="characters" spellcheck="false" placeholder="받은 코드" aria-label="입장 코드">
         <div class="cerr" id="cerr"></div>
         <div class="sl" style="text-align:left;margin-top:28px">코드가 없으면</div><div class="card" style="text-align:left;padding:6px 18px">
           ${ig ? `<a class="lr" href="${esc(ig)}" target="_blank" rel="noopener">` : '<div class="lr">'}<div><b>인스타그램에서 받기</b><span>${ig ? '@ssattosam 팔로우하고 이 게시글에 댓글을 달면 DM으로 보내 드려요' : '안내 게시글을 준비하고 있어요'}</span></div><span class="gt">›</span>${ig ? '</a>' : '</div>'}
@@ -247,6 +247,16 @@
       </div>
       <div class="bot"><button class="btn" data-a="redeem">입장하기</button></div></section>`;
   }
+  // 코드가 맞으면 안내를 띄우고, 확인을 눌러야 시작해요
+  function noticeOk() {
+    return new Promise(res => {
+      const d = document.createElement('div'); d.className = 'ovl on'; d.id = 'notice';
+      d.innerHTML = '<div class="dim"></div><div class="sheet" role="alertdialog" aria-modal="true" aria-labelledby="ntt"><b id="ntt" style="font-size:19px">시작하기 전에</b><div style="margin-top:12px;font-size:15.5px;line-height:1.65">교직 시계는 <b>참고용</b>으로만 봐 주세요.<br>자세한 내용은 해당 교육청 공문을 꼭 확인해 주세요.</div><button class="btn" id="noticeBtn" style="margin-top:18px;width:100%">확인</button></div>';
+      document.body.appendChild(d);
+      const b = d.querySelector('#noticeBtn'); b.focus();
+      b.addEventListener('click', () => { d.remove(); res(); });
+    });
+  }
   async function redeem() {
     const v = ($('#codeIn') || {}).value || '', er = $('#cerr');
     if (!v.trim()) { er.textContent = '코드를 넣어 주세요.'; return; }
@@ -254,6 +264,7 @@
     try {
       const r = await api('enter', { code: v.trim(), dev: localStorage.getItem('clk_dev') || '' });
       S.id = r.id; S.count = r.count; localStorage.setItem('clk_id', r.id); localStorage.setItem('clk_dev', r.id);
+      er.textContent = ''; await noticeOk();
       go(S.st.done ? 'home' : 'in/1');
     } catch (e) { er.textContent = e.msg || '다시 해 주세요.'; }
     S._busy = false;
