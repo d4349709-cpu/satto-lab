@@ -273,7 +273,7 @@
   // ---------- 입력 8단계 ----------
   const STEPS = ['1', '2', '3', '4', '5', '6', '7', '8'];
   function wzHead(n, title) {
-    return `<div class="wzh"><button class="bk" data-a="back" aria-label="뒤로">‹</button><b>${title}</b><span class="st"><em class="sv">저장됨</em>${n} / 8</span>${S.st.done ? '' : '<button type="button" class="xt" data-a="peek">나가기</button>'}</div><div class="prog"><s style="width:${Math.round(n / 8 * 100)}%"></s></div>`;
+    return `<div class="wzh"><button class="bk" data-a="back" aria-label="뒤로">‹</button><b>${title}</b><span class="st"><em class="sv">저장됨</em>${n} / 8</span><button type="button" class="xt" data-a="peek">나가기</button></div><div class="prog"><s style="width:${Math.round(n / 8 * 100)}%"></s></div>`;
   }
   function wzBot(n, skip) {
     return `<div class="bot"><button class="btn" data-a="next" data-v="${n}">${n === 8 ? '다 넣었어요' : '다음'}</button>${skip ? `<button class="btn2" data-a="next" data-v="${n}">${skip}</button>` : ''}</div>`;
@@ -290,9 +290,9 @@
     return wzHead(1, '내 목표 정하기') + `<div class="wzb">
       <div class="q">선생님의 목표는 무엇인가요?</div><div class="qs">하나만 고르면 돼요. 다른 계산도 나중에 다 볼 수 있어요.</div>
       <div style="display:grid;gap:8px">${opt('pro', '교감 승진', '근평, 경력, 실적')}${opt('jang', '장학사', st.sido === 'se' ? '담임·보직, 학위' : '경력, 실적, 포상')}${opt('ret', '명예퇴직', '생년월, 임용일, 호봉')}${opt('stay', '교사로 쭉', '교직 시계와 정년만')}</div>
-      <div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울']], st.sido === 'se' ? 'se' : 'gg')}
+      ${st.done ? '' : `<div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울']], st.sido === 'se' ? 'se' : 'gg')}
       <div class="sl">학교급</div>${seg('lv', [['e', '초등'], ['m', '중등']], st.lv)}
-      <div style="font-size:12.5px;color:#5E5E5E;margin-top:6px">${st.sido === 'se' ? '서울은 가산점 규정이 경기와 달라서 서울 기준으로 계산해요' : '선택가산점 상한이 초등 8점, 중등 7.5점이라 따로 계산해요'}</div>
+      <div style="font-size:12.5px;color:#5E5E5E;margin-top:6px">${st.sido === 'se' ? '서울은 가산점 규정이 경기와 달라서 서울 기준으로 계산해요' : '선택가산점 상한이 초등 8점, 중등 7.5점이라 따로 계산해요'}</div>`}
       <div class="sl">날짜</div>${birthHire(false)}<div class="cerr" id="werr"></div></div>` + wzBot(1);
   }
   function in1b() {
@@ -521,15 +521,10 @@
       <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
   }
   function sheetSet() {
-    const fz = S.st.fz || 0;
-    return `<b style="font-size:19px">설정과 기록</b>
+    return `<b style="font-size:19px">설정</b>
       <div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울']], S.st.sido === 'se' ? 'se' : 'gg')}
       <div class="sl">학교급</div>${seg('lv', [['e', '초등'], ['m', '중등']], S.st.lv)}
-      <button class="li lib" data-a="go" data-v="in/1" style="margin-top:6px">목표·날짜 다시 입력하기<b>›</b></button>
-      <div class="li" style="margin-top:14px;border-top:1px solid var(--line);padding-top:12px">입장 코드<span>이 기기</span><b>${S.id ? '확인됨' : '아직'}</b></div>
-      <button class="li lib" data-a="sheet" data-v="docs">계산에 쓴 기준 문서 전체<b>›</b></button>
-      <button class="li lib" data-a="export">기록 파일로 내보내기<span>폰 바꿀 때</span><b>›</b></button>
-      <label class="li lib">기록 파일 불러오기<input type="file" accept="application/json,.json" data-a="import" style="display:none"><b>›</b></label>
+      <button class="li lib" data-a="sheet" data-v="docs" style="margin-top:6px">계산에 쓴 기준 문서 전체<b>›</b></button>
       <button class="li lib" data-a="wipe">이 기기에서 내 기록 지우기<b>›</b></button>
       <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
   }
@@ -636,7 +631,7 @@
       <div class="dd mo">${dates().map(d => `<span><b>${d[0]}</b>${d[1]}</span>`).join('')}</div>
       <div class="card pc"><div class="lb">다가오는 날짜</div>${dates().map((d, i) => `<div class="li"${i ? '' : ' style="margin-top:8px"'}><b class="dday">${d[0]}</b>${d[1]}<span>${d[2]}</span></div>`).join('')}</div>
       <button type="button" class="card li lib" data-a="sheet" data-v="fix" style="width:100%;margin-top:10px;text-align:left">잘못 넣었나요? 입력 고치기<b>›</b></button>
-      <div style="text-align:center;margin:14px 0 6px"><button type="button" class="lk" data-a="sheet" data-v="set" style="font-size:12.5px;color:#8A8A86;text-decoration:underline;background:none;border:0;padding:6px">설정·기록·학교급 바꾸기</button></div>
+      <div style="text-align:center;margin:14px 0 6px"><button type="button" class="lk" data-a="sheet" data-v="set" style="font-size:12.5px;color:#8A8A86;text-decoration:underline;background:none;border:0;padding:6px">시·도, 학교급, 기록 지우기</button></div>
     </main>`;
   }
   // 화면마다 점수가 기대는 문서(원문으로 확인한 이름만)를 한 줄로 보여줘요
