@@ -416,6 +416,7 @@
     else if (sh.t === 'basis') body = sheetBasis(sh);
     else if (sh.t === 'set') body = sheetSet();
     else if (sh.t === 'docs') body = sheetDocs();
+    else if (sh.t === 'fix') body = sheetFix();
     return `<div class="ovl on"><div class="dim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
   }
   function rg(path, list, val) { return `<div class="rg">${list.map(o => `<button type="button" class="${String(val) === String(o[0]) ? 'on' : ''}" data-a="sset" data-v="${path}|${o[0]}">${o[1]}<small>${o[2]}</small></button>`).join('')}</div>`; }
@@ -512,6 +513,12 @@
       src = doc(j.elem ? 'sje' : 'sj', '7. 감점');
     }
     return h + `<div class="sl">근거</div>${src}<button class="btn" style="margin-top:14px;width:100%" data-a="close">닫기</button>`;
+  }
+  // 어느 단계를 고칠지 골라서 바로 가요
+  function sheetFix() {
+    const T = ['내 목표와 날짜', '경력에 더할 것', '근무성적·다면평가', '담임·보직 경력', '연수 성적', '공통가산점', '근무 지역', '연구실적·포상'];
+    return `<b style="font-size:19px">어느 입력을 고칠까요?</b><div style="margin-top:8px">${T.map((t, i) => `<button class="li lib" data-a="go" data-v="in/${i + 1}">${i + 1}. ${t}<b>›</b></button>`).join('')}</div>
+      <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
   }
   function sheetSet() {
     const fz = S.st.fz || 0;
@@ -628,6 +635,7 @@
       ${td.length ? `<div class="card s2 todo"><div class="lbr"><div class="lb">올해 채울 수 있는 점수</div></div>${td.map(x => `<div class="td"><div><b>${x[0]}</b><span>${x[1]}${x[3] ? ` <a class="go" href="${esc(CFG.LAB)}" target="_blank" rel="noopener">수업연구소 ›</a>` : ''}</span></div><em>+${n2(x[2])}</em></div>`).join('')}</div>` : ''}
       <div class="dd mo">${dates().map(d => `<span><b>${d[0]}</b>${d[1]}</span>`).join('')}</div>
       <div class="card pc"><div class="lb">다가오는 날짜</div>${dates().map((d, i) => `<div class="li"${i ? '' : ' style="margin-top:8px"'}><b class="dday">${d[0]}</b>${d[1]}<span>${d[2]}</span></div>`).join('')}</div>
+      <button type="button" class="card li lib" data-a="sheet" data-v="fix" style="width:100%;margin-top:10px;text-align:left">잘못 넣었나요? 입력 고치기<b>›</b></button>
       <div style="text-align:center;margin:14px 0 6px"><button type="button" class="lk" data-a="sheet" data-v="set" style="font-size:12.5px;color:#8A8A86;text-decoration:underline;background:none;border:0;padding:6px">설정·기록·학교급 바꾸기</button></div>
     </main>`;
   }
@@ -909,10 +917,10 @@
       const n = +v;
       if (n === 1) { const er = $('#werr'); if (!st.goal) { er.textContent = '목표를 하나 골라 주세요.'; return; } if (!/^\d{4}-\d{2}$/.test(st.birth) || !st.hire) { er.textContent = '생년월과 첫 임용일을 넣어 주세요.'; return; } }
       if (n === 8) { st.done = true; save(); go('home'); return; }
-      save(); go('in/' + (n + 1)); window.scrollTo(0, 0); return;
+      st.step = n + 1; save(); go('in/' + (n + 1)); window.scrollTo(0, 0); return;
     }
-    if (a === 'peek') { save(); S.ui.peek = true; go('home'); return; }
-    if (a === 'resume') { S.ui.peek = false; go('in/1'); return; }
+    if (a === 'peek') { const m = /^in\/(\d)$/.exec(route()); if (m && +m[1] > (st.step || 1)) st.step = +m[1]; save(); S.ui.peek = true; go('home'); return; }
+    if (a === 'resume') { S.ui.peek = false; go('in/' + Math.min(8, Math.max(1, +st.step || 1))); return; }
     if (a === 'fzc') { st.fz = ((st.fz || 0) + 1) % 3; save(); render(); return; }
     if (a === 'set') { const [p, val] = v.split('|'); if (p === 'sido') S.stats = null; if (p === 'fz') { st.fz = +val; } else setPath(st, p, isNaN(+val) || val === '' ? val : (p === 'lv' || p === 'tt' || p === 'goal' || p === 'ggFrom' || p === 'sido' || p.endsWith('.m') ? val : +val)); save(); render(); return; }
     if (a === 'step') { const [p, d, mx] = v.split('|'); setPath(st, p, Math.max(0, Math.min(+mx, (+getPath(st, p) || 0) + (+d)))); save(); render(); return; }
