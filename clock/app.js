@@ -290,7 +290,7 @@
     return wzHead(1, '내 목표 정하기') + `<div class="wzb">
       <div class="q">선생님의 목표는 무엇인가요?</div><div class="qs">하나만 고르면 돼요. 다른 계산도 나중에 다 볼 수 있어요.</div>
       <div style="display:grid;gap:8px">${opt('pro', '교감 승진', '근평, 경력, 실적')}${opt('jang', '장학사', st.sido === 'se' ? '담임·보직, 학위' : '경력, 실적, 포상')}${opt('ret', '명예퇴직', '생년월, 임용일, 호봉')}${opt('stay', '교사로 쭉', '교직 시계와 정년만')}</div>
-      ${st.done ? '' : `<div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울']], st.sido === 'se' ? 'se' : 'gg')}
+      ${`<div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울']], st.sido === 'se' ? 'se' : 'gg')}
       <div class="sl">학교급</div>${seg('lv', [['e', '초등'], ['m', '중등']], st.lv)}
       <div style="font-size:12.5px;color:#5E5E5E;margin-top:6px">${st.sido === 'se' ? '서울은 가산점 규정이 경기와 달라서 서울 기준으로 계산해요' : '선택가산점 상한이 초등 8점, 중등 7.5점이라 따로 계산해요'}</div>`}
       <div class="sl">날짜</div>${birthHire(false)}<div class="cerr" id="werr"></div></div>` + wzBot(1);
@@ -414,7 +414,6 @@
     else if (sh.t === 'reg') body = sheetReg(sh);
     else if (sh.t === 'res') body = sheetRes(sh);
     else if (sh.t === 'basis') body = sheetBasis(sh);
-    else if (sh.t === 'set') body = sheetSet();
     else if (sh.t === 'docs') body = sheetDocs();
     else if (sh.t === 'fix') body = sheetFix();
     return `<div class="ovl on"><div class="dim" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true">${body}</div></div>`;
@@ -516,17 +515,10 @@
   }
   // 어느 단계를 고칠지 골라서 바로 가요
   function sheetFix() {
-    const T = ['내 목표와 날짜', '경력에 더할 것', '근무성적·다면평가', '담임·보직 경력', '연수 성적', '공통가산점', '근무 지역', '연구실적·포상'];
-    return `<b style="font-size:19px">어느 입력을 고칠까요?</b><div style="margin-top:8px">${T.map((t, i) => `<button class="li lib" data-a="go" data-v="in/${i + 1}">${i + 1}. ${t}<b>›</b></button>`).join('')}</div>
-      <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
-  }
-  function sheetSet() {
-    return `<b style="font-size:19px">설정</b>
-      <div class="sl">시·도</div>${seg('sido', [['gg', '경기'], ['se', '서울']], S.st.sido === 'se' ? 'se' : 'gg')}
-      <div class="sl">학교급</div>${seg('lv', [['e', '초등'], ['m', '중등']], S.st.lv)}
-      <button class="li lib" data-a="sheet" data-v="docs" style="margin-top:6px">계산에 쓴 기준 문서 전체<b>›</b></button>
-      <button class="li lib" data-a="wipe">이 기기에서 내 기록 지우기<b>›</b></button>
-      <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>`;
+    const T = ['목표, 시·도, 학교급, 날짜', '경력에 더할 것', '근무성적·다면평가', '담임·보직 경력', '연수 성적', '공통가산점', '근무 지역', '연구실적·포상'];
+    return `<b style="font-size:19px">입력 수정하기</b><div class="hint" style="margin-top:4px">고칠 단계를 골라 주세요. 시·도와 학교급은 1번이에요.</div><div style="margin-top:8px">${T.map((t, i) => `<button class="li lib" data-a="go" data-v="in/${i + 1}">${i + 1}. ${t}<b>›</b></button>`).join('')}</div>
+      <button class="btn" style="margin-top:12px;width:100%" data-a="close">닫기</button>
+      <button type="button" class="lk" data-a="wipe" style="display:block;margin:14px auto 0;font-size:12.5px;color:#8A8A86;text-decoration:underline;background:none;border:0;padding:6px">이 기기에서 내 기록 지우기</button>`;
   }
   // 원문만으로 정하지 못했거나 아직 반영하지 않은 곳(화면에 확인된 것처럼 보이지 않게 따로 적어요)
   function interpList() {
@@ -630,8 +622,7 @@
       ${td.length ? `<div class="card s2 todo"><div class="lbr"><div class="lb">올해 채울 수 있는 점수</div></div>${td.map(x => `<div class="td"><div><b>${x[0]}</b><span>${x[1]}${x[3] ? ` <a class="go" href="${esc(CFG.LAB)}" target="_blank" rel="noopener">수업연구소 ›</a>` : ''}</span></div><em>+${n2(x[2])}</em></div>`).join('')}</div>` : ''}
       <div class="dd mo">${dates().map(d => `<span><b>${d[0]}</b>${d[1]}</span>`).join('')}</div>
       <div class="card pc"><div class="lb">다가오는 날짜</div>${dates().map((d, i) => `<div class="li"${i ? '' : ' style="margin-top:8px"'}><b class="dday">${d[0]}</b>${d[1]}<span>${d[2]}</span></div>`).join('')}</div>
-      <button type="button" class="card li lib" data-a="sheet" data-v="fix" style="width:100%;margin-top:10px;text-align:left">잘못 넣었나요? 입력 고치기<b>›</b></button>
-      <div style="text-align:center;margin:14px 0 6px"><button type="button" class="lk" data-a="sheet" data-v="set" style="font-size:12.5px;color:#8A8A86;text-decoration:underline;background:none;border:0;padding:6px">시·도, 학교급, 기록 지우기</button></div>
+      <button type="button" class="card li lib" data-a="sheet" data-v="fix" style="width:100%;margin-top:10px;text-align:left">입력 수정하기<b>›</b></button>
     </main>`;
   }
   // 화면마다 점수가 기대는 문서(원문으로 확인한 이름만)를 한 줄로 보여줘요
