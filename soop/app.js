@@ -49,6 +49,10 @@ function sure(api, o, n) {
     });
   }; return go();
 }
+/* 거친 말: 서버(Code.gs)와 같은 규칙. 보내기 전에 먼저 알아봐서 막힌 글에 축하 창이 뜨지 않게 해요. 서버 쪽을 고치면 여기도 똑같이 고쳐요 */
+var BADMSG = '친구가 읽기에 거친 말이 있어요. 다른 말로 바꿔 주세요.';
+var BAD = /씨+(발|팔|벌)(?!라|려|아)|(^|\s|아|존나|야)시+(발(?!점|역|달|전|생|명|표|견|행|매|굽|차|택시|자동차|원|효|음|언|사|을|이|로|포|탄|걸)|팔(?!이|을|꿈|찌|짱)|벌(?!이|을|레|금|집|써|떼|어))|[ㅅㅆ]\s*ㅂ|ㅂ\s*ㅅ|ㅄ|ㅈ\s*ㄹ|ㄲ\s*ㅈ|병신(?!년|양|처분)|븅신|빙신|지랄(?!탄)|존나|존내|개(새끼|색기|색끼|쉐이|소리(?!를 내|가 나))|(^|\s)[이저그]\s?새끼(?!는|손|발|줄|를|가|의|와|도)|새끼(야|들아|네)|좆|(니|느)\s?(애미|에미|금마)|느금|엠창|창녀|썅|쌍년|미친\s?(놈|새끼)|미친년(?!도)|(입\s?|아가리\s?)닥쳐|닥쳐라|뒈져|나가\s?(죽어|뒤져)|찐따|\b(fuck|shit|bitch)/i;
+function rude(t) { return BAD.test(String(t || '').replace(/[^가-힣ㄱ-ㅎㅏ-ㅣa-zA-Z\s]/g, '')); }
 var rid = function () { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); };
 
 /* 처음 한 번만 보여 주는 사용 안내 */
@@ -169,17 +173,20 @@ function Student(root, api, o) {
     var m = my(), a = ((L.view || {}).posts || []).map(function (p) { return { s: p.s, x: p.x, n: p.a[0] + p.a[1], u: p.sun || 0 }; }); if (m.x) a.push({ s: me.sid, x: m.x1 || m.x, n: m.got.length, u: m.sun ? 1 : 0 });
     a = a.filter(function (p) { return p.n > 0; }).sort(function (x, y) { return y.n - x.n || y.u - x.u || (x.s < y.s ? -1 : 1); }); return a.length ? '<div class="card bst"><small>오늘 우리 반 나무</small><p>“' + E(a[0].x) + '”</p></div>' : '';
   };
-  function grow(img, t, s) { var v = document.createElement('div'); v.className = 'ov'; v.innerHTML = '<div role="dialog">' + im(img, 'tree') + '<h2>' + t + '</h2><p>' + s + '</p><button class="btn go big">확인</button></div>'; root.appendChild(v); var i = v.querySelector('img'); if (i.animate) i.animate([{ transform: 'scale(.3) translateY(30%)', opacity: 0 }, { transform: 'scale(1.12)' }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'ease-out' }); v.querySelector('button').onclick = function () { v.remove(); }; setTimeout(function () { v.remove(); }, 6000); }
+  function grow(img, t, s) { var v = document.createElement('div'); v.className = 'ov grw'; v.innerHTML = '<div role="dialog">' + im(img, 'tree') + '<h2>' + t + '</h2><p>' + s + '</p><button class="btn go big">확인</button></div>'; root.appendChild(v); var i = v.querySelector('img'); if (i.animate) i.animate([{ transform: 'scale(.3) translateY(30%)', opacity: 0 }, { transform: 'scale(1.12)' }, { transform: 'none', opacity: 1 }], { duration: 700, easing: 'ease-out' }); v.querySelector('button').onclick = function () { v.remove(); }; setTimeout(function () { v.remove(); }, 6000); }
   /* 보낼 것 상자: 기기에 적어 두고 차례로 보내요. 화면은 기다리지 않고, 껐다 켜도 이어서 보내요 */
   var posting = false;
-  function send(b, t, d, done) { done(); (loc.box = loc.box || []).push({ t: t, d: d, r: rid(), at: Date.now() }); save(); view = ''; draw(); flushBox(); }
+  function send(b, t, d, done) {
+    /* 막힐 글은 쓰던 화면에 그대로 두고, 선생님이 알 수 있게 서버에만 알려요 */
+    if (rude(d.x)) { if (loc.rude !== d.x) { loc.rude = d.x; put(t, d); } toast(BADMSG); return; }
+    done(); (loc.box = loc.box || []).push({ t: t, d: d, r: rid(), at: Date.now() }); save(); view = ''; draw(); flushBox(); }
   function flushBox() {
     var L0 = L && L.lid, x = (loc.box || [])[0]; if (posting || !x || !me || !L) { late(); return; } posting = true;
     put(x.t, x.d, x.r).then(function (r) {
       posting = false; if (dead || !L || L.lid !== L0) return;
       if (!r.ok && (r.code === 'NET' || r.code === 'BUSY')) { late(); setTimeout(flushBox, 4000 + Math.random() * 3000); return; }
       loc.box = loc.box.filter(function (y) { return y.r !== x.r; });
-      if (!r.ok) { if (r.code === 'MOVED') { save(); poll(); return; } undo(x); view = ''; draw(); toast(FN.reduce(function (t, f, k) { return t.replace(f, SN[k]); }, r.error)); }
+      if (!r.ok) { if (r.code === 'MOVED') { save(); poll(); return; } undo(x); var gw = root.querySelector('.ov.grw'); if (gw) gw.remove(); view = ''; draw(); toast(FN.reduce(function (t, f, k) { return t.replace(f, SN[k]); }, r.error)); }
       save(); late(); flushBox();
     });
   }
