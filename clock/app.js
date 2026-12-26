@@ -165,7 +165,7 @@
   // ---------- 공통 조각 ----------
   const NAV = [['home', '내 목표', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/>'], ['pro', '교감', '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'], ['jang', '장학사', '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/>'], ['ret', '명퇴·정년', '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>']];
   function header() {
-    return `<div class="hd"><img class="logo" src="../img/satto.png" alt="사또샘"><span class="bt"><b>사또샘의 교직 시계</b></span>${S.st.done ? `<button class="fz" data-a="fzc" aria-label="글자 크기 바꾸기">글자</button>` : ''}</div>`;
+    return `<div class="hd"><button type="button" class="brd" data-a="brand" aria-label="첫 화면으로"><img class="logo" src="../img/satto.png" alt=""><span class="bt"><b>사또샘의 교직 시계</b></span></button>${S.st.done ? `<button class="fz" data-a="fzc" aria-label="글자 크기 바꾸기">글자</button>` : ''}</div>`;
   }
   function nav(cur) { return `<nav class="nav">${NAV.map(n => `<a href="#/${n[0]}" class="${n[0] === cur ? 'on' : ''}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</a>`).join('')}</nav>`; }
   function demoBand() { return ''; }
@@ -900,6 +900,7 @@
     const a = el.dataset.a, v = el.dataset.v || '', st = S.st;
     if (el.tagName === 'A' && !el.getAttribute('href')) e.preventDefault();
     if (a === 'import') return;
+    if (a === 'brand') { api('boot').then(r => { S.count = r.count; if (route() === 'start') render(); }).catch(() => { }); go('start'); return; }
     if (a === 'begin') { go(S.id ? (st.done ? 'home' : 'in/1') : 'code'); return; }
     if (a === 'redeem') { redeem(); return; }
     if (a === 'go') { S.ui.sheet = null; go(v); return; }
