@@ -342,3 +342,5 @@ h1.q{font-weight:800}
 .elL b{display:block;font-size:15px;font-weight:700}.elL span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
 .elR{text-align:right;flex:none}.elR b{display:block;font-size:16px;font-weight:700}.elR em{display:block;font-style:normal;font-size:13px;color:var(--mute);margin-top:2px}.elR em.no{color:var(--red);font-weight:700}
 .wzh .xt{font-size:13px;font-weight:700;color:var(--mute);margin-left:10px;padding:6px 4px;text-decoration:underline}
+
+.hd .brd{display:flex;align-items:center;gap:inherit;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
