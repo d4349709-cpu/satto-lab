@@ -247,7 +247,7 @@ function Student(root, api, o) {
     grown: function () { var m = my(); pg.innerHTML = top('내 나무') + '<div class="grow mid scroll">' + im(tree(m), 'tree') + '<h2>어린 나무가 됐어요</h2><p class="card" style="text-align:left;white-space:pre-wrap;max-width:32em">' + E(m.x) + '</p><small class="wn"></small></div><button class="btn big" data-do="edit">고쳐 쓰기</button>'; U.grown(); },
     look: function () { pg.innerHTML = top(SN[1]) + qbox() + '<div class="lkw"></div>' + tabs() + '<div class="grow scroll list"></div>'; U.look(); seen(); },
     read: function () {                                    // 휴대폰: 고른 글을 한 장으로
-      var p = post(ansTo); if (!p) { ansTo = null; view = ''; return draw(); }
+      var p = post(ansTo); if (!p) { ansTo = null; view = ''; return draw(); } if ((loc.rd = loc.rd || []).indexOf(ansTo) < 0) { loc.rd.push(ansTo); save(); }   // 열어 본 글에만 물을 줄 수 있어요
       pg.innerHTML = top(SN[1]) + '<div class="rdq">' + qbox() + '</div>' + rdn() + '<div class="card rdc grow scroll"><div class="hd">' + im(tree(p, p.b)) + '<b>' + E(p.n) + '</b>' + (p.l >= 0 ? '<small>' + LN[p.l] + '</small>' : '') + '</div><p>' + E(p.x) + '</p></div><div class="two rdb"><button class="btn big" data-do="list">목록</button><span></span></div>'; U.read();
     },
     flower: function () { pg.innerHTML = top(SN[2]) + '<div class="gotb"></div>' + tabs() + '<div class="grow scroll list"></div>'; U.flower(); seen(); },
@@ -262,7 +262,7 @@ function Student(root, api, o) {
       pg.innerHTML = top(SN[3]) + qbox() + '<div class="gotb"></div>' + leaves(dr.l1, m.l) + '<textarea class="ta grow" maxlength="300">' + E(dr.x1) + '</textarea><div class="cnt"><span><b></b> / 300자<i></i></span><button class="btn sm" data-do="more">이유 하나 더</button></div><p class="err" role="alert"></p><div class="two"><button class="btn big" data-do="same">그대로 내기</button><button class="btn go big" data-do="fruit">고쳐서 내기</button></div>'; U.fruit(); wr();
     },
     fruited: function () { var m = my(); pg.innerHTML = top(SN[3]) + '<div class="grow mid scroll">' + im(tree(m, m.sent.length), 'tree') + '<h2>' + (m.x1 !== m.x ? '열매가 열렸어요' : '생각을 지켰어요') + '</h2>' + cmp(m) + best() + '</div>'; },
-    seed: function () { var dr = loc.dr = loc.dr || {}; pg.innerHTML = top(SN[4], '<button class="btn sm" data-do="skip">건너뛰기</button>') + '<div class="grow mid">' + im('mascot', 'tree') + '<h2>더 궁금해진 것이 있나요?</h2><div class="frs">' + ['왜 ~일까?', '만약 ~라면?', '나라면?', '어떻게 생각해?'].map(function (t, i) { return '<button data-do="sq" data-i="' + i + '">' + t + '</button>'; }).join('') + '</div><input class="in" id="sd" maxlength="60" placeholder="새 질문 하나를 써요" value="' + E(dr.sd || '') + '"><p class="err" role="alert"></p></div><button class="btn go big" data-do="seed">바구니에 넣기</button>'; $('#sd').oninput = function () { dr.sd = this.value; save(); $('[data-do=seed]').disabled = this.value.trim().length < 5; }; $('#sd').oninput(); },
+    seed: function () { var dr = loc.dr = loc.dr || {}; pg.innerHTML = top(SN[4], '<button class="btn sm" data-do="skip">건너뛰기</button>') + '<div class="grow mid">' + im('mascot', 'tree') + '<h2>더 궁금해진 것이 있나요?</h2><div class="frs sqs">' + ['왜<i> ~일까</i>?', '만약<i> ~라면</i>?', '나라면?', '어떻게<i> 생각해</i>?'].map(function (t, i) { return '<button data-do="sq" data-i="' + i + '">' + t + '</button>'; }).join('') + '</div><input class="in" id="sd" maxlength="60" placeholder="새 질문 하나를 써요" value="' + E(dr.sd || '') + '"><p class="err" role="alert"></p></div><button class="btn go big" data-do="seed">바구니에 넣기</button>'; $('#sd').oninput = function () { dr.sd = this.value; save(); $('[data-do=seed]').disabled = this.value.trim().length < 5; }; $('#sd').oninput(); },
     basket: function () { pg.innerHTML = top('씨앗 바구니') + '<p><b>나도 궁금한 질문에 물을 줘요.</b></p><div class="grow scroll list"></div>'; U.basket(); },
     fix: function () { var m = my(), dr = loc.dr = loc.dr || {}, x = m.x1 || m.x; if (dr.fx === undefined) dr.fx = x; pg.innerHTML = '<div class="bar"><h2>다시 써 볼까요?</h2></div>' + qbox() + '<p><b>선생님이 잠깐 가렸어요. 고쳐서 다시 내면 선생님이 보고 열어 줘요.</b></p><textarea class="ta grow" maxlength="300">' + E(dr.fx) + '</textarea><p class="err" role="alert"></p><button class="btn go big" data-do="fix">다시 내기</button>'; var t = $('.ta'); t.oninput = function () { dr.fx = t.value; save(); $('[data-do=fix]').disabled = t.value.trim().length < 10 || t.value.trim() === x; }; t.oninput(); },
     redo: function () { pg.innerHTML = '<div class="grow mid">' + im('cloud_cover', 'tree') + '<h2>다시 냈어요</h2><p>선생님이 보고 있어요. 조금만 기다려요.</p></div>'; },
@@ -270,7 +270,7 @@ function Student(root, api, o) {
   };
   var U = {
     grown: function () { var v = L.view || {}, e = $('.wn'); if (e) e.textContent = '지금까지 ' + (v.n || 1) + '명이 나무를 키웠어요'; },
-    look: function () { wood(); list(function (p, m) { var on = m.wet.indexOf(p.s) >= 0; return '<button class="btn sm act wet" data-do="drop" data-s="' + p.s + '"' + (on || m.wet.length >= 3 ? ' disabled' : '') + '>' + (on ? '물 줬어요' : '물 주기') + '</button>'; }); },
+    look: function () { wood(); list(function (p, m) { var on = m.wet.indexOf(p.s) >= 0; if (ph() && !on && (loc.rd || []).indexOf(p.s) < 0) return '<button class="btn sm act" data-do="rd" data-s="' + p.s + '">읽기</button>'; return '<button class="btn sm act wet" data-do="drop" data-s="' + p.s + '"' + (on || m.wet.length >= 3 ? ' disabled' : '') + '>' + (on ? '물 줬어요' : '물 주기') + '</button>'; }); },
     flower: function () { got(); same1(); list(function (p, m) { var on = m.sent.some(function (a) { return a.to === p.s; }); return on ? '<span class="chip act">' + (ph() ? '답함' : '답했어요') + '</span>' : '<button class="btn sm go act" data-do="to" data-s="' + p.s + '"' + (m.sent.length >= 5 ? ' disabled' : '') + '>답하기</button>'; }); },
     fruit: function () { got(); },
     read: function () { var m = my(), on = m.wet.indexOf(ansTo) >= 0, e = $('.rdb>:last-child'), h = '<button class="btn big wet" data-do="drop" data-s="' + ansTo + '"' + (on || m.wet.length >= 3 ? ' disabled' : '') + '>' + (on ? '물 줬어요' : m.wet.length >= 3 ? '물을 다 줬어요' : '물 주기') + '</button>'; if (e && e.outerHTML !== h && e.dataset.h !== h) { var d = document.createElement('div'); d.innerHTML = h; d = d.firstChild; d.dataset.h = h; e.replaceWith(d); } },
@@ -291,15 +291,19 @@ function Student(root, api, o) {
     var P = (L.view || {}).posts || [], m = my(), l = m.l, e = $('.sml'), on = !open() && P.length > 1 && P.every(function (p) { return p.l === l; }); if (on && !e) { e = document.createElement('p'); e.className = 'sml'; e.innerHTML = '<b>모두 ‘' + LN[l] + '’ 잎이에요 · 이유의 약한 곳을 찾아봐요</b>'; $('.gotb').after(e); } else if (!on && e) e.remove();
   }
   function tabs() { return open() ? '' : '<div class="tb">' + [-1, 0, 1, 2, 3, 4].map(function (i) { return '<button data-do="tab" data-i="' + i + '">' + (i < 0 ? '전체' : LN[i]) + '<br><span></span></button>'; }).join('') + '</div>'; }
-  /* 휴대폰: 글이 많으면 끝없이 내리게 되므로 두 줄로 줄인 글을 6개씩. 처음 6개 = 많이 읽힌 글 4 + 아직 답(물)이 없는 글 2. 차례는 단계 안에서 바뀌지 않아요 */
+  /* 휴대폰: 글이 많으면 끝없이 내리게 되므로 두 줄로 줄인 글을 6개씩. 모든 기기에서 맨 위 = 아직 답이 없는 글 2 + 나와 입장이 다른 글 2, 그다음은 답을 많이 받은 차례. 차례는 단계 안에서 바뀌지 않아요 */
   function ph() { return root.clientWidth <= 560 || root.clientHeight <= 450; }
   function order(P) {
     var k = C().i + '|' + tab, R = P.filter(function (p) { return tab < 0 || p.l === tab; }), by = {}; R.forEach(function (p) { by[p.s] = p; });
     if (ls.k !== k || (!ls.tc && now() - ls.at < 1e4 && !(($('.list') || {}).scrollTop > 0))) {   // 단계가 막 열린 10초는 새로 온 답을 반영하고, 그 뒤나 한 번 누른 뒤에는 자리를 지켜요. 위 이름표를 누르면 새로 골라요
       var at = ls.k === k ? ls.at : now();
-      var sc = function (p) { return (p.a[0] + p.a[1] + p.sun) * 100 + p.w; }, hs = function (p) { var h = 7, t = me.sid + p.s; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 99991; return h; };   // 점수가 같으면 학생마다 다른 글이 먼저 와요
-      var a = R.slice().sort(function (x, y) { return sc(y) - sc(x) || hs(x) - hs(y); }), h = a.slice(0, 4), z = a.slice(4).filter(function (p) { return !(p.a[0] + p.a[1]); }).sort(function (x, y) { return x.w - y.w || hs(x) - hs(y); }).slice(0, 2);
-      h = h.concat(z); ls = { k: k, n: 6, y: 0, at: at, o: h.concat(a.filter(function (p) { return h.indexOf(p) < 0; })).map(function (p) { return p.s; }) };
+      var sc = function (p) { return (p.a[0] + p.a[1] + p.sun) * 100 + p.w; }, hs = function (p, all) { var h = 7, t = (all ? '' : me.sid) + p.s; for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) % 99991; return h; };   // 점수가 같으면 학생마다 다른 글이 먼저 와요
+      var a = R.slice().sort(function (x, y) { return sc(y) - sc(x) || hs(x) - hs(y); }), h = [], an = function (p) { return p.a[0] + p.a[1]; }, sd = function (l) { return l > 2 ? 1 : l < 2 ? -1 : 0; }, m = my(), ml = m.x1 ? m.l1 : m.l;
+      /* 반 전체를 수업마다 다르게 섞은 동그라미로 놓고 내 다음 친구부터 골라요. 그래서 모든 글이 누군가의 맨 위에 고르게 놓여요 */
+      var key = function (s) { return hs({ s: '|' + L.lid + s }, 1); }, all = P.map(function (p) { return p.s; }).concat([me.sid]).sort(function (x, y) { return key(x) - key(y) || (x < y ? -1 : 1); }), mi = all.indexOf(me.sid), rk = {}; all.forEach(function (s, i) { rk[s] = (i - mi + all.length) % all.length; });
+      var top2 = function (f) { h = h.concat(a.filter(function (p) { return h.indexOf(p) < 0 && f(p); }).sort(function (x, y) { return an(x) - an(y) || rk[x.s] - rk[y.s]; }).slice(0, 2)); };
+      top2(function (p) { return !an(p); }); if (!open() && ml >= 0) top2(function (p) { return p.l >= 0 && sd(p.l) !== sd(ml); });
+      ls = { k: k, n: 6, y: 0, at: at, o: h.concat(a.filter(function (p) { return h.indexOf(p) < 0; })).map(function (p) { return p.s; }) };
     }
     R.forEach(function (p) { if (ls.o.indexOf(p.s) < 0) ls.o.push(p.s); }); return ls.o.map(function (s) { return by[s]; }).filter(Boolean);
   }
@@ -309,7 +313,7 @@ function Student(root, api, o) {
   function list(act) {
     var P = (L.view || {}).posts, m = my(), e = $('.list'), s1 = ph(), O, h; if (!P) { e.innerHTML = '<p class="mid"><b>숲을 여는 중이에요…</b></p>'; return; }
     pg.querySelectorAll('.tb button').forEach(function (b) { var i = +b.dataset.i; b.classList.toggle('on', i === tab); b.querySelector('span').textContent = P.filter(function (p) { return i < 0 || p.l === i; }).length; });
-    O = s1 ? order(P) : P.filter(function (p) { return tab < 0 || p.l === tab; });
+    O = order(P);
     h = O.slice(0, s1 ? ls.n : O.length).map(function (p) { return '<div class="card post' + (p.sun ? ' lit' : '') + (s1 ? ' psm' : '') + '">' + im(tree(p, p.b)) + '<div class="hd"><b>' + E(p.n) + '</b>' + (p.l >= 0 ? '<small>' + LN[p.l] + '</small>' : '') + (p.a[0] + p.a[1] ? '<span class="chip">답 ' + (p.a[0] + p.a[1]) + '</span>' : '') + (p.sun ? im('acc_sun2') : '') + act(p, m) + '</div>' + (s1 ? '<button class="ptx" data-do="rd" data-s="' + p.s + '"><span>' + E(p.x) + '</span></button>' : '<p>' + E(p.x) + '</p>') + '</div>'; }).join('') || '<p class="mid"><small>아직 글이 없어요.</small></p>';
     if (s1 && O.length > ls.n) h += '<button class="btn big lmo" data-do="lmore">' + Math.min(6, O.length - ls.n) + '개 더 보기<small>남은 글 ' + (O.length - ls.n) + '</small></button>';
     if (e.dataset.h !== h) { var y = e.scrollTop; e.innerHTML = h; e.dataset.h = h; e.scrollTop = y; }
@@ -338,7 +342,7 @@ function Student(root, api, o) {
     away: function () { var v = document.createElement('div'); v.className = 'ov awy'; v.innerHTML = '<div role="dialog" aria-label="메뉴"><h2>메뉴</h2>' + HB.away + '<div class="awg">' + HB.tabs.slice(1).map(function (t) { return '<button class="btn" data-x="' + t[0] + '">' + t[2] + t[1] + '</button>'; }).join('') + '</div><button class="btn go big" data-x="0">수업 계속하기</button></div>'; root.appendChild(v); v.onclick = function (e) { var b = e.target.closest('[data-x]'); if (!b && e.target !== v) return; v.remove(); if (b && b.dataset.x !== '0') { o.step.away(); S.free = 1; S.go(b.dataset.x); } }; },
     nx: function (b) { b.disabled = true; o.step.go(); }, edit: function () { if (o.step) o.step.more(); loc.edit = 1; view = ''; draw(); },
     tab: function (b) { var i = +b.dataset.i; tab = b.classList.contains('lkc') && tab === i ? -1 : i; $('.list').scrollTop = 0; ls.k = ''; U[view](); },
-    drop: function (b) { var s = b.dataset.s; loc.wet = (loc.wet || []).concat(s); save(); U[view](); nextBar(); put('drop', { to: s }).then(function (r) { if (!r.ok) { loc.wet = loc.wet.filter(function (x) { return x !== s; }); save(); if (view === 'look' || view === 'read') U[view](); } }); },
+    drop: function (b) { var s = b.dataset.s; ls.tc = 1; loc.wet = (loc.wet || []).concat(s); save(); U[view](); nextBar(); put('drop', { to: s }).then(function (r) { if (!r.ok) { loc.wet = loc.wet.filter(function (x) { return x !== s; }); save(); if (view === 'look' || view === 'read') U[view](); } }); },
     sdrop: function (b) { var s = b.dataset.s; loc.sw = (loc.sw || []).concat(s); save(); U.basket(); put('sdrop', { to: s }).then(function (r) { if (!r.ok) { loc.sw = loc.sw.filter(function (x) { return x !== s; }); save(); if (view === 'basket') U.basket(); } }); },
     to: function (b) { if (o.step) o.step.more(); ls.tc = 1; ls.y = $('.list').scrollTop; ansTo = b.dataset.s; ansI = C().i; draw(); }, list: function () { if (loc.adr) keep(); save(); var i = ls.o.indexOf(ansTo); if (i >= ls.n) ls.n = Math.ceil((i + 1) / 6) * 6; ansTo = null; draw(); },
     lmore: function () { ls.tc = 1; ls.n += 6; U[view](); }, rd: function (b) { if (o.step) o.step.more(); ls.tc = 1; ls.y = $('.list').scrollTop; ansTo = b.dataset.s; ansI = C().i; draw(); },
