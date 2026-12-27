@@ -86,27 +86,30 @@
   function mine() { return !DEMO && !!S.st.sent; }
   function mean(a) { return a.length ? a.reduce((s, x) => s + x, 0) / a.length : null; }
   function q(a, p) { if (!a.length) return null; const s = a.slice().sort((x, y) => x - y), i = (s.length - 1) * p, lo = Math.floor(i); return s[lo] + (s[Math.min(lo + 1, s.length - 1)] - s[lo]) * (i - lo); }
+  function gseg(t) { return `<div class="seg sm" style="margin-top:8px">${[['0', '입력한 선생님 모두'], ['1', t]].map(x => `<button type="button" class="${(S.ui.gOnly ? '1' : '0') === x[0] ? 'on' : ''}" data-a="gonly" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>`; }
+  // 목표와 상관없이 점수를 다 넣은 선생님이면 통계에 넣어요 (기본). '이 목표인 분만'을 켜면 그 목표만
+  function okPro(r) { return ['c', 'r', 'cm', 'se'].every(k => typeof r[R[k]] === 'number'); }
   function proTotal(r, withYs, withGp) { let t = r[R.c] + r[R.r] + r[R.cm] + r[R.se]; if (withYs) t += r[R.ys]; if (withGp) t += r[R.gp]; return t; }
   // 교감: 같은 학교급·같은 목표, 임용 연도 묶음(30명 미만이면 합침)
   function proCompare(withGp) {
     if (!S.stats) return null;
     const st = S.st, p = C.proScore(st), ysOk = p.ys.v != null;
-    let base = S.stats.filter(r => r[R.goal] === 'pro' && r[R.lv] === st.lv && (!ysOk || r[R.ys] != null) && (!withGp || r[R.gp] != null));
+    let base = S.stats.filter(r => (S.ui.gOnly ? r[R.goal] === 'pro' : okPro(r)) && r[R.lv] === st.lv && (!ysOk || r[R.ys] != null) && (!withGp || r[R.gp] != null));
     const cnt = b => base.filter(r => r[R.band] === b).length;
     const g = C.groupFor(C.bandOf(st.hire), cnt);
     const rows = base.filter(r => g.bands.indexOf(r[R.band]) >= 0);
     const tot = rows.map(r => proTotal(r, ysOk, withGp));
     const me = (ysOk ? p.total : C.r3(p.total - p.ys.part)) + (withGp ? (p.gp.v || 0) : 0);
-    if (!mine() && st.goal === 'pro') tot.push(me);
+    if (!mine() && (!S.ui.gOnly || st.goal === 'pro')) tot.push(me);
     const rank = tot.filter(x => x > me + 1e-9).length + 1;
     const avg = k => mean(rows.map(r => r[R[k]]).filter(x => x != null));
     return { g: g, name: C.groupName(g), n: tot.length, ok: g.ok, tot: tot, me: me, rank: rank, pct: Math.max(1, Math.round(rank / Math.max(rank, tot.length) * 100)),
-      avg: mean(tot), top10: q(tot, 0.9), a: { c: avg('c'), ys: ysOk ? mean(rows.map(r => r[R.ys] + r[R.r])) : avg('r'), cm: avg('cm'), se: avg('se') }, ysOk: ysOk, base: base, all: S.stats.filter(r => r[R.goal] === 'pro') };
+      avg: mean(tot), top10: q(tot, 0.9), a: { c: avg('c'), ys: ysOk ? mean(rows.map(r => r[R.ys] + r[R.r])) : avg('r'), cm: avg('cm'), se: avg('se') }, ysOk: ysOk, base: base, all: S.stats.filter(r => S.ui.gOnly ? r[R.goal] === 'pro' : okPro(r)) };
   }
   function jangCompare() {
     if (!S.stats) return null;
-    const rows0 = S.stats.filter(r => r[R.goal] === 'jang' && r[R.jt] != null), rows = S.st.sido === 'se' ? rows0.filter(r => r[R.lv] === S.st.lv) : rows0, me = C.jangScore(S.st).total, tot = rows.map(r => r[R.jt]);   // 서울은 초등·중등 점수 만점이 달라 같은 학교급끼리만 비교
-    if (!mine() && S.st.goal === 'jang') tot.push(me);
+    const rows0 = S.stats.filter(r => (!S.ui.gOnly || r[R.goal] === 'jang') && typeof r[R.jt] === 'number'), rows = S.st.sido === 'se' ? rows0.filter(r => r[R.lv] === S.st.lv) : rows0, me = C.jangScore(S.st).total, tot = rows.map(r => r[R.jt]);   // 서울은 초등·중등 점수 만점이 달라 같은 학교급끼리만 비교
+    if (!mine() && (!S.ui.gOnly || S.st.goal === 'jang')) tot.push(me);
     const rank = tot.filter(x => x > me + 1e-9).length + 1;
     return { n: tot.length, ok: tot.length >= 30, me: me, rank: rank, pct: Math.max(1, Math.round(rank / Math.max(rank, rows.length) * 100)), avg: mean(tot), top30: q(tot, 0.7), tot: tot,
       a: { jc: mean(rows.map(r => r[R.jc])), jr: mean(rows.map(r => r[R.jr])), ja: mean(rows.map(r => r[R.ja])) }, e: rows0.filter(r => r[R.lv] === 'e').length, m: rows0.filter(r => r[R.lv] === 'm').length };
@@ -607,7 +610,7 @@
       const j = C.jangScore(st), cmp = jangCompare();
       const jm = j.max, jn = j.se ? '서울 장학사 가산점' : '경기 장학사 서류점수';
       goal = `<div id="ring">${ring(j.total / jm, pc ? 168 : 128, Math.round(j.total / jm * 100) + '%', n2(j.total) + ' / ' + jm + '점')}</div><div><div class="cap">${jn}</div><h2>${n2(jm - j.total)}점 남았어요</h2>
-        <p>${!j.elig.ok ? `응시 조건 <b>${j.elig.n} / ${j.elig.items.length}</b> 충족` : cmp && cmp.ok ? `같은 목표 ${cmp.n}명 중 <b>${cmp.pct <= 50 ? '상위 ' + cmp.pct + '%' : cmp.rank + '등'}</b><br>평균보다 <b>${n2(Math.abs(j.total - cmp.avg))}점</b> ${j.total >= cmp.avg ? '높아요' : '낮아요'}` : cmp ? `같은 목표 선생님이 ${cmp.n}명이에요. 30명이 되면 비교해 드려요` : ''}</p></div>`;
+        <p>${!j.elig.ok ? `응시 조건 <b>${j.elig.n} / ${j.elig.items.length}</b> 충족` : cmp && cmp.ok ? `${S.ui.gOnly ? '같은 목표 ' : ''}${cmp.n}명 중 <b>${cmp.pct <= 50 ? '상위 ' + cmp.pct + '%' : cmp.rank + '등'}</b><br>평균보다 <b>${n2(Math.abs(j.total - cmp.avg))}점</b> ${j.total >= cmp.avg ? '높아요' : '낮아요'}` : cmp ? `같은 목표 선생님이 ${cmp.n}명이에요. 30명이 되면 비교해 드려요` : ''}</p></div>`;
     } else if (st.goal === 'pro') {
       const p = C.proScore(st), cmp = proCompare(false);
       goal = `<div id="ring">${ring(p.total / p.max, pc ? 168 : 128, Math.round(p.total / p.max * 100) + '%', n2(p.total) + ' / ' + p.max + '점')}</div><div><div class="cap">교감 승진 점수 (근평 미포함)</div><h2>${n2(p.max - p.total)}점 남았어요</h2>
@@ -708,12 +711,12 @@
     s += '</svg>';
     const tot = cmp.tot, e = all.filter(r => r[R.lv] === 'e').length;
     return `<main id="prost">${demoBand()}${tabs('pro', 'st')}
-      <div class="card hero"><div class="seg sm">${[['0', '근평 미포함'], ['1', '근평 포함']].map(x => `<button type="button" class="${(gpOn ? '1' : '0') === x[0] ? 'on' : ''}" data-a="gp" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>
-        <div class="cap" style="margin-top:12px">교감 승진이 목표인 ${st.sido === 'se' ? '서울 ' : ''}${st.lv === 'e' ? '초등' : '중등'} 선생님</div><div class="big">${comma(all.length)}<small>명</small></div>
+      <div class="card hero"><div class="seg sm">${[['0', '근평 미포함'], ['1', '근평 포함']].map(x => `<button type="button" class="${(gpOn ? '1' : '0') === x[0] ? 'on' : ''}" data-a="gp" data-v="${x[0]}">${x[1]}</button>`).join('')}</div>${gseg('교감이 목표인 분만')}
+        <div class="cap" style="margin-top:12px">${S.ui.gOnly ? '교감 승진이 목표인' : '점수를 입력한'} ${st.sido === 'se' ? '서울 ' : ''}${st.lv === 'e' ? '초등' : '중등'} 선생님</div><div class="big">${comma(all.length)}<small>명</small></div>
         ${cmp.ok ? `<div class="tri"><div class="a">평균<b>${n1(cmp.avg)}</b></div><div>상위 10%선<b>${n1(cmp.top10)}</b></div><div>나<b>${n1(cmp.me)}</b></div></div><div class="note" style="padding:6px 0 0">${cmp.name} 임용 ${cmp.n}명끼리 비교했어요</div>` : `<div class="alt">비교 묶음이 ${cmp.n}명이에요. 30명이 되면 평균과 순위를 보여 드려요.</div>`}</div>
       <div class="card s2"><div class="lb">임용 연도별 점수</div><div class="cap" style="font-size:13px;font-weight:500">점은 평균, 막대는 가운데 80%</div>${s}</div>
       ${cmp.ok ? `<div class="card s2"><div class="lbr"><div class="lb">점수대별 선생님 수</div><div class="lg"><span>나</span><span class="a">평균</span></div></div>${histSvg(tot, cmp.me, cmp.avg, W, pc ? 170 : 96, Math.floor(Math.min(...tot, cmp.me)), Math.ceil(Math.max(...tot, cmp.me)) + 1, Math.max(1, Math.ceil((Math.max(...tot) - Math.min(...tot)) / 10)))}</div>` : ''}
-      <div class="card pc"><div class="lb">학교급</div><div class="note" style="padding:6px 0 0">교감 목표 선생님 전체</div><div class="tm4"><div style="background:#100D0D;color:#fff">중등<b>${cmp.all.filter(r => r[R.lv] === 'm').length}</b></div><div style="background:#FFCF00">초등<b>${cmp.all.filter(r => r[R.lv] === 'e').length}</b></div></div></div>
+      <div class="card pc"><div class="lb">학교급</div><div class="note" style="padding:6px 0 0">${S.ui.gOnly ? '교감 목표 선생님 전체' : '점수를 입력한 선생님 전체'}</div><div class="tm4"><div style="background:#100D0D;color:#fff">중등<b>${cmp.all.filter(r => r[R.lv] === 'm').length}</b></div><div style="background:#FFCF00">초등<b>${cmp.all.filter(r => r[R.lv] === 'e').length}</b></div></div></div>
     </main>`;
   }
 
@@ -755,7 +758,7 @@
     const avgL = cmp && cmp.ok ? cmp.avg / 20 * 100 : null;
     return `<main id="jang">${demoBand()}${tabs('jang', 'me')}
       <div class="card hero"><div class="cap">경기 장학사 서류점수</div><div class="big">${n1(j.total)}<small>/ 20</small></div>
-        <div style="margin-top:6px;display:flex;align-items:center"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>${cmp.pct <= 50 ? ', 상위 ' + cmp.pct + '%' : ''}` : cmp ? `준비하는 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : ''}</span><b class="mo" style="margin-left:auto;font-size:14px">응시 조건 충족</b></div>${disc('jang')}
+        <div style="margin-top:6px;display:flex;align-items:center"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>${cmp.pct <= 50 ? ', 상위 ' + cmp.pct + '%' : ''}` : cmp ? `비교할 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : ''}</span><b class="mo" style="margin-left:auto;font-size:14px">응시 조건 충족</b></div>${disc('jang')}
         <div class="alt pc"><b>응시 조건 충족</b> 교육경력 ${ymk(el.items[0].have)}/12년, 경기 ${ymk(el.items[1].have)}/5년, 보직 ${st.tt === 'sp' ? '면제' : ymk(el.items[2].have * 12) + '/3년'}, 지금 근무 중</div>
         <div class="pc" style="margin-top:16px"><div class="lb">1차 반영</div><div style="font-size:14px;color:var(--ink2);margin-top:4px">현장 실천 평가 50, 동료평가 30, <b style="color:var(--ink)">서류 20</b></div>
         <div class="comp"><i style="width:50%;background:#D6D6D2"></i><i style="width:30%;background:#EEEEEE"></i><i style="width:20%;background:#100D0D"></i></div></div></div>
@@ -788,7 +791,7 @@
     const avgL = cmp && cmp.ok ? cmp.avg / mx * 100 : null;
     return `<main id="jang">${demoBand()}${tabs('jang', 'me')}
       <div class="card hero"><div class="cap">서울 장학사 가산점</div><div class="big">${n1(j.total)}<small>/ ${mx}</small></div>
-        <div style="margin-top:6px;display:flex;align-items:center"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>${cmp.pct <= 50 ? ', 상위 ' + cmp.pct + '%' : ''}` : cmp ? `준비하는 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : ''}</span><b class="mo" style="margin-left:auto;font-size:14px">응시 조건 충족</b></div>${penTxt}${disc('jang')}
+        <div style="margin-top:6px;display:flex;align-items:center"><span class="rk">${cmp && cmp.ok ? `${cmp.n}명 중 <b>${cmp.rank}등</b>${cmp.pct <= 50 ? ', 상위 ' + cmp.pct + '%' : ''}` : cmp ? `비교할 선생님이 ${cmp.n}명이라 아직 순위는 숨겨요` : ''}</span><b class="mo" style="margin-left:auto;font-size:14px">응시 조건 충족</b></div>${penTxt}${disc('jang')}
         <div class="alt pc"><b>응시 조건 충족</b> 교육경력 ${ymk(el.items[0].have)}/${E ? 15 : 13}년, 서울 ${ymk(el.items[1].have)}/5년,${E ? ' 보직 ' + ymk(el.items[2].have * 12) + '/3년,' : ''} 지금 근무 중</div>${how}</div>
       <div class="card s2"><div class="lbr"><div class="lb">항목별 점수</div>${cmp && cmp.ok ? '<div class="lg"><span class="a">파란 선은 평균</span></div>' : ''}</div><div class="bl">${bars(rowsJ)}</div></div>
       <div class="card s2"><div class="lb">이렇게 채우면</div>${wiUp.length < 2 ? `<div class="note" style="padding:6px 0 0">${j.pen > 0 ? '응시 횟수 감점 때문에 더 올라가지 않아요.' : '가산점을 모두 채웠어요.'}</div>` : ''}<div class="wi">${wiUp.map((d, i) => `<div class="wr"><span${i ? '' : ' class="on"'}>${d[0]}</span><div class="t"><s style="width:${d[1] / mx * 100}%;background:${i ? '#8A8A86' : '#100D0D'}"></s>${avgL != null ? `<u style="left:${avgL}%"></u>` : ''}</div><b>${n1(d[1])}</b></div>`).join('')}</div></div>
@@ -798,7 +801,7 @@
     const cmp = jangCompare(), pc = innerWidth >= 900, W = pc ? 560 : 340;
     if (!cmp) return `<main id="jangst">${tabs('jang', 'st')}<div class="card hero s3">불러오고 있어요…</div></main>`;
     return `<main id="jangst">${demoBand()}${tabs('jang', 'st')}
-      <div class="card hero"><div class="cap">${S.st.sido === 'se' ? '서울' : '경기'} 장학사를 준비하는 선생님</div><div class="big">${cmp.n}<small>명</small></div>
+      <div class="card hero">${gseg('장학사가 목표인 분만')}<div class="cap" style="margin-top:12px">${S.st.sido === 'se' ? '서울' : '경기'} ${S.ui.gOnly ? '장학사를 준비하는' : '점수를 입력한'} 선생님</div><div class="big">${cmp.n}<small>명</small></div>
         ${cmp.ok ? `<div class="tri"><div class="a">평균<b>${n1(cmp.avg)}</b></div><div>상위 30%선<b>${n1(cmp.top30)}</b></div><div>나<b>${n1(cmp.me)}</b></div></div>` : '<div class="alt">30명이 되면 평균과 분포를 보여 드려요.</div>'}</div>
       ${cmp.ok ? `<div class="card s2"><div class="lbr"><div class="lb">${S.st.sido === 'se' ? '가산점 분포' : '서류점수 분포'}</div><div class="lg"><span>나</span><span class="a">평균 ${n1(cmp.avg)}</span></div></div>${S.st.sido === 'se' ? histSvg(cmp.tot, cmp.me, cmp.avg, W, pc ? 190 : 130, 0, C.jangScore(S.st).max, 1, '') : histSvg(cmp.tot, cmp.me, cmp.avg, W, pc ? 190 : 130, 6, 20, 1.4, '')}</div>
       ${S.st.sido === 'se' ? `<div class="card s2"><div class="lb">항목별 평균</div><div class="av2"><span class="h0"></span><span class="h">평균</span><span class="h">나</span>${C.jangScore(S.st).elem ? `<span class="k">보직교사 (3.5)</span><em>${n1(cmp.a.jc)}</em><b>${n1(C.jangScore(S.st).career.v)}</b><span class="k">학위·연구교사 (5)</span><em>${n1(cmp.a.jr)}</em><b>${n1(C.jangScore(S.st).res)}</b>` : `<span class="k">담임·보직 (9)</span><em>${n1(cmp.a.jc)}</em><b>${n1(C.jangScore(S.st).career.v)}</b><span class="k">학위·파견 (2)</span><em>${n1(cmp.a.jr)}</em><b>${n1(C.jangScore(S.st).res)}</b>`}</div></div>` :
@@ -913,6 +916,7 @@
     }
     if (a === 'peek') { const m = /^in\/(\d)$/.exec(route()); if (m && +m[1] > (st.step || 1)) st.step = +m[1]; save(); S.ui.peek = true; go('home'); return; }
     if (a === 'resume') { S.ui.peek = false; go('in/' + Math.min(8, Math.max(1, +st.step || 1))); return; }
+    if (a === 'gonly') { S.ui.gOnly = v === '1'; render(); return; }
     if (a === 'fzc') { st.fz = ((st.fz || 0) + 1) % 3; save(); render(); return; }
     if (a === 'set') { const [p, val] = v.split('|'); if (p === 'sido') S.stats = null; if (p === 'fz') { st.fz = +val; } else setPath(st, p, isNaN(+val) || val === '' ? val : (p === 'lv' || p === 'tt' || p === 'goal' || p === 'ggFrom' || p === 'sido' || p.endsWith('.m') ? val : +val)); save(); render(); return; }
     if (a === 'step') { const [p, d, mx] = v.split('|'); setPath(st, p, Math.max(0, Math.min(+mx, (+getPath(st, p) || 0) + (+d)))); save(); render(); return; }
