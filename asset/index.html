@@ -16,7 +16,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="자산배분">
-<script>window.VER="982a2d6393"</script>
+<script>window.VER="2693d8ba2c"</script>
 <style>
 @font-face{font-family:P;font-weight:700;font-display:swap;src:local("Pretendard Bold"),url(assets/Pretendard-Bold.woff2) format("woff2"),url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf)}
 @font-face{font-family:P;font-weight:800;font-display:swap;src:local("Pretendard ExtraBold"),url(assets/Pretendard-ExtraBold.woff2) format("woff2"),url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-ExtraBold.otf)}
@@ -166,6 +166,11 @@ details summary{cursor:pointer;font-size:.875rem;font-weight:800;min-height:44px
 /* 표지 제목 두 줄 */
 @media(max-width:699px){.cover h1{font-size:min(2.25rem,8.5vw)!important;line-height:1.18;letter-spacing:-.045em}}
 @media(max-width:699px) and (min-height:800px){.fs1 .cover{gap:12px}.fs1 .cover .key{padding:16px 18px 14px}}
+/* 비중 범례는 한 줄로 */
+.leg span{white-space:nowrap}
+@media(max-width:699px){.leg{grid-template-columns:minmax(max-content,1.2fr) minmax(0,1fr);gap:8px 14px}.leg .row{gap:6px}}
+@media(max-width:379px){.leg{font-size:.8125rem;gap:8px 10px}.leg span{letter-spacing:-.03em}}
+@media(max-width:560px){.fs1 .leg{grid-template-columns:1fr}}
 </style></head><body>
 <div id="root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
