@@ -8,7 +8,7 @@
 <meta property="og:url" content="https://d4349709-cpu.github.io/satto-lab/asset/">
 <meta property="og:title" content="사또샘의 자산배분">
 <meta property="og:description" content="내 자산을 나눠 담고, 정한 날마다 점검하고, 기록하는 웹앱">
-<meta property="og:image" content="https://d4349709-cpu.github.io/satto-lab/asset/img/og.jpg?v=8">
+<meta property="og:image" content="https://d4349709-cpu.github.io/satto-lab/asset/img/og.jpg?v=9">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="위기에도 흔들리지 않는 자산배분">
@@ -16,6 +16,7 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="apple-mobile-web-app-title" content="자산배분">
+<script>window.VER="2102b414b0"</script>
 <style>
 @font-face{font-family:P;font-weight:700;font-display:swap;src:local("Pretendard Bold"),url(assets/Pretendard-Bold.woff2) format("woff2"),url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-Bold.otf)}
 @font-face{font-family:P;font-weight:800;font-display:swap;src:local("Pretendard ExtraBold"),url(assets/Pretendard-ExtraBold.woff2) format("woff2"),url(https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/packages/pretendard/dist/public/static/Pretendard-ExtraBold.otf)}
@@ -162,9 +163,15 @@ details summary{cursor:pointer;font-size:.875rem;font-weight:800;min-height:44px
 .fb{margin-top:8px}.gh{display:flex;align-items:center;gap:8px;padding:12px 0 2px;border-top:1px solid #ECEAE5;margin-top:4px;font-size:.9375rem}.gh .nm{font-weight:900}.gi{border-top:0!important;min-height:46px;padding-left:20px}
 @media(max-width:699px){.fs1 .cover .hd b{font-size:.875rem;white-space:normal}.fs1 .cover .hd{gap:8px}.fs1 .cover .big{padding:0 8px}}
 .rf .li:first-child{border-top:0;border-left:0!important;padding-left:0!important}
-/* 표지 제목 두 줄 */
-@media(max-width:699px){.cover h1{font-size:min(2.25rem,8.5vw)!important;line-height:1.18;letter-spacing:-.045em}}
-@media(max-width:699px) and (min-height:800px){.fs1 .cover{gap:12px}.fs1 .cover .key{padding:16px 18px 14px}}
+/* 표지 제목: 무너지는 위기, 흔들리지 않는 자산배분 */
+.cover h1::before{display:none}.cover h1 span{display:block;white-space:nowrap}.crs{display:block;width:100%;height:auto;max-width:23rem;margin:0 0 8px;overflow:visible}.crs text{font-family:inherit;letter-spacing:0}
+@media(max-width:699px){.cover h1{font-size:min(2.5rem,9.9vw)!important;line-height:1.15;letter-spacing:-.05em}.fs1 .cover h1{font-size:9.9vw!important}.crs{max-width:none}.fs1 .cover{gap:12px}.fs1 .cover .key{padding:14px 16px 12px}}
+@media(max-width:699px) and (max-height:800px){.crs{width:auto;height:56px;margin-bottom:5px}.cover h1{font-size:min(2.1rem,8.6vw)!important}.fs1 .cover h1{font-size:8.6vw!important}}
+@media(max-width:699px) and (max-height:600px){.crs{height:44px}}
+@media(prefers-reduced-motion:no-preference){.go .crs .k{animation:shk .16s linear 5 both}.go .crs g:nth-of-type(2n) .k{animation-direction:reverse}.go .crs .ln{stroke-dasharray:1;animation:ln .9s ease-in both}.go .crs .hd2{animation:hd2 .2s .85s both}}
+@keyframes shk{0%,100%{transform:none}25%{transform:translate(-2px,1px) rotate(-3deg)}75%{transform:translate(2px,-1px) rotate(3deg)}}@keyframes ln{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes hd2{from{opacity:0}to{opacity:1}}
+@media(min-width:700px) and (max-height:860px){.crs{max-width:15.5rem;margin-bottom:5px}.fs1 .crs{max-width:11rem}.fs1 .cover{row-gap:8px;padding-bottom:10px}}
+@media(max-width:699px) and (min-height:801px){.fs1 .crs{width:auto;height:52px}}
 </style></head><body>
 <div id="root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -545,7 +552,8 @@ function ics(){var d=DB.next.replace(/-/g,''),e=addD(DB.next,1).replace(/-/g,'')
 /* ---------- 표지와 안내 ---------- */
 var CV=[['올웨더',2.4,'주식, 채권, 금, 원자재에 나눔'],['4등분',0.9,'주식, 장기채, 금, 현금 25%씩'],['채권만',6.9,'미국 채권 전체'],['주식6 채권4',-19.4,'주식 60%, 채권 40%']],cv=0;
 function candles(){var v=30,o='',n=26;for(var i=0;i<n;i++){var a=v,b=v+((i*37)%11-4)*1.5+1.1,h=Math.max(a,b)+(i*13)%5+2,l=Math.min(a,b)-(i*7)%5-2,x=6+i*12,c=b>=a?'#C3121B':'#0B5A9C';o+='<path d="M'+x+' '+(100-h)+'V'+(100-l)+'" stroke="'+c+'" stroke-width="1.5"/><rect x="'+(x-3.5)+'" y="'+(100-Math.max(a,b))+'" width="7" height="'+Math.max(2,Math.abs(a-b))+'" fill="'+c+'"/>';v=b}return '<svg class="cv" viewBox="0 0 312 100" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>'}
-function cover(){var c=CV[cv],bk=DB.seen;return '<div class="cover"><div class="hd"><img src="'+LOGO+'" alt="사또샘"><b>사또샘의 자산배분</b><button class="big" data-a="big" aria-pressed="'+FS+'">'+(FS?'글씨 작게':'글씨 크게')+'</button></div><div class="ttl"><h1>위기에도 <br>흔들리지 않는 자산배분</h1><p>나눠 담고, 점검하고, 기록하는 앱</p></div><div class="col"><section class="key bgc">'+candles()+'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1.5px minmax(0,1.15fr);gap:min(14px,2.6vw);margin:0 0 8px"><div><div class="sm">주식만 들었다면</div><b class="num dn nw" style="font-size:min(2.5rem,8.8vw,40px)">−37%</b></div><i style="background:var(--l)"></i><div><div class="sm">'+c[0]+'</div><b class="num nw '+ud(c[1])+'" style="font-size:min(2.5rem,8.8vw,40px)">'+sg(c[1])+Math.abs(c[1])+'%</b></div></div><p class="mut sm">'+c[2]+'. 미국 ETF, 2008년 한 해</p><div class="seg chips">'+CV.map(function(x,i){return '<button data-a="cv" data-i="'+i+'" aria-pressed="'+(i===cv)+'" class="'+(i===cv?'on':'')+'" >'+x[0]+'</button>'}).join('')+'</div></section><p class="note src">참고한 자료: 메릴린치 투자시계, 브리지워터 올웨더, Faber(2007), Welch와 Goyal(2008). 2008년 숫자는 Lazy Portfolio ETF.</p><p class="note sho">금액은 이 기기에만 저장돼요'+(cnt()?'. '+cnt():'')+'</p></div><div class="col c2"><section class="card nd"><h2>혼자서는 어려운 세 가지</h2>'+need()+'</section><div class="cta"><div>'
+var CRS='<svg class="crs" viewBox="0 0 330 80" aria-hidden="true"><path d="M3 7L32 3 60 11 94 5 128 13 160 7 190 22 210 16 232 38 252 31 276 56 296 50 326 74V80H3z" fill="#100D0D"/><g transform="translate(14 64) rotate(-4)"><text class="k" fill="#fff" font-size="50" font-weight="900">위</text></g><g transform="translate(62 65) rotate(4)"><text class="k" fill="#fff" font-size="50" font-weight="900">기</text></g><g transform="translate(113 66) rotate(-6)"><text class="k" fill="#fff" font-size="50" font-weight="900">에</text></g><g transform="translate(164 70) rotate(10)"><text class="k" fill="#fff" font-size="50" font-weight="900">도</text></g><path class="ln" d="M3 7L32 3 60 11 94 5 128 13 160 7 190 22 210 16 232 38 252 31 276 56 296 50 326 74" pathLength="1" fill="none" stroke="#0B5A9C" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/><path class="hd2" d="M327 51V75H303" fill="none" stroke="#0B5A9C" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/></svg>',cv0=0;
+function cover(){var c=CV[cv],bk=DB.seen;return '<div class="cover'+(cv0++?'':' go')+'"><div class="hd"><img src="'+LOGO+'" alt="사또샘"><b>사또샘의 자산배분</b><button class="big" data-a="big" aria-pressed="'+FS+'">'+(FS?'글씨 작게':'글씨 크게')+'</button></div><div class="ttl"><h1 aria-label="위기에도 흔들리지 않는 자산배분">'+CRS+'<span>흔들리지 않는 자산배분</span></h1><p>나눠 담고, 점검하고, 기록하는 앱</p></div><div class="col"><section class="key bgc">'+candles()+'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1.5px minmax(0,1.15fr);gap:min(14px,2.6vw);margin:0 0 8px"><div><div class="sm">주식만 들었다면</div><b class="num dn nw" style="font-size:min(2.5rem,8.8vw,40px)">−37%</b></div><i style="background:var(--l)"></i><div><div class="sm">'+c[0]+'</div><b class="num nw '+ud(c[1])+'" style="font-size:min(2.5rem,8.8vw,40px)">'+sg(c[1])+Math.abs(c[1])+'%</b></div></div><p class="mut sm">'+c[2]+'. 미국 ETF, 2008년 한 해</p><div class="seg chips">'+CV.map(function(x,i){return '<button data-a="cv" data-i="'+i+'" aria-pressed="'+(i===cv)+'" class="'+(i===cv?'on':'')+'" >'+x[0]+'</button>'}).join('')+'</div></section><p class="note src">참고한 자료: 메릴린치 투자시계, 브리지워터 올웨더, Faber(2007), Welch와 Goyal(2008). 2008년 숫자는 Lazy Portfolio ETF.</p><p class="note sho">금액은 이 기기에만 저장돼요'+(cnt()?'. '+cnt():'')+'</p></div><div class="col c2"><section class="card nd"><h2>혼자서는 어려운 세 가지</h2>'+need()+'</section><div class="cta"><div>'
  +(bk?'':'<label class="code"><span>입장 코드</span><input id="code" type="password" maxlength="20" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-describedby="cm" placeholder="DM으로 받은 코드"></label><p id="cm" class="err" role="alert" style="min-height:0"></p>')
  +'<button class="btn" data-a="enter">'+(bk?'이어서 하기':'입장하고 내 결과 보기')+'</button><p class="note" style="text-align:center;margin-top:6px">금액은 이 기기에만 저장돼요'+(cnt()?'<br>'+cnt():'')+'</p></div></div></div></div>'}
 var OB=[
@@ -576,7 +584,7 @@ DB=load()||demo();if(FS)setFS(true);
 var p0=location.hash.slice(1);PAGE=DB.seen?(V[p0]?p0:'home'):'cover';
 try{history.replaceState({},'',DB.seen?'#'+PAGE:location.pathname+location.search)}catch(e){}
 draw();document.fonts&&document.fonts.ready.then(chart);
-window.addEventListener('load',function(){sync();if(window.PX&&DB.mode==='mine'&&!SH&&PAGE!=='cover')draw(true)});
+window.addEventListener('load',function(){if(window.ASSET_API&&window.VER)fetch('assets/ver.txt?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(v){v=v.trim();var c=$('#code');if(!v||v===VER||SH||c&&c.value)return;try{if(sessionStorage.getItem('satto-ver')===v)return;sessionStorage.setItem('satto-ver',v)}catch(e){return}location.reload()}).catch(function(){});sync();if(window.PX&&DB.mode==='mine'&&!SH&&PAGE!=='cover')draw(true)});
 })();
 </script>
 <script src="assets/config.js" defer></script>
