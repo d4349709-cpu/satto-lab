@@ -1,0 +1,28 @@
+name: 자산배분 종가 받기
+on:
+  schedule:
+    - cron: "40 5 * * 1-5"   # 평일 오후 2시 40분(한국 시각)
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  prices:
+    runs-on: ubuntu-latest
+    env:
+      DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: 인증키가 들어 있는지 보기
+        id: key
+        run: |
+          if [ -n "$DATA_GO_KR_KEY" ]; then echo "ok=1" >> "$GITHUB_OUTPUT"; else echo "::warning::DATA_GO_KR_KEY가 아직 없어서 종가를 받지 않았어요"; fi
+      - if: steps.key.outputs.ok == '1'
+        run: python3 asset/tools/fetch_prices.py asset/assets/prices.js
+      - if: steps.key.outputs.ok == '1'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add asset/assets/prices.js
+          git diff --cached --quiet && exit 0
+          git commit -m "자산배분: 국내 종가 갱신"
+          git pull --rebase && git push
