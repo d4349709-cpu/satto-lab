@@ -16,18 +16,20 @@ def call(url, key, day):
     while True:
         q = urllib.parse.urlencode({"resultType": "json", "numOfRows": 10000, "pageNo": page, "basDt": day})
         k = key if "%" in key else urllib.parse.quote(key, safe="")
-        for n in range(3):
+        for n in range(5):
             try:
-                with urllib.request.urlopen(f"{url}?serviceKey={k}&{q}", timeout=60) as r:
+                req = urllib.request.Request(f"{url}?serviceKey={k}&{q}", headers={"User-Agent": "price-fetch/1.0", "Accept": "application/json"})
+                with urllib.request.urlopen(req, timeout=40) as r:
                     body = r.read().decode("utf-8")
                 break
             except urllib.error.HTTPError as e:
                 if e.code in (401, 403):
                     sys.exit(f"인증키나 활용 신청을 확인해 주세요 (오류 {e.code}, {url.rsplit('/', 1)[1]})")
                 err = f"오류 {e.code}"
-            except (OSError, http.client.HTTPException):
+            except (OSError, http.client.HTTPException) as x:
                 err = "연결 실패"
-            if n == 2:
+                print("다시 시도", n + 1, type(x).__name__, type(getattr(x, "reason", x)).__name__, flush=True)
+            if n == 4:
                 sys.exit(f"종가를 받지 못했어요: {err}")
             time.sleep(5 * (n + 1))
         try:
