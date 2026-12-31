@@ -2,7 +2,7 @@
 인증키는 환경 변수 DATA_GO_KR_KEY에서만 읽고, 화면이나 파일에 적지 않는다.
 쓰는 법: python fetch_prices.py assets/prices.js
 출처: 공공데이터포털 금융위원회_주식시세정보, 금융위원회_증권상품시세정보 (공공누리 제1유형, 출처표시)"""
-import datetime, json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import datetime, http.client, json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 BASE = os.environ.get("DATA_GO_KR_BASE", "https://apis.data.go.kr/1160100")
 STOCK = BASE + "/GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3"
@@ -25,7 +25,7 @@ def call(url, key, day):
                 if e.code in (401, 403):
                     sys.exit(f"인증키나 활용 신청을 확인해 주세요 (오류 {e.code}, {url.rsplit('/', 1)[1]})")
                 err = f"오류 {e.code}"
-            except (urllib.error.URLError, TimeoutError):
+            except (OSError, http.client.HTTPException):
                 err = "연결 실패"
             if n == 2:
                 sys.exit(f"종가를 받지 못했어요: {err}")
@@ -52,7 +52,42 @@ def call(url, key, day):
         page += 1
 
 
+def relay(path):
+    """직접 받지 못하면 앱의 Apps Script가 받아 둔 종가를 가져온다. 주소는 config.js에 있다."""
+    try:
+        with open(os.path.join(os.path.dirname(path), "config.js"), encoding="utf-8") as f:
+            m = re.search(r'ASSET_API\s*=\s*"(https://script\.google\.com/[^"]+)"', f.read())
+        if not m:
+            return None
+        with urllib.request.urlopen(m[1] + "?a=px", timeout=90) as r:
+            x = json.loads(r.read().decode("utf-8"))
+    except (OSError, ValueError, http.client.HTTPException):
+        return None
+    p = x.get("p", "")
+    if not re.fullmatch(r"\d{4}-\d\d-\d\d", str(x.get("d"))) or not re.fullmatch(r"[0-9A-Z]{6}:[\d.]+(,[0-9A-Z]{6}:[\d.]+)*", p):
+        return None
+    return (x["d"], p) if p.count(",") >= MIN_STOCK + MIN_ETF else None
+
+
+def save(path, day, p):
+    js = "/* 국내 주식과 ETF 종가. 출처: 공공데이터포털 금융위원회_주식시세정보, 금융위원회_증권상품시세정보 */\nwindow.PX=" + json.dumps({"d": day, "p": p}) + ";\n"
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        f.write(js)
+    os.replace(path + ".tmp", path)
+    print(day, "종가", p.count(",") + 1, "개 저장")
+
+
 def main(path):
+    got = relay(path)
+    if got:
+        return save(path, *got)
+    try:
+        direct(path)
+    except SystemExit as e:
+        print(f"::warning::{e}. 전에 받은 종가를 그대로 둡니다")
+
+
+def direct(path):
     key = os.environ.get("DATA_GO_KR_KEY", "").strip()
     if not key:
         sys.exit("환경 변수 DATA_GO_KR_KEY에 인증키가 없어요")
@@ -73,13 +108,7 @@ def main(path):
     if len(s) < MIN_STOCK or len(e) < MIN_ETF:
         sys.exit(f"종목 수가 너무 적어서 저장하지 않았어요 (주식 {len(s)}, ETF {len(e)})")
     s.update(e)
-    js = "/* 국내 주식과 ETF 종가. 출처: 공공데이터포털 금융위원회_주식시세정보, 금융위원회_증권상품시세정보 */\nwindow.PX=" + json.dumps(
-        {"d": d.isoformat(), "p": ",".join(f"{c}:{v}" for c, v in sorted(s.items()))}) + ";\n"
-    tmp = path + ".tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        f.write(js)
-    os.replace(tmp, path)
-    print(d.isoformat(), "종가", len(s), "개 저장")
+    save(path, d.isoformat(), ",".join(f"{c}:{v}" for c, v in sorted(s.items())))
 
 
 if __name__ == "__main__":
