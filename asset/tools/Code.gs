@@ -1,4 +1,4 @@
-/* 사또샘의 자산배분: 접속한 사람 수, 참여한 분들의 평균, 국내 종가
+/* 사또샘의 자산배분: 접속한 사람 수, 참여한 분들의 평균
  * 처음 한 번 setup 을 실행하면 저장용 시트가 드라이브에 만들어집니다.
  * 이름, 연락처, 금액, 수량은 받지 않습니다. */
 var MIN = 30;                       // 평균은 이만큼 모였을 때만 내보냄
@@ -12,8 +12,6 @@ function setup() {
     ss.insertSheet('share').appendRow(['id', '날짜', '나이대', '비중', '수익률', '국면', '종목']);
     PROP.setProperty('SHEET', ss.getId());
   }
-  var on = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'prices'; });
-  if (!on) ScriptApp.newTrigger('prices').timeBased().everyDays(1).atHour(14).inTimezone('Asia/Seoul').create();
   Logger.log('준비 끝');
 }
 
@@ -25,10 +23,7 @@ function find(sh, id) {
 }
 function day() { return Utilities.formatDate(new Date(), 'Asia/Seoul', 'yyyy-MM-dd'); }
 
-function doGet(e) {
-  if (e && e.parameter && e.parameter.a === 'px') return out(readPrices());
-  return out({ ok: true });
-}
+function doGet() { return out({ ok: true }); }
 
 function doPost(e) {
   var b;
@@ -130,53 +125,4 @@ function round100(w) {
   var f = w.map(Math.floor), left = 100 - f.reduce(function (x, y) { return x + y; }, 0);
   w.map(function (v, i) { return [v - f[i], i]; }).sort(function (x, y) { return y[0] - x[0]; }).slice(0, Math.max(0, left)).forEach(function (x) { f[x[1]]++; });
   return f;
-}
-
-/* 국내 주식과 ETF 종가. 인증키는 스크립트 속성 DATA_GO_KR_KEY 에만 둡니다.
- * 출처: 공공데이터포털 금융위원회_주식시세정보, 금융위원회_증권상품시세정보 */
-function prices() {
-  var key = (PROP.getProperty('DATA_GO_KR_KEY') || '').trim();
-  if (!key) { Logger.log('스크립트 속성에 DATA_GO_KR_KEY 가 없어요'); return; }
-  var B = 'https://apis.data.go.kr/1160100/';
-  for (var i = 1; i < 13; i++) {
-    var d = new Date(Date.now() - i * 864e5), u = Number(Utilities.formatDate(d, 'Asia/Seoul', 'u'));
-    if (u > 5) continue;
-    var ymd = Utilities.formatDate(d, 'Asia/Seoul', 'yyyyMMdd');
-    var a = call(B + 'GetStockSecuritiesInfoService_V3/getStockPriceInfo_V3', key, ymd);
-    if (!a.n) continue;
-    var b = call(B + 'GetSecuritiesProductInfoService_V3/getETFPriceInfo_V3', key, ymd);
-    if (!b.n) continue;
-    if (a.n < 2000 || b.n < 800) throw new Error('종목 수가 너무 적어요: ' + a.n + ', ' + b.n);
-    var p = Object.keys(a.m).map(function (c) { return c + ':' + a.m[c]; }).concat(Object.keys(b.m).map(function (c) { return c + ':' + b.m[c]; })).join(',');
-    var body = JSON.stringify({ ok: true, d: Utilities.formatDate(d, 'Asia/Seoul', 'yyyy-MM-dd'), p: p }), id = PROP.getProperty('PXFILE');
-    if (id) DriveApp.getFileById(id).setContent(body);
-    else PROP.setProperty('PXFILE', DriveApp.createFile('자산배분앱_종가(자동).json', body).getId());
-    Logger.log(ymd + ' 종가 ' + (a.n + b.n) + '개 저장');
-    return;
-  }
-  throw new Error('최근 12일 안에 자료가 없어요');
-}
-function call(url, key, ymd) {
-  var m = {}, n = 0, k = key.indexOf('%') >= 0 ? key : encodeURIComponent(key);
-  for (var pg = 1; pg < 10; pg++) {
-    var r;
-    try {
-      r = UrlFetchApp.fetch(url + '?serviceKey=' + k + '&resultType=json&numOfRows=10000&basDt=' + ymd + '&pageNo=' + pg, { muteHttpExceptions: true });
-    } catch (e) { throw new Error('공공데이터포털에 연결하지 못했어요'); }   // 주소에 키가 있어 원래 오류는 적지 않음
-    if (r.getResponseCode() !== 200) throw new Error('공공데이터포털 오류 ' + r.getResponseCode());
-    var j;
-    try { j = JSON.parse(r.getContentText()); } catch (e2) { throw new Error('인증키나 활용 신청을 확인해 주세요'); }
-    j = j.response || j;
-    if (['00', '0'].indexOf(String(j.header.resultCode)) < 0) throw new Error('공공데이터포털: ' + j.header.resultMsg);
-    var it = j.body.items && j.body.items.item || [];
-    if (!Array.isArray(it)) it = [it];
-    it.forEach(function (x) { var c = String(x.srtnCd).trim().slice(-6), v = Number(x.clpr); if (v > 0) { if (!m[c]) n++; m[c] = v; } });
-    if (!it.length || pg * 10000 >= Number(j.body.totalCount || 0)) break;
-  }
-  return { m: m, n: n };
-}
-function readPrices() {
-  var id = PROP.getProperty('PXFILE');
-  if (!id) return { ok: false };
-  return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString());
 }
