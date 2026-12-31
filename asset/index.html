@@ -8,10 +8,10 @@
 <meta property="og:url" content="https://d4349709-cpu.github.io/satto-lab/asset/">
 <meta property="og:title" content="사또샘의 자산배분">
 <meta property="og:description" content="내 자산을 나눠 담고, 정한 날마다 점검하고, 기록하는 웹앱">
-<meta property="og:image" content="https://d4349709-cpu.github.io/satto-lab/asset/img/og.jpg?v=7">
+<meta property="og:image" content="https://d4349709-cpu.github.io/satto-lab/asset/img/og.jpg?v=8">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="2008년에도 플러스">
+<meta property="og:image:alt" content="위기에도 흔들리지 않는 자산배분">
 <link rel="icon" href="img/favicon.png?v=2">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -162,6 +162,9 @@ details summary{cursor:pointer;font-size:.875rem;font-weight:800;min-height:44px
 .fb{margin-top:8px}.gh{display:flex;align-items:center;gap:8px;padding:12px 0 2px;border-top:1px solid #ECEAE5;margin-top:4px;font-size:.9375rem}.gh .nm{font-weight:900}.gi{border-top:0!important;min-height:46px;padding-left:20px}
 @media(max-width:699px){.fs1 .cover .hd b{font-size:.875rem;white-space:normal}.fs1 .cover .hd{gap:8px}.fs1 .cover .big{padding:0 8px}}
 .rf .li:first-child{border-top:0;border-left:0!important;padding-left:0!important}
+/* 표지 제목 두 줄 */
+@media(max-width:699px){.cover h1{font-size:min(2.25rem,8.5vw)!important;line-height:1.18;letter-spacing:-.045em}}
+@media(max-width:699px) and (min-height:800px){.fs1 .cover{gap:12px}.fs1 .cover .key{padding:16px 18px 14px}}
 </style></head><body>
 <div id="root"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -542,7 +545,7 @@ function ics(){var d=DB.next.replace(/-/g,''),e=addD(DB.next,1).replace(/-/g,'')
 /* ---------- 표지와 안내 ---------- */
 var CV=[['올웨더',2.4,'주식, 채권, 금, 원자재에 나눔'],['4등분',0.9,'주식, 장기채, 금, 현금 25%씩'],['채권만',6.9,'미국 채권 전체'],['주식6 채권4',-19.4,'주식 60%, 채권 40%']],cv=0;
 function candles(){var v=30,o='',n=26;for(var i=0;i<n;i++){var a=v,b=v+((i*37)%11-4)*1.5+1.1,h=Math.max(a,b)+(i*13)%5+2,l=Math.min(a,b)-(i*7)%5-2,x=6+i*12,c=b>=a?'#C3121B':'#0B5A9C';o+='<path d="M'+x+' '+(100-h)+'V'+(100-l)+'" stroke="'+c+'" stroke-width="1.5"/><rect x="'+(x-3.5)+'" y="'+(100-Math.max(a,b))+'" width="7" height="'+Math.max(2,Math.abs(a-b))+'" fill="'+c+'"/>';v=b}return '<svg class="cv" viewBox="0 0 312 100" preserveAspectRatio="none" aria-hidden="true">'+o+'</svg>'}
-function cover(){var c=CV[cv],bk=DB.seen;return '<div class="cover"><div class="hd"><img src="'+LOGO+'" alt="사또샘"><b>사또샘의 자산배분</b><button class="big" data-a="big" aria-pressed="'+FS+'">'+(FS?'글씨 작게':'글씨 크게')+'</button></div><div class="ttl"><h1>2008년에도 플러스</h1><p>나눠 담고, 점검하고, 기록하는 앱</p></div><div class="col"><section class="key bgc">'+candles()+'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1.5px minmax(0,1.15fr);gap:min(14px,2.6vw);margin:0 0 8px"><div><div class="sm">주식만 들었다면</div><b class="num dn nw" style="font-size:min(2.5rem,8.8vw,40px)">−37%</b></div><i style="background:var(--l)"></i><div><div class="sm">'+c[0]+'</div><b class="num nw '+ud(c[1])+'" style="font-size:min(2.5rem,8.8vw,40px)">'+sg(c[1])+Math.abs(c[1])+'%</b></div></div><p class="mut sm">'+c[2]+'. 미국 ETF, 2008년 한 해</p><div class="seg chips">'+CV.map(function(x,i){return '<button data-a="cv" data-i="'+i+'" aria-pressed="'+(i===cv)+'" class="'+(i===cv?'on':'')+'" >'+x[0]+'</button>'}).join('')+'</div></section><p class="note src">참고한 자료: 메릴린치 투자시계, 브리지워터 올웨더, Faber(2007), Welch와 Goyal(2008). 2008년 숫자는 Lazy Portfolio ETF.</p><p class="note sho">금액은 이 기기에만 저장돼요'+(cnt()?'. '+cnt():'')+'</p></div><div class="col c2"><section class="card nd"><h2>혼자서는 어려운 세 가지</h2>'+need()+'</section><div class="cta"><div>'
+function cover(){var c=CV[cv],bk=DB.seen;return '<div class="cover"><div class="hd"><img src="'+LOGO+'" alt="사또샘"><b>사또샘의 자산배분</b><button class="big" data-a="big" aria-pressed="'+FS+'">'+(FS?'글씨 작게':'글씨 크게')+'</button></div><div class="ttl"><h1>위기에도 <br>흔들리지 않는 자산배분</h1><p>나눠 담고, 점검하고, 기록하는 앱</p></div><div class="col"><section class="key bgc">'+candles()+'<div style="display:grid;grid-template-columns:minmax(0,1fr) 1.5px minmax(0,1.15fr);gap:min(14px,2.6vw);margin:0 0 8px"><div><div class="sm">주식만 들었다면</div><b class="num dn nw" style="font-size:min(2.5rem,8.8vw,40px)">−37%</b></div><i style="background:var(--l)"></i><div><div class="sm">'+c[0]+'</div><b class="num nw '+ud(c[1])+'" style="font-size:min(2.5rem,8.8vw,40px)">'+sg(c[1])+Math.abs(c[1])+'%</b></div></div><p class="mut sm">'+c[2]+'. 미국 ETF, 2008년 한 해</p><div class="seg chips">'+CV.map(function(x,i){return '<button data-a="cv" data-i="'+i+'" aria-pressed="'+(i===cv)+'" class="'+(i===cv?'on':'')+'" >'+x[0]+'</button>'}).join('')+'</div></section><p class="note src">참고한 자료: 메릴린치 투자시계, 브리지워터 올웨더, Faber(2007), Welch와 Goyal(2008). 2008년 숫자는 Lazy Portfolio ETF.</p><p class="note sho">금액은 이 기기에만 저장돼요'+(cnt()?'. '+cnt():'')+'</p></div><div class="col c2"><section class="card nd"><h2>혼자서는 어려운 세 가지</h2>'+need()+'</section><div class="cta"><div>'
  +(bk?'':'<label class="code"><span>입장 코드</span><input id="code" type="password" maxlength="20" autocomplete="one-time-code" autocapitalize="off" spellcheck="false" aria-describedby="cm" placeholder="DM으로 받은 코드"></label><p id="cm" class="err" role="alert" style="min-height:0"></p>')
  +'<button class="btn" data-a="enter">'+(bk?'이어서 하기':'입장하고 내 결과 보기')+'</button><p class="note" style="text-align:center;margin-top:6px">금액은 이 기기에만 저장돼요'+(cnt()?'<br>'+cnt():'')+'</p></div></div></div></div>'}
 var OB=[
