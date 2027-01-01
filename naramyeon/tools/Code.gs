@@ -1,0 +1,228 @@
+/* 나라면 무엇을 샀을까? : 또래 순위와 모의 투자
+ * 처음 한 번 setup 을 실행하면 기록 시트와 시간 알림이 만들어집니다.
+ * 이름, 연락처, 성별, 용돈 액수는 받지 않습니다. 별명은 정해진 낱말 두 개를 고른 번호로만 받습니다. */
+var PX_URL = 'https://d4349709-cpu.github.io/satto-lab/asset/assets/prices.js'; // 국내 종가(공공데이터포털 금융위원회). 읽기만 함
+var CODES = ['069500','360750','133690','241180','411060','148070','261240','261220','329200','005930','000660','005380','035420','035720','352820','259960','271560','003230'];
+var WA = ['느긋한','용감한','꼼꼼한','졸린','씩씩한','엉뚱한','조용한','배고픈','반짝이는','재빠른','수줍은','든든한','궁금한','차분한','통통한','날쌘','다정한','신중한','명랑한','덜렁대는'];
+var WB = ['수달','다람쥐','고슴도치','부엉이','펭귄','너구리','돌고래','고양이','거북이','토끼','여우','참새','햄스터','두더지','사슴','오리','코알라','판다','물개','강아지'];
+var LEGS = /^(1a|1b|2a|2b|3a|3b|4a|5a|5b|6a|6b|7a|7b|8a|8b|w20\d\d-\d{1,2})$/;
+var MAXR = 5000, FEE = 0.01, KEEP = 60;
+var PROP = PropertiesService.getScriptProperties();
+
+function setup() {
+  if (!PROP.getProperty('SHEET')) {
+    var ss = SpreadsheetApp.create('나라면무엇을샀을까_기록(자동)');
+    ss.getSheets()[0].setName('score').appendRow(['참여번호', '장', '별명1', '별명2', '나이', '수익률', '날짜']);
+    ss.insertSheet('mock').appendRow(['참여번호', '별명1', '별명2', '나이', '시작한 날', '자료']);
+    ss.insertSheet('price').appendRow(['날짜', '종가']);
+    PROP.setProperty('SHEET', ss.getId());
+  }
+  if (!ScriptApp.getProjectTriggers().length) ScriptApp.newTrigger('hourly').timeBased().everyHours(1).create();
+  hourly();
+  Logger.log('준비 끝');
+}
+
+function tab(n) { return SpreadsheetApp.openById(PROP.getProperty('SHEET')).getSheetByName(n); }
+function out(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function no(why) { return { ok: false, why: why }; }
+function now() { return new Date(); }
+function kst() { return new Date(now().getTime() + 9 * 36e5); }              // getUTC* 로 읽으면 한국 시각
+function num(d) { return d.getUTCFullYear() * 10000 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); }
+function toDate(n) { return new Date(Date.UTC(Math.floor(n / 10000), Math.floor(n / 100) % 100 - 1, n % 100)); }
+function week(n) { var d = toDate(n); d.setUTCDate(d.getUTCDate() - (d.getUTCDay() + 6) % 7); return num(d); }  // 그 주 월요일
+/* 주문이 사지는 날. 장이 끝나기 전(3시 20분)에 넣으면 그날, 아니면 다음 평일. 이미 나온 값으로는 살 수 없다 */
+function fillDay() {
+  var d = kst(), late = d.getUTCHours() * 60 + d.getUTCMinutes() >= 920;
+  if (late) d.setUTCDate(d.getUTCDate() + 1);
+  while (d.getUTCDay() % 6 === 0) d.setUTCDate(d.getUTCDate() + 1);
+  return num(d);
+}
+
+function doGet() { return out({ ok: true }); }
+function doPost(e) {
+  var b;
+  try { b = JSON.parse(e.postData.contents); } catch (x) { return out(no('글')); }
+  try { return out(handle(b)); } catch (x) { console.error(x); return out(no('서버')); }
+}
+function handle(b) {
+  if (!b || !/^[0-9a-f]{24}$/.test(String(b.id))) return no('번호');
+  if (b.a === 'leave') return leave(b.id);
+  if (!whole(b.g, 1, 4)) return no('나이');
+  if (b.a === 'board') return LEGS.test(b.k) ? { ok: true, b: board(b.k, b.id, b.g, null) } : no('장');
+  if (!whole(b.n0, 0, WA.length - 1) || !whole(b.n1, 0, WB.length - 1)) return no('별명');
+  if (b.a === 'score') return score(b);
+  if (b.a === 'mock') return mock(b);
+  if (b.a === 'order') return order(b);
+  if (b.a === 'mrank') return { ok: true, w: mrank('w', b.id, b.g), t: mrank('t', b.id, b.g) };
+  return no('모름');
+}
+function whole(v, a, z) { return typeof v === 'number' && v % 1 === 0 && v >= a && v <= z; }
+
+/* ---- 장마다의 순위 ---- */
+function score(b) {
+  if (!LEGS.test(b.k) || typeof b.r !== 'number' || !(b.r >= -100 && b.r <= MAXR)) return no('점수');
+  var r = Math.round(b.r * 10) / 10;
+  tab('score').appendRow(['u' + b.id, 'k' + b.k, b.n0, b.n1, b.g, r, num(kst())]);
+  return { ok: true, b: board(b.k, b.id, b.g, [r, b.n0, b.n1, b.g, b.id.slice(0, 8)]) };
+}
+/* 한 사람에 한 줄, 가장 좋은 기록만. [수익률, 별명1, 별명2, 나이, 번호 앞부분] */
+function list(k) {
+  var c = getBig('s' + k); if (c) return c;
+  var m = {}, v = tab('score').getDataRange().getValues();
+  for (var i = 1; i < v.length; i++) {
+    if (v[i][1] !== 'k' + k) continue;
+    var q = String(v[i][0]).slice(1, 9);
+    if (!m[q] || v[i][5] > m[q][0]) m[q] = [Number(v[i][5]), v[i][2], v[i][3], v[i][4], q];
+  }
+  var a = Object.keys(m).map(function (q) { return m[q]; }).sort(function (x, y) { return y[0] - x[0]; });
+  putBig('s' + k, a, 20); return a;
+}
+function board(k, id, g, mine) {
+  var a = list(k), q = id.slice(0, 8);
+  if (mine) { var old = a.filter(function (x) { return x[4] === q; })[0]; if (old && old[0] > mine[0]) mine = [old[0]].concat(mine.slice(1)); a = a.filter(function (x) { return x[4] !== q; }); a.push(mine); a.sort(function (x, y) { return y[0] - x[0]; }); }
+  return both(a, q, g);
+}
+/* 모두와 또래, 두 벌. 번호는 내보내지 않는다 */
+function both(a, q, g) { return { all: cut(a, q), age: cut(a.filter(function (x) { return x[3] === g; }), q) }; }
+function cut(a, q) {
+  var me = -1, rk = 0, o = [];
+  for (var i = 0; i < a.length; i++) {
+    if (!i || a[i][0] < a[i - 1][0]) rk = i + 1;
+    if (a[i][4] === q) me = i;
+    a[i][5] = rk;
+  }
+  a.forEach(function (x, i) { if (i < 3 || Math.abs(i - me) <= 1 && me >= 0 || me < 0 && i < 5) o.push([x[5], WA[x[1]] + ' ' + WB[x[2]], x[0], i === me ? 1 : 0]); });
+  return { n: a.length, me: me < 0 ? 0 : a[me][5], rows: o };
+}
+
+/* ---- 모의 투자 ---- */
+function closes() { // [[날짜, {종목: 종가}] ...] 오래된 것부터
+  var c = getBig('px'); if (c) return c;
+  var s = tab('price'), n = s.getLastRow(), a = [];
+  if (n > 1) { var f = Math.max(2, n - KEEP + 1); a = s.getRange(f, 1, n - f + 1, 2).getValues().map(function (x) { return [Number(x[0]), JSON.parse(x[1])]; }); }
+  putBig('px', a, 600); return a;
+}
+function hourly() {
+  var t = UrlFetchApp.fetch(PX_URL + '?h=' + Math.floor(now().getTime() / 36e5), { muteHttpExceptions: true });
+  if (t.getResponseCode() !== 200) return;
+  var m = /window\.PX=(\{.*\});/.exec(t.getContentText()); if (!m) return;
+  var j = JSON.parse(m[1]), d = Number(j.d.replace(/-/g, '')), q = {}, all = {};
+  j.p.split(',').forEach(function (x) { var y = x.split(':'); all[y[0]] = Number(y[1]); });
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(60000)) return;
+  try {
+    CacheService.getScriptCache().remove('px');
+    var a = closes(), last = a[a.length - 1];
+    if (!last || d > last[0]) {
+      CODES.forEach(function (c) { var v = all[c] > 0 ? all[c] : last && last[1][c]; if (v) q[c] = v; }); // 거래가 멈춘 날은 앞 값
+      if (Object.keys(q).length < CODES.length * 0.7) return;
+      tab('price').appendRow([d, JSON.stringify(q)]); SpreadsheetApp.flush();
+      CacheService.getScriptCache().remove('px');
+    }
+    settleAll(closes());
+  } finally { lock.releaseLock(); }
+}
+function settleAll(C) {
+  var s = tab('mock'), n = s.getLastRow(); if (n < 2 || !C.length) return;
+  var R = s.getRange(2, 6, n - 1, 1), v = R.getValues(), ch = false;
+  v.forEach(function (x) { if (!x[0]) return; var p = JSON.parse(x[0]); if (settle(p, C)) { x[0] = JSON.stringify(p); ch = true; } });
+  if (ch) { R.setValues(v); SpreadsheetApp.flush(); CacheService.getScriptCache().removeAll(['mw', 'mt']); }
+}
+/* p: m0 시작 돈, c 현금, h 보유 수량, o 주문 [금액, 비율, 날], l 마지막 반영한 날, v 그날 가진 돈, w 이번 주 월요일, b 지난주 끝 돈, s 그래프, t 사고판 횟수 */
+function settle(p, C) {
+  var ch = false;
+  for (var i = 0; i < C.length; i++) {
+    var d = C[i][0], q = C[i][1]; if (d <= p.l) continue;
+    var q0 = null; for (var j = i - 1; j >= 0; j--) if (C[j][0] <= p.l) { q0 = C[j][1]; break; }
+    for (var k in p.h) if (q0 && q0[k] && q[k]) { var z = q[k] / q0[k]; if (z > 1.5 || z < 0.6) p.h[k] *= 1 / z; } // 하루 30%를 넘게 바뀌면 주식을 쪼개거나 합친 것
+    var w = week(d); if (w !== p.w) { p.w = w; p.b = p.v; }
+    var ks = Object.keys(p.o).filter(function (k) { return p.o[k][2] <= d && q[k]; });
+    ks.forEach(function (k) { var o = p.o[k]; if (o[1] > 0) { var u = (p.h[k] || 0) * o[1]; p.c += u * q[k] * (1 - FEE); p.h[k] -= u; if (o[1] > 0.999) delete p.h[k]; p.t++; delete p.o[k]; } });
+    ks.forEach(function (k) { var o = p.o[k]; if (o) { var x = Math.min(o[0], p.c); if (x >= 1) { p.c -= x; p.h[k] = (p.h[k] || 0) + x * (1 - FEE) / q[k]; p.t++; } delete p.o[k]; } });
+    p.v = worth(p, q); p.l = d; p.s.push([d, Math.round(p.v)]); if (p.s.length > KEEP) p.s.shift(); ch = true;
+  }
+  return ch;
+}
+function worth(p, q) { var v = p.c; for (var k in p.h) v += p.h[k] * (q[k] || 0); return v; }
+function row(s, id) { var c = s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findNext(); return c ? c.getRow() : 0; }
+
+function withMe(b, fn) {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return no('붐빔');
+  try {
+    var C = closes(); if (!C.length) return no('시세');
+    var s = tab('mock'), r = row(s, b.id), p, neu = !r;
+    if (r) p = JSON.parse(s.getRange(r, 6).getValue());
+    else {
+      if (!whole(b.m, 50000, 1e9)) return no('돈');
+      var d = C[C.length - 1][0];
+      p = { m0: b.m, c: b.m, h: {}, o: {}, l: d, v: b.m, w: week(d), b: b.m, s: [[d, b.m]], t: 0 };
+    }
+    var ch = settle(p, C), e = fn ? fn(p, C[C.length - 1][1]) : 0;
+    if (typeof e === 'string') return no(e);
+    if (neu) s.appendRow(['u' + b.id, b.n0, b.n1, b.g, num(kst()), JSON.stringify(p)]);
+    else if (ch || e) s.getRange(r, 2, 1, 5).setValues([[b.n0, b.n1, b.g, s.getRange(r, 5).getValue(), JSON.stringify(p)]]);
+    SpreadsheetApp.flush();
+    return view(p, C);
+  } finally { lock.releaseLock(); }
+}
+function view(p, C) {
+  var L = C[C.length - 1], tr = {};
+  CODES.forEach(function (k) { tr[k] = C.slice(-30).map(function (x) { return x[1][k] || null; }); });
+  return { ok: true, d: L[0], q: tr, me: { m0: p.m0, c: Math.round(p.c), h: hold(p, L[1]), o: p.o, v: Math.round(p.v), b: p.b, s: p.s, t: p.t } };
+}
+function hold(p, q) { var o = {}; for (var k in p.h) o[k] = Math.round(p.h[k] * q[k]); return o; }
+function mock(b) { return withMe(b, null); }
+/* won: 더 넣을 돈(0보다 크면 사기), part: 팔 비율(0~1), 둘 다 0이면 주문 거두기 */
+function order(b) {
+  if (CODES.indexOf(b.c) < 0) return no('종목');
+  var won = Number(b.won) || 0, part = Number(b.part) || 0;
+  if (!(won >= 0 && part >= 0 && part <= 1)) return no('주문');
+  return withMe(b, function (p, q) {
+    if (!q[b.c]) return '시세';
+    delete p.o[b.c];
+    if (part > 0) { if (!(p.h[b.c] > 0)) return '없음'; p.o[b.c] = [0, part, fillDay()]; }
+    else if (won > 0) {
+      var used = 0; for (var k in p.o) used += p.o[k][0];
+      won = Math.floor(Math.min(won, p.c - used)); if (won < 1000) return '현금';
+      p.o[b.c] = [won, 0, fillDay()];
+    }
+    return 1;
+  });
+}
+function mrank(kind, id, g) {
+  var a = getBig('m' + kind);
+  if (!a) {
+    a = tab('mock').getDataRange().getValues().slice(1).filter(function (x) { return x[5]; }).map(function (x) {
+      var p = JSON.parse(x[5]); return p.t ? [Math.round((p.v / (kind === 'w' ? p.b : p.m0) - 1) * 1000) / 10, x[1], x[2], x[3], String(x[0]).slice(1, 9)] : null;
+    }).filter(Boolean).sort(function (x, y) { return y[0] - x[0]; });
+    putBig('m' + kind, a, 300);
+  }
+  return both(a, id.slice(0, 8), g);
+}
+
+/* 그만두기: 내 기록을 모두 지운다 */
+function leave(id) {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return no('붐빔');
+  try {
+    ['score', 'mock'].forEach(function (n) {
+      var s = tab(n); s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findAll().map(function (c) { return c.getRow(); }).sort(function (x, y) { return y - x; }).forEach(function (r) { s.deleteRow(r); });
+    });
+    SpreadsheetApp.flush();
+    CacheService.getScriptCache().removeAll(['mw', 'mt'].concat(LEGKEYS()));
+  } finally { lock.releaseLock(); }
+  return { ok: true };
+}
+function LEGKEYS() { return '1a 1b 2a 2b 3a 3b 4a 5a 5b 6a 6b 7a 7b 8a 8b'.split(' ').map(function (k) { return 's' + k; }); }
+
+/* 캐시 한 칸은 100KB까지라 나눠 담는다 */
+function putBig(k, v, sec) {
+  var s = JSON.stringify(v), n = Math.ceil(s.length / 30000), o = {};
+  if (n > 30) return;
+  for (var i = 0; i < n; i++) o[k + '#' + i] = s.substr(i * 30000, 30000);
+  o[k] = String(n); CacheService.getScriptCache().putAll(o, sec);
+}
+function getBig(k) {
+  var c = CacheService.getScriptCache(), n = Number(c.get(k)); if (!n) return null;
+  var ks = []; for (var i = 0; i < n; i++) ks.push(k + '#' + i);
+  var m = c.getAll(ks), s = ''; for (i = 0; i < n; i++) { if (m[ks[i]] == null) return null; s += m[ks[i]]; }
+  try { return JSON.parse(s); } catch (x) { return null; } 
+}
