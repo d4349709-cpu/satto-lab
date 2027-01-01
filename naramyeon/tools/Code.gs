@@ -6,7 +6,8 @@ var CODES = ['069500','360750','133690','241180','411060','148070','261240','261
 var WA = ['느긋한','용감한','꼼꼼한','졸린','씩씩한','엉뚱한','조용한','배고픈','반짝이는','재빠른','수줍은','든든한','궁금한','차분한','통통한','날쌘','다정한','신중한','명랑한','덜렁대는'];
 var WB = ['수달','다람쥐','고슴도치','부엉이','펭귄','너구리','돌고래','고양이','거북이','토끼','여우','참새','햄스터','두더지','사슴','오리','코알라','판다','물개','강아지'];
 var LEGS = /^(1a|1b|2a|2b|3a|3b|4a|5a|5b|6a|6b|7a|7b|8a|8b|w20\d\d-\d{1,2})$/;
-var MAXR = 5000, FEE = 0.01, KEEP = 60;
+var MIX = /^[a-z]{2,8}:\d{1,3}(,[a-z]{2,8}:\d{1,3}){0,9}$/; // 무엇에 얼마씩 나눠 담았나(%)
+var MAXR = 5000, FEE = 0.01, KEEP = 60, FEW = 5;
 var PROP = PropertiesService.getScriptProperties();
 
 function setup() {
@@ -47,6 +48,7 @@ function doPost(e) {
 function handle(b) {
   if (!b || !/^[0-9a-f]{24}$/.test(String(b.id))) return no('번호');
   if (b.a === 'leave') return leave(b.id);
+  if (b.a === 'stat') return stat(b);
   if (!whole(b.g, 1, 4)) return no('나이');
   if (b.a === 'board') return LEGS.test(b.k) ? { ok: true, b: board(b.k, b.id, b.g, null) } : no('장');
   if (!whole(b.n0, 0, WA.length - 1) || !whole(b.n1, 0, WB.length - 1)) return no('별명');
@@ -62,17 +64,18 @@ function whole(v, a, z) { return typeof v === 'number' && v % 1 === 0 && v >= a 
 function score(b) {
   if (!LEGS.test(b.k) || typeof b.r !== 'number' || !(b.r >= -100 && b.r <= MAXR)) return no('점수');
   var r = Math.round(b.r * 10) / 10;
-  tab('score').appendRow(['u' + b.id, 'k' + b.k, b.n0, b.n1, b.g, r, num(kst())]);
+  var x = MIX.test(b.x) ? 'm' + b.x : '';
+  tab('score').appendRow(['u' + b.id, 'k' + b.k, b.n0, b.n1, b.g, r, num(kst()), x]);
   return { ok: true, b: board(b.k, b.id, b.g, [r, b.n0, b.n1, b.g, b.id.slice(0, 8)]) };
 }
-/* 한 사람에 한 줄, 가장 좋은 기록만. [수익률, 별명1, 별명2, 나이, 번호 앞부분] */
+/* 한 사람에 한 줄, 가장 좋은 기록만. [수익률, 별명1, 별명2, 나이, 번호 앞부분, 등수 자리, 담은 비율] */
 function list(k) {
   var c = getBig('s' + k); if (c) return c;
   var m = {}, v = tab('score').getDataRange().getValues();
   for (var i = 1; i < v.length; i++) {
     if (v[i][1] !== 'k' + k) continue;
     var q = String(v[i][0]).slice(1, 9);
-    if (!m[q] || v[i][5] > m[q][0]) m[q] = [Number(v[i][5]), v[i][2], v[i][3], v[i][4], q];
+    if (!m[q] || v[i][5] > m[q][0]) m[q] = [Number(v[i][5]), v[i][2], v[i][3], v[i][4], q, 0, String(v[i][7] || '').slice(1)];
   }
   var a = Object.keys(m).map(function (q) { return m[q]; }).sort(function (x, y) { return y[0] - x[0]; });
   putBig('s' + k, a, 20); return a;
@@ -194,22 +197,40 @@ function order(b) {
     return 1;
   });
 }
-function mrank(kind, id, g) {
+function mrank(kind, id, g) { return both(mlist(kind), id.slice(0, 8), g); }
+function mlist(kind) {
   var a = getBig('m' + kind);
   if (!a) {
-    var seen = {};
+    var seen = {}, C = closes(), q = C.length ? C[C.length - 1][1] : {};
     a = tab('mock').getDataRange().getValues().slice(1).filter(function (x) { if (!x[5] || seen[x[0]]) return false; return seen[x[0]] = true; }).map(function (x) {
-      var p = JSON.parse(x[5]); return p.t ? [Math.round((p.v / (kind === 'w' ? p.b : p.m0) - 1) * 1000) / 10, x[1], x[2], x[3], String(x[0]).slice(1, 9)] : null;
+      var p = JSON.parse(x[5]); return p.t ? [Math.round((p.v / (kind === 'w' ? p.b : p.m0) - 1) * 1000) / 10, x[1], x[2], x[3], String(x[0]).slice(1, 9), 0, kind === 't' ? held(p, q) : ''] : null;
     }).filter(Boolean).sort(function (x, y) { return y[0] - x[0]; });
     putBig('m' + kind, a, 300);
   }
-  return both(a, id.slice(0, 8), g);
+  return a;
 }
+function held(p, q) { var o = ['cash:' + Math.round(p.c / p.v * 100)]; for (var k in p.h) o.push(k + ':' + Math.round(p.h[k] * (q[k] || 0) / p.v * 100)); return o.join(','); }
+
+/* ---- 모두의 선택: 수익률이 어떻게 퍼져 있고 무엇을 샀는지. 사람을 가리키는 것은 내보내지 않는다 ---- */
+function stat(b) {
+  if (b.k !== 'mock' && !LEGS.test(b.k)) return no('장');
+  var a = b.k === 'mock' ? mlist('t') : list(b.k), q = b.id.slice(0, 8);
+  return { ok: true, g: [0, 1, 2, 3, 4].map(function (g) { return spread(g ? a.filter(function (x) { return x[3] === g; }) : a, q); }) };
+}
+function spread(a, q) { // a는 높은 순
+  var n = a.length; if (n < FEW) return { n: n };
+  var s = a.map(function (x) { return Math.abs(x[0]); }).sort(function (x, y) { return x - y; })[Math.floor(n * 0.8)] / 3;
+  var st = [0.5, 1, 2, 5, 10, 20, 30, 50, 100, 200, 500, 1000, 2000].filter(function (x) { return x >= s; })[0] || 2000, h = [0, 0, 0, 0, 0, 0, 0, 0], me = -1, up = 0;
+  a.forEach(function (x) { var i = Math.max(0, Math.min(7, Math.floor(x[0] / st) + 4)); h[i]++; if (x[0] > 0) up++; if (x[4] === q) me = i; });
+  var w = a.filter(function (x) { return x[6]; }), t = avg(w.slice(0, Math.ceil(w.length / 2))), o = avg(w);
+  return { n: n, st: st, h: h, me: me, up: up, mx: w.length < FEW ? [] : Object.keys(o).map(function (k) { return [k, Math.round(o[k]), Math.round(t[k] || 0)]; }).filter(function (x) { return x[1] || x[2]; }).sort(function (x, y) { return y[1] - x[1]; }).slice(0, 5) };
+}
+function avg(w) { var o = {}; w.forEach(function (x) { x[6].split(',').forEach(function (y) { var z = y.split(':'); o[z[0]] = (o[z[0]] || 0) + Number(z[1]) / w.length; }); }); return o; }
 
 /* 그만두기: 내 기록을 모두 지운다 */
 function leave(id) {
   if (CacheService.getScriptCache().get('busy')) return no('붐빔');
-  [['score', 7], ['mock', 6]].forEach(function (n) {
+  [['score', 8], ['mock', 6]].forEach(function (n) {
     var s = tab(n[0]); s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findAll().forEach(function (c) { s.getRange(c.getRow(), 1, 1, n[1]).clearContent(); }); // 줄은 남기고 내용만 비운다
   });
   SpreadsheetApp.flush();
