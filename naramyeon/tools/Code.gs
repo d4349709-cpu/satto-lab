@@ -1,13 +1,13 @@
 /* 나라면 무엇을 샀을까? : 또래 순위와 모의 투자
  * 처음 한 번 setup 을 실행하면 기록 시트와 시간 알림이 만들어집니다.
- * 이름, 연락처, 성별, 용돈 액수는 받지 않습니다. 별명은 정해진 낱말 두 개를 고른 번호로만 받습니다. */
+ * 이름, 연락처, 성별, 용돈 액수는 받지 않습니다. 별명은 스스로 지은 것을 받되 욕설은 받지 않습니다. */
 var PX_URL = 'https://d4349709-cpu.github.io/satto-lab/asset/assets/prices.js'; // 국내 종가(공공데이터포털 금융위원회). 읽기만 함
 var CODES = ['069500','360750','133690','241180','411060','148070','261240','261220','329200','005930','000660','005380','035420','035720','352820','259960','271560','003230'];
 var WA = ['느긋한','용감한','꼼꼼한','졸린','씩씩한','엉뚱한','조용한','배고픈','반짝이는','재빠른','수줍은','든든한','궁금한','차분한','통통한','날쌘','다정한','신중한','명랑한','덜렁대는'];
 var WB = ['수달','다람쥐','고슴도치','부엉이','펭귄','너구리','돌고래','고양이','거북이','토끼','여우','참새','햄스터','두더지','사슴','오리','코알라','판다','물개','강아지'];
-var LEGS = /^(1a|1b|2a|2b|3a|3b|4a|5a|5b|6a|6b|7a|7b|8a|8b|w20\d\d-\d{1,2})$/;
+var LEGS = /^(1a|1b|2a|2b|3a|3b|4a|4b|5a|5b|6a|6b|7a|7b|8a|8b|8c|c[1-8]|w20\d\d-\d{1,2})$/;
 var MIX = /^[a-z]{2,8}:\d{1,3}(,[a-z]{2,8}:\d{1,3}){0,9}$/; // 무엇에 얼마씩 나눠 담았나(%)
-var MAXR = 5000, FEE = 0.01, KEEP = 60, FEW = 5;
+var MAXR = 1000000, FEE = 0.01, KEEP = 60, FEW = 5;
 var PROP = PropertiesService.getScriptProperties();
 
 function setup() {
@@ -51,7 +51,9 @@ function handle(b) {
   if (b.a === 'stat') return stat(b);
   if (!whole(b.g, 1, 4)) return no('나이');
   if (b.a === 'board') return LEGS.test(b.k) ? { ok: true, b: board(b.k, b.id, b.g, null) } : no('장');
-  if (!whole(b.n0, 0, WA.length - 1) || !whole(b.n1, 0, WB.length - 1)) return no('별명');
+  if (b.n != null) { if (typeof b.n !== 'string' || nickWhy(b.n)) return no('별명'); b.n0 = 'n' + b.n.replace(/\s+/g, ' ').trim(); b.n1 = ''; } // 시트가 숫자나 수식으로 바꾸지 않게 앞에 n을 붙인다
+  else if (!whole(b.n0, 0, WA.length - 1) || !whole(b.n1, 0, WB.length - 1)) return no('별명');
+  if (b.a === 'nick') return rename(b);
   if (b.a === 'score') return score(b);
   if (b.a === 'mock') return mock(b);
   if (b.a === 'order') return order(b);
@@ -75,7 +77,8 @@ function list(k) {
   for (var i = 1; i < v.length; i++) {
     if (v[i][1] !== 'k' + k) continue;
     var q = String(v[i][0]).slice(1, 9);
-    if (!m[q] || v[i][5] > m[q][0]) m[q] = [Number(v[i][5]), v[i][2], v[i][3], v[i][4], q, 0, String(v[i][7] || '').slice(1)];
+    var o = m[q]; if (o && !(v[i][5] > o[0])) { o[1] = v[i][2]; o[2] = v[i][3]; o[3] = v[i][4]; } // 별명은 가장 나중 것
+    else m[q] = [Number(v[i][5]), v[i][2], v[i][3], v[i][4], q, 0, String(v[i][7] || '').slice(1)];
   }
   var a = Object.keys(m).map(function (q) { return m[q]; }).sort(function (x, y) { return y[0] - x[0]; });
   putBig('s' + k, a, 20); return a;
@@ -84,6 +87,17 @@ function board(k, id, g, mine) {
   var a = list(k), q = id.slice(0, 8);
   if (mine) { var old = a.filter(function (x) { return x[4] === q; })[0]; if (old && old[0] > mine[0]) mine = [old[0]].concat(mine.slice(1)); a = a.filter(function (x) { return x[4] !== q; }); a.push(mine); a.sort(function (x, y) { return y[0] - x[0]; }); }
   return both(a, q, g);
+}
+function nameOf(a, b) { if (typeof a !== 'string') return WA[a] + ' ' + WB[b]; var s = a.slice(1); return nickWhy(s) ? '이름 없는 친구' : s; }
+/* 별명 바꾸기: 내가 남긴 기록의 별명을 모두 새것으로 */
+function rename(b) {
+  if (CacheService.getScriptCache().get('busy')) return no('붐빔');
+  [['score', 3], ['mock', 2]].forEach(function (n) {
+    var s = tab(n[0]); s.getRange('A:A').createTextFinder('u' + b.id).matchEntireCell(true).findAll().forEach(function (c) { s.getRange(c.getRow(), n[1], 1, 3).setValues([[b.n0, b.n1, b.g]]); });
+  });
+  SpreadsheetApp.flush();
+  CacheService.getScriptCache().removeAll(['mw', 'mt'].concat(LEGKEYS()));
+  return { ok: true };
 }
 /* 모두와 또래, 두 벌. 번호는 내보내지 않는다 */
 function both(a, q, g) { return { all: cut(a, q), age: cut(a.filter(function (x) { return x[3] === g; }), q) }; }
@@ -94,7 +108,7 @@ function cut(a, q) {
     if (a[i][4] === q) me = i;
     a[i][5] = rk;
   }
-  a.forEach(function (x, i) { if (i < 3 || Math.abs(i - me) <= 1 && me >= 0 || me < 0 && i < 5) o.push([x[5], WA[x[1]] + ' ' + WB[x[2]], x[0], i === me ? 1 : 0]); });
+  a.forEach(function (x, i) { if (i < 3 || Math.abs(i - me) <= 1 && me >= 0 || me < 0 && i < 5) o.push([x[5], nameOf(x[1], x[2]), x[0], i === me ? 1 : 0]); });
   return { n: a.length, me: me < 0 ? 0 : a[me][5], rows: o };
 }
 
@@ -246,7 +260,7 @@ function leave(id) {
   CacheService.getScriptCache().removeAll(['mw', 'mt'].concat(LEGKEYS()));
   return { ok: true };
 }
-function LEGKEYS() { return '1a 1b 2a 2b 3a 3b 4a 5a 5b 6a 6b 7a 7b 8a 8b'.split(' ').map(function (k) { return 's' + k; }); }
+function LEGKEYS() { return '1a 1b 2a 2b 3a 3b 4a 4b 5a 5b 6a 6b 7a 7b 8a 8b 8c c1 c2 c3 c4 c5 c6 c7 c8'.split(' ').map(function (k) { return 's' + k; }); }
 
 /* 캐시 한 칸은 100KB까지라 나눠 담는다 */
 function putBig(k, v, sec) {
@@ -261,3 +275,21 @@ function getBig(k) {
   var m = c.getAll(ks), s = ''; for (i = 0; i < n; i++) { if (m[ks[i]] == null) return null; s += m[ks[i]]; }
   try { return JSON.parse(s); } catch (x) { return null; } 
 }
+
+/* ---- 별명 검사: src/nick.js와 같은 글. build.py가 옮겨 적는다 ---- */
+//NICK
+/* 별명 검사. 앱과 순위 서버가 같은 것을 쓴다 (build.py가 Code.gs에 옮겨 적는다) */
+var NKOK = /시발점|젖소|투자|부자|과자|감자|사자|모자|혼자|피자|여자|남자|타자|의자|바보|정보|울보|먹보|초보|여보|무지개|시바견|시바이누|다시|택시|역시|몇시|접시|미니미|어머니|할머니|언니|토토로|야스오|번개|조개|날개|안개|베개|대마왕|새우|마시|동시|도시|가시|표시|잠시|즉시|혹시|낚시|일시|무시|cocktail|peacock|dickens|sussex|essex|class|grass|glass|bass/g;
+var NKNO = /[시씨쉬쒸싀씌씹쓰][이1!]*[발팔빨벌뻘펄밸]|[시씨]바(?!람|다)|^[시씨]8|씨8|18[년놈새]|십[팔8][년놈새]|씹|썅|쌍[년놈]|[병븅빙뷩][신싄딱]|등신|새[끼키]|쉐[끼리]|쌔끼|색[끼히]|개[새쉐색][^싹로벽]|^개[새쉐색]$|[미개이그저썩이]년[아이들]|[미친개걸]년$|미친|[개새저]놈|존[나내]|졸[라]게|[좆좇좃젖]|조까|좆|지랄|쥐랄|염병|옘병|[꺼]져라?|닥[쳐치]|뒤져|뒈[져지]|디져|죽[어여]|살인|자살|자해|엿먹|[느니]금마|느금|느개|니[애에]미|니[엄]마|니미|[에애]미[없뒤]|[엠엄앰]창|호로|후레|또라이|똘아이|돌아이|찐따|찐찌|찌질|멍청|장애[인새]?|저능|정신병|지체아|급식충|[남맘진한틀]충|틀딱|벌레|한남|김치녀|된장녀|[짱쨩][깨개]|쪽[바발]|깜둥|니거|흑형|똥남아|빨갱|홍어|일베|운지|노알라|히틀러|섹[스시]?|쎅|쉑스|[자쟈]지|[보뵤]지|꼬추|잠지|불알|부랄|자위|딸딸|딸치|성기|성관계|성폭|성추|강간|겁탈|변태|야동|야설|포르노|몰카|창녀|창놈|매춘|걸레|따먹|보빨|후장|가슴만|빨통|찌찌|유두|도박|카지노|토토|바카라|마약|필로폰|대마초|운영자|관리자|f+u+c*k|fck|shit|b[i]?tch|sex|porn|penis|pussy|dick|cock|cunt|slut|whore|nigg|nazi|hitler|asshole|bastard|^ass$|tlqkf|qudtls|whssk|rotorl|wlfkf|alcls|sibal|ssibal|byungsin|byeongsin/;
+function nickWhy(s) { // 쓸 수 있으면 빈 글, 아니면 까닭
+  s = String(s).replace(/\s+/g, ' ').trim();
+  if (!s) return '없음';
+  if (/[ㄱ-ㅎㅏ-ㅣ]/.test(s)) return '낱자';
+  if (!/^[가-힣A-Za-z0-9 ]+$/.test(s)) return '기호';
+  if (s.length < 2) return '짧음';
+  if (s.length > 8) return '김';
+  if (/\d{5}/.test(s.replace(/ /g, '')) || /^[\d ]+$/.test(s)) return '숫자';
+  var t = s.toLowerCase().replace(/ /g, ''), e = t.replace(/0/g, 'o').replace(/1/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
+  return [t, e, t.replace(/[0-9]/g, ''), t.replace(/[^가-힣]/g, ''), t.replace(/(.)\1+/g, '$1')].some(function (x) { return NKNO.test(x.replace(NKOK, '_')); }) ? '욕' : '';
+}
+//NICKEND
