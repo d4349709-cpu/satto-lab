@@ -395,6 +395,8 @@ button:disabled{cursor:default}
 @media (max-width:330px){#ex{font-size:15px;padding:0 10px}.r-f #sv{font-size:17px}}
 @media (max-height:400px){.trs i,.trs.n3 i{height:48px}.trs{padding:0 0 6px}.trs b,.trs.n3 b{font-size:17px;margin-top:3px}}
 @media (max-width:330px){.btn small{font-size:13px;letter-spacing:-.05em}}
+
+.spn.sm{display:inline-block;width:18px;height:18px;border-width:3px;vertical-align:-3px;margin-right:8px}
 </style></head><body><svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="luna" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><path d="M13 6.800a6 6 0 1 1 0 10.400"/></symbol><symbol id="help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.500 9.500a2.500 2.500 0 1 1 3.700 2.200c-.9.500-1.200 1-1.200 1.800M12 16.500v.01"/></symbol><symbol id="stock" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></symbol>
 <symbol id="save" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5z"/><path d="M6 9v8M10 9v8M14 9v8M18 9v8M3 20h18"/></symbol>
@@ -868,7 +870,7 @@ const API="https://script.google.com/macros/s/AKfycbxckBkwvxFnPWsnAzHVa_oYWXI0U0
 const AG=["","초등학생","중학생","고등학생","어른"];
 /* 별명 검사. 앱과 순위 서버가 같은 것을 쓴다 (build.py가 Code.gs에 옮겨 적는다) */
 var NKOK = /시발점|젖소|투자|부자|과자|감자|사자|모자|혼자|피자|여자|남자|타자|의자|바보|정보|울보|먹보|초보|여보|무지개|시바견|시바이누|다시|택시|역시|몇시|접시|미니미|어머니|할머니|언니|토토로|야스오|번개|조개|날개|안개|베개|대마왕|새우|마시|동시|도시|가시|표시|잠시|즉시|혹시|낚시|일시|무시|cocktail|peacock|dickens|sussex|essex|class|grass|glass|bass/g;
-var NKNO = /[시씨쉬쒸싀씌씹쓰][이1!]*[발팔빨벌뻘펄밸]|[시씨]바(?!람|다)|^[시씨]8|씨8|18[년놈새]|십[팔8][년놈새]|씹|썅|쌍[년놈]|[병븅빙뷩][신싄딱]|등신|새[끼키]|쉐[끼리]|쌔끼|색[끼히]|개[새쉐색][^싹로벽]|^개[새쉐색]$|[미개이그저썩이]년[아이들]|[미친개걸]년$|미친|[개새저]놈|존[나내]|졸[라]게|[좆좇좃젖]|조까|좆|지랄|쥐랄|염병|옘병|[꺼]져라?|닥[쳐치]|뒤져|뒈[져지]|디져|죽[어여]|살인|자살|자해|엿먹|[느니]금마|느금|느개|니[애에]미|니[엄]마|니미|[에애]미[없뒤]|[엠엄앰]창|호로|후레|또라이|똘아이|돌아이|찐따|찐찌|찌질|멍청|장애[인새]?|저능|정신병|지체아|급식충|[남맘진한틀]충|틀딱|벌레|한남|김치녀|된장녀|[짱쨩][깨개]|쪽[바발]|깜둥|니거|흑형|똥남아|빨갱|홍어|일베|운지|노알라|히틀러|섹[스시]?|쎅|쉑스|[자쟈]지|[보뵤]지|꼬추|잠지|불알|부랄|자위|딸딸|딸치|성기|성관계|성폭|성추|강간|겁탈|변태|야동|야설|포르노|몰카|창녀|창놈|매춘|걸레|따먹|보빨|후장|가슴만|빨통|찌찌|유두|도박|카지노|토토|바카라|마약|필로폰|대마초|운영자|관리자|f+u+c*k|fck|shit|b[i]?tch|sex|porn|penis|pussy|dick|cock|cunt|slut|whore|nigg|nazi|hitler|asshole|bastard|^ass$|tlqkf|qudtls|whssk|rotorl|wlfkf|alcls|sibal|ssibal|byungsin|byeongsin/;
+var NKNO = /[시씨쉬쒸싀씌씹쓰][이1!]*[발팔빨벌뻘펄밸]|[시씨]바(?!람|다)|^[시씨]8|씨8|18[년놈새]|십[팔8][년놈새]|씹|썅|쌍[년놈]|[병븅빙뷩][신싄딱]|등신|새[끼키]|쉐[끼리]|쌔끼|색[끼히]|개[새쉐색][^싹로벽]|^개[새쉐색]$|[미개이그저썩이]년[아이들]|[미친개걸]년$|미친|[개새저]놈|존[나내]|졸[라]게|[좆좇좃젖]|조까|좆|지랄|쥐랄|염병|옘병|[꺼]져라?|닥[쳐치]|뒤져|뒈[져지]|디져|죽[어여]|살인|자살|자해|엿먹|[느니]금마|느금|느개|니[애에]미|니[엄]마|니미|[에애]미[없뒤]|[엠엄앰]창|호로|후레|또라이|똘아이|돌아이|찐따|찐찌|찌질|멍청|장애[인새]?|저능|정신병|지체아|급식충|[남맘진한틀]충|틀딱|벌레|한남|김치녀|된장녀|[짱쨩][깨개]|쪽[바발]|깜둥|니거|흑형|똥남아|빨갱|홍어|일베|운지|노알라|히틀러|섹[스시]?|쎅|쉑스|[자쟈]지|[보뵤]지|꼬추|잠지|불알|부랄|자위|딸딸|딸치|성기|성관계|성폭|성추|강간|겁탈|변태|야동|야설|포르노|몰카|창녀|창놈|매춘|걸레|따먹|보빨|후장|가슴만|빨통|찌찌|유두|도박|카지노|토토|바카라|마약|필로폰|대마초|운영자|관리자|이름없는친구|f+u+c*k|fck|shit|b[i]?tch|sex|porn|penis|pussy|dick|cock|cunt|slut|whore|nigg|nazi|hitler|asshole|bastard|^ass$|tlqkf|qudtls|whssk|rotorl|wlfkf|alcls|sibal|ssibal|byungsin|byeongsin/;
 function nickWhy(s) { // 쓸 수 있으면 빈 글, 아니면 까닭
   s = String(s).replace(/\s+/g, ' ').trim();
   if (!s) return '없음';
@@ -884,16 +886,22 @@ function nickWhy(s) { // 쓸 수 있으면 빈 글, 아니면 까닭
 /* 종목번호, 묶음, 이름, 그림, 색, 진짜 이름, 한 줄 풀이 */
 const MK=[["069500",0,"한국 주식","stock","--st","KODEX 200","우리나라 큰 회사 200개를 조금씩 모은 것"],["360750",0,"미국 주식","star","--bo","TIGER 미국S&P500","미국 큰 회사 500개를 조금씩 모은 것"],["133690",0,"미국 기술주","chip","--do","TIGER 미국나스닥100","미국 기술 회사 100개를 조금씩 모은 것"],["241180",0,"일본 주식","sun","--ho","TIGER 일본니케이225","일본 큰 회사 225개를 조금씩 모은 것"],["411060",0,"금","gold","--gd","ACE KRX금현물","진짜 금값을 따라가"],["148070",0,"채권","bond","--sv","KIWOOM 국고채10년","나라에 돈을 빌려주고 이자를 받는 것"],["261240",0,"달러","dollar","--dg","KODEX 미국달러선물","달러값을 따라가"],["261220",0,"석유","oil","--oi","KODEX WTI원유선물(H)","미국 석유값을 따라가"],["329200",0,"부동산","house","--la","TIGER 리츠부동산인프라","건물을 여럿이 나눠 갖고 월세를 받는 것"],
 ["005930",1,"삼성전자","phone","--st","","휴대폰과 반도체를 만드는 회사"],["000660",1,"SK하이닉스","chip","--do","","반도체를 만드는 회사"],["005380",1,"현대차","car","--bo","","자동차를 만드는 회사"],["035420",1,"네이버","lens","--la","","검색과 웹툰을 하는 회사"],["035720",1,"카카오","chat","--gd","","카카오톡을 만든 회사"],["352820",1,"하이브","music","--sv","","가수와 공연을 만드는 회사"],["259960",1,"크래프톤","pad","--oi","","배틀그라운드를 만든 회사"],["271560",1,"오리온","cookie","--dg","","초코파이를 만드는 회사"],["003230",1,"삼양식품","bowl","--co","","불닭볶음면을 만드는 회사"]];
-async function call(b){if(b.a=="score"||b.a=="leave")TOP={};if(window.NSRV){await new Promise(r=>setTimeout(r,window.__fast?5:350));return NSRV(b)}
+async function call(b){const j=await call0(b);if(j&&j.dup&&S.on&&b.n==S.on.nm){S.on.dup=1;keep()}return j}
+async function call0(b){if(b.a=="score"||b.a=="leave")TOP={};if(window.NSRV){await new Promise(r=>setTimeout(r,window.__fast?5:350));return NSRV(b)}
  for(let i=0;;i++){const c=new AbortController,t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(API,{method:"POST",body:JSON.stringify(b),signal:c.signal});const j=await r.json();if(j.ok||(j.why!="붐빔"&&j.why!="서버")||i>1)return j}catch(e){if(i>1)return{ok:false,why:"연결"}}finally{clearTimeout(t)}await new Promise(r=>setTimeout(r,800*(i+1)+Math.random()*1500))}}
 const who=()=>({id:S.on.id,n:S.on.nm,g:S.on.g}),esc=t=>String(t).replace(/[&<>"]/g,c=>"&#"+c.charCodeAt(0)+";");
 /* 별명은 직접 쓴다. 못 쓰는 별명이면 까닭을 바로 알려 준다 */
-const NW={"없음":"","짧음":"별명은 두 글자부터 쓸 수 있어","김":"별명은 여덟 글자까지 쓸 수 있어","낱자":"글자를 끝까지 써 줘","기호":"별명에는 한글, 영어, 숫자만 쓸 수 있어","숫자":"숫자만 쓰거나 숫자를 길게 쓸 수는 없어","욕":"욕설이나 놀리는 말은 별명으로 쓸 수 없어"};
+const NW={"없음":"","짧음":"별명은 두 글자부터 쓸 수 있어","김":"별명은 여덟 글자까지 쓸 수 있어","낱자":"글자를 끝까지 써 줘","기호":"별명에는 한글, 영어, 숫자만 쓸 수 있어","숫자":"숫자만 쓰거나 숫자를 길게 쓸 수는 없어","겹침":"다른 친구가 이미 쓰는 별명이야. 다른 별명을 지어 줘","욕":"욕설이나 놀리는 말은 별명으로 쓸 수 없어"};
 function join(t,cb){const od=S.on||S.od||{};let g=od.g||0,w="없음";
- sheet(t,`<div class="jt"><label for="nki"><b>별명</b></label><span class="num" id="nkn">0/8</span></div><input id="nki" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="별명을 직접 지어 줘" aria-describedby="nkw"><div id="nkw" role="status"></div><div class="jt"><b>나이대</b></div><div class="ag" id="agg" role="group" aria-label="나이대">${AG.slice(1).map((x,i)=>`<button data-g="${i+1}" class="${g==i+1?"on":""}" aria-pressed="${g==i+1}">${x}</button>`).join("")}</div><div class="tr-d jn">진짜 이름은 쓰지 마. 별명, 나이대, 고른 자산, 수익률만 저장돼</div><button class="btn pri" id="ok" disabled></button>`,o=>{const k=$("#ok",o),n=$("#nki",o),nm=()=>n.value.replace(/\s+/g," ").trim(),up=()=>{w=nickWhy(nm());$("#nkn",o).textContent=nm().length+"/8";$("#nkw",o).textContent=NW[w];n.classList.toggle("no",!!NW[w]);n.setAttribute("aria-invalid",!!NW[w]);k.disabled=!!w||!g;k.textContent=w?"별명을 지어 줘":!g?"나이대를 골라 줘":S.on?"이대로 바꾸기":"이대로 시작하기"};
-  if(S.on)n.value=S.on.nm;n.oninput=up;n.onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing)n.blur()};
+ sheet(t,`<div class="jt"><label for="nki"><b>별명</b></label><span class="num" id="nkn">0/8</span></div><input id="nki" type="text" maxlength="12" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="별명을 직접 지어 줘" aria-describedby="nkw"><div id="nkw" role="status"></div><div class="jt"><b>나이대</b></div><div class="ag" id="agg" role="group" aria-label="나이대">${AG.slice(1).map((x,i)=>`<button data-g="${i+1}" class="${g==i+1?"on":""}" aria-pressed="${g==i+1}">${x}</button>`).join("")}</div><div class="tr-d jn">진짜 이름은 쓰지 마. 별명, 나이대, 고른 자산, 수익률만 저장돼</div><button class="btn pri" id="ok" disabled></button>`,o=>{const k=$("#ok",o),n=$("#nki",o),nm=()=>n.value.replace(/\s+/g," ").trim(),key=s=>s.toLowerCase().replace(/ /g,""),no=new Set,up=()=>{w=nickWhy(nm())||(no.has(key(nm()))?"겹침":"");$("#nkn",o).textContent=nm().length+"/8";$("#nkw",o).textContent=NW[w];n.classList.toggle("no",!!NW[w]);n.setAttribute("aria-invalid",!!NW[w]);k.disabled=!!w||!g;k.textContent=w?"별명을 지어 줘":!g?"나이대를 골라 줘":S.on?"이대로 바꾸기":"이대로 시작하기"};
+  if(S.on)n.value=S.on.nm;if(od.dup)no.add(key(od.nm));n.oninput=up;n.onkeydown=e=>{if(e.key=="Enter"&&!e.isComposing)n.blur()};
   $$("[data-g]",o).forEach(b=>b.onclick=()=>{g=+b.dataset.g;$$("[data-g]",o).forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-pressed",x==b)});up()});
-  k.onclick=()=>{up();if(w||!g)return;const a=crypto.getRandomValues(new Uint8Array(12));S.on={id:od.id||[...a].map(x=>x.toString(16).padStart(2,"0")).join(""),nm:nm(),g,all:od.all||0};delete S.od;S.nick=S.on.nm;keep();if(od.id)call({...who(),a:"nick"}).then(()=>TOP={});o.remove();cb()};up()})}
+  k.onclick=async()=>{up();if(w||!g||k.dataset.b)return;const a=crypto.getRandomValues(new Uint8Array(12));me={id:od.id||JID||(JID=[...a].map(x=>x.toString(16).padStart(2,"0")).join("")),nm:nm(),g,all:od.all||0};
+   if(ON()&&!(od.nm==me.nm&&!od.dup)){k.dataset.b=n.readOnly=1;k.innerHTML=`<span class="spn sm"></span>별명 확인하는 중`;const j=await Promise.race([call({id:me.id,n:me.nm,g,a:od.id?"nick":"join"}),new Promise(r=>setTimeout(r,12000,{}))]);delete k.dataset.b;n.readOnly=false;if(!o.isConnected)return;if(!j.ok&&j.why=="겹침"){no.add(key(me.nm));up();n.focus();return}TOP={}}
+   else if(ON()&&od.id&&od.g!=g)call({id:me.id,n:me.nm,g,a:"nick"}).then(()=>TOP={});
+   S.on=me;delete S.od;S.nick=me.nm;keep();o.remove();cb()};up()})}
+/* 먼저 쓰던 사람이 있어 내 별명이 비었을 때: 홈에서 새 별명을 받는다 */
+let JID="";function dupAsk(){if(S.on&&S.on.dup&&!$(".ov"))join("별명을 새로 지어 줘",()=>home())}
 /* 시대를 고를 때 보여 주는 1등부터 3등 */
 let TOP={};
 function top3(e,k){if(!ON()){e.replaceWith();return}const d=r=>{if(!e.isConnected)return;e.innerHTML=r.length?r.map(x=>`<div><b class="num">${x[0]}</b><span>${esc(x[1])}</span><em class="num">${pct(x[2])}</em></div>`).join(""):`<div class="t0">아직 아무도 없어. 첫 번째가 되어 볼래?</div>`;e.classList.add("in")};
@@ -1048,7 +1056,7 @@ function home(up){hw=innerWidth;G=null;MODE="main";if(S.run&&S.run.i>=legsC(S.ru
  $("#go").onclick=$("#dest").onclick=()=>fin?mock():run?gate(onward):leave(nc);
  $$(".v").forEach(b=>b.onclick=()=>{const c=+b.dataset.i,q=legsC(c),k=ck(c),d=k in S.done,go=run&&run.c==c;if(!d)return c!=nx0?toast(`${legsC(nx0)[0].y}년부터 다녀와야 열려`):go?gate(onward):leave(c);sheet(`${CH[c][0]} 여행`,`<div class="trs n${q.length}">${q.map(l=>`<div><i style="${bg(l.im)};background-position:${l.pos}"></i><b class="num">${l.y}년</b><span>${pl0(l)}</span></div>`).join(ic("play",18))}</div>${d?`<div class="trm"><span>내 기록</span><b class="num ${cl(S.done[k])}">${pct(S.done[k])}</b></div>`:""}<div class="t3"></div><button class="btn pri" id="ok">${won(go?run.m:d?100000:S.money)} 들고 ${go?"이어서 가기":"다시 가기"}</button>`,o=>{top3($(".t3",o),k);$("#ok",o).onclick=()=>{o.remove();go?gate(onward):leave(c)}})});
  $$(".nav .nv").forEach(b=>b.onclick=()=>[title,()=>0,mock,()=>{DT=0;dex()}][+b.dataset.n]());
-}
+ setTimeout(()=>$("#home")&&dupAsk(),900)}
 /* 앱을 열면 가장 먼저 나오는 화면 */
 function title(){hw=innerWidth;G=null;MODE="main";const go=S.h.length>0||cnt()>0;
  A.innerHTML=`<div class="scr" id="ttl"><div class="tt-h"><img src="${IM.badge}" alt=""><span>사또샘</span>${go||S.on?`<button class="nv" id="rc">${ic("re",24)}내 기록</button>`:""}</div>
@@ -1251,5 +1259,8 @@ new MutationObserver(m=>{for(const x of m)for(const n of x.addedNodes)if(n.class
 addEventListener("click",e=>{if(e.isTrusted&&performance.now()-scrT<(window.__gate||350)){e.stopPropagation();e.preventDefault()}},true);
 /* 단추로 초점이 옮겨 갈 때 화면 틀이 밀리는 것을 되돌린다 */
 addEventListener("scroll",e=>{const t=e.target;if(t.matches&&t.matches("#app,.scr,.stage,.ov")&&(t.scrollTop||t.scrollLeft)){t.scrollTop=0;t.scrollLeft=0}},true);
-size();title();
+/* 브라우저에 옛 판이 남아 있으면 새 판으로 바꿔 연다. 놀던 중이거나 창이 떠 있을 때는 건드리지 않는다 */
+const VER="19ba4335",fresh=()=>{if(/^\w{8}$/.test(VER))fetch("ver.txt?"+Date.now(),{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(/^\w{8}$/.test(v)&&v!=VER&&!location.search.includes(v)&&($("#ttl")||$("#home"))&&!$(".ov"))location.replace("?v="+v)}).catch(()=>{})};
+document.addEventListener("visibilitychange",()=>document.hidden||fresh());
+size();title();fresh();
 </script></body></html>
