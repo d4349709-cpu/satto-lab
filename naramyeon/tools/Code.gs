@@ -65,7 +65,7 @@ function score(b) {
   if (!LEGS.test(b.k) || typeof b.r !== 'number' || !(b.r >= -100 && b.r <= MAXR)) return no('점수');
   var r = Math.round(b.r * 10) / 10;
   var x = MIX.test(b.x) ? 'm' + b.x : '';
-  tab('score').appendRow(['u' + b.id, 'k' + b.k, b.n0, b.n1, b.g, r, num(kst()), x]);
+  if (!seat('score', tab('score'), ['u' + b.id, 'k' + b.k, b.n0, b.n1, b.g, r, num(kst()), x])) return no('붐빔');
   return { ok: true, b: board(b.k, b.id, b.g, [r, b.n0, b.n1, b.g, b.id.slice(0, 8)]) };
 }
 /* 한 사람에 한 줄, 가장 좋은 기록만. [수익률, 별명1, 별명2, 나이, 번호 앞부분, 등수 자리, 담은 비율] */
@@ -152,6 +152,15 @@ function settle(p, C) {
   return ch;
 }
 function worth(p, q) { var v = p.c; for (var k in p.h) v += p.h[k] * (q[k] || 0); return v; }
+/* 새 줄. appendRow는 여럿이 한꺼번에 부르면 같은 줄에 겹쳐 쓰므로, 줄 번호만 차례로 나눠 받고 쓰기는 저마다 한다 */
+function seat(name, s, v) {
+  var l = LockService.getScriptLock(), n; if (!l.tryLock(25000)) return false;
+  try {
+    n = (Number(PROP.getProperty('N' + name)) || s.getLastRow()) + 1; PROP.setProperty('N' + name, String(n));
+    if (n % 200 === 0 && s.getMaxRows() < n + 600) { s.insertRowsAfter(s.getMaxRows(), 1000); SpreadsheetApp.flush(); }
+  } finally { l.releaseLock(); }
+  s.getRange(n, 1, 1, v.length).setValues([v]); return true;
+}
 function row(s, id) { var c = s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findNext(); return c ? c.getRow() : 0; }
 
 function withMe(b, fn) {
@@ -168,7 +177,7 @@ function withMe(b, fn) {
     settle(p, C);
     var e = fn ? fn(p, C[C.length - 1][1]) : 0;
     if (typeof e === 'string') return no(e);
-    if (neu) s.appendRow(['u' + b.id, b.n0, b.n1, b.g, num(kst()), JSON.stringify(p)]);
+    if (neu) { if (!seat('mock', s, ['u' + b.id, b.n0, b.n1, b.g, num(kst()), JSON.stringify(p)])) return no('붐빔'); }
     else if (e) s.getRange(r, 2, 1, 5).setValues([[b.n0, b.n1, b.g, s.getRange(r, 5).getValue(), JSON.stringify(p)]]);
     if (neu || e) SpreadsheetApp.flush();
     return view(p, C);
