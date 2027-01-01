@@ -53,10 +53,15 @@ function handle(b) {
   if (b.a === 'board') return LEGS.test(b.k) ? { ok: true, b: board(b.k, b.id, b.g, null) } : no('장');
   if (b.n != null) { if (typeof b.n !== 'string' || nickWhy(b.n)) return no('별명'); b.n0 = 'n' + b.n.replace(/\s+/g, ' ').trim(); b.n1 = ''; } // 시트가 숫자나 수식으로 바꾸지 않게 앞에 n을 붙인다
   else if (!whole(b.n0, 0, WA.length - 1) || !whole(b.n1, 0, WB.length - 1)) return no('별명');
-  if (b.a === 'nick') return rename(b);
-  if (b.a === 'score') return score(b);
-  if (b.a === 'mock') return mock(b);
-  if (b.a === 'order') return order(b);
+  if (b.a === 'join' || b.a === 'nick') {
+    var c = claim(b.id, nameOf(b.n0, b.n1));
+    return c === 1 ? b.a === 'nick' ? rename(b) : { ok: true } : no(c ? '붐빔' : '겹침');
+  }
+  if (b.a === 'score' || b.a === 'mock' || b.a === 'order') {
+    var dup = mineName(b) === 0; if (dup) { b.n0 = 'n'; b.n1 = ''; } // 먼저 쓰는 사람이 있으면 기록은 남기고 별명만 비운다
+    var o = b.a === 'score' ? score(b) : b.a === 'mock' ? mock(b) : order(b);
+    if (dup) o.dup = 1; return o;
+  }
   if (b.a === 'mrank') return { ok: true, w: mrank('w', b.id, b.g), t: mrank('t', b.id, b.g) };
   return no('모름');
 }
@@ -89,6 +94,40 @@ function board(k, id, g, mine) {
   return both(a, q, g);
 }
 function nameOf(a, b) { if (typeof a !== 'string') return WA[a] + ' ' + WB[b]; var s = a.slice(1); return nickWhy(s) ? '이름 없는 친구' : s; }
+/* 별명은 한 사람만 쓴다. nick 시트에 [참여번호, 별명]을 적어 두고, 띄어쓰기와 대소문자만 다른 것은 같은 별명으로 본다.
+ * 거의 동시에 같은 별명을 고르면 캐시에 먼저 적은 사람이 갖는다. 돌려주는 값: 1 내 것, 0 남의 것, -1 붐빔 */
+function keyOf(s) { return String(s).toLowerCase().replace(/ /g, ''); }
+function mineName(b) {
+  var k = keyOf(nameOf(b.n0, b.n1));
+  return CacheService.getScriptCache().get('ni' + b.id) === k ? 1 : claim(b.id, k);
+}
+function claim(id, name) {
+  var k = keyOf(name), ca = CacheService.getScriptCache(), l = LockService.getScriptLock(), s = nickTab(); if (!s) return -1;
+  if (!l.tryLock(25000)) return -1;
+  try { var h = ca.get('nk' + k); if (h && h !== id) return 0; ca.put('nk' + k, id, 21600); } finally { l.releaseLock(); }
+  var c = s.getRange('B:B').createTextFinder('k' + k).matchEntireCell(true).findNext();
+  if (c) {
+    var w = String(s.getRange(c.getRow(), 1).getValue()).slice(1);
+    if (w !== id) { ca.put('nk' + k, w, 21600); return 0; }
+  } else {
+    var n = row(s, id);
+    if (n) { ca.remove('nk' + String(s.getRange(n, 2).getValue()).slice(1)); s.getRange(n, 1, 1, 2).setValues([['u' + id, 'k' + k]]); }
+    else if (!seat('nick', s, ['u' + id, 'k' + k])) { ca.remove('nk' + k); return -1; }
+    SpreadsheetApp.flush();
+  }
+  ca.put('ni' + id, k, 21600); return 1;
+}
+function nickTab() {
+  var s = tab('nick'); if (s) return s;
+  var l = LockService.getScriptLock(); if (!l.tryLock(25000)) return null;
+  try {
+    var f = SpreadsheetApp.openById(PROP.getProperty('SHEET')); s = f.getSheetByName('nick'); if (s) return s;
+    var m = {}, used = {}, a = [['참여번호', '별명']]; // 처음 한 번, 이미 있는 기록의 별명을 먼저 온 차례로 옮긴다
+    [['score', 2], ['mock', 1]].forEach(function (n) { tab(n[0]).getDataRange().getValues().slice(1).forEach(function (x) { if (x[0]) m[x[0]] = keyOf(nameOf(x[n[1]], x[n[1] + 1])); }); });
+    Object.keys(m).forEach(function (u) { if (m[u] !== '이름없는친구' && !used['k' + m[u]]) { used['k' + m[u]] = 1; a.push([u, 'k' + m[u]]); } });
+    s = f.insertSheet('nick'); s.getRange(1, 1, a.length, 2).setValues(a); SpreadsheetApp.flush(); return s;
+  } finally { l.releaseLock(); }
+}
 /* 별명 바꾸기: 내가 남긴 기록의 별명을 모두 새것으로 */
 function rename(b) {
   if (CacheService.getScriptCache().get('busy')) return no('붐빔');
@@ -253,7 +292,10 @@ function avg(w) { var o = {}; w.forEach(function (x) { x[6].split(',').forEach(f
 /* 그만두기: 내 기록을 모두 지운다 */
 function leave(id) {
   if (CacheService.getScriptCache().get('busy')) return no('붐빔');
-  [['score', 8], ['mock', 6]].forEach(function (n) {
+  var ca = CacheService.getScriptCache(), ns = tab('nick'), nr = ns && row(ns, id);
+  if (nr) ca.remove('nk' + String(ns.getRange(nr, 2).getValue()).slice(1)); // 별명도 놓아 준다
+  ca.remove('ni' + id);
+  [['score', 8], ['mock', 6]].concat(nr ? [['nick', 2]] : []).forEach(function (n) {
     var s = tab(n[0]); s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findAll().forEach(function (c) { s.getRange(c.getRow(), 1, 1, n[1]).clearContent(); }); // 줄은 남기고 내용만 비운다
   });
   SpreadsheetApp.flush();
@@ -280,7 +322,7 @@ function getBig(k) {
 //NICK
 /* 별명 검사. 앱과 순위 서버가 같은 것을 쓴다 (build.py가 Code.gs에 옮겨 적는다) */
 var NKOK = /시발점|젖소|투자|부자|과자|감자|사자|모자|혼자|피자|여자|남자|타자|의자|바보|정보|울보|먹보|초보|여보|무지개|시바견|시바이누|다시|택시|역시|몇시|접시|미니미|어머니|할머니|언니|토토로|야스오|번개|조개|날개|안개|베개|대마왕|새우|마시|동시|도시|가시|표시|잠시|즉시|혹시|낚시|일시|무시|cocktail|peacock|dickens|sussex|essex|class|grass|glass|bass/g;
-var NKNO = /[시씨쉬쒸싀씌씹쓰][이1!]*[발팔빨벌뻘펄밸]|[시씨]바(?!람|다)|^[시씨]8|씨8|18[년놈새]|십[팔8][년놈새]|씹|썅|쌍[년놈]|[병븅빙뷩][신싄딱]|등신|새[끼키]|쉐[끼리]|쌔끼|색[끼히]|개[새쉐색][^싹로벽]|^개[새쉐색]$|[미개이그저썩이]년[아이들]|[미친개걸]년$|미친|[개새저]놈|존[나내]|졸[라]게|[좆좇좃젖]|조까|좆|지랄|쥐랄|염병|옘병|[꺼]져라?|닥[쳐치]|뒤져|뒈[져지]|디져|죽[어여]|살인|자살|자해|엿먹|[느니]금마|느금|느개|니[애에]미|니[엄]마|니미|[에애]미[없뒤]|[엠엄앰]창|호로|후레|또라이|똘아이|돌아이|찐따|찐찌|찌질|멍청|장애[인새]?|저능|정신병|지체아|급식충|[남맘진한틀]충|틀딱|벌레|한남|김치녀|된장녀|[짱쨩][깨개]|쪽[바발]|깜둥|니거|흑형|똥남아|빨갱|홍어|일베|운지|노알라|히틀러|섹[스시]?|쎅|쉑스|[자쟈]지|[보뵤]지|꼬추|잠지|불알|부랄|자위|딸딸|딸치|성기|성관계|성폭|성추|강간|겁탈|변태|야동|야설|포르노|몰카|창녀|창놈|매춘|걸레|따먹|보빨|후장|가슴만|빨통|찌찌|유두|도박|카지노|토토|바카라|마약|필로폰|대마초|운영자|관리자|f+u+c*k|fck|shit|b[i]?tch|sex|porn|penis|pussy|dick|cock|cunt|slut|whore|nigg|nazi|hitler|asshole|bastard|^ass$|tlqkf|qudtls|whssk|rotorl|wlfkf|alcls|sibal|ssibal|byungsin|byeongsin/;
+var NKNO = /[시씨쉬쒸싀씌씹쓰][이1!]*[발팔빨벌뻘펄밸]|[시씨]바(?!람|다)|^[시씨]8|씨8|18[년놈새]|십[팔8][년놈새]|씹|썅|쌍[년놈]|[병븅빙뷩][신싄딱]|등신|새[끼키]|쉐[끼리]|쌔끼|색[끼히]|개[새쉐색][^싹로벽]|^개[새쉐색]$|[미개이그저썩이]년[아이들]|[미친개걸]년$|미친|[개새저]놈|존[나내]|졸[라]게|[좆좇좃젖]|조까|좆|지랄|쥐랄|염병|옘병|[꺼]져라?|닥[쳐치]|뒤져|뒈[져지]|디져|죽[어여]|살인|자살|자해|엿먹|[느니]금마|느금|느개|니[애에]미|니[엄]마|니미|[에애]미[없뒤]|[엠엄앰]창|호로|후레|또라이|똘아이|돌아이|찐따|찐찌|찌질|멍청|장애[인새]?|저능|정신병|지체아|급식충|[남맘진한틀]충|틀딱|벌레|한남|김치녀|된장녀|[짱쨩][깨개]|쪽[바발]|깜둥|니거|흑형|똥남아|빨갱|홍어|일베|운지|노알라|히틀러|섹[스시]?|쎅|쉑스|[자쟈]지|[보뵤]지|꼬추|잠지|불알|부랄|자위|딸딸|딸치|성기|성관계|성폭|성추|강간|겁탈|변태|야동|야설|포르노|몰카|창녀|창놈|매춘|걸레|따먹|보빨|후장|가슴만|빨통|찌찌|유두|도박|카지노|토토|바카라|마약|필로폰|대마초|운영자|관리자|이름없는친구|f+u+c*k|fck|shit|b[i]?tch|sex|porn|penis|pussy|dick|cock|cunt|slut|whore|nigg|nazi|hitler|asshole|bastard|^ass$|tlqkf|qudtls|whssk|rotorl|wlfkf|alcls|sibal|ssibal|byungsin|byeongsin/;
 function nickWhy(s) { // 쓸 수 있으면 빈 글, 아니면 까닭
   s = String(s).replace(/\s+/g, ' ').trim();
   if (!s) return '없음';
