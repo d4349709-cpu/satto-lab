@@ -122,10 +122,16 @@ function hourly() {
   } finally { lock.releaseLock(); }
 }
 function settleAll(C) {
-  var s = tab('mock'), n = s.getLastRow(); if (n < 2 || !C.length) return;
-  var R = s.getRange(2, 6, n - 1, 1), v = R.getValues(), ch = false;
-  v.forEach(function (x) { if (!x[0]) return; var p = JSON.parse(x[0]); if (settle(p, C)) { x[0] = JSON.stringify(p); ch = true; } });
-  if (ch) { R.setValues(v); SpreadsheetApp.flush(); CacheService.getScriptCache().removeAll(['mw', 'mt']); }
+  var s = tab('mock'), n = s.getLastRow(), ca = CacheService.getScriptCache(); if (n < 2 || !C.length) return;
+  var old = s.getRange(2, 6, n - 1, 1).getValues().some(function (x) { return x[0] && JSON.parse(x[0]).l < C[C.length - 1][0]; });
+  if (!old) return;
+  ca.put('busy', '1', 300); Utilities.sleep(10000); // 이미 들어온 주문이 다 적힐 때까지 기다린다
+  try {
+    n = s.getLastRow();
+    var R = s.getRange(2, 6, n - 1, 1), v = R.getValues();
+    v.forEach(function (x) { if (!x[0]) return; var p = JSON.parse(x[0]); if (settle(p, C)) x[0] = JSON.stringify(p); });
+    R.setValues(v); SpreadsheetApp.flush(); ca.removeAll(['mw', 'mt']);
+  } finally { ca.remove('busy'); }
 }
 /* p: m0 시작 돈, c 현금, h 보유 수량, o 주문 [금액, 비율, 날], l 마지막 반영한 날, v 그날 가진 돈, w 이번 주 월요일, b 지난주 끝 돈, s 그래프, t 사고판 횟수 */
 function settle(p, C) {
@@ -146,23 +152,23 @@ function worth(p, q) { var v = p.c; for (var k in p.h) v += p.h[k] * (q[k] || 0)
 function row(s, id) { var c = s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findNext(); return c ? c.getRow() : 0; }
 
 function withMe(b, fn) {
-  var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return no('붐빔');
-  try {
+  /* 줄은 지워도 당겨지지 않고 저마다 제 줄에만 쓰므로 서로 기다리지 않는다. 하루 값을 한꺼번에 반영하는 동안만 쓰기를 미룬다 */
     var C = closes(); if (!C.length) return no('시세');
     var s = tab('mock'), r = row(s, b.id), p, neu = !r;
+    if (CacheService.getScriptCache().get('busy') && (neu || fn)) return no('붐빔');
     if (r) p = JSON.parse(s.getRange(r, 6).getValue());
     else {
       if (!whole(b.m, 50000, 1e9)) return no('돈');
       var d = C[C.length - 1][0];
       p = { m0: b.m, c: b.m, h: {}, o: {}, l: d, v: b.m, w: week(d), b: b.m, s: [[d, b.m]], t: 0 };
     }
-    var ch = settle(p, C), e = fn ? fn(p, C[C.length - 1][1]) : 0;
+    settle(p, C);
+    var e = fn ? fn(p, C[C.length - 1][1]) : 0;
     if (typeof e === 'string') return no(e);
     if (neu) s.appendRow(['u' + b.id, b.n0, b.n1, b.g, num(kst()), JSON.stringify(p)]);
-    else if (ch || e) s.getRange(r, 2, 1, 5).setValues([[b.n0, b.n1, b.g, s.getRange(r, 5).getValue(), JSON.stringify(p)]]);
-    SpreadsheetApp.flush();
+    else if (e) s.getRange(r, 2, 1, 5).setValues([[b.n0, b.n1, b.g, s.getRange(r, 5).getValue(), JSON.stringify(p)]]);
+    if (neu || e) SpreadsheetApp.flush();
     return view(p, C);
-  } finally { lock.releaseLock(); }
 }
 function view(p, C) {
   var L = C[C.length - 1], tr = {};
@@ -191,7 +197,8 @@ function order(b) {
 function mrank(kind, id, g) {
   var a = getBig('m' + kind);
   if (!a) {
-    a = tab('mock').getDataRange().getValues().slice(1).filter(function (x) { return x[5]; }).map(function (x) {
+    var seen = {};
+    a = tab('mock').getDataRange().getValues().slice(1).filter(function (x) { if (!x[5] || seen[x[0]]) return false; return seen[x[0]] = true; }).map(function (x) {
       var p = JSON.parse(x[5]); return p.t ? [Math.round((p.v / (kind === 'w' ? p.b : p.m0) - 1) * 1000) / 10, x[1], x[2], x[3], String(x[0]).slice(1, 9)] : null;
     }).filter(Boolean).sort(function (x, y) { return y[0] - x[0]; });
     putBig('m' + kind, a, 300);
@@ -201,14 +208,12 @@ function mrank(kind, id, g) {
 
 /* 그만두기: 내 기록을 모두 지운다 */
 function leave(id) {
-  var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) return no('붐빔');
-  try {
-    ['score', 'mock'].forEach(function (n) {
-      var s = tab(n); s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findAll().map(function (c) { return c.getRow(); }).sort(function (x, y) { return y - x; }).forEach(function (r) { s.deleteRow(r); });
-    });
-    SpreadsheetApp.flush();
-    CacheService.getScriptCache().removeAll(['mw', 'mt'].concat(LEGKEYS()));
-  } finally { lock.releaseLock(); }
+  if (CacheService.getScriptCache().get('busy')) return no('붐빔');
+  [['score', 7], ['mock', 6]].forEach(function (n) {
+    var s = tab(n[0]); s.getRange('A:A').createTextFinder('u' + id).matchEntireCell(true).findAll().forEach(function (c) { s.getRange(c.getRow(), 1, 1, n[1]).clearContent(); }); // 줄은 남기고 내용만 비운다
+  });
+  SpreadsheetApp.flush();
+  CacheService.getScriptCache().removeAll(['mw', 'mt'].concat(LEGKEYS()));
   return { ok: true };
 }
 function LEGKEYS() { return '1a 1b 2a 2b 3a 3b 4a 5a 5b 6a 6b 7a 7b 8a 8b'.split(' ').map(function (k) { return 's' + k; }); }
