@@ -1,0 +1,876 @@
+<!doctype html><html lang="ko" data-t="d"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1B3B92"><title>나라면 무엇을 샀을까?</title><meta name="description" content="1923년부터 2022년까지 여덟 번 과거로 떠나 사고팔아 보는 투자 게임"><meta property="og:type" content="website"><meta property="og:title" content="나라면 무엇을 샀을까?"><meta property="og:description" content="용돈 들고 떠나는 여덟 번의 시간 여행"><meta property="og:url" content="https://d4349709-cpu.github.io/satto-lab/naramyeon/"><meta property="og:image" content="https://d4349709-cpu.github.io/satto-lab/naramyeon/og.jpg"><meta name="twitter:card" content="summary_large_image"><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.png"><link rel="apple-touch-icon" href="icon.png"><style>@font-face{font-family:PV;font-weight:45 920;src:url(PV.woff2);font-display:block}@font-face{font-family:NM;font-weight:400;src:url(NM.woff2);font-display:block}
+{{FONTS}}
+:root{--navy:#14285F;--ink:#14203F;--sub:#4C5E80;--tx:#14285F;--bd:#14285F;--paper:#E3EFFC;--pat:#D3E4F8;--card:#FFFFFF;--line:#C3D8F0;--trk:#CFE0F3;--soft:#E3EFFC;--grid:#A9C4E2;--mut:#54698C;--me:#14285F;--mk:#1E8A74;--out:#CFE0F3;--hd:transparent;--ht:var(--tx);--yel:#FFC533;--ac:#FFC533;--cta:#FFC533;--ctx:#14285F;--csh:#DB9C0B;--yr:#FFC533;--tel:#FFD766;--sky:#BFE0F2;--up:#D63A2F;--down:#2459C7;--st:#1E8A74;--sv:#7A6BC4;--gd:#D9950F;--cs:#9DB6D3;--serif:"NM",serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--out);color:var(--ink);font-family:"PV",sans-serif;font-weight:500;overflow:hidden;word-break:keep-all}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--down);outline-offset:2px}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+b{font-weight:800}
+.num{font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.up{color:var(--up)}.down{color:var(--down)}.flat{color:var(--sub)}
+#app{position:relative;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background-color:var(--paper);background-image:radial-gradient(var(--pat) 1.6px,transparent 1.8px);background-size:18px 18px}
+.scr{position:absolute;inset:0;display:flex;flex-direction:column}
+.btn{height:56px;border-radius:16px;font-weight:800;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;transition:transform .1s}
+.btn:active,.as:active,.nv:active{transform:scale(.97)}
+.pri{background:var(--cta);color:var(--ctx);box-shadow:0 4px 0 var(--csh)}.pri:active{transform:translateY(3px);box-shadow:0 1px 0 var(--csh)}
+.sec{background:var(--card);border:2px solid var(--bd);color:var(--tx)}
+.ghost{color:var(--sub);height:44px;font-size:16px;font-weight:700}
+/* home */
+.h-top,.hg,.vs{background:var(--hd)}.h-top{padding:max(16px,env(safe-area-inset-top)) 20px 0;display:flex;align-items:flex-start;justify-content:space-between}
+.h-top .t{font-size:16px;font-weight:700;color:var(--ht)}
+.h-top .m{font-size:38px;font-weight:900;color:var(--ht);line-height:1.15}
+.icb{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;color:var(--tx)}
+.hg{padding:4px 12px 0;position:relative}.hg svg{display:block;width:100%}
+.vs{display:grid;grid-template-columns:repeat(8,1fr);padding:0 12px 6px;margin-top:-4px}
+.v{display:flex;flex-direction:column;align-items:center;gap:3px;min-height:60px;font-size:13px;font-weight:700;color:var(--sub)}
+.v i{width:38px;height:38px;border-radius:50%;background-size:cover;border:2px solid var(--grid);filter:grayscale(.9) opacity(.55)}
+.v.done i{filter:none;border-color:var(--navy)}.v.next i{filter:none;border:3px solid var(--bd);box-shadow:3px 3px 0 var(--ac)}
+.v{color:var(--hs,var(--sub))}.v.done,.v.next{color:var(--ht)}
+.dest{flex:1;min-height:0;margin:10px 16px 0;border-radius:24px;position:relative;overflow:hidden;border:3px solid var(--bd);box-shadow:5px 6px 0 var(--ac);background:#BFD6EF;text-align:left;display:block}
+.dest .im{position:absolute;inset:0;background-size:cover;animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{from{transform:scale(1.02)}to{transform:scale(1.1) translateX(-2%)}}
+.dest .sh{position:absolute;inset:auto 0 0 0;height:52%;background:linear-gradient(transparent,#101E4CEE 58%)}
+.dest .tx{position:absolute;left:20px;right:20px;bottom:18px;color:#fff}
+.dest .y{font-size:clamp(52px,17vw,76px);font-weight:900;line-height:.95;letter-spacing:-.05em;color:var(--yr)}
+.dest .p{font-size:20px;font-weight:800;margin-top:6px}.dest .s{font-size:16px;margin-top:4px;color:#E8ECFA}
+.h-go{padding:16px 16px 8px}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);padding:0 8px max(8px,env(safe-area-inset-bottom))}
+.nv{height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:var(--sub)}.nv.on{color:var(--tx)}
+/* travel */
+#trav{background:#0E1B47;color:#fff;align-items:center;justify-content:center;overflow:hidden;z-index:30}
+#trav .ring{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px;border-radius:50%;border:5px solid var(--ac);opacity:0;z-index:0;animation:ring 1.1s linear infinite}
+@keyframes ring{0%{transform:scale(.2);opacity:0}30%{opacity:.45}100%{transform:scale(8);opacity:0}}
+#trav img{height:44%;animation:fall 2.2s ease-in both}
+@keyframes fall{0%{transform:translateY(-40%) rotate(-8deg) scale(1.1)}50%{transform:translateY(0) rotate(10deg)}100%{transform:translateY(20%) rotate(-14deg) scale(.55)}}
+#trav .yr{font-size:84px;font-weight:900;color:var(--yr);letter-spacing:-.05em;position:relative}
+/* arrive */
+#arr{background:#0E1B47}
+#arr .im{flex:1;min-height:0;background-size:cover;background-position:40% 60%;animation:arr .9s ease-out both}
+@keyframes arr{from{transform:scale(1.25);filter:brightness(3)}to{transform:none;filter:none}}
+.pop{background:var(--card);border-radius:26px 26px 0 0;padding:0 20px max(20px,env(safe-area-inset-bottom));position:relative;margin-top:-26px;animation:rise .35s cubic-bezier(.2,1.2,.4,1) both}
+@keyframes rise{from{transform:translateY(60%);opacity:0}}
+.who{display:flex;align-items:flex-end;gap:12px;margin-top:-34px}
+.who i{width:88px;height:88px;border-radius:50%;background-size:cover;border:4px solid var(--bd);box-shadow:4px 4px 0 var(--ac);flex:none}
+.who span{font-weight:800;color:var(--tx);font-size:17px;padding-bottom:10px}
+.say{font-size:21px;line-height:1.5;font-weight:700;margin:16px 0 18px;color:var(--ink);min-height:63px}
+.say.ask{color:var(--down)}
+.cal{background:#FFF;border:3px solid var(--navy);border-radius:10px;overflow:hidden;text-align:center;color:var(--navy);width:max-content;min-width:92px;font-family:var(--serif)}
+.cal .y{background:var(--navy);color:#fff;font-size:17px;padding:4px 0 5px;line-height:1}
+.cal .m{font-size:27px;line-height:1;padding:9px 0 3px}.cal .d{font-size:16px;line-height:1;padding:3px 0 9px}
+.cal.fl .bd{animation:fl .22s}@keyframes fl{from{transform:translateY(-14px);opacity:.2}}
+/* game */
+#game{display:grid;grid-template-rows:31% auto minmax(96px,1fr) auto auto;grid-template-columns:100%}
+.stage{position:relative;overflow:hidden;border-bottom:3px solid var(--bd);background:#BFD6EF}
+.stage .im{position:absolute;inset:0;background-size:cover;background-size:118%;background-position:46% 62%;transition:opacity .8s;opacity:0}.stage .im.on{opacity:1}
+.stage .cal{position:absolute;left:14px;top:max(14px,env(safe-area-inset-top))}
+.stage .tl{position:absolute;right:10px;top:max(12px,env(safe-area-inset-top));display:flex;gap:8px}
+.stage .icb{background:var(--card);border:2px solid var(--bd)}
+.hl{position:absolute;left:0;right:0;bottom:0;background:var(--card);color:var(--ink);font-family:var(--serif);font-size:18px;line-height:1.35;padding:9px 16px 10px}
+.hl.in{animation:hl .35s}@keyframes hl{from{transform:translateY(100%)}}
+.mon{background:var(--hd);display:flex;align-items:center;gap:12px;padding:10px 16px 8px}
+.mon .f{width:54px;height:54px;border-radius:50%;background-size:cover;border:3px solid var(--bd);flex:none}
+.mon .f.bump{animation:bump .4s}@keyframes bump{40%{transform:scale(1.25) rotate(-6deg)}}
+.mon .a{font-size:clamp(32px,9.6vw,40px);font-weight:900;color:var(--ht);line-height:1.1;flex:1;white-space:nowrap}
+.mon .p{font-size:22px;font-weight:900}.mon{position:relative}.dl{position:absolute;right:16px;top:calc(100% + 6px);z-index:3;font-size:19px;font-weight:900;animation:dl 1.1s both;pointer-events:none}@keyframes dl{0%{opacity:0;transform:translateY(-10px) scale(.8)}20%,70%{opacity:1;transform:none}100%{opacity:0;transform:translateY(12px)}}.mon .a.hit{animation:hit .35s}@keyframes hit{30%{transform:translateX(-5px)}60%{transform:translateX(5px)}}
+.ch{position:relative;min-height:0;margin:4px 0 0}.ch svg{position:absolute;inset:0;width:100%;height:100%}
+.ch text{font-family:"PV";font-weight:800;font-size:13px}
+.hold{padding:8px 14px 0}
+.cash{display:flex;justify-content:space-between;font-size:15px;font-weight:700;color:var(--sub);padding:0 4px 6px}.cash b{color:var(--ink)}
+.bar{display:flex;height:10px;border-radius:5px;overflow:hidden;background:var(--cs);margin-bottom:10px}.bar i{display:block;transition:width .35s}
+.ass{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.as{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 4px 10px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--c);position:relative}
+.as .ic{display:flex;align-items:center;gap:5px;font-weight:800;font-size:16px}
+.as .vv{color:var(--ink);font-weight:800;font-size:18px}.as .vv.z{color:var(--down);font-size:16px;line-height:22px;color:var(--tx)}
+.as.has{border-color:var(--c)}
+.as.nudge{animation:nud 1.2s infinite}.as.nudge:nth-child(2){animation-delay:.15s}.as.nudge:nth-child(3){animation-delay:.3s}@keyframes nud{0%,60%,100%{transform:none}30%{transform:translateY(-5px)}}
+.ctl{display:flex;align-items:center;gap:12px;padding:12px 14px max(14px,env(safe-area-inset-bottom))}
+.ctl .pl{height:56px;min-width:64px;border-radius:18px;background:var(--cta);color:var(--ctx);display:flex;gap:8px;align-items:center;justify-content:center;font-weight:800;font-size:18px;box-shadow:0 4px 0 var(--csh)}
+.ctl .pl.wide{flex:1}.ctl .pl .i{fill:currentColor}
+.ctl .tm{flex:1;min-width:0;height:8px;border-radius:4px;background:var(--trk);position:relative}.ctl .tm i{position:absolute;left:0;top:0;bottom:0;background:var(--navy);border-radius:4px}
+.ctl .tm u{position:absolute;right:0;top:14px;font-size:13px;font-weight:700;color:var(--sub);text-decoration:none;white-space:nowrap}
+.ctl .sp{display:flex;background:var(--card);border:2px solid var(--bd);border-radius:16px;overflow:hidden}
+.ctl .sp button{height:52px;min-width:46px;font-weight:800;font-size:16px;color:var(--sub)}.ctl .sp .on{background:var(--navy);color:#fff}
+/* overlay */
+.ov{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;background:#0E1B4799;animation:fade .2s}@keyframes fade{from{opacity:0}}
+.ov .pop{margin-top:0}.ov.dk{background:#0E1B47EE}
+.ops{display:flex;flex-direction:column;gap:12px}
+.lens{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:50px;margin-top:8px;font-weight:800;font-size:16px;color:var(--down)}.lens:disabled{color:#8A8C99}
+.lens .n{display:flex;gap:4px}.lens .n i{width:9px;height:9px;border-radius:50%;background:var(--down)}.lens .n i.x{background:var(--trk)}
+.news{margin:auto 18px 0;background:#F5F7FA;color:#15181f;padding:14px 16px 16px;font-family:var(--serif);box-shadow:0 14px 40px #0008;animation:news .5s cubic-bezier(.2,1.1,.4,1) both}
+@keyframes news{from{transform:rotate(-200deg) scale(.1)}to{transform:rotate(-1.2deg)}}
+.news .mh{display:flex;justify-content:space-between;border-bottom:3px double #1d1a14;padding-bottom:7px;font-size:16px}
+.news .h{font-size:clamp(34px,10.6vw,46px);line-height:1.16;letter-spacing:-.04em;margin:12px 0 10px}
+.news .ph{height:clamp(130px,24dvh/var(--z,1),230px);background-size:cover;background-position:50% 40%;filter:contrast(1.05) sepia(0)}
+.news .b{font-size:17px;line-height:1.5;margin-top:10px}
+.ov .ft{padding:18px 18px max(20px,env(safe-area-inset-bottom))}
+.tele{margin:auto 22px 0;background:var(--tel);border-radius:4px;padding:18px 18px 22px;box-shadow:0 14px 40px #0008;animation:tel .45s cubic-bezier(.2,1.2,.4,1) both;font-family:var(--serif);color:#2a2110}
+@keyframes tel{from{transform:translateX(-120%) rotate(-14deg)}to{transform:rotate(1deg)}}
+.tele .k{display:flex;justify-content:space-between;border-bottom:2px solid #2a2110;padding-bottom:8px;font-size:18px}
+.tele .x{font-size:28px;line-height:1.5;margin:16px 0 4px}
+.shake{animation:shk .5s}@keyframes shk{10%,50%,90%{transform:translate(-7px,3px)}30%,70%{transform:translate(7px,-3px)}}
+.flash{position:absolute;inset:0;z-index:40;pointer-events:none;animation:fls .6s both}@keyframes fls{from{opacity:.55}to{opacity:0}}
+.coin{position:absolute;z-index:41;width:22px;height:22px;border-radius:50%;background:var(--yel);border:3px solid #C98A07;pointer-events:none}
+.toast{position:absolute;left:50%;top:47%;transform:translateX(-50%);z-index:45;background:var(--navy);color:#fff;font-weight:800;font-size:17px;padding:13px 18px;border-radius:14px;max-width:86%;width:max-content;text-align:center;line-height:1.4;animation:ts 2.2s both;pointer-events:none}
+@keyframes ts{0%{opacity:0;transform:translate(-50%,16px)}10%,85%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+/* trade */
+.tr-h{display:flex;align-items:center;gap:10px;padding:20px 0 0;color:var(--c);font-size:21px;font-weight:900}.tr-h span{flex:1}
+.tr-d{font-size:16px;color:var(--sub);margin-top:4px;line-height:1.45}
+.amt{font-size:42px;font-weight:900;color:var(--tx);margin:14px 0 2px;text-align:center}
+.amt small{display:block;font-size:16px;font-weight:700;color:var(--sub);letter-spacing:0;min-height:24px;margin-top:2px}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:48px;background:none;margin:0;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(90deg,var(--c) var(--q),var(--trk) var(--q))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;margin-top:-12px;border-radius:50%;background:#fff;border:4px solid var(--c);box-shadow:0 2px 6px #0003}
+input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:var(--trk)}input[type=range]::-moz-range-progress{height:16px;border-radius:8px;background:var(--c)}input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;background:#fff;border:4px solid var(--c)}
+.qk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:4px 0 18px}.qk button{height:48px;border-radius:13px;background:var(--soft);font-weight:800;font-size:16px;color:var(--tx)}
+/* result */
+.r-h{position:relative;height:30%;min-height:180px;overflow:hidden;border-bottom:3px solid var(--bd);color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:0 20px 14px}
+.r-h .im{position:absolute;inset:0;background-size:cover;background-position:46% 30%}.r-h .sh{position:absolute;inset:0;background:linear-gradient(#101E4C00 20%,#101E4CF2 72%)}
+.r-h>div:not(.im):not(.sh){position:relative}
+.r-h .fc{position:absolute!important;right:20px;bottom:18px;width:88px;height:88px;border-radius:50%;background-size:cover;border:4px solid var(--yel)}.r-h .a{font-size:42px;font-weight:900;line-height:1.1}.r-h .l{font-size:17px;font-weight:700;display:flex;gap:10px;align-items:baseline}.r-h .l b{font-size:24px;font-weight:900}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);margin:0 16px;border-bottom:2px solid var(--line)}
+.tabs button{height:54px;font-weight:800;font-size:16px;color:var(--sub);border-bottom:4px solid transparent;margin-bottom:-2px}.tabs .on{color:var(--tx);border-color:var(--navy)}
+.pn{flex:1;min-height:0;padding:14px 20px 6px;display:flex;flex-direction:column;justify-content:space-evenly;gap:10px;overflow:auto}
+.rw{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center}
+.rw .tt{display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:700;margin-bottom:5px}.rw .tt b{font-size:20px}
+.rw .bb{height:22px;border-radius:6px;background:var(--trk);overflow:hidden}.rw .bb i{display:block;height:100%;border-radius:5px;animation:gr .8s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}@keyframes gr{from{transform:scaleX(0)}}
+.rw.me .tt{color:var(--tx);font-weight:900}
+#ag{width:auto!important;flex:none;padding:0 16px;gap:6px;white-space:nowrap;font-size:17px}.r-f{display:flex!important;gap:10px}.r-f #sv{flex:1;min-width:0;padding:0 8px}
+.q{font-size:19px;font-weight:800;line-height:1.5;color:var(--tx);text-align:center;padding-top:4px}
+.rk{display:grid;grid-template-columns:34px 1fr auto;align-items:center;height:54px;font-size:18px;font-weight:700;padding:0 12px;border-radius:12px}
+.rk.me{background:var(--navy);color:#fff;font-weight:900}.rk em{font-style:normal;font-weight:900;color:var(--sub)}.rk.me em{color:var(--yel)}
+.rk input{font:inherit;color:#fff;background:#ffffff26;border:0;border-bottom:3px solid var(--yel);width:140px;height:40px;padding:0 8px;border-radius:6px 6px 0 0}.rk input::placeholder{color:#C9D2F2}
+.r-f{padding:8px 16px max(16px,env(safe-area-inset-bottom));display:grid;grid-template-columns:auto 1fr;gap:12px}
+.r-f .sec{width:60px}
+.shd{display:flex;align-items:center;justify-content:space-between;padding:18px 0 8px;font-size:22px;font-weight:900;color:var(--tx)}
+.ls{display:flex;flex-direction:column;gap:2px;max-height:calc(56dvh/var(--z,1));overflow:auto;margin-bottom:10px}.ls .e{display:grid;grid-template-columns:104px 1fr;gap:10px;padding:11px 0;border-bottom:1px solid var(--line);font-size:16px;line-height:1.45}.ls .e span{white-space:nowrap;color:var(--sub);font-weight:700}
+.big{font-size:19px;line-height:1.55;font-weight:700;margin-bottom:18px}
+.cen{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;color:var(--tx);padding:6px 0 18px}.cen .i{width:64px;height:64px;stroke-width:1.5}
+.dots{display:flex;gap:8px}.dots i{width:22px;height:22px;border-radius:50%;border:2px solid var(--bd)}.dots i.f{background:var(--yel)}
+
+html[data-t=b]{--paper:#F2F7FF;--pat:#DFEAFB;--hd:#2457D6;--ht:#fff;--hs:#BBD0FF;--hg:#fff;--fa:#9DBBFF;--gu:#FFD45C;--gd2:#CFE0FF;--line:#C9D9F5;--trk:#D5E2F8;--soft:#E6EFFD}
+html[data-t=b] .mon .p{color:#FFD45C}html[data-t=b] .mon .p.flat,html[data-t=b] .mon .p.down{color:#CFE0FF}html[data-t=b] #famb{color:#fff}html[data-t=b] .hg line{stroke:#6F95EE}html[data-t=b] .v i{border-color:#9DBBFF}html[data-t=b] .v.done i,html[data-t=b] .v.next i{border-color:#fff}
+html[data-t=d]{--st:#15745F;--mk:#15745F;--sv:#6656B8;--gd:#A66A00;--up:#C92F25;--paper:#FFFFFF;--pat:#EEF1F6;--out:#FFFFFF;--hd:#1B3B92;--ht:#fff;--hs:#A9BDEB;--hg:#fff;--fa:#7FA3F5;--gu:#FFC533;--gd2:#CFE0FF;--line:#C9D9F5;--trk:#D5E2F8;--soft:#E6EFFD;--ac:#9CC0FA;--cta:#2457D6;--ctx:#fff;--csh:#163C9E;--yr:#fff;--tel:#DCE9FF}
+html[data-t=e]{--paper:#EFF8FB;--pat:#D9EDF3;--hd:#0A6C8C;--ht:#fff;--hs:#A9D8E6;--hg:#fff;--fa:#8FD3E6;--gu:#FFD45C;--gd2:#D2F0F8;--line:#C2DFE8;--trk:#D2E8EF;--soft:#E0F1F6;--ac:#7CCBDF;--cta:#0A6C8C;--ctx:#fff;--csh:#064B62;--yr:#fff;--tel:#D8F0F6}
+html[data-t=d] .mon .p{color:#FFD45C}html[data-t=d] .mon .p.flat,html[data-t=d] .mon .p.down{color:var(--gd2)}html[data-t=d] #famb{color:#fff}html[data-t=d] .hg line{stroke:#ffffff55}html[data-t=d] .v i{border-color:#ffffff88}html[data-t=d] .v.done i{border-color:#fff}html[data-t=d] .v.next i{border-color:var(--yel);box-shadow:none}
+html[data-t=e] .mon .p{color:#FFD45C}html[data-t=e] .mon .p.flat,html[data-t=e] .mon .p.down{color:var(--gd2)}html[data-t=e] #famb{color:#fff}html[data-t=e] .hg line{stroke:#ffffff55}html[data-t=e] .v i{border-color:#ffffff88}html[data-t=e] .v.done i{border-color:#fff}html[data-t=e] .v.next i{border-color:var(--yel);box-shadow:none}
+html[data-t=c]{--tx:#EAF2FF;--bd:#4D72C4;--ink:#F2F6FF;--sub:#A9BCE4;--paper:#0F1E49;--pat:#1A2D63;--card:#1B2F69;--line:#35508F;--trk:#2A4180;--soft:#2A4180;--grid:#4A66A8;--mut:#A9BCE4;--me:#FFC533;--mk:#4FD0B4;--st:#4FD0B4;--sv:#B3A6FF;--gd:#FFC04A;--cs:#6E87BD;--up:#FF7B6E;--down:#8DB6FF;--out:#0A1535;--gu:#FF7B6E;--gd2:#8DB6FF}
+
+html[data-t=d]{--go:#C2397A;--do:#0E7C86;--dg:#8A5A3C;--ri:#6B7A16;--oi:#3E4A5C;--la:#5B7F2B;--ho:#B5562A;--bo:#2B6CC4;--co:#D0501E;--cs2:#6E86A8}
+input,button,select{font-family:inherit}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.pop{max-height:100%;overflow-y:auto;overscroll-behavior:contain}
+.who{margin-top:0;padding-top:14px}.who .icf{display:grid;place-items:center;background:var(--soft);color:var(--navy)}
+#arr{justify-content:flex-end}#arr .im{min-height:80px}#arr .im.still{animation:none}#arr .pop{flex:none;max-height:78%}
+.btn{height:auto;min-height:56px;padding:8px 12px;line-height:1.25;text-align:center}.btn small{font-weight:600;font-size:15px;color:var(--sub);white-space:nowrap}
+.ghost{min-height:44px}
+.ln{display:block;text-wrap:balance}.hl,.big,.tr-d{text-wrap:balance}.news .h{text-wrap:balance}
+.news .ph{position:relative;filter:none}.news .ph small{position:absolute;right:0;bottom:0;background:#fffD;color:#333;font:500 12px/1.2 "PV",sans-serif;padding:4px 7px}
+.nm{color:#fff;font-weight:800;font-size:20px;text-align:center}
+.as.lk{opacity:.62}.as .vv.z{white-space:nowrap}
+.k2 .ass{grid-template-columns:repeat(2,1fr)}.k1 .ass{grid-template-columns:1fr}
+.tabs.n2{grid-template-columns:repeat(2,1fr)}
+.rks{display:flex;flex-direction:column}.rk{grid-template-columns:22px auto 1fr auto;gap:8px;height:auto;min-height:46px}.rk.me{grid-template-columns:22px 1fr auto}.rk span{min-width:0}.rk .i{color:var(--sub)}.rk input{max-width:100%;height:44px;-webkit-user-select:text;user-select:text}
+.rw .tt{gap:8px}.rw .tt b{white-space:nowrap}
+.r-h .l span{padding-right:0}.r-h .l,.r-h .a{padding-right:96px}.r-h .l{flex-wrap:wrap;gap:2px 10px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:120px}.wd{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--sub);min-height:0}.wd i{display:block;width:100%;max-width:34px;background:#A9C4F0;border-radius:6px 6px 0 0;transition:height .2s}.wd.on i{background:var(--cta)}.wd.on{color:var(--tx)}.wd span{flex:none}
+.cal .bd .d:empty{display:none}
+.mon .a{min-width:0}.cash{gap:8px}.nv{text-align:center}
+.stage .im{background-size:cover}
+svg.i{overflow:visible}
+button:disabled{cursor:default}
+@media (max-height:700px) and (max-aspect-ratio:1/1),(max-height:700px) and (max-width:479px){#game{grid-template-rows:28% auto minmax(70px,1fr) auto auto}.cal{width:max-content;min-width:78px}.cal .m{font-size:22px;padding-top:6px}.cal .d{font-size:15px;padding-bottom:6px}.cal .y{font-size:15px}.as{padding:6px 4px}.ctl{padding-top:8px;padding-bottom:10px}.hl{font-size:17px;padding:6px 14px 7px}.mon{padding-top:6px}.h-top .m{font-size:32px}.say{font-size:19px;margin:12px 0 14px}.pn{gap:8px;padding-top:10px}.h-go{padding-top:14px;padding-bottom:4px}.r-h{height:24%;min-height:132px}.r-h .fc{width:64px;height:64px;right:14px;bottom:20px}.dest .y{font-size:46px}.dest .sh{height:80%}.r-h .a{font-size:34px}.rk{min-height:42px;font-size:17px}.tabs button{height:48px}.tele .x{font-size:24px}.news .h{font-size:32px}.ops{gap:9px}.btn{min-height:50px;font-size:17px}.who i{width:68px;height:68px}.who{padding-top:10px}.news .ph{height:clamp(96px,20dvh/var(--z,1),150px)}.lens{height:46px;margin-top:4px}.rw .bb{height:16px}.r-f{padding-top:4px;padding-bottom:10px}}
+@media (max-height:560px) and (max-aspect-ratio:1/1),(max-height:560px) and (max-width:479px){.h-top .m{font-size:26px}.hg svg{max-height:70px}.vs{padding-bottom:2px}.v{min-height:52px}.v i{width:30px;height:30px}.dest .s{display:none}.dest .y{font-size:36px}.dest .p{font-size:17px;margin-top:2px}.h-go{padding-top:10px}.nv{height:46px}.r-h{min-height:112px;height:22%}.pv{display:none!important}.r-h .a{font-size:30px}.stage .icb{width:44px;height:44px}.cash{padding-bottom:3px}.bar{margin-bottom:6px}.mon .f{width:42px;height:42px}#arr .pop{max-height:86%}.news .ph{height:80px}.news .h{font-size:28px;margin:8px 0 6px}.news .b{font-size:16px;margin-top:6px}.news{padding:10px 14px 12px}.ov .ft{padding-top:10px;padding-bottom:12px}}
+@media (max-width:374px){.hg,.vs{padding-left:4px;padding-right:4px}.nv{font-size:12px}.v{font-size:12px}.v i{width:34px;height:34px}.ctl{gap:8px;padding-left:10px;padding-right:10px}.ctl .pl{min-width:54px}.ctl .pl.wide{min-width:0}.tabs{margin:0 8px}.tabs button{font-size:15px}.hold{padding-left:10px;padding-right:10px}.ass{gap:6px}.as .vv{font-size:16px}.as .vv.z{font-size:15px}.as .ic{font-size:15px;gap:3px}.rk{font-size:16px;padding:0 6px}.rw .tt{font-size:16px}.rw .tt b{font-size:17px}.pn{padding-left:14px;padding-right:14px}#ag{padding:0 12px;font-size:16px}.mon{gap:8px;padding-left:12px;padding-right:12px}.mon .p{font-size:19px}.cal{width:max-content;min-width:72px}}
+@media (min-width:481px) and (max-width:699px) and (max-aspect-ratio:1/1){#app{max-width:none}.scr{max-width:560px;margin:0 auto}}
+/* 가로 화면: 휴대폰을 눕혔을 때부터 큰 모니터까지 한 가지 짜임 */
+@media (min-aspect-ratio:1001/1000) and (min-width:480px){
+ #app{max-width:1180px}
+ #home{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr auto auto auto;align-content:stretch}.h-top,.hg,.vs,.h-go,.nav{grid-column:2}.h-top{padding-top:24px}.hg{display:flex;align-items:flex-end;min-height:0}.hg svg{max-height:100%}.h-go{padding:22px 20px 10px}.nav{padding-bottom:14px}.dest{grid-column:1;grid-row:1/6;margin:20px 10px 26px max(20px,env(safe-area-inset-left))}.dest .y{font-size:84px}
+ #game{grid-template-columns:1.15fr 1fr;grid-template-rows:auto 1fr auto;column-gap:0}.stage{grid-column:1;grid-row:1/4;height:52%;border-bottom:3px solid var(--bd)}.ch{grid-column:1;grid-row:1/4;height:46%;align-self:end;margin:0 6px 8px max(0px,env(safe-area-inset-left))}.mon{grid-column:2;grid-row:1;border-left:3px solid var(--bd);padding:16px 20px}.hold{grid-column:2;grid-row:2;padding:16px 20px 0;display:flex;flex-direction:column;min-height:0}.ctl{grid-column:2;grid-row:3;padding:14px 20px 18px}.ass{flex:1;min-height:0;grid-template-columns:1fr!important;gap:10px;max-height:330px}.as{flex-direction:row;justify-content:space-between;padding:0 20px;min-height:44px}.as .ic{font-size:19px;gap:10px}.as .vv,.as .vv.z{font-size:20px}
+ .ov{align-items:center;justify-content:center;padding:10px}.ov>*{width:min(500px,100%)}.ov .pop{border-radius:26px;padding-bottom:20px;margin:0}.ov.dk{padding:16px}.news,.tele{margin:0}.ov .ft{padding:16px 0 0}
+ #arr .im{position:absolute;inset:0}#arr .pop{width:min(520px,60%);margin:0 24px 24px auto;border-radius:26px;max-height:calc(100% - 48px)}
+ #arr>.ov .news{flex:none}
+ #res{display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto 1fr auto}.r-h{grid-row:1/4;height:100%;border-bottom:0;border-right:3px solid var(--bd);padding-bottom:26px;padding-left:max(20px,env(safe-area-inset-left))}.r-h .fc{bottom:auto;top:20px}.r-h .l,.r-h .a{padding-right:0}.tabs{margin:8px 20px 0}.pn{padding:14px 24px}.r-f{padding:10px 20px 20px}}
+/* 눕힌 휴대폰 */
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){
+ .h-top{padding:10px 14px 0}.h-top .m{font-size:28px}.h-top .t{font-size:14px}#famb{height:44px;font-size:12px}.hg{padding:0 10px}.vs{padding:0 8px 2px;margin-top:0}.v{min-height:46px;font-size:12px;gap:1px}.v i{width:28px;height:28px}.h-go{padding:12px 14px 4px}.nav{padding-bottom:max(4px,env(safe-area-inset-bottom))}.nv{height:46px;font-size:12px;gap:1px}.dest{margin:12px 8px 16px max(12px,env(safe-area-inset-left))}.dest .y{font-size:54px}.dest .p{font-size:18px;margin-top:2px}.dest .s{font-size:15px;margin-top:2px}.dest .sh{height:80%}.dest .tx{left:14px;right:14px;bottom:12px}
+ .btn{min-height:46px;font-size:17px;padding:5px 12px}.ops{gap:8px}
+ .mon{padding:6px 14px;gap:8px}.mon .f{width:38px;height:38px}.mon .a{font-size:27px}.mon .p{font-size:19px}.hold{padding:8px 14px 0}.cash{padding-bottom:3px}.bar{margin-bottom:7px;height:8px}.ass{gap:6px}.as{padding:0 14px;border-radius:12px}.as .ic{font-size:17px}.as .vv,.as .vv.z{font-size:17px}.ctl{padding:8px 14px max(8px,env(safe-area-inset-bottom))}.ctl .pl{height:46px}.ctl .sp button{height:44px;min-width:44px}.ctl .tm u{top:11px}
+ .cal{width:max-content;min-width:70px}.cal .m{font-size:20px;padding-top:5px}.cal .d{font-size:14px;padding-bottom:5px}.cal .y{font-size:14px;padding:3px 0}.stage .cal{left:max(10px,env(safe-area-inset-left));top:10px}.stage .tl{top:8px}.hl{font-size:16px;padding:5px 12px 6px max(12px,env(safe-area-inset-left))}
+ .who{padding-top:8px}.who i{width:52px;height:52px;border-width:3px;box-shadow:none}.who span{padding-bottom:14px}.icf svg{width:28px!important;height:28px!important}.say{font-size:18px;line-height:1.42;min-height:0;margin:8px 0 10px}.lens{height:44px;margin-top:2px}.ov .pop{padding-bottom:10px;width:min(620px,100%)}.ov{padding:6px}.cardp .ops{flex-direction:row}.cardp .ops .btn{flex:1;flex-direction:column;gap:0}
+ #arr .pop{margin:0 14px 12px auto;padding-bottom:14px;max-height:calc(100% - 20px)}
+ .ov.dk{flex-direction:row;gap:16px;padding:10px 16px}.ov.dk .news,.ov.dk .tele{flex:1.3;width:auto;max-height:100%;padding:10px 14px}.ov.dk .ft{flex:1;width:auto;padding:0}.news .h{font-size:27px;margin:6px 0}.news .ph{height:clamp(90px,34dvh/var(--z,1),150px)}.news .b{font-size:16px;line-height:1.4;margin-top:6px}.news .mh{font-size:14px;padding-bottom:4px}
+ .shd{padding:8px 0 4px;font-size:20px}.big{font-size:17px;line-height:1.45;margin-bottom:10px}.cen{gap:6px;padding:2px 0 10px}.cen .i{width:44px;height:44px}.tr-h{padding-top:8px}.amt{font-size:32px;margin:4px 0 0}.amt small{min-height:20px}.qk{margin:0 0 10px}.qk button{height:44px}.ls{max-height:calc(60dvh/var(--z,1))}.wk{height:70px}
+ .tabs{margin:0 14px}.tabs button{height:44px;font-size:15px}.pn{padding:8px 16px 4px;gap:6px}.rw .tt{font-size:15px;margin-bottom:2px}.rw .tt b{font-size:17px}.rw .bb{height:12px}.q{font-size:16px;padding-top:0;line-height:1.35}.r-f{padding:6px 14px max(8px,env(safe-area-inset-bottom))}.rk{min-height:33px;font-size:16px}.rk input{height:44px}.r-h .a{font-size:30px}.r-h{min-height:0;padding-bottom:14px}.r-h .fc{width:64px;height:64px;top:12px}.r-h .l{font-size:15px}.r-h .l b{font-size:21px}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}.toast{animation:ts 2.2s both!important}}
+.ch{position:relative}.dl{top:5px;right:16px;font-size:18px;line-height:1.3}
+.mon .a,.r-h .a,.tabs button{white-space:nowrap;overflow-x:clip}.mon .a{flex:1 1 0}.mon .p{flex:none}
+@media (max-aspect-ratio:1/1),(max-width:479px){.r-h{flex:none;height:auto;min-height:max(30%,180px);padding-top:12px}}
+@media (max-height:700px) and (max-aspect-ratio:1/1),(max-height:700px) and (max-width:479px){.r-h{height:auto;min-height:max(24%,132px)}}
+@media (max-height:560px) and (max-aspect-ratio:1/1),(max-height:560px) and (max-width:479px){.r-h{height:auto;min-height:max(22%,112px)}}
+#app{zoom:var(--z,1);height:var(--h,100dvh)}.pb{position:absolute;visibility:hidden;font-size:100px;line-height:1;white-space:nowrap}
+@media (max-aspect-ratio:1/1) and (min-width:600px){#app{max-width:none}.scr{max-width:620px;margin:0 auto}}
+.r-h .l span{white-space:nowrap}.dest .y{line-height:1.1}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (min-height:521px){.news .ph{height:clamp(110px,22dvh/var(--z,1),190px)}}
+.cal .m,.cal .d,.cal .y{white-space:nowrap}
+.r-h .l,.r-h .a,.dest .tx{text-shadow:0 1px 3px #0B1740,0 0 12px #0B1740CC}
+@supports (overflow:clip){#app,.scr,.stage,.ov{overflow:clip}}
+/* 또래 순위와 모의 투자 */
+.nmr{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;font-size:26px;font-weight:900;color:var(--tx);white-space:nowrap}.nmr .i{color:var(--down)}
+.ag{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}.ag button{height:48px;border-radius:13px;background:var(--soft);font-weight:800;font-size:16px;color:var(--tx);white-space:nowrap}.ag .on{background:var(--navy);color:#fff}
+.jn{text-align:center;padding-bottom:14px}.btn:disabled{background:var(--trk);color:var(--sub);box-shadow:none}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:2px solid var(--bd);border-radius:13px;overflow:hidden;flex:none}.seg button{height:44px;font-weight:800;font-size:16px;color:var(--sub);white-space:nowrap}.seg .on{background:var(--navy);color:#fff}
+.rk.ol{grid-template-columns:34px 1fr auto}.rk.ol span{white-space:nowrap}.rk.gp{border-top:2px dotted var(--grid);border-radius:0}.rk.me.gp{border-radius:12px;border-top:0}
+.ld{flex:1;justify-content:center;min-height:120px}.spn{width:44px;height:44px;border-radius:50%;border:5px solid var(--trk);border-top-color:var(--cta);animation:spn .9s linear infinite}@keyframes spn{to{transform:rotate(360deg)}}
+.er{flex:1;justify-content:center;padding:10px 20px}.er .btn{max-width:260px}
+#mk{background:var(--paper)}.mk-h{display:flex;align-items:center;gap:8px;padding:max(10px,env(safe-area-inset-top)) 20px 4px 8px;background:var(--hd);color:var(--ht)}.mk-h .icb{color:var(--ht);flex:none}
+.mk-h .a{flex:1 1 0;min-width:0;font-size:34px;font-weight:900;line-height:1.15;white-space:nowrap;overflow-x:clip}.mk-h .p{font-size:20px;font-weight:900;flex:none}
+.mk-g{flex:1 1 90px;min-height:56px;max-height:230px;position:relative}.mk-g svg{position:absolute;inset:0;width:100%;height:100%}.mk-g text{font-family:"PV";font-weight:800;font-size:13px}
+.mk-b{flex:2 1 auto;display:flex;flex-direction:column;padding:10px 14px max(8px,env(safe-area-inset-bottom));min-height:0}.mk-b .cash{flex:none}
+.mg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;flex:1;max-height:420px;grid-auto-rows:1fr}.ma{background:var(--card);border:2px solid var(--line);border-radius:16px;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--c);padding:4px 2px}.ma:active{transform:scale(.97)}.ma.has{border-color:var(--c)}
+.ma span{font-weight:800;font-size:16px;line-height:1.2;white-space:nowrap}.ma b{font-size:15px;line-height:1.2;white-space:nowrap;color:var(--ink)}.ma b.up{color:var(--up)}.ma b.down{color:var(--down)}.ma b.flat{color:var(--sub)}
+.src{font-size:12px;color:var(--sub);text-align:center;padding-top:8px;flex:none}
+.rkp{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:8px;min-height:0}.bdx{display:flex;flex-direction:column;gap:8px}.rkp .rk{min-height:42px}
+.pr{display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:10px;font-size:16px;font-weight:700;color:var(--sub);padding:10px 0 2px}.pr span{flex:1 0 auto;white-space:nowrap}.pr b{font-size:18px;color:var(--ink);white-space:nowrap}.pr b.up{color:var(--up)}.pr b.down{color:var(--down)}
+.spk{display:block;width:100%;height:54px}.odr{display:flex;align-items:center;justify-content:center;gap:8px;margin:16px 0 0;color:var(--tx)}.odt{text-align:center;padding-bottom:16px}
+.pvb{height:44px;font-weight:800;font-size:15px;color:var(--down);width:100%;flex:none}
+.mk-h .p.up{color:#FFD45C}.mk-h .p.down,.mk-h .p.flat{color:#CFE0FF}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px){#mk{display:grid;grid-template-columns:1fr 1.25fr;grid-template-rows:auto 1fr}.mk-h{grid-column:1;padding:20px 20px 16px max(12px,env(safe-area-inset-left))}.mk-g{grid-column:1;grid-row:2;max-height:none;margin:10px 4px 20px max(4px,env(safe-area-inset-left));border:0}#mk .tabs{grid-column:2;grid-row:1;align-self:end;margin:0 20px}.mk-b{grid-column:2;grid-row:2;padding:14px 20px 14px}.mg{max-height:none}.mk-b .cash{padding-bottom:10px}}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){.mk-h{padding-top:8px;padding-bottom:8px}.mk-h .a{font-size:26px}.mk-h .p{font-size:17px}#mk .tabs{margin:0 14px}.mk-b{padding:6px 14px 6px}.mk-b .cash{padding-bottom:4px}.mg{gap:6px}.ma{min-height:60px;border-radius:12px;gap:0}.ma .i{width:24px!important;height:24px!important}.src{padding-top:4px}.rkp .rk{min-height:30px}.rkp{gap:4px}.bdx{gap:4px}.nmr{min-height:46px;font-size:22px}.jn{padding-bottom:8px}.spk{height:34px}.pr{padding-top:4px}.odr{margin-top:6px}.odt{padding-bottom:8px}.pvb{height:44px}}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){.ov .spk{display:none}.wkb .rk{min-height:28px;font-size:15px}.wkb .q{font-size:15px}.wkb .rks{margin:4px 0}}
+@media (max-height:620px) and (max-aspect-ratio:1/1),(max-height:620px) and (max-width:479px){.rk.ol{min-height:34px}.pn:has(.seg),.bx{gap:4px;padding-top:8px;padding-bottom:0}.bx .q{padding:0}.rkp,.bdx{gap:5px}.rkp .rk{min-height:32px}.rkp .q{padding:0}.mk-g{min-height:44px}.mk-b{padding-top:6px}.ma{min-height:66px}}
+.bx{display:flex;flex-direction:column;gap:10px}.pn>.bx{flex:1;justify-content:space-evenly}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){.bx{display:grid;grid-template-columns:96px 1fr;grid-template-rows:auto 1fr;gap:6px 12px;align-content:center}.bx .seg{grid-template-columns:1fr}.bx .seg button{font-size:15px}.bx .rks{grid-column:2;grid-row:1/3}.bx .q{grid-row:2;font-size:14px;padding:0}.bx .rk{min-height:28px;font-size:15px}}
+.pn:has(.seg){padding-top:8px;padding-bottom:0}.bx{gap:6px}.bx .q{text-wrap:balance;padding-top:4px}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){.bx{grid-template-columns:78px 1fr;gap:4px 8px}.bx .rk.ol{grid-template-columns:22px 1fr auto;gap:5px;padding:0 6px;font-size:14px;letter-spacing:-.03em}.bx .q{word-break:keep-all}.bx .seg button{font-size:14px}}
+.rk.ol{min-height:41px}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-width:560px) and (max-height:520px){.bx .rk.ol{font-size:13px;gap:3px;padding:0 4px}.bx{grid-template-columns:72px 1fr}}
+@media (max-height:620px) and (max-aspect-ratio:1/1),(max-height:620px) and (max-width:479px){.rk.ol{min-height:34px}.rkp .rk.ol{min-height:32px}}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){.bx .rk.ol{min-height:28px}}
+
+/* 첫 화면: 책 앞표지와 같은 짜임 */
+#ttl{background:#fff;overflow:hidden;display:grid;grid-template-columns:42% 58%;grid-template-rows:auto auto auto minmax(0,1fr) auto auto}
+.tt-h{grid-column:1/3;display:flex;align-items:center;gap:8px;padding:max(12px,env(safe-area-inset-top)) 12px 0 20px;min-height:60px;font-size:18px;font-weight:900;color:var(--tx)}.tt-h img{width:44px;height:44px}.tt-h span{flex:1}.tt-h .nv{padding:0 8px}
+.tt-t{grid-column:1/3;grid-row:2;font-size:68px;line-height:1.08;font-weight:900;letter-spacing:-.06em;color:var(--navy);padding:10px 20px 0;position:relative;z-index:1;white-space:nowrap}.tt-t em{font-style:normal;color:var(--cta)}
+.tt-s{grid-column:1/3;grid-row:3;font-size:18px;line-height:1.35;font-weight:800;color:var(--tx);padding:10px 20px 0;position:relative;z-index:1;white-space:nowrap}
+.tt-c{grid-column:1;grid-row:4;align-self:center;display:grid;grid-template-columns:1fr 1fr;gap:10px 6px;padding-left:18px;position:relative;z-index:1}.tt-c div{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:15px;font-weight:900;color:var(--tx)}.tt-c i{width:100%;max-width:84px;aspect-ratio:1;border-radius:50%;background-size:cover;border:3px solid var(--navy)}
+.tt-p{grid-column:2;grid-row:2/5;position:relative;min-height:0;margin-top:70px}.tt-p u{position:absolute;left:50%;bottom:6%;width:min(108%,330px);aspect-ratio:1;transform:translateX(-46%);border-radius:50%;background:var(--cta)}.tt-p img{position:absolute;left:50%;bottom:0;max-height:100%;max-width:96%;transform:translateX(-50%);transform-origin:50% 100%;animation:hop 2.6s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.012,1.022)}}
+.tt-g{grid-column:1/3;grid-row:5;padding:14px 16px 8px;position:relative;z-index:2;background:#fff}#ttl .nav{grid-column:1/3;grid-row:6;background:#fff;z-index:2}
+@media (max-height:700px) and (max-aspect-ratio:1/1),(max-height:700px) and (max-width:479px){.tt-t{font-size:56px;padding-top:2px}.tt-s{font-size:16px;padding-top:6px}.tt-h{min-height:52px}.tt-p{margin-top:60px}.tt-c i{max-width:62px}.tt-c{gap:6px;font-size:14px}}
+@media (max-height:600px) and (max-aspect-ratio:1/1),(max-height:600px) and (max-width:479px){.tt-c{display:none}.tt-t{font-size:50px}.tt-g{padding-top:10px}}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px){#ttl{grid-template-columns:1.1fr 1fr;padding:10px 24px}.tt-h{grid-column:1}.tt-t{grid-column:1;font-size:84px}.tt-s{grid-column:1;font-size:22px}.tt-s br{display:none}.tt-c{grid-column:1;grid-template-columns:repeat(4,1fr);max-width:480px;gap:10px;padding:0 20px;width:100%}.tt-p{grid-column:2;grid-row:1/7;margin:20px 0}.tt-p u{width:min(100%,460px);transform:translateX(-50%)}.tt-g{grid-column:1;max-width:500px;width:100%}#ttl .nav{grid-column:1;max-width:500px;width:100%}}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:640px){.tt-t{font-size:64px}.tt-s{font-size:19px}.tt-c i{max-width:64px}}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){#ttl{padding:0 14px 0 max(8px,env(safe-area-inset-left))}.tt-c{display:none}.tt-t{font-size:48px;padding-top:0}.tt-s{font-size:17px;padding-top:4px}.tt-h{min-height:46px;padding-top:4px}.tt-h img{width:36px;height:36px}.tt-g{padding:8px 16px 4px}.tt-p{margin:8px 0}}
+#ttl #famb{color:var(--sub);height:54px;font-size:13px}.tt-c{padding-top:10px}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (max-height:520px){#ttl #famb{height:46px;font-size:12px}.tt-p u{width:auto;height:76%}}
+@media (max-width:374px){#ttl #famb{font-size:12px}}
+@media (max-aspect-ratio:1/1) and (min-aspect-ratio:3/5){.tt-t{font-size:58px}.tt-s{font-size:17px}.tt-c i{max-width:54px}.tt-c{gap:5px;font-size:14px;padding-top:6px}}
+@media (min-aspect-ratio:1001/1000) and (min-width:480px) and (min-height:521px){.tt-t{font-size:66px;padding-top:4px}.tt-s{font-size:20px;padding-top:6px}.tt-c{max-width:340px;gap:8px;padding-top:4px;font-size:14px}.tt-c i{max-width:58px}.tt-g{padding-top:10px}}
+</style></head><body><svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="stock" viewBox="0 0 24 24"><path d="M4 4v16h16"/><path d="M7 15l4-5 3 3 5-7"/><path d="M15 6h4v4"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M3 9l9-5 9 5z"/><path d="M6 9v8M10 9v8M14 9v8M18 9v8M3 20h18"/></symbol>
+<symbol id="gold" viewBox="0 0 24 24"><path d="M8 5h8l2 6H6z"/><path d="M4 13h7l1.500 6h-10zM13.500 13H20l1.500 6h-9"/></symbol>
+<symbol id="cash" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.500"/><path d="M6 9v.01M18 15v.01"/></symbol>
+<symbol id="news" viewBox="0 0 24 24"><path d="M4 5h13v14H6a2 2 0 0 1-2-2z"/><path d="M17 9h3v8a2 2 0 0 1-2 2M7 9h7M7 13h7M7 16h4"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="M7 5l12 7-12 7z"/></symbol><symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4.500"/></symbol>
+<symbol id="lens" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="M16 16l5 5"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4c0 3 1 5 3 5M17 6h3c0 3-1 5-3 5M12 15v4M8 20h8"/></symbol>
+<symbol id="wal" viewBox="0 0 24 24"><path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 7a2 2 0 0 1 2-2h10v2"/><path d="M16 13.500v.01" stroke-width="3"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.500-5.800L4 8.500M4 4v4.500h4.500"/><path d="M12 8v4.500l3 2"/></symbol>
+<symbol id="fam" viewBox="0 0 24 24"><circle cx="8" cy="7" r="3"/><circle cx="17" cy="10" r="2.200"/><path d="M2.500 19c0-4 2-6.500 5.500-6.500s5.500 2.500 5.500 6.500M14 15.500c3.500-1.500 7 .5 7 3.500"/></symbol>
+<symbol id="re" viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 1 2 5M5 20v-4h4"/></symbol>
+<symbol id="mix" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 12V3.500M12 12l7.500 4.200M12 12l-7.500 4.200"/></symbol>
+<symbol id="loan" viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h6M14 3v5h5"/></symbol>
+<symbol id="goods" viewBox="0 0 24 24"><path d="M4 8l8-4 8 4v9l-8 4-8-4z"/><path d="M4 8l8 4 8-4M12 12v9"/></symbol>
+<symbol id="dollar" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1.300-1.600-2-3-2-1.800 0-3 .9-3 2.300 0 3.200 6 1.700 6 5 0 1.400-1.200 2.400-3 2.400-1.600 0-2.700-.8-3.200-2.200M12 5.500v13"/></symbol>
+<symbol id="dang" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><rect x="9" y="9" width="6" height="6"/></symbol>
+<symbol id="rice" viewBox="0 0 24 24"><path d="M8 7c-4 3-5 13-1 14h10c4-1 3-11-1-14z"/><path d="M8 7c-1-2-1-3-1-4h10c0 1 0 2-1 4zM10 13h4M10 16.500h4"/></symbol>
+<symbol id="oil" viewBox="0 0 24 24"><path d="M12 3c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0C5.500 11 8 8 12 3z"/><path d="M9 15a3 3 0 0 0 3 3"/></symbol>
+<symbol id="land" viewBox="0 0 24 24"><path d="M3 18l5-9h8l5 9z"/><path d="M12 9v9M5.500 13.500h13M12 9V3l4 1.500L12 6"/></symbol>
+<symbol id="house" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M6 9.500V20h12V9.500M10 20v-6h4v6"/></symbol>
+<symbol id="bond" viewBox="0 0 24 24"><path d="M5 3h14v12H5z"/><path d="M8 7h8M8 10.500h5"/><circle cx="15" cy="16" r="3"/><path d="M13.500 18.500L13 22l2-1 2 1-.5-3.500"/></symbol>
+<symbol id="coin" viewBox="0 0 24 24"><path d="M12 2.500l8 4.700v9.600l-8 4.700-8-4.700V7.200z"/><path d="M9 8.500h4.500a2 2 0 0 1 0 3.500H9zM9 12h5a2 2 0 0 1 0 3.800H9z"/></symbol>
+<symbol id="star" viewBox="0 0 24 24"><path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900-4.300-4.100 5.900-.8z"/></symbol>
+<symbol id="chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.500"/><path d="M10 10h4v4h-4zM9 2.500V6M15 2.500V6M9 18v3.500M15 18v3.500M2.500 9H6M2.500 15H6M18 9h3.500M18 15h3.500"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><path d="M2.500 5c6 1.800 13 1.800 19 0M5 10h14M7.500 6.300V21M16.500 6.300V21"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><rect x="6.500" y="2.500" width="11" height="19" rx="2.500"/><path d="M10.500 18.500h3"/></symbol>
+<symbol id="car" viewBox="0 0 24 24"><path d="M3 16v-4l2.500-1L8 6.500h8l2.500 4.500 2.500 1v4z"/><path d="M6 11h12"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/></symbol>
+<symbol id="chat" viewBox="0 0 24 24"><path d="M12 4c5 0 9 3 9 7s-4 7-9 7c-.8 0-1.600-.1-2.300-.2L5.500 20.500l.8-4C4.200 15.200 3 13.200 3 11c0-4 4-7 9-7z"/></symbol>
+<symbol id="music" viewBox="0 0 24 24"><path d="M9 18V5.500l10-2V16"/><circle cx="6.500" cy="18" r="2.500"/><circle cx="16.500" cy="16" r="2.500"/></symbol>
+<symbol id="pad" viewBox="0 0 24 24"><path d="M7 7h10c3 0 4.500 3 4.500 7 0 3-1 4-2.500 4s-2.500-3-4-3H9c-1.500 0-2.500 3-4 3s-2.500-1-2.500-4c0-4 1.500-7 4.500-7z"/><path d="M8 9.500v3M6.500 11h3M15.500 11h.1M17.500 12.500h.1"/></symbol>
+<symbol id="cookie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.500 9h.1M14 8h.1M12 12.500h.1M16 13.500h.1M9 15.500h.1M13.500 17h.1" stroke-width="3"/></symbol>
+<symbol id="bowl" viewBox="0 0 24 24"><path d="M3 12h18c0 4.500-3 8-9 8s-9-3.500-9-8z"/><path d="M8 9c0-1.500 1.500-1.500 1.500-3S8 4.500 8 3M13 9c0-1.500 1.500-1.500 1.500-3S13 4.500 13 3"/></symbol>
+</defs></svg>
+<div id="app"></div><script>const IM={"s5b1": "img/s5b1.webp", "gdad": "img/gdad.webp", "p3a": "img/p3a.webp", "p6a": "img/p6a.webp", "s1b1": "img/s1b1.webp", "otto": "img/otto.webp", "c6": "img/c6.webp", "s5a2": "img/s5a2.webp", "mom": "img/mom.webp", "bank": "img/bank.webp", "uncle": "img/uncle.webp", "f_smug": "img/f_smug.webp", "s1a2": "img/s1a2.webp", "s1b2": "img/s1b2.webp", "clerk": "img/clerk.webp", "eun": "img/eun.webp", "p7a": "img/p7a.webp", "frank": "img/frank.webp", "kdad": "img/kdad.webp", "p2b": "img/p2b.webp", "s8a1": "img/s8a1.webp", "home": "img/home.webp", "p6b": "img/p6b.webp", "p1c": "img/p1c.webp", "kenta": "img/kenta.webp", "s7a2": "img/s7a2.webp", "s2b2": "img/s2b2.webp", "oilman": "img/oilman.webp", "s3a2": "img/s3a2.webp", "lady": "img/lady.webp", "lisa": "img/lisa.webp", "f_laugh": "img/f_laugh.webp", "gy2": "img/gy2.webp", "suni": "img/suni.webp", "furman": "img/furman.webp", "s8b1": "img/s8b1.webp", "f_shy": "img/f_shy.webp", "s2b1": "img/s2b1.webp", "s4a1": "img/s4a1.webp", "c5": "img/c5.webp", "emom": "img/emom.webp", "s3a1": "img/s3a1.webp", "hero": "img/hero.webp", "empty": "img/empty.webp", "broker": "img/broker.webp", "s7b1": "img/s7b1.webp", "hat": "img/hat.webp", "granny": "img/granny.webp", "f_cold": "img/f_cold.webp", "ph1": "img/ph1.webp", "open": "img/open.webp", "s6b1": "img/s6b1.webp", "ema": "img/ema.webp", "s3b3": "img/s3b3.webp", "gyeong": "img/gyeong.webp", "gramps": "img/gramps.webp", "end": "img/end.webp", "s5a1": "img/s5a1.webp", "s4b1": "img/s4b1.webp", "s3b1": "img/s3b1.webp", "s6a3": "img/s6a3.webp", "yeong": "img/yeong.webp", "haram": "img/haram.webp", "c1": "img/c1.webp", "s6a2": "img/s6a2.webp", "snack": "img/snack.webp", "s1b3": "img/s1b3.webp", "badge": "img/badge.webp", "sdad": "img/sdad.webp", "p4b": "img/p4b.webp", "c8": "img/c8.webp", "yfather": "img/yfather.webp", "c3": "img/c3.webp", "p1b": "img/p1b.webp", "s3b2": "img/s3b2.webp", "p1a": "img/p1a.webp", "f_shock": "img/f_shock.webp", "s1a1": "img/s1a1.webp", "s5b2": "img/s5b2.webp", "f_happy": "img/f_happy.webp", "ph2": "img/ph2.webp", "edad": "img/edad.webp", "lgran": "img/lgran.webp", "emat": "img/emat.webp", "s7a1": "img/s7a1.webp", "p8b": "img/p8b.webp", "c7": "img/c7.webp", "dad": "img/dad.webp", "debi": "img/debi.webp", "c2": "img/c2.webp", "s4b2": "img/s4b2.webp", "c4": "img/c4.webp", "s6a1": "img/s6a1.webp"};const PX={"1a":{"d":["1923-01-15","1923-02-15","1923-03-15","1923-04-15","1923-05-15","1923-06-15","1923-07-01","1923-07-15","1923-08-01","1923-08-15","1923-09-01","1923-09-15","1923-10-01","1923-10-15","1923-11-01","1923-11-20"],"p":{"cash":[1.0,0.64374,0.84814,0.7343,0.37701,0.16343,0.08769,0.05085,0.01242,0.00389,0.00073,0.00018,1e-05,0.0,0.0,0.0],"save":[1.0,0.64997,0.86382,0.75511,0.39255,0.17258,0.09327,0.05443,0.0134,0.00424,0.0008,0.0002,1e-05,0.0,0.0,0.0],"goods":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"dollar":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0],"debt":[1.0,0.64374,0.84814,0.7343,0.37701,0.16343,0.08769,0.05085,0.01242,0.00389,0.00073,0.00018,1e-05,0.0,0.0,0.0]}},"1b":{"d":["1867-01-15","1867-02-15","1867-03-15","1867-04-15","1867-05-15","1867-06-15","1867-08-15","1867-10-15","1868-01-15","1868-04-15","1868-07-15","1868-10-15"],"p":{"dang":[1.0,0.7,0.45,0.28,0.18,0.12,0.09,0.07,0.06,0.055,0.05,0.02],"rice":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]}},"2b":{"d":["2020-01-02","2020-01-20","2020-02-14","2020-02-28","2020-03-12","2020-03-19","2020-03-31","2020-04-29","2020-05-29","2020-06-30","2020-07-31","2020-08-20","2020-09-15","2020-10-30","2020-11-30","2020-12-30"],"p":{"stock":[1.0,1.04021,1.03146,0.9135,0.8433,0.67013,0.80667,0.89536,0.93308,0.96927,1.03411,1.04554,1.1234,1.04229,1.19133,1.32103],"save":[1.0,1.00073,1.00176,1.00233,1.00286,1.00315,1.00364,1.00482,1.00606,1.00737,1.00864,1.00947,1.01054,1.01239,1.01368,1.01492],"gold":[1.0,1.02391,1.06154,1.08199,1.05819,1.04319,1.08974,1.18819,1.2141,1.20755,1.32788,1.30484,1.30408,1.1981,1.10803,1.16883]},"past":[0.9387,0.9308,0.9047,0.9485,0.9578,0.9599]},"3a":{"d":["1973-09-15","1973-10-06","1973-10-16","1973-11-01","1973-11-20","1973-12-10","1974-01-01","1974-01-20","1974-02-15","1974-03-18","1974-04-15","1974-05-15","1974-06-15","1974-07-15"],"p":{"oil":[1.0,1.0,1.76552,1.78621,1.73793,1.73793,4.01724,4.01724,4.01724,4.01724,4.01724,4.01724,4.01724,4.01724],"stock":[1.0,1.02768,1.0373,0.99859,0.95416,0.90859,0.90442,0.90602,0.88494,0.91805,0.87557,0.84915,0.85028,0.75104],"gold":[1.0,0.97952,0.96927,0.94394,0.9408,1.01844,1.15101,1.28327,1.45631,1.63479,1.6699,1.58252,1.49515,1.38835]}},"3b":{"d":["1985-11-15","1985-12-15","1986-01-15","1986-02-15","1986-03-15","1986-04-15","1986-05-15","1986-06-15","1986-07-15","1986-08-15","1986-09-15","1986-10-15","1986-11-15","1986-12-15"],"p":{"oil":[1.0,0.88312,0.74448,0.50195,0.40942,0.41688,0.49935,0.43604,0.3763,0.49026,0.48279,0.48377,0.49416,0.52305],"save":[1.0,1.00786,1.01606,1.02431,1.03183,1.04022,1.0484,1.05692,1.06523,1.07389,1.08262,1.09113,1.1,1.10865],"gold":[1.0,0.99975,1.07691,1.04716,1.06649,1.04952,1.05705,1.0621,1.07498,1.16176,1.28318,1.29533,1.20862,1.18041]}},"4a":{"d":["1979-07-15","1979-09-15","1979-10-15","1979-11-15","1979-12-15","1980-01-02","1980-01-10","1980-01-21","1980-01-23","1980-02-15","1980-03-15","1980-05-15","1980-07-15","1980-09-15","1980-11-15","1981-01-15","1981-04-15","1981-08-15","1981-12-15","1982-03-15","1982-06-15"],"p":{"gold":[1.0,1.20339,1.32881,1.32881,1.54237,1.89661,2.0678,2.88136,2.35593,2.25424,1.87797,1.74237,2.17966,2.28475,2.11864,1.88814,1.68136,1.38983,1.38983,1.11864,1.0678],"stock":[1.0,1.05745,1.01753,1.00974,1.04966,1.06708,1.07492,1.08801,1.09074,1.12269,1.01947,1.04869,1.1665,1.23174,1.32132,1.29503,1.30867,1.26193,1.20545,1.07887,1.06816],"save":[1.0,1.01632,1.02431,1.03264,1.04076,1.0457,1.0482,1.05165,1.05227,1.05952,1.06872,1.08834,1.10832,1.129,1.14973,1.17183,1.21031,1.2645,1.32111,1.35966,1.39906]}},"5a":{"d":["1991-03-31","1991-12-31","1992-12-31","1993-12-31","1994-12-31","1995-12-31","1996-12-31","1997-12-31","1998-12-31","1999-12-31","2000-12-31","2001-12-31","2002-12-31","2003-12-31","2004-12-31"],"p":{"land":[1.0,0.88494,0.75172,0.6546,0.57414,0.50988,0.47339,0.44498,0.40901,0.38037,0.35667,0.33444,0.3159,0.30395,0.29913],"stock":[1.0,0.87418,0.64373,0.66244,0.75015,0.75567,0.73638,0.58037,0.52647,0.72014,0.52434,0.401,0.3263,0.40609,0.43698],"save":[1.0,1.04116,1.07776,1.10151,1.12135,1.13147,1.13489,1.1383,1.14171,1.14343,1.14515,1.14572,1.1463,1.14687,1.14745]}},"5b":{"d":["1966-01-15","1966-04-15","1966-07-15","1966-10-15","1967-01-15","1967-06-15","1967-12-15","1968-02-01","1968-08-15","1969-02-15","1969-08-15","1969-12-26","1970-04-15","1970-07-07"],"p":{"land":[1.0,1.29545,1.68303,2.19287,2.85714,3.75771,5.23759,5.71421,8.15471,11.38688,15.81382,20.13,24.57684,28.57143]}},"6a":{"d":["1998-01-02","1998-01-31","1998-02-28","1998-03-31","1998-04-30","1998-05-31","1998-06-30","1998-07-31","1998-08-31","1998-09-30","1998-10-31","1998-11-30","1998-12-31","1999-02-28","1999-04-30"],"p":{"save":[1.0,1.01186,1.02345,1.03643,1.04915,1.06246,1.0755,1.08914,1.10296,1.1126,1.1225,1.13217,1.14225,1.15664,1.17161],"house":[1.0,0.98747,0.97552,0.96246,0.94999,0.93727,0.92513,0.91274,0.90052,0.88885,0.87695,0.86559,0.854,0.86669,0.88],"stock":[1.0,1.48828,1.46187,1.28226,1.1228,0.89732,0.79403,0.91518,0.82676,0.82719,1.02559,1.20453,1.49929,1.38627,2.0061],"debt":[1.0,1.01025,1.02025,1.03595,1.05152,1.06785,1.0839,1.10074,1.11784,1.13464,1.15226,1.16958,1.18774,1.21502,1.24374]}},"6b":{"d":["1999-01-04","1999-01-31","1999-02-28","1999-03-31","1999-04-30","1999-05-31","1999-06-30","1999-07-31","1999-08-31","1999-09-30","1999-10-31","1999-11-30","1999-12-31","2000-03-31","2000-06-30","2000-09-30","2000-12-31","2001-03-31","2001-06-30","2001-09-28"],"p":{"save":[1.0,1.00004,1.00008,1.00012,1.00016,1.0002,1.00024,1.00028,1.00033,1.00037,1.00041,1.00045,1.00049,1.00062,1.00074,1.00087,1.001,1.00112,1.00124,1.00137],"stock":[1.0,1.04746,1.03793,1.14405,1.20655,1.16392,1.26636,1.29035,1.25964,1.27185,1.2962,1.3407,1.36787,1.46922,1.25784,1.13762,0.99595,0.93917,0.93693,0.70618],"dollar":[1.0,1.0,1.02982,1.05458,1.05722,1.07688,1.06562,1.05332,0.99944,0.94338,0.93534,0.92372,0.9055,0.93837,0.93676,0.94304,0.99046,1.07251,1.07998,1.04697]}},"7a":{"d":["2008-01-02","2008-02-01","2008-03-03","2008-03-17","2008-04-15","2008-05-15","2008-06-16","2008-07-15","2008-08-15","2008-09-05","2008-09-12","2008-09-15","2008-09-29","2008-10-10","2008-10-28","2008-11-20","2008-12-15","2008-12-31"],"p":{"stock":[1.0,0.96309,0.92113,0.88526,0.92389,0.98831,0.94462,0.84315,0.90712,0.86705,0.87869,0.83687,0.78067,0.6203,0.65717,0.52883,0.61505,0.63763],"bond":[1.0,1.01726,1.0165,1.02106,1.01654,1.02018,0.99561,1.01412,1.01264,1.02189,1.02666,1.03072,0.99674,0.90028,0.96322,0.99609,1.03438,1.07391],"gold":[1.0,1.05291,1.14589,1.16863,1.08013,1.02522,1.02534,1.13328,0.9148,0.93071,0.89029,0.91398,1.0555,0.98067,0.86955,0.86554,0.97337,1.01956]}},"7b":{"d":["2008-01-02","2008-02-29","2008-03-17","2008-04-30","2008-05-30","2008-06-30","2008-07-31","2008-08-29","2008-09-16","2008-10-08","2008-10-28","2008-11-24","2008-12-31","2009-02-27","2009-03-31","2009-05-29","2009-07-31","2009-09-30","2009-12-31"],"p":{"dollar":[1.0,1.00197,1.05554,1.07094,1.09947,1.11752,1.07981,1.16282,1.23932,1.49316,1.51186,1.61645,1.34615,1.63494,1.46912,1.33558,1.30673,1.25395,1.24466],"stock":[1.0,0.92348,0.84946,0.9849,0.99923,0.90368,0.86038,0.7954,0.74874,0.69421,0.53908,0.52342,0.60669,0.57354,0.65082,0.75313,0.84021,0.90272,0.90791],"save":[1.0,1.009,1.01165,1.01855,1.02328,1.02819,1.03313,1.03777,1.04066,1.0442,1.04743,1.05181,1.05784,1.0629,1.06565,1.07076,1.07623,1.08156,1.08965]}},"8a":{"d":["2022-04-01","2022-04-08","2022-04-15","2022-04-22","2022-04-29","2022-05-05","2022-05-07","2022-05-08","2022-05-09","2022-05-10","2022-05-11","2022-05-13","2022-05-16","2022-05-20","2022-05-31"],"p":{"coin":[1.0,1.0035,1.00702,1.01054,1.01408,1.01713,1.00287,1.00847,0.70322,0.81574,0.30605,0.10212,0.10227,0.06764,0.02164],"save":[1.0,1.00038,1.00076,1.00114,1.00152,1.00185,1.00196,1.00201,1.00206,1.00212,1.00217,1.00228,1.00244,1.00266,1.00326]}},"8b":{"d":["2022-01-03","2022-01-31","2022-02-28","2022-03-31","2022-04-30","2022-05-31","2022-06-30","2022-07-31","2022-08-31","2022-09-30","2022-10-31","2022-11-30","2022-12-31"],"p":{"stock":[1.0,0.94726,0.9193,0.95386,0.87014,0.8721,0.80019,0.87387,0.83822,0.76073,0.82256,0.86828,0.81825],"bond":[1.0,0.98001,0.96879,0.94154,0.90571,0.9126,0.89842,0.92123,0.8932,0.85618,0.84523,0.87742,0.86978],"gold":[1.0,0.98321,1.0434,1.05668,1.0348,1.00105,0.98538,0.95987,0.93162,0.90471,0.88857,0.96403,0.99228]}},"2a":{"d":["1929-09-03","1929-09-16","1929-09-30","1929-10-04","1929-10-10","1929-10-23","1929-10-28","1929-10-29","1929-11-13","1929-11-30","1929-12-31","1930-01-31","1930-02-28","1930-03-31","1930-04-17","1930-05-31","1930-06-30","1930-07-31","1930-08-31","1930-09-30","1930-10-31","1930-11-30","1930-12-11","1930-12-31","1931-01-31","1931-02-28","1931-03-31","1931-04-30","1931-05-31","1931-06-30","1931-07-31","1931-08-31","1931-09-30","1931-10-31","1931-12-31","1932-02-28","1932-04-30","1932-05-31","1932-07-08"],"p":{"stock":[1.0,0.97699,0.90104,0.85308,0.92573,0.8024,0.68379,0.60359,0.52126,0.62689,0.65189,0.70084,0.71126,0.75058,0.77149,0.72165,0.5938,0.61387,0.63074,0.53756,0.48102,0.48112,0.45124,0.43178,0.43957,0.49757,0.45219,0.39665,0.33701,0.394,0.3552,0.36574,0.25346,0.2766,0.20437,0.21366,0.1472,0.11738,0.10814],"save":[1.0,1.0014,1.00291,1.00334,1.00398,1.00539,1.00593,1.00604,1.00766,1.0095,1.01287,1.01625,1.01931,1.02271,1.02458,1.02944,1.03276,1.03621,1.03966,1.04302,1.0465,1.04988,1.05112,1.05338,1.0569,1.06008,1.06362,1.06705,1.07062,1.07407,1.07766,1.08125,1.08474,1.08836,1.09552,1.10249,1.10986,1.11356,1.11812],"gold":[1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0]}}};
+const bg=k=>`background-image:url(${IM[k]})`,ic=(n,s)=>`<svg class="i" aria-hidden="true" ${s?`style="width:${s}px;height:${s}px"`:""}><use href="#${n}"/></svg>`;
+const fa=f=>f.slice(0,3)=="ic:"?`<i class="icf">${ic(f.slice(3),44)}</i>`:`<i style="${bg(f)}"></i>`;
+const A=document.getElementById("app"),$=(s,r=A)=>r.querySelector(s),$$=(s,r=A)=>[...r.querySelectorAll(s)];
+const won=n=>{const r=Math.round(Math.abs(n));return(n<0&&r?"−":"")+r.toLocaleString("ko-KR")+"원"},man=n=>{if(n<10000)return won(n);const r=Math.round(n/1000)/10;return r.toLocaleString("ko-KR")+"만 원"};
+const pct=p=>(Math.abs(p)<.05?"0.0":(p>0?"+":"−")+(Math.abs(p)>=1000?Math.round(Math.abs(p)).toLocaleString("ko-KR"):Math.abs(p).toFixed(1)))+"%",cl=p=>Math.abs(p)<.05?"flat":p>0?"up":"down";
+const el=h=>{const d=document.createElement("div");d.innerHTML=h.trim();return d.firstChild};
+const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
+function toast(t){$$(".toast").forEach(x=>x.remove());const d=el(`<div class="toast" role="status">${t}</div>`);A.append(d);setTimeout(()=>d.remove(),2200)}
+function flash(c){const d=el(`<div class="flash" style="background:${c}"></div>`);A.append(d);setTimeout(()=>d.remove(),600)}
+const calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+function coins(n){if(calm)return;const w=A.clientWidth,h=A.clientHeight;for(let k=0;k<n;k++){const c=el('<div class="coin"></div>');c.style.left=w*(.2+Math.random()*.6)+"px";c.style.top=h*.38+"px";A.append(c);const dx=(Math.random()-.5)*w*.6;c.animate([{transform:"none",opacity:1},{transform:`translate(${dx*.6}px,${-90-Math.random()*130}px)`,opacity:1,offset:.4},{transform:`translate(${dx}px,${h*.5}px)`,opacity:0}],{duration:1000+Math.random()*500,easing:"cubic-bezier(.3,.3,.6,1)"}).onfinish=()=>c.remove()}}
+function shake(){A.classList.remove("shake");void A.offsetWidth;A.classList.add("shake");buzz([80,40,140])}
+
+const KEY={stock:"주식",save:"예금",gold:"금",goods:"물건",dollar:"달러",dang:"당백전",rice:"쌀",oil:"석유",land:"땅",house:"집",bond:"채권",coin:"코인"};
+const COL={stock:"--st",save:"--sv",gold:"--gd",goods:"--go",dollar:"--do",dang:"--dg",rice:"--ri",oil:"--oi",land:"--la",house:"--ho",bond:"--bo",coin:"--co"};
+const WHY={stock:"회사를 잘게 나눈 조각이야. 회사가 잘되면 비싸져",save:"은행에 맡기는 돈이야. 이자가 조금씩 붙어",gold:"아주 오래전부터 돈처럼 쓰였어. 이자는 안 붙어"};
+const VB=k=>k=="save"?["맡겼어","찾았어","맡기기","찾기","맡겼다","찾았다"]:["샀어","팔았어","사기","팔기","샀다","팔았다"];
+const FEE=.01;
+/* ---- 여덟 장, 열여섯 곳 ---- */
+const BU=(k,f=.5,l)=>[l||(KEY[k]+(k=="save"?" 맡기기":" 사기")),()=>tradeTo(k,f),f<1?"현금 절반":"현금 전부"],SL=(k,l)=>[l||(KEY[k]+(k=="save"?" 다 찾기":" 다 팔기")),()=>tradeTo(k,0)],NO=(l="지켜보기")=>[l,()=>{}];
+const Q=k=>()=>G.u[k]>0?[SL(k),NO("그대로 들고 있기")]:[BU(k),NO()];
+const IF=(k,l,f)=>[k,l,S=>{const r=Math.min(f||1,cap(k));return S*(1-r)*pE("cash")+S*r*.99*pE(k)},COL[k]];
+const IFL=(k,l,m=1)=>["loan",l,S=>S*(1+m)*.99*pE(k)-S*m*pE("debt"),"--up"];
+const CH=[["돈",1923,"c1"],["주식",1929,"c2"],["석유",1973,"c3"],["금",1979,"c4"],["땅과 집",1991,"c5"],["예금",1998,"c6"],["채권",2008,"c7"],["코인",2022,"c8"]];
+const LEG=[
+/* ---------------- 1장 돈 ---------------- */
+{id:"1a",ch:0,y:1923,place:"독일, 빵집 앞 긴 줄",tease:"빈손으로 오지는 마 ㅋㅋ",im:"s1a1",pos:"20% 50%",K:["save","goods","dollar"],main:"cash",mainName:"가만히 둔 돈",end:"11월",
+ who:"오토",f:"otto",hi:"뭐 해, 얼른 줄 서!<br>조금 있으면 빵값이 또 오른단 말이야.",cta:"11월까지 내 돈 지키기",start:"내 돈은 지금 살 수 있는 만큼으로 세어 줄게",
+ lock:{dollar:"달러를 팔겠다는 사람이 없어"},why:{save:"은행에 맡기는 돈이야. 이자가 조금씩 붙어",goods:"비누나 옷감 같은 물건이야. 나중에 필요한 것과 바꿔",dollar:"미국 돈이야. 미국은 돈을 마구 찍지 않아"},
+ sc:[["1923-01-15","s1a1","40% 48%"],["1923-10-15","s1a2","50% 30%"]],
+ ev:{
+ "1923-02-15":{h:"빵값이 또 올랐다. 돈은 그대로인데 살 수 있는 빵은 줄었다"},
+ "1923-03-15":{who:"오토네 할머니",f:"granny",say:"그 큰돈을 들고 다녔니? 은행에 맡기렴. 잃어버리지도 않고 이자도 붙는단다.",ask:"이자가 빵값만큼 빨리 느냐고? 글쎄, 그건 안 따져 봤구나.",c:()=>[BU("save"),NO("안 맡길래요")],log:"할머니가 돈은 은행에 맡기라고 했다"},
+ "1923-04-15":{h:"이번 달은 조용하다. 빵값이 거의 그대로다"},
+ "1923-05-15":{who:"아래층 아주머니",f:"ic:goods",say:"비누는 내일도 비누야. 돈은 자고 나면 살 수 있는 게 줄잖아. 남는 비누 좀 사 둘래?",ask:"못 팔면 어쩌냐고? 비누는 누구나 쓰니까 괜찮아. 우리 집 피아노는 좀 걱정이다.",c:()=>[BU("goods"),NO("안 살래요")],log:"아래층 아주머니는 돈만 생기면 비누를 샀다"},
+ "1923-06-15":{who:"은행 창구",f:"ic:loan",say:"네가 가진 돈의 절반만큼 더 빌려줄게. 갚을 때는 적힌 숫자만큼만 갚으면 돼.",ask:"물건값이 올라도 갚을 숫자는 그대로야. 물건값이 내리면? 그럼 네가 손해지.",c:()=>[["빌려서 물건 사기",()=>borrow("goods",.5)],["안 빌릴래",()=>{}]],log:"은행이 돈을 빌려주겠다고 했다"},
+ "1923-07-15":{h:"아빠들이 월급을 날마다 받는다. 받자마자 빵집으로 뛴다"},
+ "1923-08-01":{who:"오토 아빠 친구",f:"ic:dollar",say:"손님한테 달러를 받은 요리사가 있는데, 급하게 바꿀 사람을 찾는대. 이런 기회는 잘 없어.",ask:"미국은 돈을 마구 찍지 않잖아. 그래서 한 달 뒤에도 값이 거의 그대로야.",pre:()=>{G.open.dollar=1},c:()=>[BU("dollar",1,"달러로 바꾸기"),NO("안 바꿀래요")],log:"달러를 팔겠다는 사람이 나타났다"},
+ "1923-09-01":{h:"지난달 빵 한 개 값으로 오늘은 한 입도 못 산다",fx:1},
+ "1923-09-15":{news:1,d:"1923년 독일",h:"돈다발로 노는 아이들",ph:"p1a",cr:"리터러리 다이제스트, 1923",b:"장난감 블록보다 돈다발이 더 싸졌다. 이 돈으로 살 수 있는 것이 거의 없다.",c:()=>cv()>1000?[BU("goods",1,"남은 돈 다 물건으로"),NO("그냥 들고 있기")]:[NO("계속 보기")],log:"아이들이 돈다발을 쌓으며 놀았다"},
+ "1923-10-15":{who:"오토네 할머니",f:"granny",say:"보험금을 찾았단다. 20년 부은 돈으로 산 게 이 빵 한 덩이야.",ask:"약속한 돈은 한 푼도 안 빼고 다 줬어. 그 돈으로 살 수 있는 게 줄었을 뿐이지.",c:()=>[NO("같이 먹을래요")],log:"할머니가 20년 부은 보험금으로 빵 한 덩이를 샀다"},
+ "1923-11-01":{news:1,d:"1923년 10월",h:"200억이라고 적힌 돈",ph:"p1b",cr:"위키미디어 공용, CC0",b:"숫자는 커졌는데 살 수 있는 건 더 적어졌다.",c:()=>[NO("계속 보기")],log:"200억 마르크짜리 종이돈이 나왔다"}},
+ quiz:["할머니 통장의 숫자는 늘었어. 그런데 왜 빵 한 덩이밖에 못 샀을까?",["물건값이 훨씬 빨리 올라서","맞아. 이자가 붙는 것보다 빵값이 훨씬 빨리 올랐어."],["은행이 돈을 떼어먹어서","은행은 약속한 숫자만큼 다 줬어. 물건값이 훨씬 빨리 올랐을 뿐이야."],["빵집이 문을 닫아서","빵집은 열려 있었어. 물건값이 이자보다 훨씬 빨리 올랐던 거야."]],
+ bye:"이제 숫자는 보지 마. 오늘 이 돈으로 빵을 몇 개 살 수 있나, 나는 그것만 봐.",
+ wi:[IF("goods","물건을 샀다면"),IF("save","은행에 맡겼다면"),["cash","돈으로 그냥 뒀다면",S=>S*pE("cash"),"--cs2"]],
+ say:R=>R.r>1?"빚도 숫자만 그대로였네. 늘 이렇지는 않아":R.r>-20?"잘 지켰네. 물건은 내일도 물건이니까":"통장 숫자는 그대로인데 빵이 사라졌어",mixsay:"셋으로 나누면 하나가 사라져도 둘이 남아"},
+{id:"1b",ch:0,y:1867,place:"한양, 떠들썩한 장터",tease:"이번엔 돈이 좀 무거울 거야 ㅋㅋ",im:"s1b1",pos:"40% 50%",K:["dang","rice"],main:"dang",mainName:"당백전 값",end:"1868년 가을",
+ who:"순이",f:"suni",hi:"못 보던 옷이네. 어디서 왔어?<br>돈 바꿔 준다는 사람은 조심해.",cta:"1868년 가을까지 지내기",start:"엽전 자루가 무겁다. 무엇으로 바꿀까",
+ lock:{dang:"아직 당백전을 가진 사람이 없어"},why:{dang:"나라에서 새로 만든 돈이야. 한 닢에 백 닢이라고 적혀 있어",rice:"누구나 먹는 거야. 떡집에서도 생선 가게에서도 받아 줘"},
+ sc:[["1867-01-15","s1b1","40% 40%"],["1867-03-15","s1b2","50% 45%"],["1867-10-15","s1b3","50% 40%"]],
+ ev:{
+ "1867-02-15":{who:"갓 쓴 아저씨",f:"hat",say:"나라에서 새로 만든 돈이란다. 이거 한 닢이 엽전 백 닢이야. 무거운 거 바꿔 주마.",ask:"백 닢만큼 무거우냐고? 허허, 무게는 왜 묻니.",pre:()=>{G.open.dang=1},c:()=>[BU("dang",1,"가벼운 돈으로 바꾸기"),NO("안 바꿀래요")],log:"갓 쓴 아저씨가 당백전으로 바꿔 준다고 했다"},
+ "1867-03-15":{who:"순이",f:"suni",say:"그거 백 닢짜리지? 떡집에서도 쌀가게에서도 안 받아 줘.",ask:"궁궐 짓는 돈이 모자라서 만들었대. 그래서 한 닢에 백 닢이라고 적은 거고.",c:()=>G.u.dang>0?[["얼른 쌀로 바꾸기",()=>{trade("dang",-val("dang"));tradeTo("rice",1)}],NO("제값 받을 때까지 기다리기")]:[BU("rice"),NO("엽전 그대로 들고 있기")],log:"장터에서 당백전을 안 받아 주기 시작했다"},
+ "1867-05-15":{news:1,d:"1867년 한양",h:"쌀값 여섯 배",ph:"p1c",cr:"국립중앙박물관, 공공누리 1유형",b:"당백전을 마구 찍어 낸 뒤로 장터 물건값이 크게 뛰었다.",c:Q("dang"),log:"장터 쌀값이 여섯 배로 뛰었다"},
+ "1867-06-15":{who:"순이",f:"suni",say:"짚신 같이 삼을래? 네 몫은 쌀로 줄게.",ask:"손이 좀 아파. 그래도 사흘이면 여러 켤레야.",c:()=>[["같이 삼기",()=>gift("rice",.06,"일한 값으로 쌀을 받았어")],NO("장 구경하기")],log:"순이가 짚신을 같이 삼자고 했다"},
+ "1867-10-15":{h:"당백전을 내밀자 떡집 아주머니가 문을 닫는다"},
+ "1868-04-15":{who:"갓 쓴 아저씨",f:"hat",say:"조금만 더 기다리면 나라에서 제값으로 쳐 줄 거다. 지금 싸게 사 두렴.",ask:"언제냐고? 글쎄, 작년에도 그 말을 했구나.",c:Q("dang"),log:"갓 쓴 아저씨는 아직도 제값을 기다렸다"}},
+ quiz:["당백전에는 백 닢이라고 적혀 있었어. 왜 장터에서는 안 받아 줬을까?",["사람들이 그 값을 안 믿어서","맞아. 적힌 숫자가 커도 아무도 안 받아 주면 쓸 수가 없어. 결국 나라에서도 못 쓰게 했어."],["너무 무거워서","엽전보다 훨씬 가벼웠어. 사람들이 적힌 값을 안 믿은 거야. 결국 나라에서도 못 쓰게 했어."],["구멍이 작아서","구멍 크기는 상관없었어. 사람들이 적힌 값을 안 믿은 거야. 결국 나라에서도 못 쓰게 했어."]],
+ bye:"새 돈을 받으면 먼저 물어봐. 이 돈, 쌀가게에서도 받아 주냐고. 잘 가!",
+ wi:[IF("rice","쌀로 바꿨다면"),["dang","당백전으로 바꿨다면",S=>S*.99*pE("dang"),"--dg"]],
+ say:R=>R.r>0?"짚신 삼아서 번 돈이네. 제일 정직하다 ㅋㅋ":R.r>-15?"숫자에 안 속았네. 좀 하는데?":"적힌 숫자와 받아 주는 값은 달라",mixsay:"반만 바꿨어도 반은 지켰어"},
+/* ---------------- 2장 주식 ---------------- */
+{id:"2a",ch:1,y:1929,place:"뉴욕, 주식을 사고파는 방",tease:"자신 있으면 와 봐 ㅋㅋ",im:"open",pos:"41% 88%",sz:"auto 132%",K:["stock","save","gold"],main:"stock",mainName:"주식값",end:"1932년 여름",
+ who:"프랭크, 전보 배달원",f:"frank",hi:"처음 왔어?<br>이 방에서 주식 안 산 사람은 너뿐이야.",cta:"1932년 여름까지 불려 보기",start:"칠판 숫자가 쉬지 않고 바뀐다. 무엇부터 살까",
+ why:{gold:"이 시절 금값은 나라가 정해서 거의 안 움직여"},past:[300,317.51,317.41,308.85,319.29,297.41,333.79,347.7].map(v=>v/381.17),pastName:"지난 여덟 달",
+ sc:[["1929-09-03","open","46% 62%"],["1929-10-29","empty","46% 62%"],["1930-11-30","bank","46% 62%"],["1931-02-28","empty","46% 62%"]],
+ ev:{
+ "1929-09-16":{who:"모자 쓴 아저씨",f:"uncle",say:"자기 돈만 넣는 게 바보지. 네 돈의 두 배를 빌려줄게. 오르면 세 배로 버는 거야.",ask:"못 갚으면? 네 주식을 내가 팔아 버리지. 그래도 모자라면 빚으로 남고.",c:[["빌려서 주식 사기",()=>borrow()],["안 빌릴래",()=>{G.no=1}]],log:"모자 쓴 아저씨가 돈을 빌려준다고 했다"},
+ "1929-09-30":{h:"주식값이 조금 내렸다. 방 안 사람들은 웃는다"},
+ "1929-10-10":{who:"프랭크",f:"frank",say:"엄마가 바느질로 모은 돈을 다 넣었어. 모자란 건 빌렸고. 너도 더 살 거지?",ask:"왜 오르냐고? 다들 사니까 오르는 거래. 그것 말고는 나도 몰라.",c:()=>[[G.u.stock>0?"주식 더 사기":"주식 사기",()=>tradeTo("stock",1),"남은 현금을 다 넣어"],["나는 따로 생각할래",()=>{}]],log:"프랭크네도 빌린 돈으로 주식을 샀다",alt:{who:"바구니 든 아주머니",f:"lady",say:"우리 집은 어제 다 팔았어. 구두 닦는 아이까지 주식 얘기를 하더라고. 너는 더 살 거니?",ask:"다들 샀으면 이제 누가 더 사 주겠어? 그 생각을 하니 겁이 나더라.",log:"바구니 든 아주머니네는 주식을 다 팔았다"}},
+ "1929-10-23":{h:"하루 만에 값이 뚝 떨어졌다. 전보가 쌓인다",fx:1,tele:1},
+ "1929-10-29":{news:1,d:"1929년 10월 29일 화요일",h:"너도나도 판다",ph:"ph1",cr:"위키미디어 공용",b:"산다는 사람이 없어 값을 찍는 기계가 몇 시간이나 늦었다.",c:()=>G.u.stock>0?[["주식 다 팔기",()=>tradeTo("stock",0)],["버티기",()=>{}]]:[["지금 주식 사기",()=>tradeTo("stock",.5),"현금 절반"],["지켜보기",()=>{}]],log:"뉴욕 주식 시장이 무너졌다"},
+ "1929-11-30":{who:"양복 아저씨",f:"broker",say:"거봐, 다시 오르잖아. 바닥은 지났어. 이럴 때 사는 사람이 부자가 되는 거야.",ask:"바닥인지 어떻게 아냐고? 그야 느낌이지. 아는 사람이 어디 있어.",c:[["주식 사기",()=>tradeTo("stock",.5),"현금 절반"],["안 살래",()=>{}]],log:"양복 아저씨가 바닥은 지났다고 했다",alt:{who:"프랭크",f:"frank",say:"요즘 전보가 줄었어. 주식 산다는 사람이 없거든. 그런데 값은 조금 올랐대. 너라면 살래?",ask:"전보가 줄면 사려는 사람도 줄었다는 거잖아. 오래 오를지는 모르겠어.",log:"프랭크가 배달할 전보가 줄었다"}},
+ "1930-04-17":{h:"다섯 달째 오름세다. 신문은 봄이 왔다고 썼다"},
+ "1930-06-30":{h:"물건이 안 팔린다. 문 닫는 공장이 늘었다"},
+ "1930-11-30":{who:"바구니 든 아주머니",f:"lady",say:"은행이 문을 닫는대. 줄이 벌써 길 끝까지 섰어. 맡긴 돈 있으면 얼른 찾아.",ask:"은행은 맡은 돈을 거의 다 빌려줘. 한꺼번에 찾으러 가면 내줄 돈이 없어.",c:()=>G.u.save>0?[["예금 다 찾기",()=>{G.out=1;tradeTo("save",0)}],["그대로 두기",()=>{}]]:[["나는 맡긴 돈 없어",()=>{}]],log:"은행이 문을 닫는다는 소문이 돌았다",alt:{who:"양복 아저씨",f:"broker",say:"은행이 문을 닫는다고? 저렇게 큰 건물이 왜 망해. 소문 믿고 줄 서는 사람만 바보지.",ask:"안에 돈이 얼마나 있냐고? 그건 나도 못 봤는데."}},
+ "1930-12-11":{news:1,d:"1930년 12월 11일",h:"은행 문이 닫혔다",ph:"bank",b:"뉴욕에서만 수십만 명의 돈이 묶였다.",pre:()=>{if(G.u.save>0){G.bk=1;const v=val("save");G.u.save/=2;G.bank=v/2;return `네가 맡긴 돈은 ${won(v/2)}만 돌아왔다.`}return G.out?"네 돈은 그 전에 찾아서 무사하다.":""},c:[["받아들이기",()=>{}]],log:"뉴욕의 큰 은행이 문을 닫았다"},
+ "1931-02-28":{news:1,d:"1931년 2월",h:"공짜 수프 줄",ph:"ph2",cr:"미국 국립문서기록관리청",b:"시카고에서 일자리를 잃은 사람들이 한 끼를 얻으려고 줄을 섰다.",c:[["계속 보기",()=>{}]],log:"일자리를 잃은 사람들이 수프를 받으려고 줄을 섰다"},
+ "1931-06-30":{h:"한 달 새 껑충 올랐다",who:"양복 아저씨",f:"broker",say:"봤지? 한 달 만에 이만큼 올랐어. 대통령도 나섰다고. 이번엔 진짜야.",ask:"지난번에도 그렇게 말했다고? 이번엔 다르다니까.",c:Q("stock"),log:"양복 아저씨가 이번엔 진짜라고 했다",alt:{who:"바구니 든 아주머니",f:"lady",say:"주식값이 올랐다며? 우리 동네 공장은 아직 문이 잠겨 있던데.",ask:"공장이 안 도는데 회사가 무슨 돈을 벌겠니.",log:"동네 공장은 아직 닫혀 있었다"}},
+ "1931-09-30":{h:"또 무너졌다. 이제 이 방에 오는 사람이 없다",fx:1,who:"프랭크",f:"frank",say:"아직 주식을 든 사람들은 안 팔면 잃은 게 아니래. 너도 그렇게 생각해?",ask:"엄마한테 물어봤더니, 안 팔아도 지금 그 값인 건 똑같대.",c:Q("stock"),log:"프랭크가 안 팔면 잃은 게 아니냐고 물었다",alt:{who:"모자 쓴 아저씨",f:"uncle",say:"조금만 더 버티면 본전이야. 여태 기다린 게 아깝지도 않아?",ask:"본전이 언제 오냐고? 그걸 알면 내가 여기 있겠어.",log:"모자 쓴 아저씨는 본전을 기다렸다"}},
+ "1932-04-30":{h:"신문에서 주식 소식이 사라졌다",who:"모자 쓴 아저씨",f:"uncle",say:"나도 다 잃었어. 100원 하던 게 15원이 됐으니 이젠 싸지 않아?",ask:"더 떨어질 수 있냐고? 그럼. 싸졌다고 끝난 건 아니더라.",c:Q("stock"),log:"100원 하던 주식이 15원이 됐다",alt:{who:"양복 아저씨",f:"broker",say:"이제 주식은 쳐다보기도 싫어. 평생 안 살 거야. 너는?",ask:"무서워서 그래. 예전에는 값도 안 보고 샀는데 말이야.",log:"양복 아저씨는 주식을 안 사겠다고 했다"}}
+},
+ quiz:["10월 29일에 왜 다들 한꺼번에 팔았을까?",["빌린 돈을 갚아야 해서","맞아. 값이 떨어지니까 빌려준 사람들이 돈부터 갚으래. 그래서 너도나도 팔았고, 값은 더 떨어졌어."],["금값이 갑자기 올라서","금값은 나라가 정해 놔서 그대로였어. 빌린 돈을 갚으려고 판 사람이 많았던 거야."],["회사들이 그날 다 망해서","공장이 문을 닫은 건 그다음이야. 그날은 빌린 돈을 갚으려고 판 사람이 많았어."]],
+ bye:"우리 집은 빚이 남았어. 엄마가 바느질해서 조금씩 갚고 있어.<br>너도 빌릴 때는 못 갚으면 어떻게 되는지부터 물어봐.",
+ wi:[["loan","빌려서 주식을 샀다면",S=>S*3*.99*PR("stock","1929-10-29")*.99-S*2,"--up"],IF("stock","주식만 샀다면"),["save","예금만 했다면",S=>S*.99*.5*pE("save"),"--sv"]],half:{save:.5},
+ say:R=>R.loan?"빌린 돈으로는 오를 때까지 기다릴 수 없어":R.r>.05?"이득을 봤네. 운일까, 실력일까":R.bk?"은행도 문을 닫을 때가 있었어":R.st?"주식값이 돌아오는 데 25년 걸렸어":"안 사서 지켰네. 알고 그런 거야? ㅋㅋ",mixsay:"나누면 크게 못 벌어도 크게 안 잃어"},
+{id:"2b",ch:1,y:2020,place:"서울, 약국 앞 긴 줄",tease:"1929년이랑 똑같을 것 같지? ㅋㅋ",im:"s2b1",pos:"80% 45%",K:["stock","save","gold"],main:"stock",mainName:"주식값",end:"12월",
+ who:"젊은 아빠",f:"dad",hi:"너 누구 집 애니? 우리 애랑 똑 닮았네.<br>나는 올해 주식을 좀 해 볼까 하는데.",cta:"올해 끝까지 불려 보기",start:"새해다. 무엇부터 사 볼까",pastName:"지난 일곱 달",
+ why:{gold:"불안할 때 찾는 사람이 많아. 이자는 안 붙어"},sc:[["2020-01-02","s2b2","50% 35%"],["2020-03-12","s2b1","70% 40%"],["2020-06-30","s2b2","50% 35%"]],
+ ev:{
+ "2020-01-20":{h:"낯선 감기가 돌기 시작했다. 다들 금방 지나갈 거라고 한다"},
+ "2020-02-14":{who:"젊은 엄마",f:"mom",say:"감기는 금방 지나간대. 회사들도 멀쩡하다더라. 주식 더 사도 되겠지?",ask:"누가 그랬냐고? 뉴스에서 그러던데. 근데 약국 앞 줄은 자꾸 길어지네.",c:Q("stock"),log:"엄마는 감기가 금방 지나갈 거라고 했다"},
+ "2020-02-28":{h:"값이 뚝 떨어졌다. 거리에 사람이 없다",fx:1},
+ "2020-03-12":{news:1,d:"2020년 3월 12일",h:"마스크를 사려는 줄",ph:"p2b",cr:"시흥시, 공공누리 1유형",b:"약국 앞 줄이 길다. 가게들은 문을 닫고 주식값은 날마다 떨어진다.",c:Q("stock"),log:"약국 앞에 마스크 줄이 길게 섰다"},
+ "2020-03-19":{who:"젊은 아빠",f:"dad",fx:1,say:"두 달 만에 3분의 1이 사라졌어. 다들 1929년 같다고 해. 너라면 팔래, 살래?",ask:"여기가 바닥이냐고? 아무도 몰라. 아빠도 무서워.",c:Q("stock"),log:"주식값의 3분의 1이 사라졌다"},
+ "2020-04-29":{h:"조금씩 오른다. 그래도 아무도 믿지 않는다"},
+ "2020-05-29":{who:"젊은 엄마",f:"mom",say:"나라마다 돈을 많이 풀었대. 이자는 거의 없고. 그래서 다들 주식을 산다네.",ask:"풀린 돈이 어디로 가겠어? 이자가 적으니 주식으로 가는 거지.",c:Q("stock"),log:"나라마다 돈을 많이 풀었다"},
+ "2020-07-31":{h:"금값이 껑충 뛰었다. 불안한 사람들이 금을 샀다"},
+ "2020-10-30":{who:"젊은 아빠",f:"dad",say:"또 떨어지네. 이번엔 진짜 팔까 봐. 너는?",ask:"왜 파냐고? 봄에 놀란 게 아직 안 가셔서 그래.",c:Q("stock"),log:"아빠는 또 팔까 고민했다"},
+ "2020-11-30":{h:"지난봄에 판 사람들이 한숨을 쉰다"}},
+ quiz:["1929년에는 25년이 걸렸어. 이번에는 왜 몇 달 만에 돌아왔을까?",["나라가 얼른 돈을 풀어서","맞아. 나라마다 이자를 낮추고 돈을 풀었어. 그런데 다음에도 이렇게 빨리 돌아온다는 약속은 없어."],["감기가 바로 사라져서","감기는 오래갔어. 나라마다 이자를 낮추고 돈을 풀어서 먼저 오른 거야. 다음에도 그럴지는 몰라."],["회사들이 값을 정해서","회사가 정하는 게 아니야. 나라마다 이자를 낮추고 돈을 풀었어. 다음에도 그럴지는 몰라."]],
+ bye:"바로 써야 되는 돈으로 샀으면 못 기다렸을 거야.<br>오래 둘 수 있는 돈인지부터 봐. 조심히 가!",
+ wi:[["stock","3월에 놀라서 팔았다면",S=>S*.99*PR("stock","2020-03-19")*.99,"--up"],IF("stock","주식만 샀다면"),IF("save","예금만 했다면")],
+ say:R=>R.r>20?"무서운 봄을 넘겼네. 다음에도 넘길 수 있을까":R.r>.05?"이득을 봤네. 운일까, 실력일까":R.st?"떨어질 때 팔면 오를 때는 구경만 하게 돼":"안 사면 안 잃어. 대신 오를 때도 그대로지",mixsay:"나누면 놀랄 일이 줄어들어"},
+/* ---------------- 3장 석유 ---------------- */
+{id:"3a",ch:2,y:1973,place:"미국, 시골 주유소",tease:"통에서 떨어지지나 마 ㅋㅋ",im:"s3a1",pos:"45% 45%",K:["oil","stock","gold"],main:"oil",mainName:"석유값",end:"1974년 여름",
+ who:"데비",f:"debi",hi:"거기 너! 그 통 좀 잡아!<br>여기가 석유로 유명한 동네야.",cta:"1974년 여름까지 불려 보기",start:"드럼통이 굴러다닌다. 무엇부터 살까",
+ why:{oil:"자동차도 난로도 이걸로 움직여",gold:"불안할 때 찾는 사람이 많아. 이자는 안 붙어"},
+ sc:[["1973-09-15","s3a1","50% 40%"],["1973-12-10","s3a2","50% 40%"],["1974-04-15","s3a1","50% 40%"]],
+ ev:{
+ "1973-10-06":{who:"주유소 할아버지",f:"gramps",say:"석유는 뭐 하러 사 두니? 내가 40년째 파는데 석유는 늘 쌌단다.",ask:"먼 나라에서 전쟁이 났다고? 글쎄, 금방 끝나겠지.",c:Q("oil"),log:"주유소 할아버지는 석유가 늘 쌌다고 했다"},
+ "1973-10-16":{h:"석유를 파는 나라들이 값을 올렸다",fx2:1},
+ "1973-11-01":{who:"우유 트럭 아저씨",f:"ic:oil",say:"여름에 기름이 모자라서 문 닫은 주유소가 있었어. 모자라면 오르는 법이지. 나라면 사 둔다.",ask:"그럼 아저씨는 샀냐고? 우리 집 마당에는 쌓아 둘 데가 없어.",c:Q("oil"),log:"우유 트럭 아저씨는 석유를 사 두겠다고 했다"},
+ "1973-11-20":{news:1,d:"1973년 가을",h:"기름 없음",ph:"p3a",cr:"미국 국립문서기록관리청",b:"석유를 파는 나라들이 미국에는 안 팔겠다고 했다. 주유소마다 기름이 떨어졌다.",c:Q("oil"),log:"주유소에 기름 없음 팻말이 붙었다"},
+ "1973-12-10":{h:"기름을 아끼려고 거리의 불을 껐다"},
+ "1974-01-01":{h:"석유값이 하루아침에 또 두 배로 뛰었다",fx2:1},
+ "1974-01-20":{who:"데비",f:"debi",say:"아침인데 깜깜하지? 불을 아끼려고 온 나라가 시계를 한 시간 앞당겼어. 아빠 트럭은 기름이 없어서 서 있어.",ask:"왜 우유값도 올랐냐고? 우유가 걸어서 오니? 트럭에 실어 오잖아.",c:Q("oil"),log:"데비네 우유 트럭이 멈췄다"},
+ "1974-03-18":{h:"다시 석유를 팔기로 했다. 그런데 값은 안 내린다"},
+ "1974-05-15":{who:"주유소 할아버지",f:"gramps",say:"주유소 문을 다시 열었단다. 석유는 이제 계속 이 값일까?",ask:"40년을 팔아도 그건 모르겠더라.",c:Q("oil"),log:"할아버지가 주유소를 다시 열었다"}},
+ quiz:["석유값이 왜 네 배가 됐을까?",["쓸 사람은 그대로인데 덜 팔아서","맞아. 필요한 사람은 그대로인데 파는 양이 줄었어. 모자라면 비싸져."],["땅속 석유가 다 떨어져서","땅속에는 많이 남아 있었어. 파는 나라들이 덜 팔아서 모자랐던 거야."],["트럭이 갑자기 늘어서","트럭은 그대로였어. 파는 나라들이 덜 팔아서 모자랐던 거야."]],
+ bye:"다음에 값이 오르는 걸 보면 이것도 생각해 봐.<br>값이 오르면 누가 힘들어지는지. 잘 가!",
+ wi:[IF("oil","석유만 샀다면"),IF("stock","주식만 샀다면"),IF("gold","금만 샀다면")],
+ say:R=>R.r>100?"크게 이득을 봤네. 데비네 트럭은 아직 서 있지만":R.r>.05?"이득을 봤네. 석유도 좀 샀나 봐":R.r<-.05?"석유가 오르면 회사들은 힘들어져":"돈은 그대로인데 살 수 있는 석유는 4분의 1이야",mixsay:"셋 중 하나가 크게 올라도 몫이 생겨"},
+{id:"3b",ch:2,y:1985,place:"서울, 겨울 석유 가게",tease:"한 번 맛봤다 이거지? ㅋㅋ",im:"s3b1",pos:"45% 45%",K:["oil","save","gold"],main:"oil",mainName:"석유값",end:"1986년 겨울",
+ who:"영호",f:"yeong",hi:"너도 석유 사러 왔어?<br>나는 난로에 넣을 거.",cta:"1986년 겨울까지 불려 보기",start:"석유 가게 앞 줄이 길다. 무엇부터 살까",
+ why:{oil:"집집마다 난로에 넣어. 그래서 겨울에 줄이 길어",gold:"불안할 때 찾는 사람이 많아. 이자는 안 붙어"},
+ sc:[["1985-11-15","s3b1","45% 50%"],["1986-01-15","s3b2","50% 45%"],["1986-07-15","s3b3","40% 35%"]],
+ ev:{
+ "1985-12-15":{who:"석유 가게 아저씨",f:"oilman",say:"석유는 땅에 묻힌 만큼밖에 없어. 벌써 두 번이나 크게 올랐단다. 지금 사 두렴.",ask:"요즘 왜 조금씩 내리냐고? 그건 잠깐이야, 잠깐.",c:Q("oil"),log:"석유 가게 아저씨는 석유가 또 오른다고 했다"},
+ "1986-01-15":{who:"영호",f:"yeong",say:"사우디에서 일하는 아버지가 편지를 보냈어. 그 나라가 석유를 전보다 훨씬 많이 퍼낸대.",ask:"많이 퍼내면 남아돌 수도 있겠네. 나는 아버지 언제 오시는지만 봤어.",c:Q("oil"),log:"영호 아버지가 석유를 많이 퍼낸다고 편지에 썼다"},
+ "1986-02-15":{h:"석유값이 한 달 만에 뚝 떨어졌다",fx:1},
+ "1986-03-15":{h:"석유 나라들이 서로 더 많이 팔려고 한다"},
+ "1986-04-15":{who:"석유 가게 아저씨",f:"oilman",say:"이렇게 싼 석유는 오랜만이야. 이제 오를 일만 남았지. 더 살래?",ask:"지난번에도 오른다고 했다고? 허허, 기억력도 좋구나.",c:Q("oil"),log:"아저씨는 이제 오를 일만 남았다고 했다"},
+ "1986-07-15":{who:"영호 아버지",f:"yfather",say:"석유값이 떨어지니 짓던 건물이 멈췄어. 그래서 일찍 돌아왔단다.",ask:"다시 오르느냐고? 거기 사람들도 모른다더라.",c:Q("oil"),log:"영호 아버지가 일찍 돌아오셨다"},
+ "1986-08-15":{h:"석유 나라들이 덜 퍼내기로 했다. 값이 조금 올랐다"},
+ "1986-11-15":{h:"난로에 넣을 석유가 작년보다 싸다"}},
+ quiz:["땅에 묻힌 만큼밖에 없다는 석유가 왜 싸졌을까?",["서로 많이 퍼내서 남아돌아서","맞아. 흔해지면 싸져. 땅에 얼마나 있는지보다 지금 얼마나 파는지가 더 셌어."],["사람들이 난로를 다 버려서","난로는 그대로 있었어. 석유 나라들이 서로 많이 퍼내서 남아돌았던 거야."],["오래된 석유가 상해서","석유는 안 상했어. 석유 나라들이 서로 많이 퍼내서 남아돌았던 거야."]],
+ bye:"그러게 우리 아버지한테 먼저 물어보지 그랬어.<br>다음엔 꼭 끝까지 물어보고 골라!",
+ wi:[IF("oil","석유만 샀다면"),IF("save","예금만 했다면"),IF("gold","금만 샀다면")],
+ say:R=>R.r>.05?"이득을 봤네. 지난번처럼 안 한 덕분이야":R.r<-.05?"지난번에 오른 게 이번에도 오르진 않아":"안 사서 지켰네. 편지를 제대로 읽었나 봐",mixsay:"석유가 반으로 줄어도 나머지가 버텨 줬어"},
+/* ---------------- 4장 금 ---------------- */
+{id:"4a",ch:3,y:1979,place:"뉴욕, 금 가게 앞",tease:"줄이 길면 따라 서고 싶지? ㅋㅋ",im:"s4a1",pos:"50% 40%",K:["gold","stock","save"],main:"gold",mainName:"금값",end:"1982년 여름",
+ who:"리사",f:"lisa",hi:"금 사러 왔어? 팔러 왔어?<br>여기는 날마다 줄이 길어.",cta:"1982년 여름까지 불려 보기",start:"금 가게 앞이 북적인다. 무엇부터 살까",
+ why:{gold:"아주 오래전부터 돈처럼 쓰였어. 이자는 안 붙어"},sc:[["1979-07-15","s4a1","50% 40%"]],
+ ev:{
+ "1979-09-15":{who:"금니 아저씨",f:"furman",say:"물건값이 자꾸 오르잖니. 돈은 들고 있을수록 살 수 있는 게 줄어. 그래서 나는 금을 산다.",ask:"금값이 비싼 건 아니냐고? 두 달 만에 꽤 오르긴 했지.",c:Q("gold"),log:"금니 아저씨는 금을 산다고 했다"},
+ "1979-11-15":{h:"이란에서 미국 사람들이 붙잡혔다. 불안한 사람들이 금을 산다"},
+ "1979-12-15":{h:"금 가게 앞 줄이 길 끝까지 섰다"},
+ "1980-01-10":{who:"금니 아저씨",f:"furman",say:"금값이 반년 만에 두 배야. 금니를 빼서 파는 사람도 있어. 더 사 둬야지?",ask:"왜 사냐고? 지난주에도 올랐고 오늘도 올랐으니까!",c:Q("gold"),log:"금값이 반년 만에 두 배가 됐다"},
+ "1980-01-21":{who:"리사네 할머니",f:"lgran",say:"나는 오늘 목걸이를 팔련다. 우리 집 지붕이 새거든.",ask:"더 오를지도 모르지. 그래도 오늘 밤에 비 맞는 건 싫단다.",c:Q("gold"),log:"리사네 할머니가 목걸이를 팔았다"},
+ "1980-01-23":{h:"이틀 만에 금값이 뚝 떨어졌다",fx:1},
+ "1980-03-15":{who:"금니 아저씨",f:"furman",say:"싸졌을 때가 기회야. 금은 몇천 년 전에도 돈이었어. 다시 오를 거다.",ask:"언제 오르냐고? 그건 금한테 물어봐야지.",c:Q("gold"),log:"금니 아저씨는 금값이 다시 오를 거라고 했다"},
+ "1980-07-15":{h:"금값이 다시 올랐다. 줄도 다시 길어졌다"},
+ "1980-11-15":{who:"은행 창구",f:"ic:save",say:"100원을 1년 맡기면 14원을 더 얹어 드려요. 금은 이자를 안 주죠?",ask:"이자가 왜 이렇게 높냐고요? 오르는 물건값을 잡으려고 나라에서 올렸대요.",c:Q("save"),log:"은행 이자가 14퍼센트까지 올랐다"},
+ "1981-08-15":{h:"금 가게 앞이 한산하다. 다들 은행으로 간다"},
+ "1981-12-15":{who:"리사",f:"lisa",say:"할머니 지붕은 이제 안 새. 너는 아직 금 들고 있어?",ask:"금값이 어떻게 됐냐고? 이제 아무도 안 물어봐.",c:Q("gold"),log:"리사네 지붕은 이제 안 샌다"}},
+ quiz:["할머니는 금값이 제일 비싼 날 금을 팔았어. 어떻게 알았을까?",["몰랐어. 지붕을 고쳐야 했어","맞아. 제일 비싼 날인 줄은 아무도 몰랐어. 할머니는 돈 쓸 데가 있어서 판 거야."],["신문에 나와서","그날 신문에도 그런 말은 없었어. 할머니는 지붕을 고쳐야 해서 판 거야."],["금니 아저씨가 알려 줘서","아저씨는 더 사라고 했잖아. 할머니는 지붕을 고쳐야 해서 판 거야."]],
+ bye:"살 이유만 세지 말고 지금 값이 얼마나 비싼지도 봐.<br>곧 돈 쓸 데가 있는지도. 잘 가!",
+ wi:[["gold","제일 비싼 날 금을 샀다면",S=>S*.99*pE("gold")/PR("gold","1980-01-21"),"--up"],IF("gold","처음부터 금만 샀다면"),IF("save","예금만 했다면")],
+ say:R=>R.r>40?"언제 사고팔지 잘 골랐네. 운일까, 실력일까":R.r>.05?"이득을 봤네. 제일 비싼 날은 지나가야 알아":R.r<-.05?"줄이 제일 길 때 값도 제일 비쌌어":"줄을 그냥 지나갔네. 이것도 선택이야",mixsay:"금만 사면 심장이 바쁘고, 나누면 덜 바빠"},
+{id:"4b",ch:3,y:1998,place:"서울, 은행 앞 긴 줄",tease:"이번엔 내가 할 말이 없네",im:"s4b1",pos:"30% 40%",story:1,who:"은정",f:"eun",
+ st:[{who:"은행 할아버지",f:"clerk",say:"어서 오렴. 1년 전에는 1달러에 900원도 안 했는데, 지금은 1,700원 가까이 한단다.",c:["그게 왜 문제예요?"]},
+ {who:"은행 할아버지",f:"clerk",say:"외국에서 빌린 돈은 달러로 갚아야 하거든. 그런데 나라에 달러가 모자라.",c:["그럼 어떻게 해요?"]},
+ {news:1,d:"1998년 1월",h:"금을 모읍니다",ph:"p4b",cr:"국가기록원, CC BY-SA 4.0",b:"집에 있는 금을 모아 외국에 팔고 달러를 받아 오자는 것이다.",c:["줄 서 보기"]},
+ {who:"은정",f:"eun",say:"첫돌 때 우리 아빠가 해 준 반지야. 우리 집에 금은 이제 이거밖에 없어. 내고 싶은데, 아까워.",c:["같이 내러 가자","하루만 더 생각해 보자"],r:["그래. 내가 정한 거니까 괜찮아. 손이 좀 허전하네.","응. 다들 낸다고 꼭 오늘 낼 필요는 없지. 내일 다시 올게."]},
+ {who:"은정",f:"eun",say:"나중에 돈으로 돌려준대. 그래도 이 반지는 다시 안 돌아오잖아.<br>너도 뭘 팔기 전에 물어봐. 다시 살 수 있는 건지.",c:["집으로 돌아가기"]}],
+ fact:"몇 달 동안 약 351만 명이<br>금 227톤을 내놓았어",say:()=>""},
+/* ---------------- 5장 땅과 집 ---------------- */
+{id:"5a",ch:4,y:1991,place:"도쿄, 우동집 옆 빈터",tease:"아무 데나 밟지 마 ㅋㅋ",im:"s5a1",pos:"50% 45%",K:["land","stock","save"],main:"land",mainName:"땅값",end:"2004년",yr:1,
+ who:"켄타",f:"kenta",hi:"밟지 마! 거기 비싼 데야!<br>장난이야. 근데 비싼 건 진짜야.",cta:"2004년까지 불려 보기",start:"빈터 하나가 자동차보다 비싸다. 무엇부터 살까",
+ why:{land:"빈터를 여럿이 나눠 산다고 치자. 땅은 더 만들 수 없어"},sc:[["1991-03-31","s5a1","50% 45%"],["2000-12-31","s5a2","60% 35%"]],
+ ev:{
+ "1991-12-31":{who:"은행 아저씨",f:"ic:save",say:"땅은 더 만들 수가 없죠. 네 돈만큼 빌려드릴 테니 크게 사시죠. 땅값은 안 떨어집니다.",ask:"떨어진 적이 없냐고요? 제가 일하는 동안은 없었어요.",c:()=>[["빌려서 땅 사기",()=>borrow("land",1)],["안 빌릴래요",()=>{}]],log:"은행 아저씨가 땅 살 돈을 빌려준다고 했다"},
+ "1992-12-31":{h:"땅값이 크게 내렸다. 주식값은 더 내렸다",fx:1},
+ "1993-12-31":{who:"우동집 손님",f:"ic:house",say:"우리 부부는 둘이 벌어도 집을 못 사서 멀리 이사 갑니다. 살 사람이 떠나면 이 땅은 누가 사요?",ask:"땅값이 내렸는데도 못 사냐고? 아직도 너무 비싸요.",c:Q("land"),log:"손님이 집을 못 사서 이사를 간다고 했다"},
+ "1995-12-31":{who:"은행 아저씨",f:"ic:save",say:()=>G.debt>0?"땅값이 너무 떨어졌습니다. 더는 못 빌려드려요. 땅을 팔아서 갚으시죠.":"이제 맡겨도 이자가 거의 안 붙어요. 나라에서 이자를 낮췄거든요.",ask:"그때는 안 떨어진다고 했다고요? 제가 그랬나요.",c:()=>G.debt>0?[["다 팔고 갚기",()=>repay()],NO("벌어서 갚을게요")]:Q("save")(),log:"은행 아저씨의 말이 달라졌다"},
+ "1997-12-31":{h:"이름난 은행과 증권 회사가 문을 닫았다"},
+ "1999-12-31":{who:"켄타",f:"kenta",say:"주식은 좀 올랐대. 옆 빈터는 아직도 내려가고. 이제는 팔아야 할까?",ask:"아버지한테 물어봤는데 우동만 젓고 계셔.",c:Q("land"),log:"켄타네 옆 빈터 값이 계속 내려갔다"},
+ "2002-12-31":{who:"어른이 된 켄타",f:"kdad",say:"땅 살 때 빌린 돈을 우동 팔아서 갚고 있어. 이제 몇 년만 더 하면 돼.",ask:"땅은 더 못 만드는 거 맞아. 근데 하나뿐이라고 누가 자꾸 더 비싸게 사 주는 건 아니더라.",c:Q("land"),log:"켄타네는 우동을 팔아 빚을 갚고 있었다"}},
+ quiz:["땅은 더 못 만드는데 왜 값이 떨어졌을까?",["더 비싸게 사 줄 사람이 없어서","맞아. 하나뿐이어도 사 줄 사람이 없으면 값은 내려가."],["땅이 점점 줄어들어서","땅은 그대로 있었어. 더 비싸게 사 줄 사람이 없어진 거야."],["우동이 안 팔려서","우동은 잘 팔렸어. 더 비싸게 사 줄 사람이 없어진 거야."]],
+ bye:"빌려준다는 사람이 많을 때일수록 조심해.<br>풀은 안 뽑고 가도 돼!",
+ wi:[IFL("land","빌려서 땅을 샀다면"),IF("land","땅만 샀다면"),IF("save","예금만 했다면")],
+ say:R=>R.loan?"땅값은 내려가도 빚은 안 내려가":R.r>.05?"이득을 봤네. 땅을 그냥 지나갔구나":R.r<-.05?"안 떨어진다던 땅이 3분의 1도 안 남았어":"안 사서 지켰네. 켄타네가 부러워하겠다",mixsay:"나눴어도 줄었어. 그래도 땅만 산 것보단 나아"},
+{id:"5b",ch:4,y:1966,place:"서울 한강 남쪽, 무밭",tease:"신발 버릴 각오 해 ㅋㅋ",im:"s5b1",pos:"30% 45%",K:["land"],main:"land",mainName:"밭값",end:"1970년 여름",cap:{land:.1},
+ who:"경수",f:"gyeong",hi:"거기 밭 주인! 거름 튀어. 비켜!<br>우리 무가 제일 맛있어.",cta:"1970년 여름까지 지내기",start:"무밭 한 귀퉁이를 판다고 한다. 사 볼까",
+ why:{land:"경수네가 내놓은 밭은 작아. 네 돈의 10분의 1까지만 살 수 있어"},sc:[["1966-01-15","s5b1","50% 45%"],["1967-12-15","s5b2","50% 40%"]],
+ ev:{
+ "1966-07-15":{h:"강에 다리를 놓는다고 돌 깨는 소리가 들린다"},
+ "1967-01-15":{who:"양복 입은 아저씨",f:"ic:land",say:"이 밭 파실래요? 처음 값의 세 배를 쳐 드리죠.",ask:"왜 이렇게 많이 주냐고? 그냥 마음에 들어서. 이 종이? 아, 아무것도 아니야.",c:()=>G.u.land>0?[SL("land","세 배 받고 팔기"),NO("안 팔래요")]:[BU("land",1,"나도 밭 사기"),NO("구경만 할래요")],log:"양복 입은 아저씨가 밭값을 세 배 준다고 했다"},
+ "1967-12-15":{who:"경수 아버지",f:"gdad",say:"누나 등록금 낼 날이 다가오는구나. 이 밭을 팔아야 하나 싶다.",ask:"기다리면 더 오를지도 모르지. 등록금 내는 날은 안 기다려 주지만.",c:Q("land"),log:"경수 아버지가 등록금 때문에 밭을 팔까 고민했다"},
+ "1968-02-01":{h:"서울에서 부산까지 고속도로를 놓기 시작했다"},
+ "1969-08-15":{who:"양복 입은 아저씨",f:"ic:land",say:"또 왔어요. 이번에는 처음 값의 열다섯 배. 이제는 파시죠?",ask:"지도를 보고 온 거 아니냐고? 눈치가 빠르네.",c:()=>G.u.land>0?[SL("land","열다섯 배 받고 팔기"),NO("안 팔래요")]:[BU("land",1,"지금이라도 사기"),NO("구경만 할래요")],log:"밭값이 처음의 열다섯 배가 됐다"},
+ "1969-12-26":{h:"한강에 새 다리가 놓였다. 차가 강을 건너온다",fx2:1}},
+ quiz:["양복 입은 아저씨는 왜 밭값을 세 배나 줬을까?",["길이 날 곳을 먼저 알아서","맞아. 다리와 길이 어디로 나는지 지도를 먼저 본 거야. 우리는 돌 깨는 소리만 들었고."],["무가 맛있어서","무가 맛있긴 하지. 그런데 다리와 길이 날 곳을 먼저 알고 온 거야."],["돈이 너무 많아서","그것도 맞겠지만, 다리와 길이 날 곳을 먼저 알고 온 거야."]],
+ bye:"다음에 누가 갑자기 세 배를 준다고 하면<br>왜 주는지부터 물어봐. 나도 그럴 거야.",byef:"gy2",
+ wi:[IF("land","끝까지 들고 있었다면"),["land","세 배에 팔았다면",S=>S*.9+S*.1*.99*PR("land","1967-01-15")*.99,COL.land],["cash","안 샀다면",S=>S,"--cs2"]],
+ say:R=>R.r>200?"끝까지 들고 있었네. 경수네는 못 기다렸는데":R.r>.05?"이득을 봤네. 조금만 더 기다렸으면 어땠을까":"무만 먹고 왔구나. 무는 맛있었지?",mix:0},
+/* ---------------- 6장 예금과 이자 ---------------- */
+{id:"6a",ch:5,y:1998,place:"서울, 은정이네 안방",tease:"양말 두 겹 신고 와 ㅋㅋ",im:"s6a1",pos:"50% 40%",K:["save","house","stock"],main:"save",mainName:"맡긴 돈",end:"1999년 봄",
+ who:"은정",f:"eun",hi:"일단 들어와. 얇게 입고 다니네.<br>보일러는 저녁에만 틀어.",cta:"1999년 봄까지 불려 보기",start:"방바닥이 차갑다. 무엇부터 해 볼까",
+ why:{house:"집 한 채를 여럿이 나눠 산다고 치자",save:"은행에 맡기는 돈이야. 이자가 조금씩 붙어"},sc:[["1998-01-02","s6a1","50% 40%"],["1998-08-31","s6a2","60% 40%"],["1998-12-31","s6a3","50% 40%"]],
+ ev:{
+ "1998-01-31":{who:"은정이 아빠",f:"edad",say:"집값은 안 떨어진단다. 나도 3천만 원을 빌려서 샀어. 너도 빌려서 사 두렴.",ask:"이자가 바뀔 수도 있냐고? 계약서에 아주 작은 글씨로 적혀 있긴 하더라.",c:()=>[["빌려서 집 사기",()=>borrow("house",1)],["안 빌릴래요",()=>{}]],log:"은정이 아빠는 집을 살 때 돈을 빌렸다고 했다"},
+ "1998-02-28":{who:"은행 창구",f:"ic:save",say:"1년만 맡겨도 100만 원에 16만 원을 얹어 드려요. 이런 이자는 저도 처음 봐요.",ask:"왜 이렇게 많이 주냐고요? 나라에 달러가 모자라서 돈을 붙잡아 두려는 거래요.",c:Q("save"),log:"은행 이자가 1년에 16퍼센트가 됐다"},
+ "1998-03-31":{news:1,d:"1998년 봄",h:"갚을 이자가 늘었다",ph:"p6a",cr:"Yusuke Kawasaki, CC BY 2.0",b:"빌린 돈의 이자가 1년에 13.7퍼센트에서 19.9퍼센트로 올랐다.",c:()=>G.debt>0?[["집 팔고 빚 갚기",()=>repay()],NO("이자 내며 버티기")]:Q("house")(),log:"빌린 돈의 이자가 19.9퍼센트로 올랐다"},
+ "1998-06-30":{h:"문 닫는 회사가 줄을 잇는다. 주식값이 반으로 줄었다",fx:1},
+ "1998-08-31":{who:"은정",f:"eun",say:"우리 집 팔았어. 엄청 싸게. 요즘은 집을 사려는 사람이 없대.",ask:"왜 안 기다렸냐고? 이자 내는 날은 안 기다려 주잖아.",c:()=>G.debt>0?[["나도 팔고 갚기",()=>repay()],NO("조금 더 버티기")]:Q("house")(),log:"은정이네가 집을 팔았다"},
+ "1998-10-31":{h:"이자가 내리기 시작했다. 주식값이 꿈틀한다"},
+ "1998-12-31":{who:"은정이 아빠",f:"edad",say:"다들 어렵다더니 주식은 또 오르는구나. 나는 못 샀다. 너는?",ask:"왜 못 샀냐고? 이사하고 나니 남은 돈이 없더라.",c:Q("stock"),log:"주식값이 다시 올랐다"}},
+ quiz:["우리 집은 왜 집을 싸게 팔아야 했을까?",["빌린 돈의 이자가 올라서","맞아. 월급은 깎였는데 이자는 올랐어. 그래서 집값이 다시 오를 때까지 못 기다렸어."],["감나무가 너무 커서","감나무는 아직도 보고 싶어. 빌린 돈의 이자가 올라서 기다릴 수가 없었어."],["새집이 더 좋아서","새집은 더 작아. 빌린 돈의 이자가 올라서 기다릴 수가 없었어."]],
+ bye:"빌릴 때는 이자가 오르면 어떻게 되는지부터 물어봐.<br>작은 글씨까지 다! 이 감은 떫으니까 갖고만 있어.",
+ wi:[IFL("house","빌려서 집을 샀다면"),IF("house","집만 샀다면"),IF("save","예금만 했다면")],
+ say:R=>R.loan?"집값은 내리고 이자는 올랐어":R.r>40?"주식이 반으로 줄 때 안 놀랐네. 대단한데?":R.r>.05?"이득을 봤네. 이자가 이렇게 높은 때도 있었어":R.r<-.05?"집값도 떨어질 때가 있었어":"돈을 그냥 들고 왔구나. 이자가 16퍼센트였는데",mixsay:"집이 줄어든 만큼을 다른 둘이 채웠어"},
+{id:"6b",ch:5,y:1999,place:"도쿄, 눈 오는 은행 앞",tease:"이자 많이 받을 생각이지? ㅋㅋ",im:"s6b1",pos:"60% 45%",K:["save","stock","dollar"],main:"stock",mainName:"주식값",end:"2001년 가을",
+ who:"켄타",f:"kenta",hi:"너 맞지? 우리 집 옆에 누워 있던 애.<br>나 지금 은행 가는 길이야.",cta:"2001년 가을까지 불려 보기",start:"입김이 하얗다. 무엇부터 해 볼까",
+ why:{dollar:"미국 돈이야. 바꾸는 값이 날마다 달라져"},sc:[["1999-01-04","s6b1","50% 45%"]],
+ ev:{
+ "1999-02-28":{who:"켄타",f:"kenta",say:"40만 원을 1년 맡기면 이자가 얼마인 줄 알아? 200원이래.",ask:"만 원을 맡기면 1년 뒤에 5원을 준다는 거야. 수프도 못 사 먹어.",c:()=>G.u.save>0?[SL("save"),NO("그대로 두기")]:[BU("save"),NO("안 맡길래")],log:"켄타가 40만 원을 맡기면 이자가 200원이라고 했다"},
+ "1999-05-31":{news:1,d:"1999년 일본",h:"이자가 거의 0",ph:"p6b",cr:"Syced, CC0",b:"돈을 빌려서 쓰라고 나라에서 이자를 바닥까지 내렸다.",c:()=>[NO("계속 보기")],log:"일본의 이자가 거의 0이 됐다"},
+ "1999-08-31":{h:"컴퓨터 회사 주식이 날마다 오른다"},
+ "1999-12-31":{who:"켄타",f:"kenta",say:"형들이 컴퓨터 회사 주식을 산대. 안 사면 바보래. 너는?",ask:"왜 오르냐고? 이름에 인터넷이 들어가면 오른대.",c:Q("stock"),log:"다들 컴퓨터 회사 주식을 샀다"},
+ "2000-06-30":{h:"잘 오르던 주식값이 꺾였다",fx:1},
+ "2000-12-31":{who:"켄타",f:"kenta",say:"형들이 이제 주식 얘기를 안 해. 은행에 넣어 둔 사람은 그대로고. 너는 괜찮아?",ask:"다시 오르냐고? 형들도 그것만 물어봐.",c:Q("stock"),log:"형들이 주식 얘기를 안 하기 시작했다"},
+ "2001-06-30":{h:"이자가 낮아도 사람들은 돈을 잘 쓰지 않는다"}},
+ quiz:["이자가 이렇게 적은데 왜 다들 은행에 맡겼을까?",["안 잃는 게 더 중요해서","맞아. 땅도 주식도 떨어지는 걸 본 사람들이라 안 잃는 게 먼저였어."],["은행 앞 수프가 맛있어서","수프는 맛있지. 그보다는 땅도 주식도 떨어지는 걸 봐서 안 잃는 게 먼저였어."],["은행이 억지로 시켜서","아무도 안 시켰어. 땅도 주식도 떨어지는 걸 봐서 안 잃는 게 먼저였어."]],
+ bye:"이자가 높으면 왜 높은지, 낮으면 왜 낮은지 물어봐.<br>감기 조심하고!",
+ wi:[["stock","1999년 말에 주식을 샀다면",S=>S*.99*pE("stock")/PR("stock","1999-12-31"),"--up"],IF("stock","처음부터 주식만 샀다면"),IF("save","예금만 했다면")],
+ say:R=>R.r>15?"다들 살 때 팔았구나. 운일까, 실력일까":R.r>.05?"이득을 봤네. 은행 이자보다는 많아 ㅋㅋ":R.r<-2?"다들 산다고 할 때가 제일 비쌌어":"거의 그대로네. 이자 200원은 어디 갔어? ㅋㅋ",mixsay:"셋으로 나누니 크게 안 흔들려"},
+/* ---------------- 7장 채권과 환율 ---------------- */
+{id:"7a",ch:6,y:2008,place:"뉴욕, 에마네 부엌",tease:"달팽이한테 돈을 걸어 봐 ㅋㅋ",im:"s7a2",pos:"45% 45%",K:["stock","bond","gold"],main:"stock",mainName:"주식값",end:"12월",
+ who:"에마",f:"ema",hi:"달팽이 경주야. 번개가 주식, 베개가 채권.<br>너는 누구한테 걸래?",cta:"올해 끝까지 불려 보기",start:"냉장고에 달팽이 두 마리가 붙어 있다",
+ why:{bond:"돈을 빌려주고 받는 약속 종이야. 정해진 이자를 받아",gold:"불안할 때 찾는 사람이 많아. 이자는 안 붙어"},sc:[["2008-01-02","s7a2","45% 40%"],["2008-09-15","s7a1","50% 40%"],["2008-11-20","s7a2","45% 40%"]],
+ ev:{
+ "2008-02-01":{h:"집값이 내려간다는 뉴스가 자꾸 나온다"},
+ "2008-03-03":{who:"에마네 엄마",f:"emom",say:"우리 회사는 158년이나 됐어. 전쟁도 견뎠지. 나는 모은 돈으로 우리 회사 주식을 사.",ask:"다른 데는 안 샀냐고? 제일 잘 아는 회사니까 제일 많이 넣었지.",c:Q("stock"),log:"에마네 엄마는 다니는 회사 주식을 모았다"},
+ "2008-03-17":{h:"큰 투자 회사 하나가 헐값에 팔렸다"},
+ "2008-05-15":{who:"에마",f:"ema",say:"번개가 다시 앞으로 가! 아빠는 번개가 이긴대. 너도 번개로 옮길래?",ask:"왜 이기냐고? 아빠는 작년에도 번개였대.",c:Q("stock"),log:"번개 달팽이가 다시 앞으로 갔다"},
+ "2008-07-15":{h:"기름값이 올라 빵값도 올랐다"},
+ "2008-09-15":{news:1,d:"2008년 9월 15일",h:"158년 된 회사가 무너졌다",ph:"p7a",cr:"Robert Scoble, CC BY 2.0",b:"집값이 계속 오를 거라 믿고 큰돈을 빌려 집에 넣었던 회사다.",c:Q("stock"),log:"리먼 브러더스가 문을 닫았다"},
+ "2008-09-29":{h:"하루 만에 주식값이 9퍼센트 가까이 떨어졌다",fx:1},
+ "2008-10-10":{who:"에마네 엄마",f:"emom",say:"상자 하나에 다 들어가더라. 모아 둔 돈은 거의 다 우리 회사 주식이었어.",ask:"지금 얼마냐고? 1달러도 안 돼.",c:Q("stock"),log:"에마네 엄마가 상자를 들고 나왔다"},
+ "2008-11-20":{h:"베개 달팽이가 슬슬 앞으로 간다"}},
+ quiz:["번개가 뒤로 갈 때 베개는 왜 버텼을까?",["겁난 사람들이 약속을 찾아서","맞아. 겁난 사람들이 튼튼한 나라가 약속한 채권으로 몰렸어."],["채권은 절대 안 떨어져서","그건 아니야. 망한 회사 채권을 산 사람은 약속한 돈을 못 받았어. 튼튼한 나라 채권으로 몰린 거야."],["달팽이라 느려서","그럴듯한데? 겁난 사람들이 튼튼한 나라가 약속한 채권으로 몰린 거야."]],
+ bye:"제일 잘 아는 회사라고 다 넣지는 마.<br>엄마가 그러는데, 뭘 모르는지를 몰랐대.",
+ wi:[IF("stock","주식만 샀다면"),IF("bond","채권만 샀다면"),IF("gold","금만 샀다면")],
+ say:R=>R.r>.05?"이득을 봤네. 베개한테 잘 걸었어":R.r<-25?"번개한테 너무 많이 걸었네":R.r<-.05?"줄었지만 번개만 산 사람보다는 나아":"구경만 했구나. 달팽이는 귀엽지? ㅋㅋ",mixsay:"하나가 떨어질 때 나머지가 붙잡아 줬어"},
+{id:"7b",ch:6,y:2008,place:"서울, 과자 가게",tease:"초콜릿값이 왜 그래? ㅋㅋ",im:"s7b1",pos:"60% 40%",K:["dollar","stock","save"],main:"dollar",mainName:"달러값",end:"2009년 겨울",
+ who:"과자 가게 사장님",f:"snack",hi:"미국 초콜릿이 제일 잘 나가.<br>요즘 달러가 싸서 싸게 들여오거든.",cta:"2009년 끝까지 불려 보기",start:"선반에 초콜릿이 가득하다. 무엇부터 살까",
+ why:{dollar:"미국 돈이야. 1달러를 사는 값이 날마다 달라져"},sc:[["2008-01-02","s7b1","55% 40%"]],
+ ev:{
+ "2008-02-29":{who:"과자 가게 사장님",f:"snack",say:"1달러에 940원쯤 해. 몇 년째 내려가기만 했어. 달러를 왜 사니?",ask:"다시 오르면 어떡하냐고? 그럼 초콜릿값도 오르겠지.",c:Q("dollar"),log:"1달러가 940원쯤 했다"},
+ "2008-03-17":{h:"1달러가 1,000원을 넘었다"},
+ "2008-06-30":{h:"초콜릿값을 조금 올렸다. 아무도 눈치채지 못했다"},
+ "2008-09-16":{h:"미국의 큰 회사가 무너졌다. 우리나라 주식도 떨어진다",fx:1},
+ "2008-10-08":{who:"과자 가게 사장님",f:"snack",say:"난리는 미국에서 났는데 미국 돈이 비싸지네. 이상하지?",ask:"겁이 나니까 다들 우리나라에 넣어 둔 돈을 빼서 달러로 바꿔 간대.",c:Q("dollar"),log:"미국 돈이 오히려 비싸졌다"},
+ "2008-11-24":{who:"초콜릿 사러 온 형",f:"sdad",say:"이거 1월에는 2,500원이었는데 왜 4,000원이에요? 여자 친구가 이것만 좋아하는데.",ask:"1달러가 1,500원을 넘었대. 같은 초콜릿인데 들여오는 값이 오른 거래.",c:Q("dollar"),log:"초콜릿이 2,500원에서 4,000원이 됐다"},
+ "2009-02-27":{h:"내려가던 달러값이 다시 1,500원을 넘었다",fx2:1},
+ "2009-03-31":{who:"과자 가게 사장님",f:"snack",say:"달러가 더 오를까, 내릴까? 나는 모르겠다. 과자나 팔련다.",ask:"왜 다시 내리냐고? 겁이 좀 가라앉았나 봐.",c:Q("dollar"),log:"사장님은 달러값을 모르겠다고 했다"},
+ "2009-07-31":{h:"주식값이 돌아오고 달러값은 내려간다"}},
+ quiz:["미국에서 난리가 났는데 왜 달러가 비싸졌을까?",["겁난 사람들이 달러로 바꿔서","맞아. 온 세상이 쓰는 돈이라 겁날 때 다들 달러를 찾았어."],["초콜릿이 잘 팔려서","그랬으면 좋겠네. 겁난 사람들이 온 세상이 쓰는 달러로 바꿔 간 거야."],["미국이 부자가 돼서","미국도 힘들었어. 겁난 사람들이 온 세상이 쓰는 달러로 바꿔 간 거야."]],
+ bye:"달러가 비싸지면 웃는 사람도 있고 우는 사람도 있어.<br>우리 가게는 우는 쪽이지. 잘 가!",
+ wi:[["dollar","제일 비싼 날 샀다면",S=>S*.99*pE("dollar")/PR("dollar","2009-02-27"),"--up"],IF("dollar","처음부터 달러만 샀다면"),IF("stock","주식만 샀다면")],
+ say:R=>R.r>25?"비쌀 때 팔고 쌀 때 샀네. 운일까, 실력일까":R.r>.05?"이득을 봤네. 초콜릿 하나쯤은 사겠다":R.r<-.05?"겁날 때 따라 사면 비싸게 사게 돼":"그대로 가져왔네. 초콜릿값만 올랐어 ㅋㅋ",mixsay:"주식이 내릴 때 달러가 올라서 덜 흔들려"},
+/* ---------------- 8장 코인과 나눠 담기 ---------------- */
+{id:"8a",ch:7,y:2022,place:"서울, 밤 늦은 카페",tease:"절대 안 떨어진대. 진짜로 ㅋㅋ",im:"s8a1",pos:"40% 40%",K:["coin","save"],main:"coin",mainName:"코인값",end:"5월 말",
+ who:"하람",f:"haram",hi:"내 동생이랑 닮았네.<br>뭐 마실래?",cta:"5월 끝까지 불려 보기",start:"카페 벽에 숫자 하나가 떠 있다. 1달러",
+ why:{coin:"컴퓨터로 주고받는 돈이야. 이건 언제나 1달러라고 약속했대"},sc:[["2022-04-01","s8a1","45% 40%"]],
+ ev:{
+ "2022-04-08":{who:"하람",f:"haram",say:"이 코인은 언제나 1달러야. 맡기면 1년에 이자를 20퍼센트나 줘. 나는 유학 갈 돈을 다 넣었어.",ask:"이자를 누가 주냐고? 회사에서 준다던데. 자세히는 나도 몰라.",c:()=>[BU("coin",1,"나도 다 넣기"),BU("coin",.1,"조금만 사 보기").slice(0,2),NO("안 살래요")],log:"하람이 유학 갈 돈을 다 코인에 넣었다고 했다"},
+ "2022-04-22":{h:"숫자가 꼼짝도 안 한다. 1달러, 1달러, 1달러"},
+ "2022-04-29":{who:"단체 대화방",f:"ic:coin",say:"다들 샀는데 너만 안 샀어. 지금 들어와.",ask:"값을 누가 지켜 주냐고 물었더니 아무도 대답이 없다.",c:Q("coin"),log:"단체 대화방에 코인 얘기가 가득했다"},
+ "2022-05-07":{h:"1달러라던 코인이 98센트가 됐다"},
+ "2022-05-08":{who:"하람",f:"haram",say:"전에도 이런 적 있는데 금방 1달러로 돌아왔대. 괜찮을 거야.",ask:"금고에 달러가 있는 거 아니냐고? 어, 그건 확인 안 해 봤어.",c:Q("coin"),log:"하람은 금방 돌아올 거라고 했다"},
+ "2022-05-09":{h:"69센트. 사람들이 한꺼번에 판다",fx:1},
+ "2022-05-11":{who:"하람",f:"haram",fx:1,say:"언제나 1달러라며. 지금 30센트야. 이제라도 팔까?",ask:"달러가 아니라 다른 코인으로 바꿔 준대. 그걸 자꾸 만들어 내서 그것도 값이 없어졌고.",c:Q("coin"),log:"코인이 30센트까지 떨어졌다"},
+ "2022-05-16":{h:"10센트. 카페 안이 조용하다"}},
+ quiz:["이 코인은 왜 1달러를 못 지켰을까?",["바꿔 줄 진짜 달러가 없어서","맞아. 지켜 줄 달러가 금고에 없었어. 다 같이 팔자 그대로 무너졌어."],["휴대폰이 꺼져서","그건 내 배터리고. 지켜 줄 달러가 금고에 없었어. 그래서 다 같이 팔자 무너졌어."],["이자가 너무 적어서","이자는 너무 많았지. 지켜 줄 달러가 금고에 없었어. 그래서 다 같이 팔자 무너졌어."]],
+ bye:"누가 절대 안 떨어진다고 하면 물어봐.<br>그걸 누가 지켜 주는지. 대답을 못 들으면 사지 말고.",
+ wi:[IF("coin","다 넣었다면"),IF("coin","10분의 1만 넣었다면",.1),["cash","안 샀다면",S=>S,"--cs2"]],
+ say:R=>R.r<-50?"절대라는 말이 제일 비쌌네":R.r<-3?"조금 잃었네. 다 넣었으면 어쩔 뻔했어":R.r>.05?"이자만 챙기고 나왔어? 다음엔 그렇게 안 될걸":"안 사고 지켰네. 하람한테도 물어봐 주지",mixsay:"반만 넣어도 반이 사라져"},
+{id:"8b",ch:7,y:2022,place:"뉴욕, 에마 선생님 교실",tease:"마지막이니까 제일 잘해 봐 ㅋㅋ",im:"s8b1",pos:"45% 50%",K:["stock","bond","gold"],main:"stock",mainName:"주식값",end:"12월",
+ who:"에마 선생님",f:"emat",hi:"어서 와. 왠지 올 것 같았어.<br>달팽이 경주, 올해도 해 볼래?",cta:"올해 끝까지 불려 보기",start:"화분이 천장에 닿았다. 무엇부터 살까",
+ why:{bond:"돈을 빌려주고 받는 약속 종이야. 정해진 이자를 받아",gold:"불안할 때 찾는 사람이 많아. 이자는 안 붙어"},sc:[["2022-01-03","s8b1","45% 40%"]],
+ ev:{
+ "2022-01-31":{h:"번개도 베개도 출발이 느리다"},
+ "2022-02-28":{who:"에마 선생님",f:"emat",say:"2008년에는 베개가 버텼지. 올해도 그럴까?",ask:"선생님도 몰라. 그래서 여러 군데에 나눠 둬.",c:Q("bond"),log:"에마 선생님이 채권이 또 버틸지 물었다"},
+ "2022-03-31":{h:"물건값이 오른다. 나라에서 이자를 올리기 시작했다"},
+ "2022-04-30":{who:"달팽이 반 친구",f:"ic:mix",say:"둘 다 뒤로 가잖아. 그냥 다 팔고 구경할래?",ask:"언제 다시 들어가냐고? 그건 생각 안 해 봤어.",c:()=>tot()-cv()>1000?[["다 팔기",()=>{G.L.K.forEach(k=>trade(k,-val(k)));toast("다 팔았어");draw()}],NO("그대로 두기")]:[BU("stock"),NO()],log:"번개와 베개가 함께 뒤로 갔다"},
+ "2022-06-30":{h:"주식도 채권도 같이 떨어졌다",fx:1},
+ "2022-07-31":{who:"에마 선생님",f:"emat",say:"새로 나온 채권이 이자를 더 많이 줘. 그러니까 먼저 나온 채권은 값을 깎아야 팔려.",ask:"끝까지 들고 있으면? 약속한 돈은 받지. 기다릴 수 있다면 말이야.",c:Q("bond"),log:"먼저 나온 채권의 값이 떨어졌다"},
+ "2022-09-30":{news:1,d:"2022년 뉴욕",h:"둘 다 떨어진 해",ph:"p8b",cr:"Kidfly182, CC BY-SA 4.0",b:"미국 채권은 1976년부터 기록한 뒤로 가장 많이 떨어졌다.",c:Q("stock"),log:"채권이 기록을 시작한 뒤로 가장 많이 떨어졌다"},
+ "2022-11-30":{h:"조금 올랐다. 그래도 1월보다는 낮다"}},
+ quiz:["나눠 담았는데도 왜 줄었을까?",["같이 떨어지는 해도 있어서","맞아. 올해 같은 해도 있어. 그래도 한 번에 다 사라지지는 않았지."],["너무 많이 나눠서","많이 나눈 탓은 아니야. 올해는 주식과 채권이 같이 떨어졌어. 그래도 다 사라지지는 않았지."],["달팽이가 게을러서","그럴지도. 올해는 주식과 채권이 같이 떨어졌어. 그래도 다 사라지지는 않았지."]],
+ bye:"나눠 담는 건 안 잃는 방법이 아니야.<br>한 번에 다 사라지지 않는 방법이지. 또 보자!",
+ wi:[IF("stock","주식만 샀다면"),IF("bond","채권만 샀다면"),IF("gold","금만 샀다면")],
+ say:R=>R.r>.05?"이득을 봤네. 이 해에 이러기 쉽지 않아":R.r<-.05?"다 같이 내리는 해도 있어":"구경만 했네. 이 해에는 그것도 나쁘지 않았어",mixsay:"나눠도 줄어드는 해가 있어. 그래도 덜 줄었지"}
+];
+
+for(const l of LEG)if(!l.story){const d=PX[l.id];l.P=d.d.map(x=>({k:x,t:Date.parse(x),y:+x.slice(0,4),m:+x.slice(5,7),d:+x.slice(8)}));l.p=d.p;l.N=l.P.length-1;l.ms=Math.max(1100,Math.min(3200,42000/l.N));if(d.past)l.past=d.past}
+let L0=null; /* 만약에 계산에 쓰는 지금 장소 */
+const pE=k=>{const a=L0.p[k];return a?a[L0.N]:1},PR=(k,d)=>L0.p[k][L0.P.findIndex(p=>p.k==d)],cap=k=>L0.cap&&L0.cap[k]||1;
+{const e=LEG.find(l=>l.id=="2a").ev;e["1929-10-29"].pre=()=>{if(G.loan){repay();return G.debt>0?`네 주식은 팔렸다. 다 팔고도 빚 ${won(G.debt)}이 남았다.`:`네 주식은 팔렸다. 빚을 갚고 ${won(G.cash)} 남았다.`}return G.no?"그때 돈을 빌렸다면 지금쯤 빚이 남았다.":""};const oc=e["1929-10-29"].c;e["1929-10-29"].c=()=>G.debt>0?[["빚이 남았다",()=>{}]]:oc()}
+
+/* ---- 또래 순위와 모의 투자: 구글 시트 서버와 주고받는 부분 ---- */
+const API="https://script.google.com/macros/s/AKfycbxckBkwvxFnPWsnAzHVa_oYWXI0U0oNOzWBPZBk-7pQ6iO6Xnq7tJDxS7Bz4nIk1RMP1Q/exec",ON=()=>!!(API||window.NSRV);
+const AG=["","초등학생","중학생","고등학생","어른"];
+const NA=["느긋한","용감한","꼼꼼한","졸린","씩씩한","엉뚱한","조용한","배고픈","반짝이는","재빠른","수줍은","든든한","궁금한","차분한","통통한","날쌘","다정한","신중한","명랑한","덜렁대는"],NC=["수달","다람쥐","고슴도치","부엉이","펭귄","너구리","돌고래","고양이","거북이","토끼","여우","참새","햄스터","두더지","사슴","오리","코알라","판다","물개","강아지"];
+/* 종목번호, 묶음, 이름, 그림, 색, 진짜 이름, 한 줄 풀이 */
+const MK=[["069500",0,"한국 주식","stock","--st","KODEX 200","우리나라 큰 회사 200개를 조금씩 모은 것"],["360750",0,"미국 주식","star","--bo","TIGER 미국S&P500","미국 큰 회사 500개를 조금씩 모은 것"],["133690",0,"미국 기술주","chip","--do","TIGER 미국나스닥100","미국 기술 회사 100개를 조금씩 모은 것"],["241180",0,"일본 주식","sun","--ho","TIGER 일본니케이225","일본 큰 회사 225개를 조금씩 모은 것"],["411060",0,"금","gold","--gd","ACE KRX금현물","진짜 금값을 따라가"],["148070",0,"채권","bond","--sv","KIWOOM 국고채10년","나라에 돈을 빌려주고 이자를 받는 것"],["261240",0,"달러","dollar","--dg","KODEX 미국달러선물","달러값을 따라가"],["261220",0,"석유","oil","--oi","KODEX WTI원유선물(H)","미국 석유값을 따라가"],["329200",0,"부동산","house","--la","TIGER 리츠부동산인프라","건물을 여럿이 나눠 갖고 월세를 받는 것"],
+["005930",1,"삼성전자","phone","--st","","휴대폰과 반도체를 만드는 회사"],["000660",1,"SK하이닉스","chip","--do","","반도체를 만드는 회사"],["005380",1,"현대차","car","--bo","","자동차를 만드는 회사"],["035420",1,"네이버","lens","--la","","검색과 웹툰을 하는 회사"],["035720",1,"카카오","chat","--gd","","카카오톡을 만든 회사"],["352820",1,"하이브","music","--sv","","가수와 공연을 만드는 회사"],["259960",1,"크래프톤","pad","--oi","","배틀그라운드를 만든 회사"],["271560",1,"오리온","cookie","--dg","","초코파이를 만드는 회사"],["003230",1,"삼양식품","bowl","--co","","불닭볶음면을 만드는 회사"]];
+async function call(b){if(window.NSRV){await new Promise(r=>setTimeout(r,window.__fast?5:350));return NSRV(b)}
+ for(let i=0;;i++){const c=new AbortController,t=setTimeout(()=>c.abort(),25000);try{const r=await fetch(API,{method:"POST",body:JSON.stringify(b),signal:c.signal});const j=await r.json();if(j.ok||(j.why!="붐빔"&&j.why!="서버")||i>1)return j}catch(e){if(i>1)return{ok:false,why:"연결"}}finally{clearTimeout(t)}await new Promise(r=>setTimeout(r,800*(i+1)+Math.random()*1500))}}
+const who=()=>({id:S.on.id,n0:S.on.n0,n1:S.on.n1,g:S.on.g}),nmOf=o=>NA[o.n0]+" "+NC[o.n1];
+function join(t,cb){let n0=0,n1=0,g=0;const roll=()=>{n0=Math.random()*NA.length|0;n1=Math.random()*NC.length|0};roll();
+ sheet(t,`<button class="nmr" aria-label="다른 별명 뽑기"><span>${nmOf({n0,n1})}</span>${ic("re",26)}</button><div class="ag" role="group" aria-label="나이대">${AG.slice(1).map((x,i)=>`<button data-g="${i+1}" aria-pressed="false">${x}</button>`).join("")}</div><div class="tr-d jn">진짜 이름은 안 받아. 별명과 나이대만 보여</div><button class="btn pri" id="ok" disabled>나이대를 골라 줘</button>`,o=>{const k=$("#ok",o);$(".nmr",o).onclick=()=>{roll();$(".nmr span",o).textContent=nmOf({n0,n1});buzz(15)};
+  $$("[data-g]",o).forEach(b=>b.onclick=()=>{g=+b.dataset.g;$$("[data-g]",o).forEach(x=>{x.classList.toggle("on",x==b);x.setAttribute("aria-pressed",x==b)});k.disabled=false;k.textContent="이 별명으로 하기"});
+  k.onclick=()=>{const a=crypto.getRandomValues(new Uint8Array(12));S.on={id:[...a].map(x=>x.toString(16).padStart(2,"0")).join(""),n0,n1,g,all:0};S.nick=nmOf(S.on);keep();o.remove();cb()}})}
+/* 순위표 */
+function bd(b){const q=S.on.all?b.all:b.age;let p=0;return `<div class="seg" role="group" aria-label="견줄 사람">${[AG[S.on.g],"모두"].map((x,i)=>`<button data-sg="${i}" class="${S.on.all==i?"on":""}" aria-pressed="${S.on.all==i}">${x}</button>`).join("")}</div><div class="rks">${q.rows.map(x=>{const g=p&&x[0]>p+1&&!x[4];p=x[0];return `<div class="rk ol ${x[3]?"me":""} ${g?"gp":""}"><em class="num">${x[0]}</em><span>${x[1]}</span><b class="num ${x[3]?"":cl(x[2])}">${pct(x[2])}</b></div>`}).join("")}</div><div class="q num">${q.me?q.n>1?`${q.n.toLocaleString("ko-KR")}명 중 ${q.me}등`:"첫 번째로 올렸어. 친구도 불러 볼래?":q.n?`지금까지 ${q.n.toLocaleString("ko-KR")}명이 겨뤘어`:"아직 아무도 없어. 첫 번째가 되어 볼래?"}</div>`}
+function bdIn(e,b){const r=()=>{e.innerHTML=`<div class="bx">${bd(b)}</div>`;$$("[data-sg]",e).forEach(x=>x.onclick=()=>{S.on.all=+x.dataset.sg;keep();r()})};r()}
+const wait=`<div class="cen ld"><div class="spn"></div></div>`;
+/* 결과 화면의 순위 칸 */
+function onRes(e,L,mine,R,id){if(!S.on){e.innerHTML=ranks(L,mine,R.r)+`<button class="btn sec" id="jo">${ic("cup",24)}또래와 겨루기</button>`;$("#jo").onclick=()=>join("또래와 겨루기",()=>onRes(e,L,mine,R,id));return}
+ e.innerHTML=wait;R.pr=R.pr||call({...who(),a:"score",k:id,r:+R.r.toFixed(2)});R.pr.then(j=>{if(!e.isConnected||!$(".ld",e))return;if(j.ok)bdIn(e,j.b);else{R.pr=null;e.innerHTML=ranks(L,mine,R.r)+`<div class="q">지금은 또래 순위를 못 불러왔어</div>`}})}
+function onWeek(e,id){if(!S.on)return;call({...who(),a:"board",k:id}).then(j=>{if(j.ok&&e.isConnected)bdIn(e,j.b)})}
+
+/* ---- 모의 투자 ---- */
+let M=null,MT=0;
+const md=d=>`${Math.floor(d/100)%100}월 ${d%100}일`;
+function market(){if(!S.on)return join("모의 투자",market);hw=innerWidth;G=null;
+ A.innerHTML=`<div class="scr" id="mk"><div class="mk-h"><button class="icb" id="mx" aria-label="처음 화면으로">${ic("x",28)}</button><div class="a num">${won(M?M.me.v:S.money)}</div><div class="p num"></div></div><div class="mk-g"><svg role="img" aria-label="내 돈 그래프"></svg></div><div class="tabs">${["자산","회사","순위"].map((x,i)=>`<button role="tab" data-t="${i}">${x}</button>`).join("")}</div><div class="mk-b">${wait}</div></div>`;
+ $("#mx").onclick=()=>home();$$(".tabs button").forEach(b=>b.onclick=()=>{MT=+b.dataset.t;mkDraw()});load({a:"mock",m:S.money})}
+async function load(b){const j=await call({...who(),...b});if(!$("#mk"))return j;if(j.ok){M=j;S.mk=1;keep();mkDraw()}else if(b.a=="mock"){$(".mk-b").innerHTML=`<div class="cen er">${ic("clock")}<div class="big" style="margin:0">${j.why=="시세"?"아직 오늘 값이 안 왔어":"지금은 연결이 안 돼"}</div><button class="btn sec" id="rt">다시 해 보기</button></div>`;$("#rt").onclick=()=>{$(".mk-b").innerHTML=wait;load(b)}}return j}
+function mkDraw(){const m=$("#mk");if(!m||!M)return;const q=M.me,r=(q.v/q.m0-1)*100,a=$(".mk-h .a"),p=$(".mk-h .p");a.textContent=won(q.v);p.textContent=pct(r);p.className="p num "+cl(r);fit(a);
+ $$(".tabs button").forEach((b,j)=>{b.classList.toggle("on",j==MT);b.setAttribute("aria-selected",j==MT)});const e=$(".mk-b");requestAnimationFrame(mkG);
+ if(MT==2){let sp=0;e.innerHTML=`<div class="rkp">${wait}</div>`;const t=e.firstChild;call({...who(),a:"mrank"}).then(j=>{if(!t.isConnected)return;if(!j.ok){t.innerHTML=`<div class="q">지금은 순위를 못 불러왔어</div>`;return}const sh=()=>{t.innerHTML=`<div class="seg sp" role="group" aria-label="기간">${["이번 주","처음부터"].map((x,i)=>`<button data-sp="${i}" class="${sp==i?"on":""}" aria-pressed="${sp==i}">${x}</button>`).join("")}</div><div class="bdx"></div>`;bdIn($(".bdx",t),sp?j.t:j.w);mkG();$$("[data-sp]",t).forEach(x=>x.onclick=()=>{sp=+x.dataset.sp;sh()})};sh()});return}
+ const use=Object.values(q.o).reduce((s,o)=>s+o[0],0);
+ e.innerHTML=`<div class="cash"><span>남은 현금</span><b class="num">${won(q.c-use)}</b></div><div class="mg">${MK.map((k,i)=>{if(k[1]!=MT)return"";const o=q.o[k[0]],h=q.h[k[0]],t=M.q[k[0]],n=t.length,d=n>1&&t[n-2]?(t[n-1]/t[n-2]-1)*100:null;return `<button class="ma ${h||o?"has":""}" data-i="${i}" style="--c:var(${k[4]})">${ic(k[3],28)}<span>${k[2]}</span><b class="num ${o||h||d==null?"":cl(d)}">${o?(o[1]?"파는 중":"사는 중"):h?won(h):d==null?won(t[n-1]):pct(d)}</b></button>`}).join("")}</div><div class="src">${md(M.d)} 종가, 공공데이터포털 금융위원회</div>`;
+ $$(".ma").forEach(b=>b.onclick=()=>mkSheet(MK[+b.dataset.i]));mkG();if(window.NNEXT){const x=el('<button class="pvb">하루 넘기기 (미리보기)</button>');$('.src',e).replaceWith(x);x.onclick=()=>{NNEXT();load({a:"mock",m:S.money})}}}
+function line(v,W,H,y0,pd=14,pm=.12){const mx=Math.max(...v,y0),mn=Math.min(...v,y0),s=Math.max(mx-mn,y0*pm),X=i=>pd+(v.length<2?0:i/(v.length-1)*(W-pd*2)),Y=x=>H-16-(x-(mx+mn-s)/2)/s*(H-32);return{X,Y,d:"M"+v.map((x,i)=>X(i).toFixed(1)+" "+Y(x).toFixed(1)).join("L")}}
+function mkG(){const g=$(".mk-g svg");if(!g||!M)return;const W=g.clientWidth,H=g.clientHeight,v=M.me.s.map(x=>x[1]),b=M.me.m0;if(H<30)return;const l=line(v,W,H,b),n=v.length-1,x=l.X(n),y=l.Y(v[n]),yb=l.Y(b);g.setAttribute("viewBox",`0 0 ${W} ${H}`);
+ g.innerHTML=`<line x1="14" x2="${W-14}" y1="${yb}" y2="${yb}" stroke="var(--grid)" stroke-width="1.5"/>${n?`<path d="${l.d}L${x} ${yb}L14 ${yb}Z" fill="${v[n]>=b?"#D63A2F":"#2459C7"}" opacity=".14"/><path d="${l.d}" fill="none" stroke="var(--me)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>`:`<text x="32" y="${y-10}" fill="var(--mut)">여기서 출발</text>`}<circle cx="${x}" cy="${y}" r="7" fill="#FFC533" stroke="#14285F" stroke-width="3"/>`}
+const ob=w=>{const c=w.charCodeAt(w.length-1)-44032;return w+(c>=0&&c<11172&&c%28?"을":"를")};
+function mkSheet(k){if($(".ov"))return;const q=M.me,c=k[0],o=q.o[c],now=q.h[c]||0,t=M.q[c].filter(Boolean),p=t[t.length-1],d=t.length>1?(p/t[t.length-2]-1)*100:null,V=["사기","팔기"];
+ const use=Object.keys(q.o).reduce((s,x)=>s+(x==c?0:q.o[x][0]),0),max=now+Math.max(0,q.c-use),ST=max<50000?100:1000;let x=now;
+ const sp=t.length>2?(()=>{const l=line(t,300,54,t[0],4,.03);return `<svg class="spk" viewBox="0 0 300 54" preserveAspectRatio="none" aria-hidden="true"><path d="${l.d}" fill="none" stroke="var(--c)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`})():"";
+ const e=el(`<div class="ov" role="dialog" aria-modal="true" aria-label="${k[2]}" style="--c:var(${k[4]})"><div class="pop"><div class="tr-h">${ic(k[3],30)}<span>${k[2]}</span><button class="icb" data-x aria-label="닫기">${ic("x",28)}</button></div><div class="tr-d">${k[6]}</div><div class="pr"><span>${k[5]||"한 주"}</span><b class="num">${won(p)}</b>${d==null?"":`<b class="num ${cl(d)}">${pct(d)}</b>`}</div>${sp}${o?`<div class="big odr">${ic("clock",28)}<span>${o[1]?(o[1]>.999?"가진 것을 모두 파는 중":`${won(now*o[1])}어치 파는 중`):`${won(o[0])}어치 사는 중`}</span></div><div class="tr-d odt">${md(o[2])} 값이 나오면 그 값으로 ${o[1]?"팔아 줄게":"사 줄게"}</div><div class="ops"><button class="btn pri" data-k>기다리기</button><button class="btn sec" data-c>주문 취소하기</button></div>`:`<div class="amt num"><span></span><small></small></div><input type="range" aria-label="넣을 돈" min="0" max="1000" step="10"><div class="qk"><button data-q="0">0원</button><button data-q=".5">절반</button><button data-q="1">전부</button></div><button class="btn pri" data-go></button>`}</div></div>`);
+ A.append(e);const end=()=>e.remove();$("[data-x]",e).onclick=end;let dn;e.onpointerdown=v=>dn=v.target==e;e.onclick=v=>{if(dn&&v.target==e)end()};
+ const send=async(b,m)=>{$$("button,input",e).forEach(z=>z.disabled=true);const j=await load({a:"order",c,...b});end();toast(j.ok?(typeof m=="function"?m():m):j.why=="현금"?"남은 현금이 모자라":"지금은 안 돼. 조금 뒤에 다시 해 봐");if(j.ok&&b.won)coins(6)};
+ if(o){$("[data-k]",e).onclick=end;$("[data-c]",e).onclick=()=>send({},"없던 일로 했어");return}
+ const r=$("input",e),g=$("[data-go]",e);if(max<1000){r.disabled=true}
+ const up=()=>{const f=x-now,same=Math.abs(f)<Math.max(ST/2,1000);$(".amt span",e).textContent=won(x);r.value=max?x/max*1000:0;r.style.setProperty("--q",(max?x/max*100:0)+"%");$(".amt small",e).textContent=max<1000?"남은 현금이 없어":same?"막대를 밀어 봐":`수수료 ${won(Math.abs(f)*FEE)}`;g.textContent=same?"그대로 두기":`${won(Math.abs(f))} ${V[f>0?0:1]}`;return[f,same]};
+ r.oninput=()=>{x=+r.value>=1000?max:+r.value==0?0:Math.round(max*r.value/1000/ST)*ST;up()};$$("[data-q]",e).forEach(z=>z.onclick=()=>{x=max*+z.dataset.q;up()});
+ g.onclick=()=>{const[f,same]=up();if(same)return end();f>0?send({won:Math.floor(f)},()=>`${md(M.me.o[c][2])} 값으로 ${ob(k[2])} 사 줄게`):send({part:x<1?1:Math.min(1,-f/now)},()=>`${md(M.me.o[c][2])} 값으로 ${ob(k[2])} 팔아 줄게`)};up()}
+
+/* ---- 저장 ---- */
+const SK="naramyeon1";let S0=()=>({money:100000,cs:100000,leg:0,rec:[100000],rp:[0],best:{},nick:"",al:{},wk:{},seen:0});
+let S=S0();try{const j=JSON.parse(localStorage.getItem(SK));if(j&&Array.isArray(j.rec)&&isFinite(j.money)&&j.leg>=0&&j.leg<=LEG.length)S={...S,...j}}catch(e){}
+const keep=()=>{try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+let MODE="main",G=null,PLAY=0,last=0;
+
+let hw=0;
+function home(up){hw=innerWidth;G=null;MODE="main";
+ const REC=S.rec,RP=S.rp,n=REC.length-1,fin=S.leg>=LEG.length,nx=LEG[Math.min(S.leg,LEG.length-1)],W=360,z0=+document.documentElement.style.getPropertyValue("--z")||1,iw=innerWidth/z0,ih=innerHeight/z0,H=innerWidth>innerHeight&&innerWidth>=480&&innerHeight>520?Math.round(Math.max(104,Math.min(250,(ih-370)/(Math.min(iw,1180)/2-24)*360))):104,mx=Math.max(...REC),mn=Math.min(...REC),sp=Math.max(mx-mn,20000),X=i=>W/16+(i-1)*W/8,Y=v=>H-30-(v-mn)/sp*(H-60);
+ const pts=REC.map((v,i)=>[i?X(i):4,Y(v)]),L=pts.length-1,lst=pts[L],cur=Math.min(nx.ch,7);
+ A.innerHTML=`<div class="scr" id="home">
+ <div class="h-top"><div><div class="t">내 돈</div><div class="m num" id="hm">${won(S.money)}</div></div></div>
+ <div class="hg"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="장마다 쌓인 기록 그래프"><line x1="0" x2="${W}" y1="${H-6}" y2="${H-6}" stroke="var(--grid)" stroke-width="2"/>
+ <path d="M4 ${H-6}L${pts.map(p=>p.join(" ")).join("L")}L${lst[0]} ${H-6}Z" fill="var(--fa,#7FB2EE)" opacity=".4"/><path id="hp" d="M${pts.map(p=>p.join(" ")).join("L")}" fill="none" stroke="var(--hg,var(--me))" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" pathLength="1" ${up?'stroke-dasharray="1"':""}/>
+ ${n?"":`<circle cx="6" cy="${Y(REC[0])}" r="6" fill="#FFC533" stroke="#14285F" stroke-width="3"/><text x="20" y="${Y(REC[0])-10}" font-size="14" font-weight="900" fill="var(--gd2)">여기서 출발</text>`}
+ ${pts.slice(1).map((p,i)=>{const d=RP[i+1],z=pts.length-2,en=i>5;return `<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${i==L-1?"#FFC533":"#fff"}" stroke="#14285F" stroke-width="3"/>${i==z?`<text x="${p[0]+(en?-2:12)}" y="${p[1]+(en?(pts[i][1]<p[1]-1?19:-13):5)}" text-anchor="${en?"end":"start"}" font-size="14" font-weight="900" fill="${d>=0?"var(--gu,#D63A2F)":"var(--gd2,#2459C7)"}">${pct(d)}</text>`:""}`}).join("")}</svg></div>
+ <div class="vs">${CH.map((c,i)=>`<button class="v ${i<n?"done":i==cur&&!fin?"next":""}" data-i="${i}" aria-label="${c[1]}년 ${c[0]}"><i style="${bg(c[2])}"></i><span class="num">${c[1]}</span></button>`).join("")}</div>
+ <button class="dest" id="dest" aria-label="${fin?"이번 주 도전하기":nx.y+"년으로 출발하기"}"><div class="im" style="${fin?bg("end")+";background-position:50% 40%":bg(nx.im)+`;background-position:${nx.pos}`+(nx.sz?`;background-size:${nx.sz}`:"")}"></div><div class="sh"></div><div class="tx">${fin?`<div class="p" style="font-size:26px">여덟 번을 다 다녀왔어</div><div class="s">동그라미를 누르면 그 해로 또 갈 수 있어</div>`:`<div class="y num">${nx.y}</div><div class="p">${nx.place}</div><div class="s">${nx.tease}</div>`}</div></button>
+ <div class="h-go"><button class="btn pri" id="go">${fin?"이번 주 도전하기":`${won(S.money)} 들고 출발하기`}</button></div>
+ <div class="nav">${[["house","홈"],["cup","이번 주 도전"],[S.mk||fin&&ON()?"stock":"lock","모의 투자"],["wal","오늘의 용돈"]].map((x,i)=>`<button class="nv " data-n="${i}">${ic(x[0])}${x[1]}</button>`).join("")}</div></div>`;
+ if(up){const a=REC[Math.max(0,n-1)];$("#hp").animate([{strokeDashoffset:1},{strokeDashoffset:0}],{duration:900});count($("#hm"),a,S.money,900);coins(S.money>a?18:0)}
+ const start=()=>{if(fin)return week();MODE="main";travel(LEG[S.leg])};
+ $("#go").onclick=$("#dest").onclick=start;
+ $$(".v").forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i<n){const ls=LEG.filter(l=>l.ch==i&&!l.story);sheet(`${CH[i][1]}년 ${CH[i][0]}`,`<div class="cen"><div class="num ${cl(RP[i+1])}" style="font-size:44px;font-weight:900">${pct(RP[i+1])}</div><div class="big num" style="margin:0">${won(REC[i])}에서 ${won(REC[i+1])}</div></div><div class="ops">${ls.map(l=>`<button class="btn sec" data-l="${l.id}">${ic("re")}${l.y}년 ${l.place.split(",")[0].split(" ")[0]} 다시 가기</button>`).join("")}</div>`,o=>$$("[data-l]",o).forEach(q=>q.onclick=()=>{MODE="free";travel(LEG.find(l=>l.id==q.dataset.l))}))}else if(i==cur)start();else toast(`${CH[cur][1]}년부터 다녀와야 열려`)});
+ $$(".nav .nv").forEach(b=>b.onclick=()=>[title,week,mock,allow][+b.dataset.n]());
+}
+/* 앱을 열면 가장 먼저 나오는 화면 */
+function title(){hw=innerWidth;G=null;MODE="main";const fin=S.leg>=LEG.length,go=S.leg>0||S.rec.length>1,nx=LEG[Math.min(S.leg,LEG.length-1)];
+ A.innerHTML=`<div class="scr" id="ttl"><div class="tt-h"><img src="${IM.badge}" alt=""><span>사또샘</span>${go||S.on?`<button class="nv" id="rc">${ic("re",24)}내 기록</button>`:""}</div>
+ <h1 class="tt-t">나라면<br><em>무엇을</em><br>샀을까?</h1><div class="tt-s">용돈 들고 떠나는 <br>여덟 번의 시간 여행</div>
+ <div class="tt-c" aria-hidden="true">${[0,1,2,5].map(i=>`<div><i style="${bg(CH[i][2])}"></i><span class="num">${CH[i][1]}</span></div>`).join("")}</div>
+ <div class="tt-p"><u></u><img src="${IM.hero}" alt="노란 운동복을 입은 주인공"></div>
+ <div class="tt-g"><button class="btn pri" id="st">${fin?"내 시간 여행 보기":go?`${nx.y}년부터 이어서 하기`:"시간 여행 시작하기"}</button></div>
+ <div class="nav">${[["cup","이번 주 도전"],[S.mk||fin&&ON()?"stock":"lock","모의 투자"],["wal","오늘의 용돈"],["fam","부모님 시연"]].map((x,i)=>`<button class="nv" ${i==3?'id="famb"':`data-n="${i+1}"`}>${ic(x[0])}${x[1]}</button>`).join("")}</div></div>`;
+ $("#st").onclick=()=>home();const rc=$("#rc");if(rc)rc.onclick=menu;
+ $("#famb").onclick=()=>sheet("부모님 시연",`<div class="big">1929년 뉴욕을 1분 안에 보여 드려요.<br>아이가 무엇을 겪는지 같이 눌러 보세요.</div><button class="btn pri" id="ok">1분 시연 시작</button>`,o=>{$("#ok",o).onclick=()=>{MODE="demo";travel(LEG[2])}});
+ $$(".nav [data-n]").forEach(b=>b.onclick=()=>[0,week,mock,allow][+b.dataset.n]())}
+function menu(){sheet("내 기록",`<div class="cen"><div class="dots">${CH.map((_,i)=>`<i class="${i<S.rec.length-1?"f":""}"></i>`).join("")}</div><div class="big" style="margin:0">${S.rec.length-1?`여덟 번 가운데 ${S.rec.length-1}번 다녀왔어`:"아직 한 번도 안 떠났어"}</div></div><div class="ops"><button class="btn pri" id="k">이어서 하기</button><button class="btn sec" id="q">처음부터 다시 하기</button>${S.on?`<button class="ghost" id="lv">순위에서 내 기록 지우기</button>`:""}</div>`,o=>{$("#k",o).onclick=()=>home();let ask=0,al=0;const lv=$("#lv",o);if(lv)lv.onclick=async()=>{if(!al++){lv.textContent=S.mk?"모의 투자까지 지울까? 한 번 더 누르기":"정말 지울까? 한 번 더 누르기";return}lv.disabled=true;const j=await call({id:S.on.id,a:"leave"});if(j.ok){delete S.on;delete S.mk;M=null;S.nick="";keep();title();toast("순위에서 지웠어")}else{lv.disabled=false;toast("지금은 연결이 안 돼")}};$("#q",o).onclick=e=>{if(!ask++){e.target.textContent="기록을 지울까? 한 번 더 누르기";return}const{best,nick,al,on,mk}=S;S={...S0(),best,nick,al,on,mk};keep();o.remove();title()}})}
+function weekOf(d){const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));const y=t.getUTCFullYear();return[y,Math.ceil(((t-Date.UTC(y,0,1))/864e5+1)/7)]}
+function week(){const [y,w]=weekOf(new Date()),pl=LEG.filter(l=>!l.story&&l.K.length>1),l=pl[(y*53+w)%pl.length],id="w"+y+"-"+w;L0=l;
+ sheet("이번 주 도전",`<div class="big" style="margin-bottom:8px">${l.y}년 ${l.place}<br>모두 10만 원으로 출발해</div><div class="wkb">${ranks(l,S.best[id]||[])}</div><div style="height:14px"></div><button class="btn pri" id="ok">도전하기</button>`,o=>{if(ON())onWeek($(".wkb",o),id);$("#ok",o).onclick=()=>{MODE=id;travel(l)}})}
+function mock(){const n=S.rec.length-1;if(ON()&&(n>7||S.mk))return market();sheet("모의 투자",`<div class="cen">${ic("lock")}<div class="big" style="margin:0">${n<8?"여덟 번을 다 다녀오면<br>번 돈으로 진짜 주식과 ETF를<br>연습 삼아 사 볼 수 있어":"다 다녀왔네. 대단한데?<br>진짜 주식과 ETF 연습은<br>지금 준비하고 있어"}</div><div class="dots">${CH.map((_,i)=>`<i class="${i<n?"f":""}"></i>`).join("")}</div></div>`)}
+const ymd=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+function allow(){const now=new Date(),ds=[6,5,4,3,2,1,0].map(i=>{const d=new Date(now);d.setDate(d.getDate()-i);return d}),td=ymd(now);let a=S.al[td]??10000;
+ const bars=()=>{const v=ds.map(d=>d==ds[6]?a:S.al[ymd(d)]),m=Math.max(10000,...v.filter(x=>x!=null));return ds.map((d,i)=>`<div class="wd ${i==6?"on":""}"><i style="height:${v[i]==null?0:Math.max(4,v[i]/m*100)}%"></i><span>${i==6?"오늘":"일월화수목금토"[d.getDay()]}</span></div>`).join("")};
+ sheet("오늘의 용돈",`<div class="wk">${bars()}</div><div class="amt num" style="--c:var(--navy);margin-top:10px">${won(a)}</div><input type="range" aria-label="오늘 안 쓰고 남긴 돈" min="0" max="50000" step="500" value="${a}" style="--c:var(--navy);--q:${a/500}%"><div class="tr-d" style="text-align:center;padding:4px 0 16px">오늘 안 쓰고 남긴 돈이야. 너한테만 보여</div><button class="btn pri" id="ok">적어 두기</button>`,o=>{$("input",o).oninput=e=>{a=+e.target.value;e.target.style.setProperty("--q",a/500+"%");$(".amt",o).textContent=won(a);$(".wk",o).innerHTML=bars()};$("#ok",o).onclick=()=>{S.al[td]=a;const ks=Object.keys(S.al).sort();while(ks.length>60)delete S.al[ks.shift()];keep();o.remove();coins(10);toast("적어 뒀어. 안 쓰기가 제일 어렵지 ㅋㅋ")}})}
+function count(e,a,b,ms){const t0=performance.now();(function f(t){const k=Math.min(1,Math.max(0,(t-t0)/ms)),q=1-Math.pow(1-k,3);e.textContent=won(a+(b-a)*q);if(k<1&&e.isConnected)requestAnimationFrame(f);else e.textContent=won(b)})(t0)}
+function sheet(t,h,fn){$$(".toast").forEach(x=>x.remove());const o=el(`<div class="ov" role="dialog" aria-modal="true" aria-label="${t}"><div class="pop"><div class="shd">${t}<button class="icb" data-x aria-label="닫기">${ic("x",28)}</button></div>${h}</div></div>`);A.append(o);const c=()=>{o.remove();o.done&&o.done()};$("[data-x]",o).onclick=c;let dn;o.onpointerdown=e=>dn=e.target==o;o.onclick=e=>{if(dn&&e.target==o)c()};fn&&fn(o);return o}
+
+/* ---- 떠나기 ---- */
+function travel(L){L0=L;G=null;
+ A.innerHTML=`<div class="scr" id="trav">${[0,1,2,3].map(i=>`<div class="ring" style="animation-delay:${i*.27}s"></div>`).join("")}<img src="${IM.hero}" alt=""><div class="yr num">2027</div></div>`;
+ const t0=performance.now(),D=calm||window.__fast?200:2200,y=$(".yr");buzz(60);
+ (function f(t){if(!y.isConnected)return;const k=Math.min(1,Math.max(0,(t-t0)/D));y.textContent=Math.round(2027-(2027-L.y)*Math.pow(k,1.7));if(k<1)requestAnimationFrame(f);else setTimeout(()=>y.isConnected&&arrive(L),260)})(t0)}
+const calH=(p,yr)=>yr?`<div class="y">${p.m==3?"봄":"연말"}</div><div class="bd"><div class="m">${p.y}</div><div class="d">년</div></div>`:`<div class="y">${p.y}</div><div class="bd"><div class="m">${p.m}월</div><div class="d">${p.d}일</div></div>`;
+function arrive(L){if(L.story)return story(L);const s=L.sc[0];
+ A.innerHTML=`<div class="scr" id="arr"><div class="im" style="${bg(s[1])};background-position:${L.pos}"></div><div class="cal" style="position:absolute;left:16px;top:max(16px,env(safe-area-inset-top))">${calH(L.P[0],L.yr)}</div>
+ <div class="pop"><div class="who">${fa(L.f)}<span>${L.who}</span></div><div class="say">${LN(L.hi)}</div><button class="btn pri" id="in">${L.cta}</button></div></div>`;
+ $("#in").onclick=()=>game(L)}
+function story(L,i=0){const e=L.st[i],end=()=>{if(MODE=="main"){S.leg++;S.rec.push(S.money);S.rp.push((S.money/S.cs-1)*100);S.cs=S.money;keep()}home(MODE=="main")};
+ const nx=()=>i+1<L.st.length?story(L,i+1):fact();
+ if(e.news){A.innerHTML=`<div class="scr" id="arr"></div>`;const o=newsEl(e,"",[[e.c[0]]],"");$("#arr").append(o);$("[data-c]",o).onclick=nx;return}
+ A.innerHTML=`<div class="scr" id="arr"><div class="im ${i?"still":""}" style="${bg(L.im)};background-position:${L.pos}"></div><div class="pop"><div class="who">${fa(e.f)}<span>${e.who}</span></div><div class="say">${LN(e.say)}</div><div class="ops">${e.c.map((c,j)=>`<button class="btn ${e.c.length>1?"sec":"pri"}" data-c="${j}">${c}</button>`).join("")}</div></div></div>`;
+ $$("[data-c]").forEach(b=>b.onclick=()=>{if(e.r){const s=$(".say");scrT=performance.now();s.innerHTML=LN(e.r[+b.dataset.c]);$(".ops").innerHTML='<button class="btn pri" id="nx">응</button>';$("#nx").onclick=nx}else nx()});
+ function fact(){A.innerHTML=`<div class="scr" id="arr"><div class="im still" style="${bg("s4b2")};background-position:50% 35%"></div><div class="pop"><div class="say" style="margin-top:24px;text-align:center">${LN(L.fact)}</div><button class="btn pri" id="sv">기록하고 떠나기</button></div></div>`;$("#sv").onclick=end}}
+
+/* ---- 놀이 ---- */
+const px=()=>{const L=G.L,i=Math.min(Math.floor(G.t),L.N),f=G.t-i,j=Math.min(i+1,L.N),o={cash:1,debt:1};for(const k in L.p){const a=L.p[k];o[k]=Math.max(1e-12,a[i]+(a[j]-a[i])*f)}return o};
+const val=k=>G.u[k]*px()[k],cv=()=>G.cash*px().cash,dv=()=>G.debt*px().debt,own=()=>G.L.K.reduce((a,k)=>a+val(k),0),tot=()=>cv()+own()-dv();
+/* 한 줄에 들어갈 때까지 글자를 줄인다 */
+const fit=(...es)=>{es.forEach(e=>e.style.fontSize='');let z=Math.min(...es.map(e=>parseFloat(getComputedStyle(e).fontSize)));const over=()=>es.some(e=>e.scrollWidth>e.clientWidth+1);if(!over())return;while(z>12&&over()){z-=1;es.forEach(e=>e.style.fontSize=z+'px')}};
+const NB=t=>String(t).replace(/([만천백억\d]) (원|년|달|배|번|명|톤|개|퍼센트)/g,'$1\u00a0$2').replace(/(^|[ >])(한|두|세|네|몇|다섯|여덟|반) (배|번|달|개|명|군데|덩이|덩어리|칸|닢)/g,'$1$2\u00a0$3').replace(/(^|[ >])(안|못|더|덜|잘) (?=[가-힣])/g,'$1$2\u00a0').replace(/([가-힣]) 수 (있|없)/g,'$1\u00a0수\u00a0$2');
+let scrT=0;
+const LN=t=>NB(t).split('<br>').map(x=>`<span class="ln">${x}</span>`).join('');
+function log(t){G.log.push([G.L.P[Math.min(Math.floor(G.t),G.L.N)],t])}
+const room=k=>Math.max(0,Math.min(cv(),cap(k)<1?tot()*cap(k)-val(k):1e15));
+function trade(k,d){ /* d: 넣거나 뺄 돈 */
+ const q=px(),p=q[k];if(d>0){if(G.L.lock&&G.L.lock[k]&&!G.open[k])return 0;d=Math.min(d,room(k));if(d<1)return 0;G.u[k]+=d*(1-FEE)/p;G.cash-=d/q.cash;if(G.cash*q.cash<.5)G.cash=0}else{d=-Math.min(-d,val(k));if(d>-1){if(G.u[k]>0&&val(k)<1){G.u[k]=0}return 0}G.u[k]=Math.max(0,G.u[k]+d/p);if(val(k)<1)G.u[k]=0;G.cash+=-d*(1-FEE)/q.cash}
+ G.n++;if(d>0)G.bt[k]=1;log(`${KEY[k]} ${man(Math.abs(d))} ${VB(k)[d>0?4:5]}`);buzz(20);return d}
+function tradeTo(k,f){const r=f===0?trade(k,-val(k)):trade(k,cv()*f);toast(r?`${KEY[k]} ${man(Math.abs(r))} ${VB(k)[r>0?0:1]}`:f?"남은 현금이 없어":"이제 남은 게 거의 없어");if(r>0)coins(6);draw()}
+function gift(k,f,t){const v=Math.max(1000,tot()*f);G.u[k]+=v/px()[k];coins(10);toast(t);log(`${KEY[k]} ${man(v)}어치를 벌었다`);draw()}
+function borrow(k="stock",m=2){G.br=1;const o=tot();G.L.K.forEach(x=>x!=k&&trade(x,-val(x)));const q=px();G.debt+=o*m/q.debt;G.cash+=o*m/q.cash;trade(k,cv());G.loan=true;coins(16);log(`빚 ${man(o*m)}을 얻었다`);toast(`빚 ${man(o*m)}을 얹어 ${KEY[k]}${k=="stock"||k=="land"||k=="house"||k=="goods"?"을":"를"} 샀어`);draw()}
+function repay(){G.L.K.forEach(k=>trade(k,-val(k)));const q=px(),c=cv(),d=dv();if(c>=d){G.cash-=d/q.cash;G.debt=0;log("빚을 다 갚았다")}else{G.debt-=c/q.debt;G.cash=0}G.loan=false;draw()}
+
+function game(L){PLAY++;L0=L;const s=MODE=="main"?S.money:100000,fast=MODE=="demo";
+ G={L,t:0,play:false,sp:fast?10:1,cash:s,s0:s,u:{},bt:{},open:{},debt:0,ask:3,h:[],log:[],n:0,ln:0,started:false};L.K.forEach(k=>G.u[k]=0);if(window.__sp)G.sp=window.__sp;
+ const sc=[...new Map(L.sc.map(x=>[x[1],x])).values()];
+ A.innerHTML=`<div class="scr k${L.K.length}" id="game"><div class="stage">${sc.map((x,i)=>`<div class="im ${i?"":"on"}" data-s="${x[1]}" style="${bg(x[1])};background-position:${x[2]}"></div>`).join("")}
+ <div class="cal" aria-live="off">${calH(L.P[0],L.yr)}</div>
+ <div class="tl"><button class="icb" id="lg" aria-label="사건 모음">${ic("news")}</button><button class="icb" id="out" aria-label="그만하기">${ic("x")}</button></div><div class="hl" role="status"></div></div>
+ <div class="mon"><div class="f"></div><div class="a num"></div><div class="p num"></div></div>
+ <div class="ch"><svg role="img" aria-label="내 돈과 ${L.mainName} 그래프"></svg></div>
+ <div class="hold"><div class="cash"></div><div class="bar">${L.K.map(k=>`<i data-k="${k}" style="background:var(${COL[k]})"></i>`).join("")}</div><div class="ass">${L.K.map(k=>`<button class="as nudge" data-k="${k}" style="--c:var(${COL[k]})"><div class="ic">${ic(k)}${KEY[k]}</div><div class="vv num"></div></button>`).join("")}</div></div>
+ <div class="ctl"></div></div>`;
+ $$(".as").forEach(b=>b.onclick=()=>tradeSheet(b.dataset.k));
+ $("#out").onclick=()=>{const w=pauseFor();sheet("여기서 그만할까?",`<div class="big">지금 나가면 ${L.y}년은 처음부터 다시 해야 해</div><div class="ops"><button class="btn pri" id="k">계속하기</button><button class="btn sec" id="q">처음 화면으로</button></div>`,o=>{$("#k",o).onclick=()=>{o.remove();w()};$("#q",o).onclick=()=>home()}).done=w};
+ $("#lg").onclick=()=>{const w=pauseFor();sheet("사건 모음",`<div class="ls">${G.log.length?[...G.log].reverse().map(([p,t])=>`<div class="e"><span class="num">${L.yr?p.y+"년":`${p.y}. ${p.m}. ${p.d}.`}</span><div>${t}</div></div>`).join(""):`<div class="cen">${ic("news")}<div class="big">아직 아무 일도 없었어</div></div>`}</div>`).done=w};
+ const bs=(S.best[L.id]||[])[0];headline(bs&&MODE!="demo"?`지난번 최고는 ${pct(bs.r)}였지. 넘어 봐 ㅋㅋ`:L.start);ctl();draw();last=0;const me=G;requestAnimationFrame(function lp(ts){if(G!==me||!$("#game"))return;loop(ts);requestAnimationFrame(lp)})}
+function pauseFor(){const g=G,was=G.play;G.play=false;ctl();return()=>{if(G&&G===g&&$("#game")){G.play=was&&!G.over;last=0;ctl();draw()}}}
+function ctl(){const c=$(".ctl");if(!c||!G)return;if(!G.started){c.innerHTML=`<button class="pl wide" id="pl">${ic("play")}시간 흐르기</button>`}
+ else c.innerHTML=`<button class="pl" id="pl" aria-label="${G.play?"멈춤":"다시 흐르기"}">${ic(G.play?"pause":"play",28)}</button><div class="tm" aria-hidden="true"><i style="width:${G.t/G.L.N*100}%"></i><u>${G.L.end}</u></div><div class="sp" role="group" aria-label="빨리 감기">${[1,3,10].map(s=>`<button data-s="${s}" class="${G.sp==s?"on":""}" aria-pressed="${G.sp==s}">${s}배</button>`).join("")}</div>`;
+ $("#pl").onclick=()=>{if(!G||G.over||$(".ov"))return;if(!G.started){G.started=true;$$(".as").forEach(a=>a.classList.remove("nudge"));if(own()<1)headline("아직 아무것도 안 샀네. 구경도 나쁘지 않지 ㅋㅋ")}G.play=!G.play;ctl();draw()};
+ $$(".sp button").forEach(b=>b.onclick=()=>{if(!G||G.over||$(".ov"))return;G.sp=+b.dataset.s;G.play=true;ctl();draw()})}
+function headline(t){const h=$(".hl");if(!h)return;h.textContent=NB(t);h.classList.remove("in");void h.offsetWidth;h.classList.add("in")}
+const LINE={od:["또 내렸다. 팔아야 하나, 버텨야 하나","지난번보다 싸졌다. 지난번에도 그랬다","사겠다는 사람이 안 보인다","신발 끈만 세 번째 고쳐 맨다"],ou:["올랐다. 지금 팔까, 더 기다릴까","오랜만에 누가 웃었다","이대로만 가면 얼마나 좋을까"],nd:["@이 또 내렸다. 안 사길 잘했나","싸 보인다. 지난번에도 싸 보였다","사람들 얼굴이 어둡다"],nu:["@이 올랐다. 괜히 배가 아프다","지금이라도 들어갈까"],cd:["돈은 그대로인데 살 수 있는 게 또 줄었다","아침과 저녁의 빵값이 다르다","줄이 어제보다 길어졌다"],cu:["오늘은 빵값이 조금 내렸다"]};
+function loop(ts){const dt=Math.min(60,ts-(last||ts));last=ts;
+ if(G.play&&!G.over&&!$(".ov")){let nt=G.t+dt*G.sp/G.L.ms;const ni=Math.floor(G.t)+1;if(nt>=ni){G.t=ni;G.h.push([ni,tot(),px()[G.L.main]]);step(ni)}else G.t=nt;draw()}}
+function delta(){const h=G.h,a=h.length>1?h[h.length-2][1]:G.s0,d=h[h.length-1][1]-a;if(Math.abs(d)<G.s0*.02)return;$$('.dl').forEach(x=>x.remove());const e=el(`<div class="dl num ${d>0?'up':'down'}">${d>0?'+':'−'}${won(Math.abs(d))}</div>`);if($('.ch svg').clientHeight>150){$('.ch').append(e);setTimeout(()=>e.remove(),1100)}if(d<0){const m=$('.mon .a');m.classList.remove('hit');void m.offsetWidth;m.classList.add('hit')}}
+function step(i){delta();const L=G.L,key=L.P[i].k;let e=L.ev[key];if(e&&e.alt&&(S.best[L.id]||[]).length%2==1)e={...e,...e.alt};const c=$(".cal");c.classList.remove("fl");void c.offsetWidth;c.classList.add("fl");
+ if(i>=L.N){G.play=false;G.over=1;ctl();draw();const g=G;setTimeout(()=>{if(G===g)farewell()},500);return}
+ const a=L.p[L.main],ch=(a[i]/a[i-1]-1)*100;
+ if(!e){if(Math.abs(ch)>5){const o=L.main=="cash"?"c":G.u[L.main]>0?"o":"n",l=LINE[o+(ch>0?"u":"d")];headline(l[G.ln++%l.length].replace("@",L.mainName))}return}
+ if(e.fx&&!e.news){shake();flash("#2459C7")}if(e.fx2){flash("#FFC533");buzz(60)}
+ if(e.h&&!e.news){headline(e.h);log(e.h)}
+ if(e.log)log(e.log);
+ if(e.tele&&G.loan)return tele();
+ if(e.news)return news(e);if(e.who)return card(e)}
+function stop(){$$('.toast').forEach(x=>x.remove());G.play=false;ctl();draw()}
+function go(o){o.remove();if(!G)return;G.play=true;last=0;ctl();draw();if(G.debt>0&&!G.loan){G.play=false;G.over=1;ctl();const g=G;setTimeout(()=>{if(G===g)farewell()},900)}}
+const opt=(c,i)=>`<button class="btn sec" data-c="${i}">${c[0]}${c[2]?` <small>${c[2]}</small>`:""}</button>`;
+function card(e){if(e.pre)e.pre();stop();const cs=typeof e.c=="function"?e.c():e.c,say=typeof e.say=="function"?e.say():e.say;
+ const o=el(`<div class="ov" role="dialog" aria-modal="true" aria-label="귀띔 카드"><div class="pop cardp"><div class="who">${fa(e.f)}<span>${e.who}</span></div><div class="say">${LN(say)}</div><div class="ops">${cs.map(opt).join("")}</div><button class="lens">${ic("lens")}진짜야? 캐묻기<span class="n" aria-label="${G.ask}번 남음">${[0,1,2].map(i=>`<i class="${i<G.ask?"":"x"}"></i>`).join("")}</span></button></div></div>`);
+ A.append(o);const l=$(".lens",o);l.disabled=!G.ask;l.onclick=()=>{G.ask--;const s=$(".say",o);s.innerHTML=LN(e.ask);s.classList.add("ask");s.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],250);$$(".n i",l).forEach((x,i)=>x.classList.toggle("x",i>=G.ask));l.disabled=true};
+ $$("[data-c]",o).forEach(b=>b.onclick=()=>{$$("button",o).forEach(x=>x.disabled=true);cs[+b.dataset.c][1]();go(o)})}
+function newsEl(e,ex,cs,mid){return el(`<div class="ov dk" role="dialog" aria-modal="true" aria-label="급한 소식"><div class="news"><div class="mh"><span>급한 소식</span><span>${e.d}</span></div><div class="h">${e.h}</div><div class="ph" style="${bg(e.ph)}">${e.cr?`<small>${e.cr}</small>`:""}</div><div class="b">${LN(e.b)}${ex?`<b class="ln">${ex}</b>`:""}</div></div><div class="ft ops">${mid}${cs.map(opt).join("")}</div></div>`)}
+function news(e){stop();shake();flash("#fff");const ex=e.pre?e.pre():"";if(ex&&!/^(네 돈은|그때)/.test(ex))log(ex);draw();const cs=typeof e.c=="function"?e.c():e.c;
+ const o=newsEl(e,ex,cs,`<div class="num nm">내 돈 ${won(tot())}</div>`);
+ A.append(o);$$("[data-c]",o).forEach(b=>b.onclick=()=>{$$("button",o).forEach(x=>x.disabled=true);cs[+b.dataset.c][1]();go(o)})}
+function tele(){stop();buzz([60,40,60,40,60]);log("돈을 더 내라는 전보가 왔다");
+ const left=val("stock")*(1-FEE)+G.cash-G.debt;const o=el(`<div class="ov dk" role="dialog" aria-modal="true" aria-label="전보"><div class="tele"><div class="k"><span>전보</span><span>1929. 10. 23.</span></div><div class="x">오늘 안에 돈을 더 내시오.<br>내지 않으면 주식을 팔겠음.</div></div><div class="ft ops"><button class="btn sec" data-a>다 팔고 갚기 <small class="num">${won(left)} 남음</small></button><button class="btn sec" data-b>버티기</button></div></div>`);
+ A.append(o);$("[data-a]",o).onclick=()=>{repay();toast("빚은 다 갚았어. 휴");go(o)};$("[data-b]",o).onclick=()=>go(o)}
+
+function tradeSheet(k){if(!G||G.over||$(".ov"))return;const L=G.L;if(L.lock&&L.lock[k]&&!G.open[k])return toast(L.lock[k]);
+ const w=pauseFor(),now=val(k),max=now+room(k);let x=now;
+ if(max<100){toast(G.debt?"빚을 다 갚기 전에는 못 사":cv()<100?"남은 돈이 없어":"더는 살 수 없어");w();return}
+ const ST=max<5000?10:max<50000?100:1000,V=VB(k),o=el(`<div class="ov" role="dialog" aria-modal="true" aria-label="${KEY[k]} ${V[2]}" style="--c:var(${COL[k]})"><div class="pop"><div class="tr-h">${ic(k,30)}<span>${KEY[k]}에 넣을 돈</span><button class="icb" data-x aria-label="닫기">${ic("x",28)}</button></div><div class="tr-d">${L.why[k]||WHY[k]}</div><div class="amt num"><span></span><small></small></div><input type="range" aria-label="넣을 돈" min="0" max="1000" step="10"><div class="qk"><button data-q="0">0원</button><button data-q=".5">절반</button><button data-q="1">전부</button></div><button class="btn pri" data-go></button></div></div>`);
+ A.append(o);const r=$("input",o),b=$("[data-go]",o);
+ const up=()=>{const d=x-now;$(".amt span",o).textContent=won(x);r.value=x/max*1000;r.style.setProperty("--q",x/max*100+"%");const same=Math.abs(d)<ST/2;$(".amt small",o).textContent=same?"막대를 밀어 봐":`수수료 ${won(Math.abs(d)*FEE)}`;b.textContent=same?"그대로 두기":d>0?`${won(d)} ${V[2]}`:`${won(-d)} ${V[3]}`};
+ const end=()=>{o.remove();w()};
+ r.oninput=()=>{x=+r.value>=1000?max:+r.value==0?0:Math.round(max*r.value/1000/ST)*ST;up()};$$("[data-q]",o).forEach(q=>q.onclick=()=>{x=max*+q.dataset.q;up()});
+ b.onclick=()=>{const d=x-now;if(Math.abs(d)>=ST/2){const z=trade(k,d);if(z){toast(`${KEY[k]} ${man(Math.abs(z))} ${V[z>0?0:1]}`);coins(z>0?6:10)}}end()};
+ $("[data-x]",o).onclick=end;let dn;o.onpointerdown=e=>dn=e.target==o;o.onclick=e=>{if(dn&&e.target==o)end()};up()}
+
+const face=r=>r>=8?"f_laugh":r>=1.5?"f_happy":r>-2?"f_smug":r>-15?"f_shy":r>-40?"f_shock":"f_cold";
+function draw(){if(!G||!$("#game"))return;const L=G.L,i=Math.min(Math.floor(G.t),L.N),p=L.P[i],T=tot(),r=(T/G.s0-1)*100;
+ if(G.di!==i){G.di=i;$(".cal").innerHTML=calH(p,L.yr);let s=L.sc[0][1],ps=L.sc[0][2];for(const x of L.sc)if(x[0]<=p.k){s=x[1];ps=x[2]}$$(".stage .im").forEach(x=>{const on=x.dataset.s==s;x.classList.toggle("on",on);if(on)x.style.backgroundPosition=ps})}
+ const a=$(".mon .a"),ws=won(T);a.textContent=ws;const pe=$(".mon .p");pe.textContent=pct(r);pe.className="p num "+cl(r);const fk=ws.length+"/"+pe.textContent.length+"/"+innerWidth;if(G.fk!=fk){G.fk=fk;fit(a)}
+ const f=face(r),fe=$(".mon .f");if(fe.dataset.f!=f){fe.style.cssText=bg(f);fe.dataset.f=f;fe.classList.remove("bump");void fe.offsetWidth;fe.classList.add("bump")}
+ $(".cash").innerHTML=G.debt>0?`<span>${G.loan?"빌린 돈":"빚"}</span><b class="num down">${won(dv())}</b>`:`<span>남은 현금</span><b class="num">${won(cv())}</b>`;
+ const g=Math.max(1,cv()+own());$$(".bar i").forEach(x=>x.style.width=val(x.dataset.k)/g*100+"%");
+ $$(".as").forEach(a=>{const k=a.dataset.k,v=val(k),q=$(".vv",a),lk=L.lock&&L.lock[k]&&!G.open[k];a.classList.toggle("has",v>=1);a.classList.toggle("lk",!!lk);q.classList.toggle("z",v<1);q.textContent=v>=1?(v>=1e7?man(v):won(v)):lk?"못 사":VB(k)[2]});
+ const tm=$(".tm i");if(tm)tm.style.width=G.t/L.N*100+"%";chart()}
+function chart(){const s=$(".ch svg"),W=s.clientWidth,H=s.clientHeight;if(!W||H<20)return;s.setAttribute("viewBox",`0 0 ${W} ${H}`);const L=G.L,M=L.p[L.main],PA=L.past||[];
+ const b=G.s0,me=[[0,b],...G.h.map(h=>[h[0],h[1]]),[G.t,tot()]],mk=PA.map((v,i)=>[i-PA.length,v*b]);for(let i=0;i<=Math.floor(G.t);i++)mk.push([i,M[i]*b]);mk.push([G.t,px()[L.main]*b]);
+ const all=[...me,...mk].map(a=>a[1]);let hi=Math.max(...all,b*1.06),lo=Math.min(...all,b*.88);const lg=hi/b>4&&lo>b*.05,F=v=>lg?Math.log(Math.max(v,b*.05)):v;hi=F(hi);lo=F(lo);
+ const nm=L.mainName,x0=-PA.length,x1=Math.max(2,G.t),R=Math.max(60,nm.length*12.5+16),X=i=>14+(i-x0)/(x1-x0)*(W-14-R),tp=H>150?36:18,Y=v=>tp+(hi-F(v))/(hi-lo)*(H-16-tp),D=a=>"M"+a.map(q=>X(q[0]).toFixed(1)+" "+Y(q[1]).toFixed(1)).join("L");
+ const e=me[me.length-1],m=mk[mk.length-1];let ye=Y(e[1]),ym=Y(m[1]);let le=ye,lm=ym;if(Math.abs(le-lm)<18){const c=Math.min(H-20,Math.max(20,(le+lm)/2)),s=le<=lm?-1:1;le=c+s*9;lm=c-s*9}
+ const yb=Y(b),nr=[me,mk].flatMap(a=>{const o=[];for(let i=1;i<a.length;i++)for(let u=0;u<=1;u+=.1){const x=X(a[i-1][0])+(X(a[i][0])-X(a[i-1][0]))*u;if(x<66)o.push(Y(a[i-1][1])+(Y(a[i][1])-Y(a[i-1][1]))*u-yb)}return o}),side=G.t<2||x1-x0<3?0:yb>24&&!nr.some(y=>y<-3&&y>-24)?1:yb<H-36&&!nr.some(y=>y>3&&y<22)?-1:0,ex=X(e[0]),same=G.t==0;
+ s.innerHTML=`<line x1="14" x2="${W-14}" y1="${yb}" y2="${yb}" stroke="var(--grid)" stroke-width="1.500"/>${side?`<text x="14" y="${side>0?yb-6:yb+16}" fill="var(--mut)">처음 돈</text>`:""}${PA.length&&G.t<3?`<text x="14" y="${H-3}" fill="var(--mut)">${L.pastName}</text>`:""}
+ <path d="${D(me)}L${ex} ${yb}L${X(0)} ${yb}Z" fill="${e[1]>=b?"#D63A2F":"#2459C7"}" opacity=".14"/>
+ <path d="${D(mk)}" fill="none" stroke="var(--mk)" stroke-width="2.500" stroke-linejoin="round"/><path d="${D(me)}" fill="none" stroke="var(--me)" stroke-width="4.500" stroke-linejoin="round" stroke-linecap="round"/>
+ <circle cx="${X(m[0])}" cy="${ym}" r="4" fill="var(--mk)"/><circle cx="${ex}" cy="${ye}" r="7" fill="#FFC533" stroke="#14285F" stroke-width="3"/>
+ <text x="${ex+13}" y="${le+5}" fill="var(--me)" style="font-weight:900;font-size:15px">내 돈</text><text x="${ex+13}" y="${lm+5}" fill="var(--mk)">${nm}</text>`}
+
+/* ---- 헤어지기 ---- */
+function farewell(){const L=G.L,T=tot(),R={L,T:Math.abs(T)<.5?0:T,s0:G.s0,loan:G.br,bk:G.bk,st:G.bt.stock};R.r=(R.T/G.s0-1)*100;
+ const sc=L.sc[L.sc.length-1],q=L.quiz;
+ A.innerHTML=`<div class="scr" id="arr"><div class="im" style="${L.id=="2a"?bg("home")+";background-position:72% 40%":bg(sc[1])+";background-position:"+sc[2]}"></div><div class="pop"><div class="who">${fa(L.byef||(L.id=="5a"?"kdad":L.f))}<span>${L.id=="5a"?"어른이 된 켄타":L.who.split(",")[0]}</span></div><div class="say">${LN("가기 전에 하나만. "+q[0])}</div><div class="ops"></div></div></div>`;
+ G=null;const o=$(".ops"),say=t=>{const s=$(".say");scrT=performance.now();s.innerHTML=LN(t);s.animate([{opacity:0,transform:"translateY(8px)"},{opacity:1,transform:"none"}],250)};
+ const Z=q.slice(1).map((a,i)=>[...a,i==0]).sort(()=>Math.random()-.5);o.innerHTML=Z.map((a,i)=>`<button class="btn sec" data-w="${i}">${a[0]}</button>`).join("");
+ $$("[data-w]").forEach(b=>b.onclick=()=>{const a=Z[+b.dataset.w];buzz(a[2]?[30,40,30]:20);say(a[1]);o.innerHTML='<button class="btn pri" id="nx">그랬구나</button>';
+  $("#nx").onclick=()=>{say(L.bye);o.innerHTML=`<button class="btn pri" id="bk">${L.id.slice(-1)=="a"&&MODE=="main"?"인사하고 떠나기":"집으로 돌아가기"}</button>`;$("#bk").onclick=()=>result(R)}})}
+
+/* ---- 결과 ---- */
+const mixOf=s=>{const L=L0,n=L.K.length,sh=1/n;let t=0;for(const k of L.K){const z=Math.min(sh,cap(k));t+=s*z*(1-FEE)*pE(k)*(L.half&&L.half[k]||1)}return t};
+function base(l){L0=l;const s=100000,k=l.K[0],f=cap(k),h=l.half&&l.half[k]||1,a=[[`${KEY[k]}만 ${k=="save"?"맡긴":"산"} 사람`,((1-f)*pE("cash")+f*(1-FEE)*pE(k)*h-1)*100,k]];if(l.K.length>1)a.push(["골고루 나눈 사람",(mixOf(s)/s-1)*100,"mix"]);a.push(["그냥 구경한 사람",(pE("cash")-1)*100,"cash"]);return a}
+function ranks(l,mine,cur){const a=base(l).map(x=>({n:x[0],r:x[1],i:x[2]}));mine.slice(0,cur==null?3:innerHeight<=620?1:2).forEach(b=>a.push({n:b.n||"나",r:b.r,i:"star"}));if(cur!=null)a.push({n:S.nick||"나",r:cur,me:1});a.sort((x,y)=>y.r-x.r||(x.me?-1:0));
+ return `<div class="rks">${a.map((x,i)=>`<div class="rk ${x.me?"me":""}"><em class="num">${i+1}</em>${x.me?"":ic(x.i,22)}<span>${x.me&&!S.on?`<input maxlength="6" placeholder="별명 쓰기" aria-label="별명" autocomplete="off" value="${S.nick.replace(/[<>"&]/g,"")}">`:x.n.replace(/[<>&]/g,"")}</span><b class="num ${x.me?"":cl(x.r)}">${pct(x.r)}</b></div>`).join("")}</div>`}
+function gap(l,mine,R){const up=[...base(l).map(x=>x[1]),...mine.map(b=>b.r)].filter(x=>x>R.r+.05).sort((a,b)=>a-b)[0];return up!=null?`${won(Math.ceil((up-R.r)/100*R.s0/100)*100)}만 더 모으면 한 칸 위야`:"맨 위는 너야. 지킬 수 있을까 ㅋㅋ"}
+function result(R){const L=R.L,s=R.s0;L0=L;const id=/^w/.test(MODE)?MODE:L.id,mine=[...(S.best[id]||[])],PV=mine.length?mine[0].r:null;
+ const rows=a=>{const m=Math.max(...a.map(x=>x[2]),s*1.05);return a.map(x=>`<div class="rw ${x[4]?"me":""}"><span style="color:${x[3]}">${ic(x[0],28)}</span><div><div class="tt"><span>${x[1]}</span><b class="num ${x[2]<-.5?"down":""}">${x[2]<-.5?"빚 "+won(-x[2]):won(x[2])}</b></div><div class="bb"><i style="width:${Math.max(0,x[2])/m*100}%;background:${x[3]}"></i></div></div></div>`).join("")};
+ const ME=["wal","내 선택",R.T,"var(--me)",1],k0=L.K[0],fk=cap(k0);
+ const TAB=[["그때 만약에",()=>rows([ME,...L.wi.map(w=>[w[0],w[1],w[2](s),`var(${w[3]})`])])+`<div class="q">${LN(L.say(R))}</div>`]];
+ if(L.K.length>1){const wm=L.main!="cash"&&L.K.includes(L.main)?L.main:"save";TAB.push(["나눠 담기 비교",()=>rows([ME,["mix",L.K.length==2?"반씩 나눴다면":"셋에 똑같이 나눴다면",mixOf(s),"var(--gd)"],[wm,`${KEY[wm]} 하나만 골랐다면`,s*(1-FEE)*pE(wm)*(L.half&&L.half[wm]||1),`var(${COL[wm]})`]])+`<div class="q">${LN(L.mixsay)}</div>`])}
+ TAB.push(["순위",()=>ranks(L,mine,R.r)+`<div class="q num">${gap(L,mine,R)}</div>`,ON()&&MODE!="demo"?e=>onRes(e,L,mine,R,id):0]);
+ const sc=L.sc[R.r>=0?0:L.sc.length-1],two=MODE=="main"&&L.id.slice(-1)=="a",ws=won(s).length;
+ A.innerHTML=`<div class="scr" id="res"><div class="r-h"><div class="im" style="${bg(sc[1])};background-position:${sc[2]}"></div><div class="sh"></div><div class="fc" style="${bg(R.r>=8?"f_laugh":R.r>=-.05?"f_happy":R.r>-15?"f_shy":R.r>-60?"f_shock":"f_cold")}"></div><div class="l"><span>${L.y}년에서 가져온 돈</span></div><div class="a num">${won(s)}</div><div class="l num"><b style="color:${R.T>=s?"#FFD45C":"#CFE0FF"}">${pct(R.r)}</b><span>${Math.abs(R.T-s)<1?"그대로 가져왔어":man(Math.abs(R.T-s))+(R.T>s?" 이득을 봤어":" 줄었어")}</span></div>${PV!=null?`<div class="l pv"><span>지난 최고 ${pct(PV)}${R.r>PV+.05?"보다 나아졌어":R.r<PV-.05?"가 더 좋았네":"와 같아"}</span></div>`:""}</div>
+ <div class="tabs n${TAB.length}" role="tablist">${TAB.map((t,i)=>`<button role="tab" data-t="${i}">${t[0]}</button>`).join("")}</div><div class="pn"></div>
+ <div class="r-f"><button class="btn sec" id="ag">${ic("re",24)}한 번 더</button><button class="btn pri" id="sv">${two?"다음으로 가 볼래":"기록하고 떠나기"}</button></div></div>`;
+ const show=i=>{$$(".tabs button").forEach((b,j)=>{b.classList.toggle("on",i==j);b.setAttribute("aria-selected",i==j)});const e=$(".pn");TAB[i][2]?TAB[i][2](e):e.innerHTML=TAB[i][1]();e.scrollTop=0;const n=$(".pn input");if(n)n.oninput=()=>S.nick=n.value.trim()};if(ON()&&S.on&&MODE!="demo")R.pr=call({...who(),a:"score",k:id,r:+R.r.toFixed(2)});
+ $$(".tabs button").forEach(b=>b.onclick=()=>show(+b.dataset.t));show(0);{const a=$(".r-h .a");a.textContent=won(R.T).length>ws?won(R.T):won(s);fit(a);fit(...$$(".tabs button"))}count($(".r-h .a"),s,R.T,1100);if(R.r>0)setTimeout(()=>$("#res")&&coins(26),500);
+ const rec=()=>{if(MODE=="demo")return;S.best[id]=[...mine,{n:S.nick,r:+R.r.toFixed(2)}].sort((a,b)=>b.r-a.r).slice(0,5);keep()};
+ $("#ag").onclick=()=>{rec();travel(L)};
+ $("#sv").onclick=()=>{rec();if(MODE!="main")return home();const low=R.T<50000;S.money=Math.round(Math.max(R.T,50000));S.leg=LEG.indexOf(L)+1;
+  if(two){keep();return travel(LEG[S.leg])}
+  S.rec.push(S.money);S.rp.push((S.money/S.cs-1)*100);S.cs=S.money;keep();home(true);if(low)toast("5만 원까지는 채워 줄게 ㅋㅋ")}}
+
+/* ---- 기기 ---- */
+/* 화면 크기와 글자 크기 설정에 맞춰 전체 크기를 정한다 */
+function size(){const w=innerWidth,h=innerHeight,b=document.createElement("span");b.className="pb";b.textContent="가가";document.body.append(b);const ts=Math.max(1,(b.offsetHeight||100)/100);b.remove();
+ const land=w>h&&w>=480;let z;if(land)z=h<=520?Math.min(1,w/600,h/362)/ts:Math.min(2.4,Math.max(.8,Math.min(w/1000,h/600)))/ts;else z=(w>=600?Math.min(2.6,Math.max(1,Math.min(w/420,h/700))):Math.min(1,w/320,h/560))/Math.sqrt(ts);
+ if(!land&&w<600)z=Math.min(z,w/320/ts,h/560/ts);z=+z.toFixed(3);const st=document.documentElement.style;st.setProperty("--z",z);st.setProperty("--h",h/z+"px")}
+addEventListener("resize",()=>{const a=document.activeElement;if(a&&a.maxLength>0)return;size();if(G){G.fk="";draw()}else if($("#res"))fit($(".r-h .a"));else if($("#mk")){mkDraw()}else if($("#home")&&!$(".ov")&&innerWidth!=hw)home()});
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&G&&G.play){G.play=false;ctl()}else last=0});
+addEventListener("keydown",e=>{if(e.key=="Escape"){const o=$(".ov [data-x]");if(o)o.click()}else if(e.key==" "&&!/^(INPUT|BUTTON)$/.test(document.activeElement.tagName)){const p=$("#pl");if(p){e.preventDefault();p.click()}}});
+try{history.replaceState({n:0},"");history.pushState({n:1},"");addEventListener("popstate",()=>{const x=$(".ov [data-x]"),o=$("#out");if(x)x.click();else if($(".ov")){}else if(o)o.click();else if($("#home"))title();else if(!$("#ttl"))home();else return history.back();history.pushState({n:1},"")})}catch(e){}
+/* 화면이 막 바뀐 순간의 연달아 누르기는 받지 않는다 */
+new MutationObserver(m=>{for(const x of m)for(const n of x.addedNodes)if(n.classList&&(n.classList.contains("scr")||n.classList.contains("ov")))scrT=performance.now()}).observe(A,{childList:true});
+addEventListener("click",e=>{if(e.isTrusted&&performance.now()-scrT<(window.__gate||350)){e.stopPropagation();e.preventDefault()}},true);
+/* 단추로 초점이 옮겨 갈 때 화면 틀이 밀리는 것을 되돌린다 */
+addEventListener("scroll",e=>{const t=e.target;if(t.matches&&t.matches("#app,.scr,.stage,.ov")&&(t.scrollTop||t.scrollLeft)){t.scrollTop=0;t.scrollLeft=0}},true);
+size();title();
+</script></body></html>
